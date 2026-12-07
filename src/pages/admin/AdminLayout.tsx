@@ -56,6 +56,11 @@ const AdminLayout: React.FC = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const location = useLocation();
+  const [sidebarPath, setSidebarPath] = useState(location.pathname);
+  if (sidebarPath !== location.pathname) {
+    setSidebarPath(location.pathname);
+    setSidebarOpen(false);
+  }
 
   useRealtime();
 
@@ -99,11 +104,6 @@ const AdminLayout: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  // --- Close Mobile Sidebar On Route Change ---
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
 
   // --- Mobile Scroll Lock ---
   useEffect(() => {
