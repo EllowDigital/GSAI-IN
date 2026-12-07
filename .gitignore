@@ -83,3 +83,12 @@ supabase/.temp/
 
 # File With Secret Key 
 NETLIFY_SETUP.md
+
+# Local private exports and secret-scan reports
+*.sqlite
+*.sqlite3
+*.db
+/exports/
+/backups/
+/gitleaks-report.json
+/gitleaks-report.sarif

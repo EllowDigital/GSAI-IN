@@ -12,3 +12,9 @@
 - Admin content dashboard: student portal data editing
 - Parent admissions portal: parent login, document upload, application + child progress tracking, linked from `/enroll`
 - Google Business Profile claim (user action, NAP in the pack)
+
+## Open-source readiness
+
+- Confirm software licensing rights and third-party asset permissions.
+- Complete the [release review](docs/OPEN_SOURCE_RELEASE.md) and verify the existing storage findings against deployed policies.
+- Validate isolated setup, contribution workflow and automated checks.
