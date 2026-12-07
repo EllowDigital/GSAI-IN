@@ -1,73 +1,87 @@
 <div align="center">
 
-# Ghatak Sports Academy India
+# GSAI-IN
 
-**Academy website & digital administration platform**
+**Sports academy management and digital administration**
 
-A responsive platform for academy information, student workflows and administrative tools.
+A full-stack platform for academy websites, student portals and administrative workflows.
 
-![React](https://img.shields.io/badge/React-2563EB?style=flat-square)
+[![Website](https://img.shields.io/badge/Website-GSAI-2563EB?style=for-the-badge)](https://ghataksportsacademy.com/)
+
+![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square)
-![Vite](https://img.shields.io/badge/Vite-475569?style=flat-square)
-![Supabase](https://img.shields.io/badge/Supabase-0D9488?style=flat-square)
-![Netlify](https://img.shields.io/badge/Netlify-64748B?style=flat-square)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square)
 
-[Overview](#overview) · [Quick start](#quick-start) · [Configuration](#configuration) · [Deployment](#deployment)
+[Features](#features) · [Development](#development) · [Architecture](#architecture) · [Security](#security) · [Contributing](#contributing)
 
 </div>
 
----
-
 ## Overview
 
-- Student registration, profiles and belt progression
-- Examination workflows and administrative dashboards
-- Training, fitness and academy information
-- Authentication and configured database-backed features
+GSAI-IN brings academy information, enrollment, student self-service and administration together in a single web platform. It is developed by EllowDigital for Ghatak Sports Academy India, with potential for reuse by other sports and martial arts institutions.
 
-## Quick start
+## Features
 
-**Requirements:** Node.js 22.12+ · npm 10.9+ · development Supabase project.
+- Public academy website, training information, news, events and blogs.
+- Student enrollment, profiles, progression and belt examination workflows.
+- Administrative dashboards, fee records, announcements and competition management.
+- Student portal, notifications and configured email services.
+- Supabase authentication, PostgreSQL migrations and Edge Functions.
+
+## Development
+
+Requirements: Node.js 22.12 or later, npm 10.9 or later, and a separate development Supabase project.
 
 ```bash
 git clone https://github.com/EllowDigital/GSAI-IN.git
 cd GSAI-IN
 git switch dev
 npm ci
+```
+
+Copy `.env.example` to `.env.local`, configure your own development project, and run:
+
+```bash
 npm run dev
 ```
 
-Open the local development URL printed in the terminal.
+Do not connect a fork to the official academy's production database. Use synthetic student records. Review migrations and any seed or bootstrap statements before applying them to a new project; do not use the historical consolidated schema as a production-ready bootstrap without review.
 
-## Developer commands
+- `npm run typecheck`: TypeScript validation
+- `npm run lint`: ESLint
+- `npm test`: Vitest
+- `npm run build`: production build and sitemap
+- `npm run preview`: preview the local build
 
-| Command | Purpose |
-| :--- | :--- |
-| `npm run typecheck` | TypeScript validation |
-| `npm run lint` | Lint source |
-| `npm test` | Run tests |
-| `npm run build` | Build for production |
-| `npm run sitemap` | Generate sitemap |
-| `npm run preview` | Preview build |
+## Architecture
 
-See [package.json](package.json) for all scripts and dependencies. Work on `dev` and open a pull request into `main`.
+- `src/pages/public/`: public website
+- `src/pages/admin/`: administration
+- `src/pages/student/`: student portal
+- `src/components/`: reusable interface components
+- `src/services/` and `src/integrations/`: service and database integration
+- `supabase/migrations/`: database changes
+- `supabase/functions/`: server-side functions
+- `public/`: static assets and metadata
 
-## Configuration
+Netlify configuration is included. Configure your own branding, domains, storage, policies, and server-side environment before deploying a fork.
 
-Copy `.env.example` to a local environment file and configure a separate development Supabase project. Treat all `VITE_*` values as public. Use only intended public/publishable Supabase keys with appropriate database policies; keep service-role keys, database passwords and email provider secrets (including `RESEND_API_KEY`) server-side. Require authentication and authorization for privileged operations. Use synthetic test data.
+## Security
 
-## Deployment
+This code is publicly visible; production security has not been certified. The [roadmap](roadmap.md) records outstanding storage and access-control findings. Treat all `VITE_*` variables as public; keep service-role keys, passwords and email secrets server-side. Verify database row-level security, storage authorization and Edge Function access controls against an isolated test project.
 
-Netlify configuration is included. Verify build settings, environment variables, configured services and security policies before deploying. Confirm academy branding, certifications, affiliations and third-party assets with the rights holder.
+See [SECURITY.md](SECURITY.md) and [release checklist](docs/OPEN_SOURCE_RELEASE.md). Never publish student records, photographs without permission, credentials, or production exports.
 
-## Contributing & license
+## Contributing
 
-Keep changes focused and include validation results. Follow [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md); report vulnerabilities privately rather than exposing credentials or personal data.
+Use `dev` for development and reviewed pull requests; `main` is the stable deployment branch. See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [roadmap](roadmap.md).
 
-See [LICENSE](LICENSE). Project-specific code, branding, copy and assets are not granted for open-source reuse unless expressly authorized by the rights holder. Third-party dependencies retain their own licenses.
+## License
 
----
+EllowDigital-owned source code and documentation are intended for release under the [MIT License](LICENSE), subject to confirmation of the applicable rights. Third-party materials and official academy branding retain their respective rights. See [NOTICE.md](NOTICE.md) for scope and release review requirements. The software license does not grant access to the academy's infrastructure or private data.
 
 <div align="center">
-<sub>Developed by <a href="https://github.com/EllowDigital">EllowDigital</a> · <a href="https://github.com/EllowDigital/GSAI-IN/issues">Project issues</a></sub>
+<sub>Developed by <a href="https://github.com/EllowDigital">EllowDigital</a></sub>
 </div>

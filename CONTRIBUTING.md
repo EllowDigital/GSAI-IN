@@ -1,24 +1,11 @@
-# Contributing to GSAI Platform
+# Contributing to GSAI-IN
 
-Thank you for taking the time to improve this project.
+Contributions to reusable software, accessibility, testing and documentation are welcome.
 
-## Before proposing a change
+1. Search existing issues and discuss substantial changes before starting.
+2. Fork the project and create a focused branch from `dev`.
+3. Run `npm ci` and use a separate development Supabase project with synthetic records.
+4. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`.
+5. Open a pull request targeting `dev`, describe changes and disclose any checks you could not run.
 
-- Open an issue or contact the maintainer to confirm the proposed work is appropriate.
-- Check the project README for the stack, local setup, and available validation commands.
-- Keep pull requests small and focused; explain the goal and the behavior changed.
-- Include screenshots only when useful, and make sure they contain no personal information.
-
-## Security and ownership
-
-- Never commit passwords, API tokens, database URLs, private customer/attendee/patient data, internal documents, or production exports.
-- Treat browser-exposed environment variables as public. Do not add server secrets to frontend code.
-- Use synthetic data for testing and redact logs before sharing.
-- Do not replace client branding, copy, verified metadata, or approved business information without authorization.
-- See [LICENSE](LICENSE). A public repository does not automatically grant permission to reuse its code or assets.
-
-## Validation
-
-Run the commands available in `package.json` before submitting a change, normally the relevant build and lint checks. In the pull request, list the checks run and any that could not be completed.
-
-Only maintainers or collaborators authorized by the applicable project owner should merge changes to deployment and production configuration.
+Maintainers promote reviewed changes from `dev` to `main`. Submit only materials you have rights to contribute, preserve required notices, and avoid modifying official academy branding without approval. Do not include credentials, student data, private images or production exports. Report security vulnerabilities privately using [SECURITY.md](SECURITY.md).
