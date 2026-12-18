@@ -53,6 +53,23 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
+				ink: {
+					DEFAULT: 'hsl(var(--ink))',
+					deep: 'hsl(var(--ink-deep))',
+					elevated: 'hsl(var(--ink-elevated))',
+					line: 'hsl(var(--ink-line))'
+				},
+				ember: {
+					DEFAULT: 'hsl(var(--ember))',
+					strong: 'hsl(var(--ember-strong))',
+					foreground: 'hsl(var(--ember-foreground))'
+				},
+				bone: 'hsl(var(--bone))',
+				medal: {
+					gold: 'hsl(var(--medal-gold))',
+					silver: 'hsl(var(--medal-silver))',
+					bronze: 'hsl(var(--medal-bronze))'
+				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
@@ -71,7 +88,8 @@ export default {
 			},
 			fontFamily: {
 				sans: ['Inter', 'system-ui', 'sans-serif'],
-				display: ['Inter', 'system-ui', 'sans-serif'],
+				display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+				body: ['Barlow', 'Inter', 'system-ui', 'sans-serif'],
 			},
 			fontSize: {
 				'xs': ['0.75rem', { lineHeight: '1rem' }],

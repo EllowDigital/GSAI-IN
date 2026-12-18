@@ -1,22 +1,20 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Users, Target, Award, Heart } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { SectionHeader } from '@/components/home/SectionHeader';
 
 const features = [
   {
-    icon: Target,
     title: 'Holistic Training',
     description:
       'Merging traditional martial arts with modern fitness for total self-improvement and mastery.',
   },
   {
-    icon: Heart,
     title: 'Values-Driven Growth',
     description:
       'Fostering respect, confidence, and personal excellence in every student who walks through our doors.',
   },
   {
-    icon: Award,
     title: 'Empowerment for All',
     description:
       'Programs tailored for every age and skill level, guiding you on a journey of self-mastery.',
@@ -25,9 +23,9 @@ const features = [
 
 const stats = [
   { number: '50+', label: 'Active Students' },
-  { number: '⭐ 5.0', label: 'Google Rating' },
+  { number: '5.0', label: 'Google Rating' },
   { number: '12+', label: 'Professional Programs' },
-  { number: 'Mar 2025', label: 'Established' },
+  { number: '2025', label: 'Established, March' },
 ];
 
 export default function AboutSection() {
@@ -36,172 +34,98 @@ export default function AboutSection() {
       id="about"
       role="region"
       aria-label="About Ghatak Sports Academy India"
-      className="section-shell relative bg-[#0a0a0a] overflow-hidden"
+      className="section-shell gs-section"
     >
-      {/* Modern Background Elements */}
-      <div className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-yellow-500/10 to-red-600/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-20 left-16 w-72 h-72 bg-gradient-to-br from-red-600/10 to-yellow-500/10 rounded-full blur-3xl" />
+      <div className="section-stack">
+        <SectionHeader
+          eyebrow="About Us"
+          title="Where Tradition Meets"
+          accent="Excellence"
+          description="Empowering champions since inception through the transformative power of martial arts, personal development, and unwavering dedication to excellence."
+        />
 
-      <div className="section-stack relative z-10">
-        {/* Header Section */}
-        <motion.div
-          className="text-center mb-20"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <div className="inline-flex items-center justify-center p-3 mb-8 bg-yellow-500/10 rounded-full backdrop-blur-sm border border-yellow-500/20">
-            <Users className="w-6 h-6 text-yellow-500 mr-3" />
-            <span className="text-sm font-semibold text-yellow-500 uppercase tracking-wider">
-              About Us
-            </span>
-          </div>
-
-          <h2 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-8 leading-tight">
-            Where Tradition Meets{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500">
-              Excellence
-            </span>
-          </h2>
-
-          <p className="text-xl md:text-2xl text-gray-400 max-w-4xl mx-auto leading-relaxed font-medium">
-            Empowering champions since inception through the transformative
-            power of martial arts, personal development, and unwavering
-            dedication to excellence.
-          </p>
-        </motion.div>
-
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center mb-20">
-          {/* Left: Content */}
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
           <motion.div
-            className="space-y-8"
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
+            className="lg:col-span-7"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="space-y-6">
-              <h3 className="text-3xl md:text-4xl font-bold text-white leading-tight">
-                Building Confident, Disciplined & Skilled Individuals
-              </h3>
-              <p className="text-lg md:text-xl text-gray-400 leading-relaxed">
-                At Ghatak Sports Academy India, we don't just teach martial arts
-                – we transform lives. Our comprehensive approach combines
-                ancient wisdom with modern training methods to create champions
-                both inside and outside the dojo.
-              </p>
-            </div>
+            <h3 className="gs-display text-3xl leading-none text-bone sm:text-4xl">
+              Building Confident, Disciplined &amp; Skilled Individuals
+            </h3>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-bone/65 sm:text-lg">
+              At Ghatak Sports Academy India, we don't just teach martial arts –
+              we transform lives. Our comprehensive approach combines ancient
+              wisdom with modern training methods to create champions both
+              inside and outside the dojo.
+            </p>
 
-            {/* Features Grid */}
-            <div className="grid gap-6">
+            <ol className="mt-8 divide-y divide-ink-line/40 border-y border-ink-line/40">
               {features.map((feature, index) => (
-                <motion.div
-                  key={feature.title}
-                  className="flex items-start space-x-4 p-6 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 shadow-lg hover:shadow-yellow-500/10 transition-all duration-300"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
-                  viewport={{ once: true }}
-                  whileHover={{ y: -5, scale: 1.02 }}
-                >
-                  <div className="flex-shrink-0 p-3 bg-gradient-to-br from-yellow-500 to-red-600 rounded-xl shadow-lg">
-                    <feature.icon className="w-6 h-6 text-white" />
-                  </div>
+                <li key={feature.title} className="flex gap-5 py-5 sm:gap-8">
+                  <span className="gs-display w-10 shrink-0 text-3xl leading-none text-ember sm:text-4xl">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <div>
-                    <h4 className="text-lg font-bold text-white mb-2">
+                    <h4 className="text-lg font-semibold text-bone">
                       {feature.title}
                     </h4>
-                    <p className="text-gray-400 leading-relaxed">
+                    <p className="mt-1 leading-relaxed text-bone/60">
                       {feature.description}
                     </p>
                   </div>
-                </motion.div>
+                </li>
               ))}
-            </div>
+            </ol>
           </motion.div>
 
-          {/* Right: Visual Element */}
           <motion.div
-            className="relative"
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            viewport={{ once: true }}
+            className="grid grid-cols-2 gap-3 self-start sm:gap-4 lg:col-span-5"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
           >
-            <div className="relative bg-gradient-to-br from-yellow-500/10 via-orange-500/10 to-red-600/10 rounded-3xl p-8 shadow-2xl border border-white/10">
-              {/* Decorative Elements */}
-              <div className="absolute -top-4 -right-4 w-16 h-16 bg-gradient-to-br from-yellow-500 to-red-600 rounded-full blur-lg opacity-40"></div>
-              <div className="absolute -bottom-4 -left-4 w-20 h-20 bg-gradient-to-br from-red-600 to-yellow-500 rounded-full blur-lg opacity-30"></div>
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-6 relative z-10">
-                {stats.map((stat, index) => (
-                  <motion.div
-                    key={stat.label}
-                    className="text-center p-6 bg-black/40 backdrop-blur-sm rounded-2xl shadow-lg border border-white/10"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.6, delay: 0.6 + index * 0.1 }}
-                    viewport={{ once: true }}
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    <div className="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 to-red-500 mb-2">
-                      {stat.number}
-                    </div>
-                    <div className="text-sm md:text-base font-semibold text-gray-300">
-                      {stat.label}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Central Logo/Icon */}
-              <motion.div
-                className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-gradient-to-br from-yellow-500 via-orange-500 to-red-600 rounded-full flex items-center justify-center shadow-2xl shadow-yellow-500/20"
-                initial={{ opacity: 0, scale: 0 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{
-                  duration: 0.8,
-                  delay: 1,
-                  type: 'spring',
-                  bounce: 0.4,
-                }}
-                viewport={{ once: true }}
-                whileHover={{ rotate: 360 }}
-                style={{ transition: 'transform 0.8s ease-in-out' }}
+            {stats.map((stat, index) => (
+              <div
+                key={stat.label}
+                className={
+                  index === 0
+                    ? 'rounded-md bg-ember p-5 text-ember-foreground sm:p-7'
+                    : 'gs-card p-5 sm:p-7'
+                }
               >
-                <Users className="w-12 h-12 text-white" />
-              </motion.div>
+                <div className="gs-display text-5xl leading-none sm:text-6xl">
+                  {stat.number}
+                </div>
+                <div
+                  className={
+                    index === 0
+                      ? 'mt-3 text-sm font-semibold uppercase tracking-widest'
+                      : 'mt-3 text-sm font-semibold uppercase tracking-widest text-bone/60'
+                  }
+                >
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+            <div className="gs-card col-span-2 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+              <div>
+                <h3 className="gs-display text-2xl leading-none text-bone sm:text-3xl">
+                  Ready to Begin Your Journey?
+                </h3>
+                <p className="mt-2 text-sm text-bone/60">
+                  Find the discipline that fits you.
+                </p>
+              </div>
+              <a href="#programs" className="gs-btn shrink-0">
+                Explore Programs <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
           </motion.div>
         </div>
-
-        {/* Bottom CTA Section */}
-        <motion.div
-          className="text-center bg-gradient-to-r from-yellow-900/20 via-red-900/20 to-black rounded-3xl p-12 md:p-16 shadow-2xl border border-white/10"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="text-3xl md:text-4xl font-bold text-white mb-6">
-            Ready to Begin Your Journey?
-          </h3>
-          <p className="text-lg md:text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
-            Join thousands of students who have transformed their lives through
-            our proven training methods.
-          </p>
-          <motion.a
-            href="#programs"
-            className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-yellow-500 to-red-600 text-white font-bold text-lg rounded-full shadow-xl hover:shadow-2xl hover:shadow-yellow-500/20 transition-all duration-300"
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            Explore Our Programs
-          </motion.a>
-        </motion.div>
       </div>
     </section>
   );

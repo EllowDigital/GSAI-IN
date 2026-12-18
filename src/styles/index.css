@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -39,6 +39,19 @@
     --ring: 222.2 84% 4.9%;
 
     --radius: 0.75rem;
+
+    /* Charcoal & Ember — public site sections */
+    --ink: 0 0% 10%;
+    --ink-deep: 0 0% 7%;
+    --ink-elevated: 0 0% 15%;
+    --ink-line: 0 0% 29%;
+    --ember: 12 79% 57%;
+    --ember-strong: 12 74% 49%;
+    --ember-foreground: 0 0% 8%;
+    --bone: 36 22% 92%;
+    --medal-gold: 43 85% 58%;
+    --medal-silver: 220 8% 76%;
+    --medal-bronze: 24 55% 52%;
 
     --brand-orange: 18 93% 55%;
     --brand-yellow: 42 96% 55%;
@@ -587,4 +600,63 @@
 
 .group:hover .animate-shine {
   animation: shine 0.75s infinite;
+}
+
+/* ── Charcoal & Ember section kit (public site) ───────────────────────── */
+@layer components {
+  .gs-section {
+    @apply relative overflow-hidden bg-ink font-body text-bone;
+  }
+
+  .gs-section-alt {
+    @apply bg-ink-deep;
+  }
+
+  .gs-display {
+    @apply font-display font-normal uppercase tracking-wide;
+  }
+
+  .gs-eyebrow {
+    @apply inline-flex items-center gap-3 font-body text-xs font-semibold uppercase text-ember sm:text-sm;
+    letter-spacing: 0.22em;
+  }
+
+  .gs-eyebrow::before {
+    content: '';
+    @apply block h-px w-8 bg-ember sm:w-12;
+  }
+
+  .gs-title {
+    @apply font-display font-normal uppercase text-bone;
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+
+  .gs-card {
+    @apply relative rounded-md border border-ink-line/50 bg-ink-elevated/60 transition-colors duration-300;
+  }
+
+  .gs-card:hover {
+    @apply border-ember/60;
+  }
+
+  .gs-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-ember px-6 py-3 font-display text-lg font-normal uppercase tracking-wider text-ember-foreground transition-colors duration-200 hover:bg-ember-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
+    min-height: 3rem;
+  }
+
+  .gs-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-bone/25 bg-transparent px-6 py-3 font-display text-lg font-normal uppercase tracking-wider text-bone transition-colors duration-200 hover:border-ember hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
+    min-height: 3rem;
+  }
+
+  .gs-link {
+    @apply inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-ember transition-colors hover:text-bone;
+  }
+
+  .gs-tag {
+    @apply inline-flex items-center rounded-sm border border-ink-line/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-bone/70 sm:text-xs;
+  }
 }
