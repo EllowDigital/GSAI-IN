@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -11,22 +12,18 @@ export default function SeoContentSection() {
     <section
       id="about-academy"
       aria-labelledby="seo-content-heading"
-      className="section-shell relative bg-[#070707] py-16 md:py-24"
+      className="section-shell gs-section gs-section-alt"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-        <header className="mb-10 text-center">
-          <p className="text-xs uppercase tracking-widest text-yellow-500">
-            India's Premier Martial Arts Academy
-          </p>
-          <h2
-            id="seo-content-heading"
-            className="mt-3 text-3xl sm:text-4xl font-bold text-white"
-          >
-            Karate, Taekwondo, MMA, Boxing & Self-Defense Training in Lucknow
-          </h2>
-        </header>
+      <div className="section-stack">
+        <SectionHeader
+          eyebrow="India's Premier Martial Arts Academy"
+          title="Martial Arts Training"
+          accent="in Lucknow"
+          headingId="seo-content-heading"
+          description="Karate, Taekwondo, MMA, Boxing & Self-Defense. Explore our approach to training, progression and lifelong development."
+        />
 
-        <div className="prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed space-y-6">
+        <div className="grid gap-x-12 gap-y-6 text-base leading-relaxed text-bone/65 lg:grid-cols-2 [&>h3]:mt-3 [&>h3]:border-t [&>h3]:border-ink-line/40 [&>h3]:pt-6">
           <p>
             <strong>Ghatak Sports Academy India™ (GSAI)</strong> is a
             government-recognised martial arts and combat sports institute
@@ -36,33 +33,33 @@ export default function SeoContentSection() {
             world-class martial arts. From beginners stepping onto the mat for
             the very first time to national-level athletes preparing for
             championships, our certified coaches deliver structured curricula in{' '}
-            <Link to="/programs" className="text-yellow-400 hover:underline">
+            <Link to="/programs" className="text-ember hover:underline">
               Karate
             </Link>
             ,{' '}
-            <Link to="/programs" className="text-yellow-400 hover:underline">
+            <Link to="/programs" className="text-ember hover:underline">
               Taekwondo
             </Link>
             ,{' '}
-            <Link to="/programs" className="text-yellow-400 hover:underline">
+            <Link to="/programs" className="text-ember hover:underline">
               Mixed Martial Arts (MMA)
             </Link>
             ,{' '}
-            <Link to="/programs" className="text-yellow-400 hover:underline">
+            <Link to="/programs" className="text-ember hover:underline">
               Boxing
             </Link>
             ,{' '}
-            <Link to="/programs" className="text-yellow-400 hover:underline">
+            <Link to="/programs" className="text-ember hover:underline">
               Kickboxing
             </Link>
             ,{' '}
-            <Link to="/programs" className="text-yellow-400 hover:underline">
+            <Link to="/programs" className="text-ember hover:underline">
               Brazilian Jiu-Jitsu (BJJ)
             </Link>
             , Kalaripayattu and modern Self-Defense.
           </p>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             Why GSAI is the Best Martial Arts Academy in Lucknow
           </h3>
           <p>
@@ -78,14 +75,14 @@ export default function SeoContentSection() {
             grappling and conditioning. Visit our{' '}
             <Link
               to="/locations/lucknow"
-              className="text-yellow-400 hover:underline"
+              className="text-ember hover:underline"
             >
               Lucknow training centre page
             </Link>{' '}
             for directions, hours and a full facility tour.
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             Karate Classes in Lucknow for Kids and Adults
           </h3>
           <p>
@@ -100,15 +97,15 @@ export default function SeoContentSection() {
             digital{' '}
             <Link
               to="/student/login"
-              className="text-yellow-400 hover:underline"
+              className="text-ember hover:underline"
             >
               student portal
             </Link>{' '}
-            so parents and athletes can review attendance, fees and belt history
+            so parents and athletes can review fees and belt history
             at any time.
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             Taekwondo Coaching with Olympic-Style Sparring
           </h3>
           <p>
@@ -120,9 +117,9 @@ export default function SeoContentSection() {
             <strong>Lucknow and Uttar Pradesh</strong>. We regularly send
             students to district, state and national selections, with multiple
             medallists every season.
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             MMA, Boxing and Kickboxing for Real-World Combat Fitness
           </h3>
           <p>
@@ -134,13 +131,13 @@ export default function SeoContentSection() {
             compete in amateur boxing, train for fitness, or simply learn to
             defend yourself, GSAI offers a clear, measurable progression path.
             Browse the full{' '}
-            <Link to="/programs" className="text-yellow-400 hover:underline">
+            <Link to="/programs" className="text-ember hover:underline">
               list of programs and fees
             </Link>{' '}
             to compare disciplines.
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             Women's Self-Defense Training in Lucknow
           </h3>
           <p>
@@ -151,13 +148,13 @@ export default function SeoContentSection() {
             workshops for IT companies, schools and colleges across Uttar
             Pradesh, building safer communities one cohort at a time. Schools,
             NGOs and corporates can request a tailored proposal through our{' '}
-            <Link to="/enroll" className="text-yellow-400 hover:underline">
+            <Link to="/enroll" className="text-ember hover:underline">
               enrolment page
             </Link>
             .
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             Kalaripayattu — India's Oldest Martial Art
           </h3>
           <p>
@@ -168,14 +165,14 @@ export default function SeoContentSection() {
             fighting) and Angathari (weapon forms). It is a unique opportunity
             for students in <strong>Lucknow</strong> to connect with a
             3,000-year-old Indian tradition.
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             How to Join — Easy Online Enrolment
           </h3>
           <p>
             Joining GSAI is simple. Visit our{' '}
-            <Link to="/enroll" className="text-yellow-400 hover:underline">
+            <Link to="/enroll" className="text-ember hover:underline">
               online enrolment page
             </Link>
             , choose your discipline, pick a batch, and complete the form. You
@@ -184,15 +181,15 @@ export default function SeoContentSection() {
             students can log in to the{' '}
             <Link
               to="/student/login"
-              className="text-yellow-400 hover:underline"
+              className="text-ember hover:underline"
             >
               GSAI student portal
             </Link>{' '}
             to view fee history, belt promotions, upcoming events and
             certificates.
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             Recognition, Affiliations and Certifications
           </h3>
           <p>
@@ -203,13 +200,13 @@ export default function SeoContentSection() {
             applications and university admissions across India. To request a
             press kit, certificate copies or testimonials for partnerships,
             please contact us via the{' '}
-            <a href="#contact" className="text-yellow-400 hover:underline">
+            <a href="#contact" className="text-ember hover:underline">
               contact section
             </a>
             .
-          </p>
+          </p></div>
 
-          <h3 className="text-2xl font-bold text-white mt-8">
+          <div className="border-t border-ink-line/40 pt-6 [&_h3]:border-0 [&_h3]:pt-0 [&_p]:mt-4"><h3 className="gs-display text-3xl leading-none text-bone">
             Train in Lucknow, Compete Across India
           </h3>
           <p>
@@ -222,7 +219,7 @@ export default function SeoContentSection() {
             <strong>Hazratganj</strong>, GSAI is the trusted name for martial
             arts training in <strong>Lucknow, Uttar Pradesh</strong>. Come train
             with India's most awarded coaches and discover the warrior within.
-          </p>
+          </p></div>
         </div>
       </div>
     </section>

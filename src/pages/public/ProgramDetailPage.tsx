@@ -1,3 +1,4 @@
+import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -112,7 +113,7 @@ export default function ProgramDetail() {
               className="max-w-4xl"
             >
               <div className="flex items-center gap-4 mb-6">
-                <span className="text-6xl md:text-7xl">{program.icon}</span>
+                <ProgramIcon slug={program.slug} className="h-16 w-16 text-ember md:h-20 md:w-20" />
                 <div>
                   <span className="px-3 py-1 bg-yellow-500/10 text-yellow-500 text-xs font-bold uppercase tracking-wider rounded-full border border-yellow-500/20">
                     {program.category}
@@ -262,7 +263,7 @@ export default function ProgramDetail() {
                   aria-label={`Learn more about ${p.title}`}
                   className="group bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-yellow-500/30 transition-all hover:-translate-y-1"
                 >
-                  <span className="text-4xl mb-3 block">{p.icon}</span>
+                  <ProgramIcon slug={p.slug} className="mb-3 h-12 w-12 text-ember" />
                   <h3 className="text-white font-bold text-lg group-hover:text-yellow-400 transition-colors mb-1">
                     {p.title}
                   </h3>

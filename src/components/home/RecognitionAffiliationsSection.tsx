@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import {
   Carousel,
@@ -64,7 +65,7 @@ const logos = [
 ];
 
 const containerVariants: Variants = {
-  hidden: { opacity: 0 },
+  hidden: {},
   visible: {
     opacity: 1,
     transition: {
@@ -92,21 +93,21 @@ const highlights = [
     title: 'Government Recognized',
     description:
       'Officially recognized by Government of India and Ministry of Youth Affairs & Sports',
-    color: 'from-blue-500 to-indigo-600',
+    color: 'bg-ember/10',
   },
   {
     icon: Trophy,
     title: 'Sports Federations',
     description:
       'Affiliated with multiple national and state sports federations',
-    color: 'from-yellow-500 to-orange-600',
+    color: 'bg-ember/10',
   },
   {
     icon: Star,
     title: 'Quality Certified',
     description:
       'ISO certified academy with MSME registration for quality assurance',
-    color: 'from-green-500 to-emerald-600',
+    color: 'bg-ember/10',
   },
 ];
 
@@ -114,87 +115,46 @@ export default function RecognitionAffiliationsSection() {
   return (
     <section
       id="recognitions"
-      className="section-shell relative bg-[#0a0a0a] overflow-hidden py-12 md:py-20 lg:py-24"
+      className="section-shell gs-section"
       aria-labelledby="recognitions-heading"
     >
       {/* Background Elements */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 left-10 w-96 h-96 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-80 h-80 bg-gradient-to-r from-orange-500/10 to-yellow-500/10 rounded-full blur-3xl" />
-      </div>
 
-      <div className="section-stack relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="section-stack relative z-10">
         {/* Section Header */}
-        <motion.div
-          className="text-center mb-12 md:mb-16 lg:mb-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={itemVariants}
-        >
-          <div className="inline-flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-yellow-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg">
-              <Award className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="text-base sm:text-lg font-semibold text-yellow-500 tracking-wide uppercase">
-              Trust & Excellence
-            </span>
-          </div>
-
-          <h2
-            id="recognitions-heading"
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight"
-          >
-            Recognitions &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500">
-              Affiliations
-            </span>
-          </h2>
-
-          <p className="text-base sm:text-lg md:text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed mb-6 sm:mb-8 px-2">
-            Proudly recognized and affiliated with premier national and state
-            organizations driving excellence in sports, fitness, and martial
-            arts.
-          </p>
-
-          {/* Divider */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4">
-            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-yellow-500" />
-            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-yellow-500 rounded-full animate-pulse" />
-            <div className="h-px w-20 sm:w-32 bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500" />
-            <div
-              className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-orange-500 rounded-full animate-pulse"
-              style={{ animationDelay: '0.5s' }}
-            />
-            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-orange-500 to-transparent" />
-          </div>
-        </motion.div>
+        <SectionHeader
+          eyebrow="Trust & Excellence"
+          title="Recognitions &"
+          accent="Affiliations"
+          headingId="recognitions-heading"
+          description="Proudly recognized and affiliated with premier national and state organizations driving excellence in sports, fitness, and martial arts."
+        />
 
         {/* Highlights Section */}
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-16 md:mb-20"
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-16 md:mb-20"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.05 }}
           variants={containerVariants}
         >
           {highlights.map((highlight, index) => (
             <motion.div
               key={highlight.title}
-              className="group bg-white/5 backdrop-blur-sm rounded-2xl p-6 sm:p-8 shadow-lg hover:shadow-yellow-500/10 transition-all duration-300 border border-white/10 hover:border-yellow-500/50 flex flex-col items-center text-center h-full"
+              className="group bg-ink-elevated/60 rounded-md p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col items-center text-center h-full"
               variants={itemVariants}
-              whileHover={{ y: -8 }}
+              whileHover={{ y: -3 }}
             >
               <div
-                className={`w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                className={`w-14 h-14 sm:w-16 sm:h-16 ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300`}
               >
-                <highlight.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                <highlight.icon className="w-7 h-7 sm:w-8 sm:h-8 text-bone" />
               </div>
 
-              <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 group-hover:text-yellow-500 transition-colors">
+              <h3 className="text-xl sm:text-2xl gs-display text-bone mb-3 group-hover:text-ember transition-colors">
                 {highlight.title}
               </h3>
-              <p className="text-gray-400 leading-relaxed text-sm sm:text-base">
+              <p className="text-bone/60 leading-relaxed text-sm sm:text-base">
                 {highlight.description}
               </p>
             </motion.div>
@@ -203,20 +163,18 @@ export default function RecognitionAffiliationsSection() {
 
         {/* Logo Carousel Section */}
         <motion.div
-          className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 md:p-12 shadow-xl border border-white/10 relative overflow-hidden"
+          className="bg-ink-elevated/60 rounded-md p-8 md:p-12 border border-ink-line/50 relative overflow-hidden"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.05 }}
           variants={itemVariants}
         >
-          <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-orange-500/5 rounded-full blur-3xl -ml-32 -mb-32 pointer-events-none" />
 
           <div className="relative z-10 text-center mb-10 md:mb-12">
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
+            <h3 className="text-2xl md:text-3xl gs-display text-bone mb-4">
               Our Prestigious Affiliations
             </h3>
-            <p className="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto">
+            <p className="text-bone/60 text-base sm:text-lg max-w-2xl mx-auto">
               These recognitions validate our commitment to excellence and
               ensure the highest standards in training and education.
             </p>
@@ -234,7 +192,7 @@ export default function RecognitionAffiliationsSection() {
             >
               <CarouselPrevious
                 aria-label="Scroll left"
-                className="left-0 sm:-left-4 bg-white/10 hover:bg-yellow-500/20 border-white/10 hover:border-yellow-500/50 text-white hover:text-yellow-500 shadow-md hover:shadow-lg h-10 w-10 sm:h-12 sm:w-12"
+                className="left-0 sm:-left-4 bg-ink-elevated hover:bg-ember/20 border-ink-line/50 hover:border-ember/50 text-bone hover:text-ember h-10 w-10 sm:h-12 sm:w-12"
               />
               <CarouselContent className="-ml-4 py-4">
                 {logos.map((logo, index) => (
@@ -248,7 +206,7 @@ export default function RecognitionAffiliationsSection() {
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <div className="relative w-full aspect-square bg-white rounded-2xl p-4 shadow-md group-hover:shadow-xl transition-all duration-300 border border-white/10 group-hover:border-yellow-500/50 flex items-center justify-center mb-3">
+                      <div className="relative w-full aspect-square bg-bone rounded-md p-4 transition-all duration-300 border border-ink-line/50 group-hover:border-ember/50 flex items-center justify-center mb-3">
                         <img
                           src={logo.url}
                           alt={logo.name}
@@ -256,7 +214,7 @@ export default function RecognitionAffiliationsSection() {
                           className="max-w-full max-h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-500 opacity-80 group-hover:opacity-100"
                         />
                       </div>
-                      <span className="text-xs sm:text-sm text-center text-gray-400 group-hover:text-yellow-500 transition-colors font-medium leading-tight line-clamp-2">
+                      <span className="text-xs sm:text-sm text-center text-bone/60 group-hover:text-ember transition-colors font-medium leading-tight line-clamp-2">
                         {logo.name}
                       </span>
                     </motion.div>
@@ -265,24 +223,24 @@ export default function RecognitionAffiliationsSection() {
               </CarouselContent>
               <CarouselNext
                 aria-label="Scroll right"
-                className="right-0 sm:-right-4 bg-white/10 hover:bg-yellow-500/20 border-white/10 hover:border-yellow-500/50 text-white hover:text-yellow-500 shadow-md hover:shadow-lg h-10 w-10 sm:h-12 sm:w-12"
+                className="right-0 sm:-right-4 bg-ink-elevated hover:bg-ember/20 border-ink-line/50 hover:border-ember/50 text-bone hover:text-ember h-10 w-10 sm:h-12 sm:w-12"
               />
             </Carousel>
           </div>
 
-          <div className="text-center mt-10 md:mt-12 pt-8 border-t border-white/10 relative z-10">
-            <p className="text-gray-400 text-sm mb-6">
+          <div className="text-center mt-10 md:mt-12 pt-8 border-t border-ink-line/50 relative z-10">
+            <p className="text-bone/60 text-sm mb-6">
               These affiliations ensure our training programs meet the highest
               national and international standards.
             </p>
 
             <div className="flex flex-wrap gap-3 justify-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500/10 text-yellow-500 rounded-full text-sm font-medium border border-yellow-500/20">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-ember/10 text-ember rounded-full text-sm font-medium border border-ember/20">
                 <Trophy className="w-4 h-4" />
                 <span>Excellence Recognized</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-500/10 text-orange-500 rounded-full text-sm font-medium border border-orange-500/20">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-ember/10 text-ember rounded-full text-sm font-medium border border-ember/20">
                 <Shield className="w-4 h-4" />
                 <span>Quality Assured</span>
               </div>

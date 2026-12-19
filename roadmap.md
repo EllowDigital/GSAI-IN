@@ -1,5 +1,10 @@
 # Roadmap
 
+## Current request
+- Revamp the public homepage sections while preserving navbar and hero.
+- Replace emoji programme icons with martial arts SVGs.
+- Fix disabled image transformation URLs and check gallery, blog and event photos on desktop and mobile.
+
 ## Done
 - Printable directory submission pack + press kit (`/mnt/documents/GSAI-Directory-Submission-Pack.pdf`)
 - Verified `/enroll` already saves to `enrollment_requests` and notifies the academy via `send-enrollment-received-email`

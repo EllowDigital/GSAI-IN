@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -110,25 +111,25 @@ const FaqGroup = ({
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, amount: 0.15 }}
     transition={{ duration: 0.5 }}
-    className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6 md:p-8"
+    className="bg-ink-elevated/60 rounded-md border border-ink-line/50 p-6 md:p-8"
   >
     <div className="flex items-center gap-3 mb-6">
-      <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-yellow-500 to-red-600 flex items-center justify-center shadow-lg shadow-yellow-500/20">
+      <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-ink-elevated">
         {icon}
       </div>
-      <h3 className="text-xl md:text-2xl font-bold text-white">{title}</h3>
+      <h3 className="text-xl md:text-2xl gs-display text-bone">{title}</h3>
     </div>
     <Accordion type="single" collapsible className="space-y-3">
       {faqs.map((f, i) => (
         <AccordionItem
           key={`${prefix}-${i}`}
           value={`${prefix}-${i}`}
-          className="border border-white/10 rounded-xl px-4 hover:border-yellow-500/30 transition-colors"
+          className="border border-ink-line/50 rounded-sm px-4 hover:border-ember/60 transition-colors"
         >
-          <AccordionTrigger className="text-left text-white hover:no-underline hover:text-yellow-500 text-sm md:text-base font-semibold py-4">
+          <AccordionTrigger className="text-left text-bone hover:no-underline hover:text-ember text-sm md:text-base font-semibold py-4">
             {f.question}
           </AccordionTrigger>
-          <AccordionContent className="text-gray-400 text-sm md:text-base leading-relaxed pb-4">
+          <AccordionContent className="text-bone/60 text-sm md:text-base leading-relaxed pb-4">
             {f.answer}
           </AccordionContent>
         </AccordionItem>
@@ -144,7 +145,7 @@ export default function ProgramsAdmissionsFaqSection() {
     <section
       id="programs-admissions-faq"
       aria-labelledby="programs-admissions-faq-heading"
-      className="section-shell relative bg-[#070707] py-12 md:py-20 lg:py-24 overflow-hidden"
+      className="section-shell gs-section gs-section-alt"
     >
       <Helmet>
         <script type="application/ld+json">
@@ -152,47 +153,25 @@ export default function ProgramsAdmissionsFaqSection() {
         </script>
       </Helmet>
 
-      <div className="absolute inset-0 opacity-20 pointer-events-none">
-        <div className="absolute top-10 right-10 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-10 w-80 h-80 bg-red-600/10 rounded-full blur-3xl" />
-      </div>
+      <div className="section-stack relative z-10">
+        <SectionHeader
+          eyebrow="Programs & Admissions"
+          title="Everything Parents & Students"
+          accent="Ask Us"
+          headingId="programs-admissions-faq-heading"
+          description="Real questions we get every week from parents and students in Lucknow about our martial arts programs and the admission process."
+        />
 
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12 md:mb-16"
-        >
-          <span className="text-sm md:text-base font-semibold text-yellow-500 tracking-widest uppercase">
-            Programs & Admissions
-          </span>
-          <h2
-            id="programs-admissions-faq-heading"
-            className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-3 mb-4 leading-tight"
-          >
-            Everything Parents & Students{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500">
-              Ask Us
-            </span>
-          </h2>
-          <p className="text-gray-400 text-base md:text-lg max-w-2xl mx-auto">
-            Real questions we get every week from parents and students in
-            Lucknow about our martial arts programs and the admission process.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
           <FaqGroup
             title="Programs & Training"
-            icon={<Trophy className="w-5 h-5 text-white" />}
+            icon={<Trophy className="w-5 h-5 text-bone" />}
             faqs={programsFaqs}
             prefix="programs"
           />
           <FaqGroup
             title="Admissions & Enrollment"
-            icon={<GraduationCap className="w-5 h-5 text-white" />}
+            icon={<GraduationCap className="w-5 h-5 text-bone" />}
             faqs={admissionsFaqs}
             prefix="admissions"
           />

@@ -48,7 +48,19 @@ const ProgramsAdmissionsFaqSection = lazy(
 );
 
 function SectionSkeleton() {
-  return <div className="min-h-[220px] w-full" aria-hidden="true" />;
+  return (
+    <div className="bg-ink px-6 py-12" aria-hidden="true">
+      <div className="mx-auto max-w-7xl space-y-5 animate-pulse">
+        <div className="h-3 w-28 rounded-sm bg-ink-elevated" />
+        <div className="h-12 w-2/3 rounded-sm bg-ink-elevated" />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-40 rounded-md bg-ink-elevated" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function DeferredSection({
@@ -81,7 +93,7 @@ function DeferredSection({
       },
       {
         // Start loading before section enters viewport to avoid visible pop-in.
-        rootMargin: '400px 0px',
+        rootMargin: '800px 0px',
         threshold: 0.01,
       }
     );
@@ -93,9 +105,9 @@ function DeferredSection({
   return (
     <div
       ref={hostRef}
-      id={id}
+      data-section={id}
       style={{
-        minHeight: `${minHeight}px`,
+        minHeight: shouldRender ? undefined : `${minHeight}px`,
         scrollMarginTop: 'calc(var(--nav-height) + 1.5rem)',
       }}
       className="w-full"

@@ -359,7 +359,7 @@ export default function EnrollPage() {
     const result = enrollSchema.safeParse(form);
     if (!result.success) {
       const flatErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         if (err.path[0]) flatErrors[err.path[0] as string] = err.message;
       });
       setErrors(flatErrors);
