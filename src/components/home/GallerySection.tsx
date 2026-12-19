@@ -87,10 +87,7 @@ export default function GallerySection() {
   };
 
   return (
-    <section
-      id="gallery"
-      className="section-shell gs-section"
-    >
+    <section id="gallery" className="section-shell gs-section">
       {/* Decorative Elements */}
 
       <div className="section-stack relative z-10">
@@ -104,9 +101,16 @@ export default function GallerySection() {
 
         {/* Loading State */}
         {isLoading && (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4" role="status" aria-label="Loading gallery">
+          <div
+            className="grid grid-cols-2 gap-4 md:grid-cols-4"
+            role="status"
+            aria-label="Loading gallery"
+          >
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="aspect-square animate-pulse rounded-md bg-ink-elevated" />
+              <div
+                key={i}
+                className="aspect-square animate-pulse rounded-md bg-ink-elevated"
+              />
             ))}
           </div>
         )}

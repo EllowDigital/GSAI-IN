@@ -71,10 +71,7 @@ export default function EventsSection() {
   };
 
   return (
-    <section
-      id="events"
-      className="section-shell gs-section"
-    >
+    <section id="events" className="section-shell gs-section">
       {/* Decorative Background */}
 
       {/* Floating Icons */}

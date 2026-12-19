@@ -106,9 +106,7 @@ const StarRating = ({ rating }: { rating: number }) => (
         key={i}
         size={16}
         className={
-          i < rating
-            ? 'text-ember fill-ember'
-            : 'text-bone/80 fill-bone/80'
+          i < rating ? 'text-ember fill-ember' : 'text-bone/80 fill-bone/80'
         }
       />
     ))}

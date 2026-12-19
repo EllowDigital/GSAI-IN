@@ -163,10 +163,7 @@ export default function ContactSection() {
               </h3>
               <div className="space-y-1 mb-4 flex-grow">
                 {info.details.map((detail, idx) => (
-                  <p
-                    key={idx}
-                    className="text-bone/60 text-sm leading-relaxed"
-                  >
+                  <p key={idx} className="text-bone/60 text-sm leading-relaxed">
                     {detail}
                   </p>
                 ))}
@@ -196,7 +193,6 @@ export default function ContactSection() {
             viewport={{ once: true, amount: 0.05 }}
             variants={formVariants}
           >
-
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-ink-elevated">
@@ -337,7 +333,6 @@ export default function ContactSection() {
           >
             {/* Trial Class CTA */}
             <div className="rounded-md p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
-
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-4">
                   <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />

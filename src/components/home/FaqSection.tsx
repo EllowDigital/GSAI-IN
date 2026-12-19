@@ -118,7 +118,6 @@ export default function FaqSection() {
           variants={itemVariants}
         >
           <div className="rounded-md p-8 md:p-12 border border-ink-line/50 relative overflow-hidden bg-ink-elevated">
-
             <div className="relative z-10">
               <div className="flex items-center justify-center gap-3 mb-6">
                 <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember animate-pulse" />

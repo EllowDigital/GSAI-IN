@@ -193,7 +193,10 @@ export default function AllProgramsPage() {
                   <div className="relative z-10 flex flex-col h-full">
                     <div className="flex items-start justify-between mb-4">
                       <div className="text-4xl sm:text-5xl transform group-hover:scale-110 transition-transform duration-300">
-                        <ProgramIcon slug={prog.slug} className="h-14 w-14 text-ember" />
+                        <ProgramIcon
+                          slug={prog.slug}
+                          className="h-14 w-14 text-ember"
+                        />
                       </div>
                       <div className="flex items-center gap-2">
                         <button

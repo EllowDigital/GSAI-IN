@@ -92,3 +92,4 @@ NETLIFY_SETUP.md
 /backups/
 /gitleaks-report.json
 /gitleaks-report.sarif
+*.env

@@ -98,10 +98,7 @@ export default function NewsSection() {
   };
 
   return (
-    <section
-      id="news"
-      className="section-shell gs-section"
-    >
+    <section id="news" className="section-shell gs-section">
       {/* Decorative Blurs */}
 
       <div className="section-stack relative z-10">
@@ -174,11 +171,11 @@ export default function NewsSection() {
                 <div className="relative h-48 sm:h-56 overflow-hidden">
                   {item.image_url ? (
                     <SmartImage
-                          src={item.image_url}
-                          alt={item.title}
-                          telemetryContext="home-newssection"
-                          imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
+                      src={item.image_url}
+                      alt={item.title}
+                      telemetryContext="home-newssection"
+                      imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                   ) : (
                     <div className="w-full h-full bg-ink-elevated/60 flex items-center justify-center flex-col">
                       <Newspaper className="w-12 h-12 text-ember/50 mb-2" />

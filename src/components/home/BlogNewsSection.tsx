@@ -147,11 +147,7 @@ export default function BlogNewsSection() {
   };
 
   return (
-    <section
-      id="blog"
-      className="section-shell gs-section"
-    >
-
+    <section id="blog" className="section-shell gs-section">
       <div className="section-stack relative z-10">
         <SectionHeader
           eyebrow="Latest Insights"

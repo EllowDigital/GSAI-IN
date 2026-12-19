@@ -169,7 +169,6 @@ export default function RecognitionAffiliationsSection() {
           viewport={{ once: true, amount: 0.05 }}
           variants={itemVariants}
         >
-
           <div className="relative z-10 text-center mb-10 md:mb-12">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-4">
               Our Prestigious Affiliations
