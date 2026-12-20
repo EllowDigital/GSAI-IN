@@ -172,7 +172,7 @@ export default function GallerySection() {
             {galleryImages.slice(0, 8).map((image, idx) => (
               <motion.div
                 key={image.id}
-                className={`group relative overflow-hidden rounded-2xl shadow-md cursor-pointer border border-bone/10 ${
+                className={`group relative overflow-hidden rounded-md cursor-pointer border border-ink-line/50 ${
                   idx === 0 || idx === 7 ? 'md:col-span-2 md:row-span-2' : ''
                 }`}
                 variants={variants.item}
@@ -257,7 +257,7 @@ export default function GallerySection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-ink-deep/95 backdrop-blur-xl flex items-center justify-center p-4"
+            className="fixed inset-0 z-[100] bg-ink-deep/95 backdrop-blur-xl flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
             aria-label="Gallery viewer"

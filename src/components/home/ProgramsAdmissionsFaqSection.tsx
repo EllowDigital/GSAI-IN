@@ -81,7 +81,7 @@ const admissionsFaqs: Faq[] = [
     question:
       'Do you provide a uniform, certificates and student portal access?',
     answer:
-      'Yes. Enrolled students receive uniform guidance, official belt/level certificates after each grading, and a personal Student Portal account to track attendance, fees, progression and event notifications.',
+      'Yes. Enrolled students receive uniform guidance, official belt/level certificates after each grading, and a personal Student Portal account to track fees, progression and event notifications.',
   },
 ];
 

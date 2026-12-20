@@ -1,9 +1,9 @@
 # Roadmap
 
-## Current request
-- Revamp the public homepage sections while preserving navbar and hero.
-- Replace emoji programme icons with martial arts SVGs.
-- Fix disabled image transformation URLs and check gallery, blog and event photos on desktop and mobile.
+## Completed homepage revamp
+- Revamped all homepage sections and the footer; preserved navbar and hero.
+- Replaced programme emoji with martial arts SVG icons on homepage, listings, details and comparison.
+- Fixed disabled image transformation URLs; verified gallery, blog, event photos, gallery controls and FAQs at 1280px and 411px.
 
 ## Done
 - Printable directory submission pack + press kit (`/mnt/documents/GSAI-Directory-Submission-Pack.pdf`)

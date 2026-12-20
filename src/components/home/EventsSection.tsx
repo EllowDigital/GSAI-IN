@@ -2,13 +2,11 @@ import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import Spinner from '@/components/ui/spinner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEventsQuery } from '@/hooks/useEventsQuery';
 import { Calendar, Clock, MapPin, ArrowRight, Sparkles } from 'lucide-react';
 import { EventModal } from '@/components/modals/EventModal';
 import type { EventRow } from '@/hooks/useEventsQuery';
-import { optimizeSupabaseImageUrl } from '@/utils/supabaseImage';
 
 export default function EventsSection() {
   const navigate = useNavigate();
@@ -87,13 +85,10 @@ export default function EventsSection() {
 
         {/* States */}
         {(isLoading || isFetching) && (
-          <div className="flex justify-center py-12 sm:py-16">
-            <div className="flex flex-col items-center gap-4">
-              <Spinner />
-              <span className="text-bone/60 font-medium text-sm sm:text-base">
-                Loading events...
-              </span>
-            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading events">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-72 animate-pulse rounded-md bg-ink-elevated" />
+            ))}
           </div>
         )}
 
