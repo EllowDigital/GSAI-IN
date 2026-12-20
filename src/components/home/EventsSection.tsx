@@ -85,9 +85,16 @@ export default function EventsSection() {
 
         {/* States */}
         {(isLoading || isFetching) && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading events">
+          <div
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            role="status"
+            aria-label="Loading events"
+          >
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-72 animate-pulse rounded-md bg-ink-elevated" />
+              <div
+                key={i}
+                className="h-72 animate-pulse rounded-md bg-ink-elevated"
+              />
             ))}
           </div>
         )}
