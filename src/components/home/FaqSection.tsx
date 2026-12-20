@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import {
   Accordion,
@@ -10,7 +11,7 @@ import { motion } from 'framer-motion';
 import { faqs } from './faqData';
 
 const containerVariants = {
-  hidden: { opacity: 0 },
+  hidden: {},
   visible: {
     opacity: 1,
     transition: {
@@ -35,67 +36,27 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="section-shell relative bg-[#0a0a0a] overflow-hidden py-12 md:py-20 lg:py-24"
+      className="section-shell gs-section"
       aria-labelledby="faq-heading"
     >
       {/* Background Elements */}
-      <div className="absolute inset-0 opacity-20 pointer-events-none">
-        <div className="absolute top-20 left-10 w-96 h-96 bg-yellow-500/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-80 h-80 bg-red-600/20 rounded-full blur-3xl" />
-      </div>
 
-      <div className="section-stack relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="section-stack relative z-10">
         {/* Section Header */}
-        <motion.div
-          className="text-center mb-12 md:mb-16 lg:mb-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={itemVariants}
-        >
-          <div className="inline-flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-yellow-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/20">
-              <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="text-base sm:text-lg font-semibold text-yellow-500 tracking-wide uppercase">
-              Got Questions?
-            </span>
-          </div>
-
-          <h2
-            id="faq-heading"
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight"
-          >
-            Frequently Asked{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500">
-              Questions
-            </span>
-          </h2>
-
-          <p className="text-base sm:text-lg md:text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed mb-6 sm:mb-8 px-2">
-            Find answers to common questions about our programs, facilities,
-            coaching, and enrollment process.
-          </p>
-
-          {/* Divider */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4">
-            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-yellow-500" />
-            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-yellow-500 rounded-full animate-pulse" />
-            <div className="h-px w-20 sm:w-32 bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500" />
-            <div
-              className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-red-500 rounded-full animate-pulse"
-              style={{ animationDelay: '0.5s' }}
-            />
-            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-red-500 to-transparent" />
-          </div>
-        </motion.div>
+        <SectionHeader
+          eyebrow="Got Questions?"
+          title="Frequently Asked"
+          accent="Questions"
+          headingId="faq-heading"
+          description="Find answers to common questions about our programs, facilities, coaching, and enrollment process."
+        />
 
         {/* FAQ Accordion */}
         <motion.div
           className="max-w-4xl mx-auto"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.05 }}
           variants={containerVariants}
         >
           <Accordion
@@ -110,19 +71,19 @@ export default function FaqSection() {
               >
                 <AccordionItem
                   value={`faq-${item.category}-${idx}`}
-                  className="group bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 shadow-md hover:shadow-xl hover:shadow-yellow-500/10 hover:border-yellow-500/30 transition-all duration-300 overflow-hidden"
+                  className="group bg-ink-elevated/60 rounded-md border border-ink-line/50 hover:border-ember/60 transition-all duration-300 overflow-hidden"
                 >
-                  <AccordionTrigger className="px-6 py-5 sm:px-8 sm:py-6 text-left hover:no-underline hover:bg-white/5 transition-colors duration-300 [&[data-state=open]]:bg-white/5">
+                  <AccordionTrigger className="px-6 py-5 sm:px-8 sm:py-6 text-left hover:no-underline hover:bg-ink-elevated/60 transition-colors duration-300 [&[data-state=open]]:bg-ink-elevated/60">
                     <div className="flex items-start gap-4 w-full pr-2">
-                      <div className="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-yellow-500/10 rounded-full flex items-center justify-center mt-0.5 group-hover:bg-yellow-500/20 transition-colors">
-                        <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500" />
+                      <div className="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-ember/10 rounded-full flex items-center justify-center mt-0.5 group-hover:bg-ember/20 transition-colors">
+                        <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-ember" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-base sm:text-lg md:text-xl font-semibold text-white leading-tight group-hover:text-yellow-500 transition-colors">
+                        <h3 className="text-base sm:text-lg md:text-xl font-semibold text-bone leading-tight group-hover:text-ember transition-colors">
                           {item.question}
                         </h3>
                         <div className="flex items-center gap-2 mt-2">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-gray-400 border border-white/10 capitalize">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-ink-elevated text-bone/60 border border-ink-line/50 capitalize">
                             {item.category.replace('-', ' ')}
                           </span>
                         </div>
@@ -135,7 +96,7 @@ export default function FaqSection() {
                       <div className="flex-shrink-0 w-8 sm:w-10" />
                       <div className="flex-1">
                         <div className="prose prose-invert max-w-none">
-                          <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
+                          <p className="text-bone/60 text-sm sm:text-base leading-relaxed">
                             {item.answer}
                           </p>
                         </div>
@@ -153,26 +114,23 @@ export default function FaqSection() {
           className="text-center mt-16 md:mt-20"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.05 }}
           variants={itemVariants}
         >
-          <div className="bg-gradient-to-br from-yellow-900/20 via-black to-red-900/20 rounded-3xl p-8 md:p-12 border border-white/10 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500/10 rounded-full blur-2xl -mr-16 -mt-16" />
-            <div className="absolute bottom-0 left-0 w-32 h-32 bg-red-600/10 rounded-full blur-2xl -ml-16 -mb-16" />
-
+          <div className="rounded-md p-8 md:p-12 border border-ink-line/50 relative overflow-hidden bg-ink-elevated">
             <div className="relative z-10">
               <div className="flex items-center justify-center gap-3 mb-6">
-                <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500 animate-pulse" />
-                <h3 className="text-2xl md:text-3xl font-bold text-white">
+                <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember animate-pulse" />
+                <h3 className="text-2xl md:text-3xl gs-display text-bone">
                   Still Have Questions?
                 </h3>
                 <Sparkles
-                  className="w-6 h-6 sm:w-8 sm:h-8 text-red-500 animate-pulse"
+                  className="w-6 h-6 sm:w-8 sm:h-8 text-ember animate-pulse"
                   style={{ animationDelay: '0.5s' }}
                 />
               </div>
 
-              <p className="text-gray-400 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
+              <p className="text-bone/60 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
                 Can't find what you're looking for? Our friendly team is here to
                 help you get started on your martial arts journey.
               </p>
@@ -180,14 +138,14 @@ export default function FaqSection() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <a
                   href="#contact"
-                  className="btn-primary w-full sm:w-auto justify-center px-8 py-3 text-base sm:text-lg shadow-lg shadow-yellow-500/20 bg-gradient-to-r from-yellow-500 to-red-600 border-0 text-white"
+                  className="gs-btn w-full sm:w-auto justify-center px-8 py-3"
                 >
                   <MessageCircle className="w-5 h-5 mr-2" />
                   Contact Us
                 </a>
                 <a
                   href="tel:+916394135988"
-                  className="btn-secondary w-full sm:w-auto justify-center px-8 py-3 text-base sm:text-lg bg-transparent border-white/10 text-white hover:bg-white/5 hover:text-yellow-500"
+                  className="gs-btn-ghost w-full sm:w-auto justify-center px-8 py-3"
                 >
                   Call: +91 63941 35988
                 </a>

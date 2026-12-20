@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useEffect, useCallback, useMemo } from 'react';
 import {
   Card,
@@ -82,7 +83,7 @@ const testimonials = [
 ];
 
 const containerVariants: Variants = {
-  hidden: { opacity: 0 },
+  hidden: {},
   visible: {
     opacity: 1,
     transition: { staggerChildren: 0.12, delayChildren: 0.1 },
@@ -105,9 +106,7 @@ const StarRating = ({ rating }: { rating: number }) => (
         key={i}
         size={16}
         className={
-          i < rating
-            ? 'text-yellow-400 fill-yellow-400'
-            : 'text-gray-300 fill-gray-300'
+          i < rating ? 'text-ember fill-ember' : 'text-bone/80 fill-bone/80'
         }
       />
     ))}
@@ -140,53 +139,27 @@ export default function TestimonialSection() {
   return (
     <section
       id="testimonials"
-      className="section-shell relative bg-[#0a0a0a] overflow-hidden py-12 md:py-20 lg:py-24"
+      className="section-shell gs-section"
       aria-labelledby="testimonial-heading"
     >
       {/* Decorative Background */}
-      <div className="absolute inset-0 -z-10 opacity-20 pointer-events-none">
-        <div className="absolute top-24 left-12 w-64 h-64 md:w-96 md:h-96 bg-gradient-to-r from-yellow-500/20 to-red-600/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-24 right-12 w-64 h-64 md:w-80 md:h-80 bg-gradient-to-r from-red-600/20 to-yellow-500/20 rounded-full blur-3xl" />
-      </div>
 
       <div className="section-stack container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <motion.div
-          className="text-center mb-12 md:mb-16 lg:mb-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.4 }}
-          variants={itemVariants}
-        >
-          <div className="inline-flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-yellow-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/20">
-              <Quote className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="text-base sm:text-lg font-semibold text-yellow-500 tracking-wide uppercase">
-              Community Voices
-            </span>
-          </div>
-          <h2
-            id="testimonial-heading"
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight"
-          >
-            What Our{' '}
-            <span className="block sm:inline text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500">
-              GSAI Community Says
-            </span>
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed px-2">
-            Real voices from students, parents, and athletes who’ve grown with
-            Ghatak Sports Academy India.
-          </p>
-        </motion.div>
+        <SectionHeader
+          eyebrow="Community Voices"
+          title="What Our"
+          accent="GSAI Community Says"
+          headingId="testimonial-heading"
+          description="Real voices from students, parents, and athletes who’ve grown with Ghatak Sports Academy India."
+        />
 
         {/* Stats */}
         <motion.div
           className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12 md:mb-16"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.05 }}
           variants={containerVariants}
         >
           {[
@@ -197,16 +170,16 @@ export default function TestimonialSection() {
           ].map(({ label, value, icon: Icon }) => (
             <motion.div
               key={label}
-              className="text-center bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 shadow-lg p-4 sm:p-6 hover:shadow-xl hover:shadow-yellow-500/10 transition-all"
+              className="text-center bg-ink-elevated/60 rounded-md border border-ink-line/50 p-4 sm:p-6 transition-all"
               variants={itemVariants}
               whileHover={{ scale: 1.02 }}
               transition={{ duration: 0.2 }}
             >
-              <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500 mx-auto mb-2" />
-              <div className="text-xl sm:text-2xl font-bold text-white mb-1">
+              <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-ember mx-auto mb-2" />
+              <div className="text-xl sm:text-2xl font-bold text-bone mb-1">
                 {value}
               </div>
-              <div className="text-xs sm:text-sm text-gray-400 font-medium">
+              <div className="text-xs sm:text-sm text-bone/60 font-medium">
                 {label}
               </div>
             </motion.div>
@@ -217,7 +190,7 @@ export default function TestimonialSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.05 }}
           variants={itemVariants}
           className="relative"
         >
@@ -236,46 +209,46 @@ export default function TestimonialSection() {
                   className="pl-4 basis-full md:basis-1/2 lg:basis-1/3"
                 >
                   <motion.div
-                    whileHover={{ y: -8 }}
+                    whileHover={{ y: -3 }}
                     transition={{ duration: 0.3 }}
                     className="h-full"
                   >
-                    <Card className="h-full bg-white/5 backdrop-blur-md border-white/10 shadow-lg hover:shadow-yellow-500/10 transition-all duration-300 rounded-2xl flex flex-col">
+                    <Card className="h-full bg-ink-elevated/60 border-ink-line/50 transition-all duration-300 rounded-md flex flex-col">
                       <CardHeader className="pb-4">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex items-center gap-3 sm:gap-4">
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-yellow-500 to-red-600 text-white flex items-center justify-center font-bold shadow-md text-sm sm:text-base">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-bone flex items-center justify-center font-bold text-sm sm:text-base bg-ink-elevated">
                               {t.avatar}
                             </div>
                             <div>
-                              <CardTitle className="text-sm sm:text-base font-semibold text-white">
+                              <CardTitle className="text-sm sm:text-base font-semibold text-bone">
                                 {t.name}
                               </CardTitle>
                               <StarRating rating={t.rating} />
                             </div>
                           </div>
-                          <Quote className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500/40" />
+                          <Quote className="w-5 h-5 sm:w-6 sm:h-6 text-ember/40" />
                         </div>
                         <div className="flex gap-2 flex-wrap">
-                          <span className="bg-yellow-500/10 text-yellow-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs rounded-full font-semibold border border-yellow-500/20">
+                          <span className="bg-ember/10 text-ember px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs rounded-full font-semibold border border-ember/20">
                             {t.program}
                           </span>
-                          <span className="bg-red-500/10 text-red-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs rounded-full font-semibold border border-red-500/20">
+                          <span className="bg-ember/10 text-ember px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs rounded-full font-semibold border border-ember/20">
                             {t.experience}
                           </span>
                         </div>
                       </CardHeader>
                       <CardContent className="flex-grow flex flex-col">
-                        <blockquote className="relative text-gray-300 text-sm leading-relaxed flex-grow">
-                          <span className="absolute -top-2 -left-1 text-2xl sm:text-3xl text-yellow-500/50">
+                        <blockquote className="relative text-bone/80 text-sm leading-relaxed flex-grow">
+                          <span className="absolute -top-2 -left-1 text-2xl sm:text-3xl text-ember/50">
                             “
                           </span>
                           <span className="pl-4 block">{t.quote}</span>
-                          <span className="absolute -bottom-4 right-1 text-2xl sm:text-3xl text-yellow-500/50">
+                          <span className="absolute -bottom-4 right-1 text-2xl sm:text-3xl text-ember/50">
                             ”
                           </span>
                         </blockquote>
-                        <CardDescription className="pt-4 border-t border-white/10 mt-4 text-yellow-500 font-medium text-xs">
+                        <CardDescription className="pt-4 border-t border-ink-line/50 mt-4 text-ember font-medium text-xs">
                           {t.role}
                         </CardDescription>
                       </CardContent>
@@ -286,8 +259,8 @@ export default function TestimonialSection() {
             </CarouselContent>
 
             <div className="hidden md:block">
-              <CarouselPrevious className="absolute -left-4 lg:-left-12 top-1/2 -translate-y-1/2 bg-black/50 border border-white/10 text-yellow-500 hover:text-yellow-400 hover:bg-black/70 shadow-md w-10 h-10 transition-all backdrop-blur-sm" />
-              <CarouselNext className="absolute -right-4 lg:-right-12 top-1/2 -translate-y-1/2 bg-black/50 border border-white/10 text-yellow-500 hover:text-yellow-400 hover:bg-black/70 shadow-md w-10 h-10 transition-all backdrop-blur-sm" />
+              <CarouselPrevious className="absolute -left-4 lg:-left-12 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
+              <CarouselNext className="absolute -right-4 lg:-right-12 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
             </div>
           </Carousel>
 
@@ -299,8 +272,8 @@ export default function TestimonialSection() {
                 onClick={() => api?.scrollTo(index)}
                 className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
                   index === current
-                    ? 'w-6 sm:w-8 bg-gradient-to-r from-yellow-500 to-red-600'
-                    : 'w-1.5 sm:w-2 bg-white/20 hover:bg-white/40'
+                    ? 'w-6 sm:w-8 bg-gradient-to-r from-ember to-ember'
+                    : 'w-1.5 sm:w-2 bg-bone/20 hover:bg-bone/40'
                 }`}
                 aria-label={`Go to testimonial ${index + 1}`}
               />
@@ -313,14 +286,14 @@ export default function TestimonialSection() {
           className="text-center mt-12 md:mt-20"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.05 }}
           variants={itemVariants}
         >
-          <div className="bg-gradient-to-r from-yellow-900/20 via-red-900/20 to-black border border-white/10 rounded-3xl shadow-md p-6 sm:p-10">
-            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-3 sm:mb-4">
+          <div className="border border-ink-line/50 rounded-md p-6 sm:p-10 bg-ink-elevated">
+            <h3 className="text-xl sm:text-2xl md:text-3xl gs-display text-bone mb-3 sm:mb-4">
               Ready to Start Your Journey?
             </h3>
-            <p className="text-sm sm:text-base text-gray-400 max-w-xl mx-auto mb-6 sm:mb-8">
+            <p className="text-sm sm:text-base text-bone/60 max-w-xl mx-auto mb-6 sm:mb-8">
               Join hundreds who have transformed their lives through our
               world-class programs in martial arts, fitness, and character
               development.
@@ -328,7 +301,7 @@ export default function TestimonialSection() {
             <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
               <a
                 href="/#contact"
-                className="btn-primary w-full sm:w-auto justify-center gap-2 py-2.5 sm:py-3 text-sm sm:text-base bg-gradient-to-r from-yellow-500 to-red-600 hover:from-yellow-400 hover:to-red-500 border-0 text-white"
+                className="gs-btn w-full sm:w-auto justify-center gap-2 py-2.5 sm:py-3"
               >
                 Join Our Community <Award className="w-4 h-4 sm:w-5 sm:h-5" />
               </a>
@@ -336,7 +309,7 @@ export default function TestimonialSection() {
                 href="https://www.instagram.com/ghataksportsacademy/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-secondary w-full sm:w-auto justify-center gap-2 py-2.5 sm:py-3 text-sm sm:text-base bg-transparent border-white/10 text-white hover:bg-white/5 hover:text-yellow-500"
+                className="gs-btn-ghost w-full sm:w-auto justify-center gap-2 py-2.5 sm:py-3"
               >
                 Read More Stories <Quote className="w-4 h-4 sm:w-5 sm:h-5" />
               </a>

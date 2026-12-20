@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '12.2.3 (519615d)';
+    PostgrestVersion: '12.2.3';
   };
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           updated_by: string | null;
           value: string;
         };
+        ComputedFields: never;
         Insert: {
           id?: string;
           key: string;
@@ -44,6 +45,7 @@ export type Database = {
           email: string;
           id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           email: string;
@@ -63,18 +65,19 @@ export type Database = {
           created_at: string;
           failed_count: number;
           id: string;
-          metadata: Json;
+          metadata: NonNullable<Json>;
           sent_count: number;
           total_recipients: number;
           triggered_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           announcement_title: string;
           announcement_type: string;
           created_at?: string;
           failed_count?: number;
           id?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
           sent_count?: number;
           total_recipients?: number;
           triggered_by?: string | null;
@@ -85,7 +88,7 @@ export type Database = {
           created_at?: string;
           failed_count?: number;
           id?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
           sent_count?: number;
           total_recipients?: number;
           triggered_by?: string | null;
@@ -103,6 +106,7 @@ export type Database = {
           priority: string;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           content: string;
           created_at?: string;
@@ -139,6 +143,7 @@ export type Database = {
           user_email: string | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           id?: string;
@@ -179,6 +184,7 @@ export type Database = {
           student_id: string;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           discipline?: string | null;
@@ -235,9 +241,10 @@ export type Database = {
           min_sessions: number | null;
           next_level_id: string | null;
           rank: number;
-          requirements: Json;
+          requirements: NonNullable<Json>;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           color: string;
           created_at?: string;
@@ -247,7 +254,7 @@ export type Database = {
           min_sessions?: number | null;
           next_level_id?: string | null;
           rank: number;
-          requirements?: Json;
+          requirements?: NonNullable<Json>;
           updated_at?: string;
         };
         Update: {
@@ -259,7 +266,7 @@ export type Database = {
           min_sessions?: number | null;
           next_level_id?: string | null;
           rank?: number;
-          requirements?: Json;
+          requirements?: NonNullable<Json>;
           updated_at?: string;
         };
         Relationships: [
@@ -284,6 +291,7 @@ export type Database = {
           title: string;
           updated_at: string | null;
         };
+        ComputedFields: never;
         Insert: {
           content: string;
           created_at?: string | null;
@@ -318,9 +326,10 @@ export type Database = {
           is_active: boolean;
           name: string;
           role: string;
-          specialties: Json;
+          specialties: NonNullable<Json>;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           bio?: string;
           created_at?: string;
@@ -330,7 +339,7 @@ export type Database = {
           is_active?: boolean;
           name: string;
           role?: string;
-          specialties?: Json;
+          specialties?: NonNullable<Json>;
           updated_at?: string;
         };
         Update: {
@@ -342,7 +351,7 @@ export type Database = {
           is_active?: boolean;
           name?: string;
           role?: string;
-          specialties?: Json;
+          specialties?: NonNullable<Json>;
           updated_at?: string;
         };
         Relationships: [];
@@ -356,6 +365,7 @@ export type Database = {
           uploaded_at: string;
           uploaded_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           certificate_url: string;
           competition_id: string;
@@ -406,6 +416,7 @@ export type Database = {
           status: string;
           student_id: string;
         };
+        ComputedFields: never;
         Insert: {
           competition_id: string;
           id?: string;
@@ -465,6 +476,7 @@ export type Database = {
           status: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string | null;
@@ -510,6 +522,7 @@ export type Database = {
           requirements: Json | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -544,6 +557,7 @@ export type Database = {
           type: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -584,6 +598,7 @@ export type Database = {
           triggered_by: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           action: string;
           created_at?: string;
@@ -651,6 +666,7 @@ export type Database = {
           student_name: string;
           student_phone: string | null;
         };
+        ComputedFields: never;
         Insert: {
           aadhar_number?: string | null;
           admin_notes?: string | null;
@@ -732,6 +748,7 @@ export type Database = {
           tag: string | null;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           date: string;
           description?: string | null;
@@ -772,6 +789,7 @@ export type Database = {
           updated_at: string | null;
           year: number;
         };
+        ComputedFields: never;
         Insert: {
           balance_due?: number;
           created_at?: string | null;
@@ -828,6 +846,7 @@ export type Database = {
           image_url: string;
           tag: string | null;
         };
+        ComputedFields: never;
         Insert: {
           caption?: string | null;
           created_at?: string | null;
@@ -857,6 +876,7 @@ export type Database = {
           status: string | null;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           created_by?: string | null;
@@ -890,6 +910,7 @@ export type Database = {
           review: string;
           student_name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string | null;
@@ -915,7 +936,7 @@ export type Database = {
       programs: {
         Row: {
           age_group: string;
-          benefits: Json;
+          benefits: NonNullable<Json>;
           category: string;
           created_at: string;
           display_order: number;
@@ -932,9 +953,10 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           age_group?: string;
-          benefits?: Json;
+          benefits?: NonNullable<Json>;
           category?: string;
           created_at?: string;
           display_order?: number;
@@ -953,7 +975,7 @@ export type Database = {
         };
         Update: {
           age_group?: string;
-          benefits?: Json;
+          benefits?: NonNullable<Json>;
           category?: string;
           created_at?: string;
           display_order?: number;
@@ -983,6 +1005,7 @@ export type Database = {
           student_id: string;
           to_belt_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           from_belt_id?: string | null;
@@ -1040,7 +1063,7 @@ export type Database = {
           created_at: string;
           failed_count: number;
           id: string;
-          metadata: Json;
+          metadata: NonNullable<Json>;
           portal_scope: string | null;
           sent_count: number;
           target_url: string | null;
@@ -1049,12 +1072,13 @@ export type Database = {
           total_targets: number;
           triggered_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           body: string;
           created_at?: string;
           failed_count?: number;
           id?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
           portal_scope?: string | null;
           sent_count?: number;
           target_url?: string | null;
@@ -1068,7 +1092,7 @@ export type Database = {
           created_at?: string;
           failed_count?: number;
           id?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
           portal_scope?: string | null;
           sent_count?: number;
           target_url?: string | null;
@@ -1092,12 +1116,13 @@ export type Database = {
           id: string;
           is_active: boolean;
           last_seen_at: string;
-          metadata: Json;
+          metadata: NonNullable<Json>;
           p256dh: string;
           portal_scope: string;
           updated_at: string;
           user_agent: string | null;
         };
+        ComputedFields: never;
         Insert: {
           auth: string;
           auth_user_id?: string | null;
@@ -1110,7 +1135,7 @@ export type Database = {
           id?: string;
           is_active?: boolean;
           last_seen_at?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
           p256dh: string;
           portal_scope: string;
           updated_at?: string;
@@ -1128,7 +1153,7 @@ export type Database = {
           id?: string;
           is_active?: boolean;
           last_seen_at?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
           p256dh?: string;
           portal_scope?: string;
           updated_at?: string;
@@ -1148,6 +1173,7 @@ export type Database = {
           user_email: string | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           accessed_at?: string | null;
           action: string;
@@ -1185,6 +1211,7 @@ export type Database = {
           student_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           coach_notes?: string | null;
           completed_at?: string | null;
@@ -1241,6 +1268,7 @@ export type Database = {
           login_id: string;
           student_id: string;
         };
+        ComputedFields: never;
         Insert: {
           auth_user_id: string;
           created_at?: string;
@@ -1281,6 +1309,7 @@ export type Database = {
           student_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1323,6 +1352,7 @@ export type Database = {
           program_name: string;
           student_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1370,6 +1400,7 @@ export type Database = {
           student_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           assessed_by?: string | null;
           assessment_date?: string | null;
@@ -1438,6 +1469,7 @@ export type Database = {
           profile_image_url: string | null;
           program: string;
         };
+        ComputedFields: never;
         Insert: {
           aadhar_number: string;
           created_at?: string | null;
@@ -1481,6 +1513,7 @@ export type Database = {
           role: Database['public']['Enums']['app_role'];
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           id?: string;
@@ -1515,6 +1548,7 @@ export type Database = {
           profile_image_url: string | null;
           program: string | null;
         };
+        ComputedFields: never;
         Insert: {
           aadhar_number_full?: string | null;
           aadhar_number_masked?: never;
@@ -1560,6 +1594,7 @@ export type Database = {
           request_ids: string[] | null;
           statuses: string[] | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
     };
@@ -1594,7 +1629,7 @@ export type Database = {
         Args: { p_subscription_ids: string[] };
         Returns: number;
       };
-      is_academy_admin: { Args: never; Returns: boolean };
+      is_academy_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_progress_status_unchanged: {
         Args: { new_status: string; row_id: string };
         Returns: boolean;

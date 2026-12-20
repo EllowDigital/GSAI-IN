@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -11,12 +12,12 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGalleryQuery } from '@/hooks/useEnhancedQuery';
-import Spinner from '@/components/ui/spinner';
+
 import { SmartImage } from '@/components/ui/smart-image';
 
 export default function GallerySection() {
   const navigate = useNavigate();
-  const { data: images, isLoading, error } = useGalleryQuery();
+  const { data: images, isLoading, error, refetch } = useGalleryQuery();
   const galleryImages = images ?? [];
   const [selectedImageIndex, setSelectedImageIndex] = React.useState<
     number | null
@@ -69,7 +70,7 @@ export default function GallerySection() {
 
   const variants = {
     container: {
-      hidden: { opacity: 0 },
+      hidden: {},
       visible: {
         opacity: 1,
         transition: { staggerChildren: 0.1, delayChildren: 0.2 },
@@ -86,68 +87,31 @@ export default function GallerySection() {
   };
 
   return (
-    <section
-      id="gallery"
-      className="section-shell relative bg-[#0a0a0a] overflow-hidden py-12 md:py-20 lg:py-24"
-    >
+    <section id="gallery" className="section-shell gs-section">
       {/* Decorative Elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-10 right-10 w-64 h-64 md:w-96 md:h-96 bg-yellow-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-10 w-64 h-64 md:w-80 md:h-80 bg-red-600/10 rounded-full blur-3xl" />
-      </div>
 
-      <div className="section-stack relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="section-stack relative z-10">
         {/* Header */}
-        <motion.div
-          className="text-center mb-12 md:mb-16 lg:mb-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={variants.header}
-        >
-          <div className="inline-flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-yellow-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/20">
-              <Camera className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="text-base sm:text-lg font-semibold text-yellow-500 tracking-wide uppercase">
-              Our Gallery
-            </span>
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight">
-            Academy{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500">
-              Moments
-            </span>
-          </h2>
-
-          <p className="text-base sm:text-lg md:text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed mb-6 sm:mb-8 px-2">
-            A glimpse into our training sessions, tournaments, and the vibrant
-            community at Ghatak Sports Academy.
-          </p>
-
-          {/* Divider */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4">
-            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-yellow-500" />
-            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-yellow-500 rounded-full animate-pulse" />
-            <div className="h-px w-20 sm:w-32 bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500" />
-            <div
-              className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-red-500 rounded-full animate-pulse"
-              style={{ animationDelay: '0.5s' }}
-            />
-            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-red-500 to-transparent" />
-          </div>
-        </motion.div>
+        <SectionHeader
+          eyebrow="Our Gallery"
+          title="Academy"
+          accent="Moments"
+          description="A glimpse into our training sessions, tournaments, and the vibrant community at Ghatak Sports Academy."
+        />
 
         {/* Loading State */}
         {isLoading && (
-          <div className="flex justify-center py-12 sm:py-16">
-            <div className="flex flex-col items-center gap-4">
-              <Spinner />
-              <span className="text-gray-400 font-medium text-sm sm:text-base">
-                Loading gallery...
-              </span>
-            </div>
+          <div
+            className="grid grid-cols-2 gap-4 md:grid-cols-4"
+            role="status"
+            aria-label="Loading gallery"
+          >
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="aspect-square animate-pulse rounded-md bg-ink-elevated"
+              />
+            ))}
           </div>
         )}
 
@@ -158,18 +122,18 @@ export default function GallerySection() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-12 sm:py-16"
           >
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 text-red-500" />
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+              <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 text-ember" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">
+            <h3 className="text-xl sm:text-2xl gs-display text-bone mb-2 sm:mb-3">
               Unable to Load Gallery
             </h3>
-            <p className="text-gray-400 mb-4 sm:mb-6 max-w-md mx-auto text-sm sm:text-base">
+            <p className="text-bone/60 mb-4 sm:mb-6 max-w-md mx-auto text-sm sm:text-base">
               {error.message}
             </p>
             <button
-              onClick={() => window.location.reload()}
-              className="btn-primary justify-center gap-2 bg-gradient-to-r from-yellow-500 to-red-600 border-0"
+              onClick={() => refetch()}
+              className="gs-btn justify-center gap-2"
             >
               Try Again
               <ArrowRight className="w-4 h-4" />
@@ -184,13 +148,13 @@ export default function GallerySection() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-12 sm:py-16"
           >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-yellow-500/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Camera className="w-10 h-10 sm:w-12 sm:h-12 text-yellow-500" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+              <Camera className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">
+            <h3 className="text-xl sm:text-2xl gs-display text-bone mb-2 sm:mb-3">
               Gallery Empty
             </h3>
-            <p className="text-gray-400 max-w-md mx-auto mb-4 sm:mb-6 text-sm sm:text-base">
+            <p className="text-bone/60 max-w-md mx-auto mb-4 sm:mb-6 text-sm sm:text-base">
               We're capturing new moments. Check back soon!
             </p>
           </motion.div>
@@ -203,16 +167,25 @@ export default function GallerySection() {
             variants={variants.container}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
+            viewport={{ once: true, amount: 0.01 }}
           >
             {galleryImages.slice(0, 8).map((image, idx) => (
               <motion.div
                 key={image.id}
-                className={`group relative overflow-hidden rounded-2xl shadow-md cursor-pointer border border-white/10 ${
+                className={`group relative overflow-hidden rounded-md cursor-pointer border border-ink-line/50 ${
                   idx === 0 || idx === 7 ? 'md:col-span-2 md:row-span-2' : ''
                 }`}
                 variants={variants.item}
+                role="button"
+                tabIndex={0}
+                aria-label={`View photo ${idx + 1}: ${image.caption || 'Ghatak Sports Academy'}`}
                 onClick={() => handleImageClick(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleImageClick(idx);
+                  }
+                }}
                 whileHover={{ y: -5 }}
               >
                 <div
@@ -243,14 +216,14 @@ export default function GallerySection() {
                         : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
                     }
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6">
-                    <p className="text-white font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-ink-elevated">
+                    <p className="text-bone font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
                       {image.caption || 'Ghatak Sports Academy'}
                     </p>
-                    <div className="w-8 sm:w-12 h-1 bg-gradient-to-r from-yellow-500 to-red-600 mt-2 sm:mt-3 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+                    <div className="w-8 sm:w-12 h-1 mt-2 sm:mt-3 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left bg-ink-elevated" />
                   </div>
-                  <div className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-black/40 backdrop-blur-md p-1.5 sm:p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-black/60 border border-white/10">
-                    <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500" />
+                  <div className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-ink-deep/40 p-1.5 sm:p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-ink-deep/60 border border-ink-line/50">
+                    <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5 text-ember" />
                   </div>
                 </div>
               </motion.div>
@@ -269,7 +242,7 @@ export default function GallerySection() {
           >
             <button
               onClick={() => navigate('/gallery')}
-              className="btn-primary px-8 py-3 text-base sm:text-lg shadow-lg shadow-yellow-500/20 bg-gradient-to-r from-yellow-500 to-red-600 border-0 text-white"
+              className="gs-btn px-8 py-3"
             >
               View Full Gallery
             </button>
@@ -284,25 +257,31 @@ export default function GallerySection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4"
+            className="fixed inset-0 z-[100] bg-ink-deep/95 backdrop-blur-xl flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Gallery viewer"
             onClick={handleCloseLightbox}
           >
             <button
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors z-50"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 text-bone/70 hover:text-bone p-2 rounded-full hover:bg-ink-elevated transition-colors z-50"
+              aria-label="Close gallery"
               onClick={handleCloseLightbox}
             >
               <X className="w-6 h-6 sm:w-8 sm:h-8" />
             </button>
 
             <button
-              className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-2 sm:p-3 rounded-full hover:bg-white/10 transition-colors z-50"
+              className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 text-bone/70 hover:text-bone p-2 sm:p-3 rounded-full hover:bg-ink-elevated transition-colors z-50"
+              aria-label="Previous image"
               onClick={handlePrevImage}
             >
               <ChevronLeft className="w-8 h-8 sm:w-10 sm:h-10" />
             </button>
 
             <button
-              className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-2 sm:p-3 rounded-full hover:bg-white/10 transition-colors z-50"
+              className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 text-bone/70 hover:text-bone p-2 sm:p-3 rounded-full hover:bg-ink-elevated transition-colors z-50"
+              aria-label="Next image"
               onClick={handleNextImage}
             >
               <ChevronRight className="w-8 h-8 sm:w-10 sm:h-10" />
@@ -335,14 +314,14 @@ export default function GallerySection() {
                   telemetryContext="gallery-lightbox"
                   imgClassName="object-contain rounded-lg shadow-2xl max-h-[80vh]"
                   renderError={(retry) => (
-                    <div className="flex flex-col items-center justify-center gap-3 p-8 sm:p-12 bg-white/5 border border-white/10 rounded-2xl text-center max-w-md">
-                      <div className="w-14 h-14 rounded-full bg-red-500/15 flex items-center justify-center">
-                        <ImageIcon className="w-7 h-7 text-red-400" />
+                    <div className="flex flex-col items-center justify-center gap-3 p-8 sm:p-12 bg-ink-elevated/60 border border-ink-line/50 rounded-md text-center max-w-md">
+                      <div className="w-14 h-14 rounded-full bg-ember/15 flex items-center justify-center">
+                        <ImageIcon className="w-7 h-7 text-ember" />
                       </div>
-                      <h4 className="text-white font-semibold text-lg">
+                      <h4 className="text-bone font-semibold text-lg">
                         We couldn't load this image
                       </h4>
-                      <p className="text-gray-400 text-sm">
+                      <p className="text-bone/60 text-sm">
                         The image may be temporarily unavailable. Try again,
                         skip to the next photo, or close the viewer.
                       </p>
@@ -352,7 +331,7 @@ export default function GallerySection() {
                             e.stopPropagation();
                             retry();
                           }}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-semibold"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ink-elevated hover:bg-bone/15 border border-bone/15 text-bone text-sm font-semibold"
                         >
                           Retry
                         </button>
@@ -361,7 +340,7 @@ export default function GallerySection() {
                             e.stopPropagation();
                             handleNextImage(e);
                           }}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-yellow-500 to-red-600 text-white text-sm font-semibold"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-bone text-sm font-semibold bg-ink-elevated"
                         >
                           Next
                           <ChevronRight className="w-4 h-4" />
@@ -371,7 +350,7 @@ export default function GallerySection() {
                             e.stopPropagation();
                             handleCloseLightbox();
                           }}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/15 text-white/80 hover:text-white text-sm font-semibold"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-bone/15 text-bone/80 hover:text-bone text-sm font-semibold"
                         >
                           Close
                         </button>
@@ -381,11 +360,11 @@ export default function GallerySection() {
                 />
               </div>
               {galleryImages[selectedImageIndex].caption && (
-                <div className="mt-4 text-white text-center text-base sm:text-lg font-medium bg-black/50 px-4 py-2 rounded-full backdrop-blur-sm">
+                <div className="mt-4 text-bone text-center text-base sm:text-lg font-medium bg-ink-deep/50 px-4 py-2 rounded-full">
                   {galleryImages[selectedImageIndex].caption}
                 </div>
               )}
-              <div className="mt-2 text-white/50 text-sm">
+              <div className="mt-2 text-bone/50 text-sm">
                 {selectedImageIndex + 1} / {galleryImages.length}
               </div>
             </motion.div>

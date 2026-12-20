@@ -79,6 +79,7 @@ export function SmartImage({
   const [failed, setFailed] = React.useState(false);
   const [triedRaw, setTriedRaw] = React.useState(false);
   const timerRef = React.useRef<number | null>(null);
+  const imageRef = React.useRef<HTMLImageElement | null>(null);
   const [manualRetryCount, setManualRetryCount] = React.useState(0);
   const retryCountRef = React.useRef(0);
 
@@ -94,7 +95,10 @@ export function SmartImage({
     setCurrentSrc(optimized);
     setUseSrcSet(true);
     setAttempt(0);
-    setLoaded(false);
+    // A cached image may finish before this reset runs, and will not emit
+    // another load event. Preserve that success instead of hiding it forever.
+    const image = imageRef.current;
+    setLoaded(!!image && image.complete && image.naturalWidth > 0);
     setFailed(false);
     setTriedRaw(false);
   }, [optimized]);
@@ -170,7 +174,7 @@ export function SmartImage({
     return (
       <div
         className={cn(
-          'w-full h-full flex flex-col items-center justify-center gap-2 bg-white/5 text-white/40',
+          'w-full h-full flex flex-col items-center justify-center gap-2 bg-muted text-muted-foreground',
           wrapperClassName,
           className
         )}
@@ -183,7 +187,7 @@ export function SmartImage({
           <button
             type="button"
             onClick={manualRetry}
-            className="mt-1 text-xs underline text-white/60 hover:text-white"
+            className="mt-1 text-xs underline text-muted-foreground hover:text-foreground"
           >
             Retry
           </button>
@@ -196,12 +200,13 @@ export function SmartImage({
     <div className={cn('relative w-full h-full', wrapperClassName, className)}>
       {!loaded && (
         <div
-          className="absolute inset-0 animate-pulse bg-white/5"
+          className="absolute inset-0 animate-pulse bg-muted/50"
           aria-hidden
         />
       )}
       <img
         {...rest}
+        ref={imageRef}
         src={currentSrc}
         srcSet={useSrcSet && srcSet ? srcSet : undefined}
         sizes={useSrcSet ? sizes : undefined}

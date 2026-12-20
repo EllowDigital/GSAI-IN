@@ -1,3 +1,4 @@
+import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -53,7 +54,8 @@ export default function ProgramCompareDrawer({
                 key={p.slug}
                 className="inline-flex items-center gap-1 px-2.5 py-1 bg-yellow-500/10 text-yellow-400 text-xs font-semibold rounded-full border border-yellow-500/20"
               >
-                {p.icon} {p.title}
+                <ProgramIcon slug={p.slug} className="h-4 w-4 text-ember" />{' '}
+                {p.title}
                 <button
                   onClick={() => onRemove(p.slug)}
                   className="ml-0.5 hover:text-white"
@@ -123,7 +125,10 @@ export default function ProgramCompareDrawer({
                           key={p.slug}
                           className="text-center p-4 min-w-[180px]"
                         >
-                          <span className="text-3xl block mb-1">{p.icon}</span>
+                          <ProgramIcon
+                            slug={p.slug}
+                            className="mx-auto mb-1 h-10 w-10 text-ember"
+                          />
                           <span className="text-white font-bold">
                             {p.title}
                           </span>

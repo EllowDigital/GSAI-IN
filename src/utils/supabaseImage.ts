@@ -10,6 +10,16 @@ import { SUPABASE_URL } from '@/services/supabase/constants';
 
 const DEFAULT_QUALITY = 72;
 
+/**
+ * Supabase only serves `/render/image` (on-the-fly resizing) on plans that
+ * include image transformations; elsewhere it answers 403 and the browser
+ * shows a broken image. Off unless the project opts in.
+ */
+const TRANSFORMS_ENABLED =
+  import.meta.env.VITE_SUPABASE_IMAGE_TRANSFORMS === 'true';
+
+const TRANSFORM_PARAMS = ['width', 'height', 'quality', 'format', 'resize'];
+
 const OBJECT_PUBLIC_PREFIX = '/storage/v1/object/public/';
 const RENDER_PUBLIC_PREFIX = '/storage/v1/render/image/public/';
 const STORAGE_PREFIX = '/storage/v1/';
@@ -92,6 +102,18 @@ function toTransformEndpoint(url: URL): URL {
   return new URL(url.toString());
 }
 
+function toObjectEndpoint(url: URL): URL {
+  const plain = new URL(url.toString());
+  if (plain.pathname.startsWith(RENDER_PUBLIC_PREFIX)) {
+    plain.pathname = plain.pathname.replace(
+      RENDER_PUBLIC_PREFIX,
+      OBJECT_PUBLIC_PREFIX
+    );
+  }
+  TRANSFORM_PARAMS.forEach((param) => plain.searchParams.delete(param));
+  return plain;
+}
+
 export function optimizeSupabaseImageUrl(
   rawUrl: string | null | undefined,
   options: SupabaseImageOptions = {}
@@ -109,6 +131,10 @@ export function optimizeSupabaseImageUrl(
 
     if (!isSupabaseStorageUrl(url)) {
       return url.toString();
+    }
+
+    if (!TRANSFORMS_ENABLED) {
+      return toObjectEndpoint(url).toString();
     }
 
     const transformUrl = toTransformEndpoint(url);
@@ -149,7 +175,7 @@ export function buildSupabaseSrcSet(
   widths: number[],
   options: Omit<SupabaseImageOptions, 'width'> = {}
 ): string {
-  if (!rawUrl) return '';
+  if (!rawUrl || !TRANSFORMS_ENABLED) return '';
   return widths
     .map(
       (w) =>
