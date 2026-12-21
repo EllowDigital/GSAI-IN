@@ -515,7 +515,17 @@ export default function EnrollPage() {
                       official page to apply now.
                     </p>
                   </div>
-                  <Link to="/program-finder" className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"><span className="block text-sm font-semibold text-ember">Not sure which program to choose?</span><span className="mt-2 block text-sm text-bone/60">Try the AI program finder →</span></Link>
+                  <Link
+                    to="/program-finder"
+                    className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"
+                  >
+                    <span className="block text-sm font-semibold text-ember">
+                      Not sure which program to choose?
+                    </span>
+                    <span className="mt-2 block text-sm text-bone/60">
+                      Try the AI program finder →
+                    </span>
+                  </Link>
                   <div className="grid grid-cols-2 gap-3">
                     {HIGHLIGHTS.map((h, i) => (
                       <div
