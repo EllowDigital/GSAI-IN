@@ -33,16 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import {
-  GraduationCap,
-  Plus,
-  Pencil,
-  Trash2,
-  Loader2,
-  Award,
-  Layers,
-  GripVertical,
-} from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, Award, Layers } from 'lucide-react';
 import { toast } from '@/components/ui/sonner';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
@@ -220,49 +211,37 @@ export default function DisciplinesManager() {
 
   return (
     <div className="space-y-5">
-      <div className="admin-panel border-border/70 bg-gradient-to-r from-slate-50 to-background">
-        <div className="admin-panel-body space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-semibold text-foreground flex items-center gap-2">
-                <GraduationCap className="h-6 w-6 text-primary/90" />
-                Disciplines
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-                Manage all martial arts disciplines — add, rename, delete, or
-                toggle active status
-              </p>
-            </div>
-            <Button
-              size="sm"
-              onClick={openCreate}
-              className="h-9 gap-2 self-start sm:self-auto"
-            >
-              <Plus className="h-4 w-4" />
-              Add Discipline
-            </Button>
-          </div>
-        </div>
+      <div className="admin-toolbar">
+        <p className="text-sm text-muted-foreground">
+          {isLoading
+            ? 'Loading disciplines…'
+            : disciplines.filter((d) => d.is_active).length +
+              ' of ' +
+              disciplines.length +
+              ' active'}
+        </p>
+        <Button onClick={openCreate}>
+          <Plus /> Add discipline
+        </Button>
       </div>
-
       {isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="grid items-start gap-4 2xl:grid-cols-2">
           {/* Belt-based */}
           <Card className="border-border/70 shadow-sm">
-            <CardHeader className="pb-3">
+            <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <Award className="h-5 w-5 text-primary" />
-                Belt-Based Disciplines
+                Belt disciplines
                 <Badge variant="secondary" className="ml-auto">
                   {beltDisciplines.length}
                 </Badge>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-2 px-3 pb-3 sm:px-5 sm:pb-5">
               {beltDisciplines.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
                   No belt-based disciplines
@@ -288,16 +267,16 @@ export default function DisciplinesManager() {
 
           {/* Level-based */}
           <Card className="border-border/70 shadow-sm">
-            <CardHeader className="pb-3">
+            <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <Layers className="h-5 w-5 text-primary" />
-                Level-Based Disciplines
+                Level disciplines
                 <Badge variant="secondary" className="ml-auto">
                   {levelDisciplines.length}
                 </Badge>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-2 px-3 pb-3 sm:px-5 sm:pb-5">
               {levelDisciplines.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
                   No level-based disciplines
@@ -325,7 +304,7 @@ export default function DisciplinesManager() {
 
       {/* Create/Edit Dialog */}
       <Dialog open={formOpen} onOpenChange={(o) => !o && closeForm()}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] max-w-md max-h-[92dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editing ? 'Edit Discipline' : 'Add Discipline'}
@@ -338,20 +317,21 @@ export default function DisciplinesManager() {
           </DialogHeader>
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <Label>Name</Label>
+              <Label htmlFor="discipline-field-0">Name</Label>
               <Input
+                id="discipline-field-0"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Taekwondo"
               />
             </div>
             <div className="space-y-2">
-              <Label>Type</Label>
+              <Label htmlFor="discipline-field-1">Type</Label>
               <Select
                 value={type}
                 onValueChange={(v) => setType(v as 'belt' | 'level')}
               >
-                <SelectTrigger>
+                <SelectTrigger id="discipline-field-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -362,13 +342,20 @@ export default function DisciplinesManager() {
             </div>
             {type === 'belt' && (
               <div className="flex items-center justify-between">
-                <Label>Supports Stripes (BJJ-style)</Label>
-                <Switch checked={hasStripes} onCheckedChange={setHasStripes} />
+                <Label htmlFor="discipline-field-2">
+                  Supports Stripes (BJJ-style)
+                </Label>
+                <Switch
+                  id="discipline-field-2"
+                  checked={hasStripes}
+                  onCheckedChange={setHasStripes}
+                />
               </div>
             )}
             <div className="space-y-2">
-              <Label>Display Order</Label>
+              <Label htmlFor="discipline-field-3">Display Order</Label>
               <Input
+                id="discipline-field-3"
                 type="number"
                 min={0}
                 value={displayOrder}
@@ -376,8 +363,9 @@ export default function DisciplinesManager() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Description (optional)</Label>
+              <Label htmlFor="discipline-field-4">Description (optional)</Label>
               <Textarea
+                id="discipline-field-4"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief description..."
@@ -385,10 +373,14 @@ export default function DisciplinesManager() {
               />
             </div>
             <div className="flex items-center justify-between">
-              <Label>Active</Label>
-              <Switch checked={isActive} onCheckedChange={setIsActive} />
+              <Label htmlFor="discipline-field-5">Active</Label>
+              <Switch
+                id="discipline-field-5"
+                checked={isActive}
+                onCheckedChange={setIsActive}
+              />
             </div>
-            <DialogFooter>
+            <DialogFooter className="gap-2">
               <Button type="button" variant="outline" onClick={closeForm}>
                 Cancel
               </Button>
@@ -458,9 +450,8 @@ function DisciplineRow({
 }) {
   return (
     <div
-      className={`flex items-center gap-3 p-3 rounded-lg border border-border/50 transition-colors ${discipline.is_active ? 'bg-muted/20 hover:bg-muted/40' : 'bg-muted/5 opacity-60'}`}
+      className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 p-3 rounded-lg sm:grid-cols-[auto_minmax(0,1fr)_auto] border border-border/50 transition-colors ${discipline.is_active ? 'bg-muted/20 hover:bg-muted/40' : 'bg-muted/5 opacity-60'}`}
     >
-      <GripVertical className="h-4 w-4 text-muted-foreground/50 flex-shrink-0" />
       <Badge
         variant="outline"
         className="text-xs px-2 py-0.5 font-mono flex-shrink-0"
@@ -468,8 +459,8 @@ function DisciplineRow({
         #{discipline.display_order}
       </Badge>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-foreground truncate">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium text-foreground [overflow-wrap:anywhere]">
             {discipline.name}
           </p>
           {discipline.has_stripes && (
@@ -487,32 +478,37 @@ function DisciplineRow({
           )}
         </div>
         {discipline.description && (
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
             {discipline.description}
           </p>
         )}
       </div>
-      <Switch
-        checked={discipline.is_active}
-        onCheckedChange={onToggleActive}
-        className="flex-shrink-0"
-      />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-8 w-8 p-0"
-        onClick={onEdit}
-      >
-        <Pencil className="h-3.5 w-3.5" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-        onClick={onDelete}
-      >
-        <Trash2 className="h-3.5 w-3.5" />
-      </Button>
+      <div className="col-span-2 flex items-center gap-1 sm:col-auto">
+        <Switch
+          aria-label={'Active status for ' + discipline.name}
+          checked={discipline.is_active}
+          onCheckedChange={onToggleActive}
+          className="flex-shrink-0"
+        />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto h-10 w-10 p-0 sm:ml-2"
+          aria-label={'Edit ' + discipline.name}
+          onClick={onEdit}
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-10 w-10 p-0 text-destructive hover:text-destructive"
+          aria-label={'Delete ' + discipline.name}
+          onClick={onDelete}
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </Button>
+      </div>
     </div>
   );
 }

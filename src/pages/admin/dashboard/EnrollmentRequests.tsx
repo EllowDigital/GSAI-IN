@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { useSearchParams } from 'react-router-dom';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -137,7 +139,17 @@ export default function EnrollmentRequestsManager() {
   const [search, setSearch] = useState('');
   const [viewReq, setViewReq] = useState<EnrollmentRequest | null>(null);
   const [adminNotes, setAdminNotes] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [params, setParams] = useSearchParams();
+  const selectedStatus = params.get('status') || '';
+  const statusFilter = Object.hasOwn(STATUS_CONFIG, selectedStatus)
+    ? selectedStatus
+    : 'all';
+  const setStatusFilter = (value: string) => {
+    const next = new URLSearchParams(params);
+    if (value === 'all') next.delete('status');
+    else next.set('status', value);
+    setParams(next, { replace: true });
+  };
   const [actionLocks, setActionLocks] = useState<Record<string, boolean>>({});
 
   // Approve flow state
@@ -157,7 +169,13 @@ export default function EnrollmentRequestsManager() {
     portalUrl: string;
   } | null>(null);
 
-  const { data: requests = [], isLoading } = useQuery({
+  const {
+    data: requests = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ['enrollment-requests'],
     queryFn: async () => {
       const { data, error } = (await supabase
@@ -814,21 +832,24 @@ export default function EnrollmentRequestsManager() {
       });
   };
 
+  const keyword = search.trim().toLowerCase();
   const filtered = requests.filter((r) => {
-    const matchSearch =
-      r.student_name.toLowerCase().includes(search.toLowerCase()) ||
-      r.parent_name.toLowerCase().includes(search.toLowerCase()) ||
-      r.program.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === 'all' || r.status === statusFilter;
-    return matchSearch && matchStatus;
+    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+    return (
+      !keyword ||
+      [
+        r.student_name,
+        r.parent_name,
+        r.program,
+        r.parent_phone,
+        r.student_phone,
+      ].some((field) => field?.toLowerCase().includes(keyword))
+    );
   });
-
-  const pendingCount = requests.filter((r) => r.status === 'pending').length;
-  const contactedCount = requests.filter(
-    (r) => r.status === 'contacted'
-  ).length;
-  const approvedCount = requests.filter((r) => r.status === 'approved').length;
-  const rejectedCount = requests.filter((r) => r.status === 'rejected').length;
+  const counts = requests.reduce<Record<string, number>>((result, request) => {
+    result[request.status] = (result[request.status] ?? 0) + 1;
+    return result;
+  }, {});
 
   const currentWhatsAppStage = viewReq
     ? resolveEnrollmentMessageStage(viewReq.status)
@@ -870,117 +891,103 @@ export default function EnrollmentRequestsManager() {
 
   return (
     <div className="admin-page">
-      <section className="admin-panel overflow-hidden">
-        <div className="admin-panel-body bg-gradient-to-r from-primary/5 via-background to-background">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h1 className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl">
-                <UserPlus className="h-5 w-5 text-primary" /> Enrollment
-                Requests
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Review requests, approve admissions, and create student login
-                credentials in one workflow.
-              </p>
-            </div>
-
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 gap-2"
+      <AdminPageHeader
+        title="Enrollments"
+        description="Review applications, contact families and enroll students."
+        actions={
+          <Button
+            variant="outline"
+            disabled={isFetching}
+            onClick={() => void refetch()}
+          >
+            <RefreshCw className={isFetching ? 'animate-spin' : ''} />
+            Refresh
+          </Button>
+        }
+      />
+      {isLoading ? (
+        <EnrollmentStatsSkeleton />
+      ) : (
+        !isError && (
+          <div
+            role="group"
+            aria-label="Filter by application status"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4"
+          >
+            {[
+              { status: 'pending', color: 'bg-amber-500' },
+              { status: 'contacted', color: 'bg-blue-500' },
+              { status: 'approved', color: 'bg-emerald-500' },
+              { status: 'rejected', color: 'bg-rose-500' },
+            ].map(({ status, color }) => (
+              <button
+                key={status}
+                aria-pressed={statusFilter === status}
+                className={cn(
+                  'admin-panel flex min-w-0 flex-wrap items-center justify-between gap-1 px-3 py-3 text-left transition-colors hover:border-primary/50 sm:p-4',
+                  statusFilter === status &&
+                    'border-primary bg-primary/5 ring-1 ring-primary'
+                )}
                 onClick={() =>
-                  queryClient.invalidateQueries({
-                    queryKey: ['enrollment-requests'],
-                  })
+                  setStatusFilter(statusFilter === status ? 'all' : status)
                 }
               >
-                <RefreshCw className="w-4 h-4" />
-                <span>Refresh</span>
-              </Button>
-            </div>
+                <span className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground sm:text-sm">
+                  <span className={cn('h-2 w-2 rounded-full', color)} />
+                  {STATUS_CONFIG[status].label}
+                </span>
+                <span className="text-lg font-semibold tabular-nums sm:text-xl">
+                  {counts[status] ?? 0}
+                </span>
+              </button>
+            ))}
           </div>
-
-          {isLoading ? (
-            <EnrollmentStatsSkeleton />
-          ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-3xl">
-              {[
-                {
-                  label: 'Pending',
-                  count: pendingCount,
-                  color: 'text-yellow-600',
-                },
-                {
-                  label: 'Contacted',
-                  count: contactedCount,
-                  color: 'text-blue-600',
-                },
-                {
-                  label: 'Approved',
-                  count: approvedCount,
-                  color: 'text-green-600',
-                },
-                {
-                  label: 'Rejected',
-                  count: rejectedCount,
-                  color: 'text-red-600',
-                },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-lg border border-border/70 bg-card px-3 py-2 transition-shadow hover:shadow-sm"
-                >
-                  <p className="text-[11px] text-muted-foreground">
-                    {stat.label}
-                  </p>
-                  <p className={`text-lg font-semibold ${stat.color}`}>
-                    {stat.count}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
+        )
+      )}
       <section className="admin-panel">
-        <div className="admin-panel-body">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative w-full lg:max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by student, parent, or program"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="h-9 pl-9"
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {['all', 'pending', 'contacted', 'approved', 'rejected'].map(
-                (s) => (
-                  <Button
-                    key={s}
-                    variant={statusFilter === s ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setStatusFilter(s)}
-                    className="h-8 text-xs capitalize"
-                  >
-                    {s === 'all' ? 'All' : s}
-                    {s === 'pending' && pendingCount > 0 && (
-                      <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">
-                        {pendingCount}
-                      </span>
-                    )}
-                  </Button>
-                )
-              )}
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3 sm:p-4">
+          <div className="relative w-full sm:max-w-sm sm:flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              aria-label="Search by student, parent, program or phone"
+              placeholder="Name, program or phone"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
           </div>
-
+          <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+            {!isError && !isLoading && (
+              <span role="status">
+                {filtered.length} of {requests.length}{' '}
+                {requests.length === 1 ? 'request' : 'requests'}
+              </span>
+            )}
+            {(search || statusFilter !== 'all') && (
+              <Button
+                variant="link"
+                className="px-0"
+                onClick={() => {
+                  setSearch('');
+                  setStatusFilter('all');
+                }}
+              >
+                Clear filters
+              </Button>
+            )}
+          </div>
+        </div>
+        <div className="min-w-0">
           {isLoading ? (
             <EnrollmentListSkeleton count={5} />
+          ) : isError ? (
+            <div role="alert" className="p-6 text-center text-sm">
+              Could not load enrollment requests.{' '}
+              <Button variant="link" onClick={() => void refetch()}>
+                Try again
+              </Button>
+            </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 sm:py-16 space-y-4">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-muted flex items-center justify-center">
@@ -1016,186 +1023,160 @@ export default function EnrollmentRequestsManager() {
               )}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y">
               {filtered.map((req) => {
                 const config =
                   STATUS_CONFIG[req.status] || STATUS_CONFIG.pending;
                 return (
-                  <Card
+                  <article
                     key={req.id}
-                    className="border-border/70 transition-all hover:border-primary/25 hover:shadow-sm"
+                    className="min-w-0 p-4 transition-colors [overflow-wrap:anywhere] hover:bg-muted/25 sm:p-5"
                   >
-                    <CardContent className="p-4 sm:p-5">
-                      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-sm font-semibold text-foreground sm:text-base">
-                              {req.student_name}
-                            </h3>
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] ${config.className}`}
-                            >
-                              {config.label}
-                            </Badge>
-                            <Badge variant="secondary" className="text-[10px]">
-                              {req.program}
-                            </Badge>
-                          </div>
-
-                          <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2 xl:grid-cols-4">
-                            <span className="inline-flex items-center gap-1">
-                              <User className="h-3 w-3" /> {req.parent_name}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Phone className="h-3 w-3" /> {req.parent_phone}
-                            </span>
-                            <span>
-                              Age {req.age} • {req.gender}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="h-3 w-3" />{' '}
-                              {format(new Date(req.created_at), 'MMM d, yyyy')}
-                            </span>
-                          </div>
-
-                          {req.admin_notes && (
-                            <div className="rounded-lg border border-border/60 bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
-                              Note: {req.admin_notes}
-                            </div>
-                          )}
+                    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-sm font-semibold text-foreground sm:text-base">
+                            {req.student_name}
+                          </h3>
+                          <Badge
+                            variant="outline"
+                            className={`text-xs ${config.className}`}
+                          >
+                            {config.label}
+                          </Badge>
+                          <Badge
+                            variant="secondary"
+                            className="max-w-full text-xs"
+                          >
+                            {req.program}
+                          </Badge>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5 xl:justify-end">
+                        <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
+                          <span className="inline-flex items-center gap-1">
+                            <User className="h-3 w-3" /> {req.parent_name}
+                          </span>
+                          <a
+                            href={`tel:${req.parent_phone}`}
+                            className="inline-flex items-center gap-1 text-primary hover:underline"
+                          >
+                            <Phone className="h-3 w-3" /> {req.parent_phone}
+                          </a>
+                          <span>
+                            Age {req.age} • {req.gender}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" />{' '}
+                            {format(new Date(req.created_at), 'MMM d, yyyy')}
+                          </span>
+                        </div>
+
+                        {req.admin_notes && (
+                          <div className="rounded-lg border border-border/60 bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
+                            Note: {req.admin_notes}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 xl:max-w-[48%] xl:justify-end">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-10 gap-1 px-2.5 text-[13px]"
+                          onClick={() => {
+                            setViewReq(req);
+                            setAdminNotes(req.admin_notes || '');
+                          }}
+                        >
+                          <Eye className="w-3 h-3" /> View
+                        </Button>
+
+                        {req.status !== 'approved' &&
+                          req.status !== 'rejected' && (
+                            <Button
+                              size="sm"
+                              className="h-10 gap-1 px-2.5 text-[13px]"
+                              disabled={isActionLocked(req.id, 'approved')}
+                              onClick={() => handleStartApprove(req)}
+                            >
+                              <Check className="w-3 h-3" /> Approve
+                            </Button>
+                          )}
+
+                        {req.status === 'pending' && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-10 gap-1 px-2.5 text-[13px]"
+                              disabled={
+                                isActionLocked(req.id, 'contacted') ||
+                                updateMutation.isPending
+                              }
+                              onClick={() => handleMarkContacted(req)}
+                            >
+                              <Phone className="w-3 h-3" /> Contact
+                            </Button>
+                          </>
+                        )}
+
+                        {(req.status === 'pending' ||
+                          req.status === 'contacted') && (
                           <Button
-                            variant="outline"
                             size="sm"
-                            className="h-8 gap-1 text-xs"
+                            variant="ghost"
+                            className="h-10 gap-1 px-2.5 text-[13px] text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            disabled={
+                              isActionLocked(req.id, 'rejected') ||
+                              updateMutation.isPending
+                            }
                             onClick={() => {
                               setViewReq(req);
                               setAdminNotes(req.admin_notes || '');
                             }}
                           >
-                            <Eye className="w-3 h-3" /> View
+                            <X className="w-3 h-3" /> Reject
                           </Button>
+                        )}
 
-                          {req.status !== 'approved' &&
-                            req.status !== 'rejected' && (
-                              <Button
-                                size="sm"
-                                className="h-8 gap-1 bg-green-600 text-xs hover:bg-green-700"
-                                disabled={isActionLocked(req.id, 'approved')}
-                                onClick={() => handleStartApprove(req)}
-                              >
-                                <Check className="w-3 h-3" /> Approve & Add
-                              </Button>
-                            )}
-
-                          {req.status === 'approved' && (
-                            <Badge
-                              variant="outline"
-                              className="h-7 border-green-500/30 bg-green-500/5 px-2 text-[10px] text-green-600"
-                            >
-                              ✓ Approved
-                            </Badge>
-                          )}
-
-                          {req.status === 'rejected' && (
-                            <Badge
-                              variant="outline"
-                              className="h-7 border-red-500/30 bg-red-500/5 px-2 text-[10px] text-red-600"
-                            >
-                              ✗ Rejected
-                            </Badge>
-                          )}
-
-                          {req.status === 'pending' && (
-                            <>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-8 gap-1 text-xs"
-                                disabled={
-                                  isActionLocked(req.id, 'contacted') ||
-                                  updateMutation.isPending
-                                }
-                                onClick={() => handleMarkContacted(req)}
-                              >
-                                <Phone className="w-3 h-3" /> Contact
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="destructive"
-                                className="h-8 gap-1 text-xs"
-                                disabled={
-                                  isActionLocked(req.id, 'rejected') ||
-                                  updateMutation.isPending
-                                }
-                                onClick={() => {
-                                  setViewReq(req);
-                                  setAdminNotes(req.admin_notes || '');
-                                }}
-                              >
-                                <X className="w-3 h-3" /> Reject
-                              </Button>
-                            </>
-                          )}
-
-                          {req.status === 'contacted' && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
                             <Button
-                              size="sm"
-                              variant="destructive"
-                              className="h-8 gap-1 text-xs"
-                              disabled={
-                                isActionLocked(req.id, 'rejected') ||
-                                updateMutation.isPending
-                              }
-                              onClick={() => {
-                                setViewReq(req);
-                                setAdminNotes(req.admin_notes || '');
-                              }}
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Delete request for ${req.student_name}`}
+                              title="Delete request"
+                              className="ml-auto text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:ml-0"
                             >
-                              <X className="w-3 h-3" /> Reject
+                              <Trash2 className="w-3.5 h-3.5" />
                             </Button>
-                          )}
-
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-destructive hover:text-destructive"
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Delete the request for {req.student_name}?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Permanently remove this enrollment request. If
+                                it is approved, the linked student profile,
+                                login credentials, progression, fees, and all
+                                related records will also be deleted forever.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-destructive text-destructive-foreground"
+                                onClick={() => deleteMutation.mutate(req)}
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                  Delete Request?
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Permanently remove this enrollment request. If
-                                  it is approved, the linked student profile,
-                                  login credentials, progression, fees, and all
-                                  related records will also be deleted forever.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction
-                                  className="bg-destructive text-destructive-foreground"
-                                  onClick={() => deleteMutation.mutate(req)}
-                                >
-                                  Delete
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        </div>
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </article>
                 );
               })}
             </div>
@@ -1210,19 +1191,18 @@ export default function EnrollmentRequestsManager() {
           if (!o) setViewReq(null);
         }}
       >
-        <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-[min(56rem,calc(100vw-1.5rem))] flex-col gap-0 overflow-hidden p-0 sm:w-full">
-          <DialogHeader className="shrink-0 border-b border-border bg-card/60 px-4 py-3.5 text-left sm:px-6 sm:py-4">
+        <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-[min(56rem,calc(100vw-1.5rem))] flex-col gap-0 overflow-y-auto rounded-xl p-0 [overflow-wrap:anywhere] sm:w-full">
+          <DialogHeader className="shrink-0 border-b bg-card px-4 py-3.5 pr-12 text-left sm:px-6 sm:pr-12">
             <DialogTitle className="text-base leading-6 sm:text-lg">
               Enrollment Request
             </DialogTitle>
             <DialogDescription className="text-xs leading-5 sm:text-sm">
-              Review the request, notes, and parent communication from one
-              simple screen.
+              {viewReq?.student_name} · {viewReq?.program}
             </DialogDescription>
           </DialogHeader>
           {viewReq && (
             <>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+              <div className="min-w-0 shrink-0 px-4 py-4 sm:px-6 sm:py-5">
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge
@@ -1321,7 +1301,10 @@ export default function EnrollmentRequestsManager() {
                   )}
 
                   <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4">
-                    <label className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <label
+                      htmlFor="enrollment-notes"
+                      className="text-sm font-medium"
+                    >
                       Admin Notes{' '}
                       {viewReq.status !== 'approved' &&
                       viewReq.status !== 'rejected'
@@ -1329,9 +1312,10 @@ export default function EnrollmentRequestsManager() {
                         : ''}
                     </label>
                     <Textarea
+                      id="enrollment-notes"
                       value={adminNotes}
                       onChange={(e) => setAdminNotes(e.target.value)}
-                      placeholder="Add notes (required for rejection)..."
+                      placeholder="Add a note"
                       rows={3}
                       className="mt-1.5 text-sm"
                       disabled={
@@ -1383,7 +1367,7 @@ export default function EnrollmentRequestsManager() {
               <div className="shrink-0 space-y-2 border-t border-border bg-card/80 px-4 py-3 sm:px-6 sm:py-4 backdrop-blur">
                 {viewReq.status !== 'approved' &&
                   viewReq.status !== 'rejected' && (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2 [&>button]:h-auto [&>button]:whitespace-normal">
                       {viewReq.status === 'pending' && (
                         <Button
                           variant="outline"
@@ -1430,7 +1414,7 @@ export default function EnrollmentRequestsManager() {
                   )}
 
                 {parentWhatsAppUrl ? (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2 [&>button]:h-auto [&>button]:whitespace-normal">
                     <a
                       href={parentWhatsAppUrl}
                       target="_blank"
@@ -1474,7 +1458,7 @@ export default function EnrollmentRequestsManager() {
           if (!o) handleCloseApprove();
         }}
       >
-        <DialogContent className="max-w-md w-[calc(100vw-1rem)] max-h-[90vh] overflow-y-auto p-4 sm:w-[calc(100vw-2rem)] sm:p-6">
+        <DialogContent className="max-w-md w-[calc(100vw-1rem)] max-h-[92dvh] overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:w-[calc(100vw-2rem)] sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base leading-5 sm:text-lg sm:leading-6">
               {approveStep === 'confirm' && (
@@ -1508,25 +1492,25 @@ export default function EnrollmentRequestsManager() {
           {approveStep === 'confirm' && approveReq && (
             <div className="space-y-4">
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1.5 text-[13px] leading-5 sm:text-sm">
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3">
                   <span className="text-muted-foreground">Name</span>
                   <span className="font-medium break-words text-right">
                     {approveReq.student_name}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3">
                   <span className="text-muted-foreground">Program</span>
                   <span className="font-medium break-words text-right">
                     {approveReq.program}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3">
                   <span className="text-muted-foreground">Parent</span>
                   <span className="font-medium break-words text-right">
                     {approveReq.parent_name}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3">
                   <span className="text-muted-foreground">Phone</span>
                   <span className="font-medium break-all text-right">
                     {approveReq.parent_phone}
@@ -1534,10 +1518,15 @@ export default function EnrollmentRequestsManager() {
                 </div>
               </div>
               <div>
-                <label className="text-[13px] leading-5 font-medium sm:text-sm">
-                  Aadhar Number *
+                <label
+                  htmlFor="enrollment-aadhaar"
+                  className="text-[13px] leading-5 font-medium sm:text-sm"
+                >
+                  Aadhaar number *
                 </label>
                 <Input
+                  id="enrollment-aadhaar"
+                  inputMode="numeric"
                   value={aadharNumber}
                   onChange={(e) =>
                     setAadharNumber(
@@ -1553,11 +1542,15 @@ export default function EnrollmentRequestsManager() {
                 </p>
               </div>
               <div>
-                <label className="text-[13px] leading-5 font-medium sm:text-sm">
-                  Join Date *
+                <label
+                  htmlFor="enrollment-join-date"
+                  className="text-[13px] leading-5 font-medium sm:text-sm"
+                >
+                  Join date *
                 </label>
                 <Input
                   type="date"
+                  id="enrollment-join-date"
                   value={joinDate}
                   onChange={(e) => setJoinDate(e.target.value)}
                   className="mt-1 text-[13px] leading-5 sm:text-sm"
@@ -1576,13 +1569,17 @@ export default function EnrollmentRequestsManager() {
           {approveStep === 'credentials' && (
             <div className="space-y-4">
               <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 text-[13px] leading-5 text-green-700 dark:text-green-400 sm:text-sm">
-                ✅ Student record created. Now set up their portal login.
+                Student record created. Set up their portal login.
               </div>
               <div>
-                <label className="text-[13px] leading-5 font-medium sm:text-sm">
+                <label
+                  htmlFor="enrollment-login"
+                  className="text-[13px] leading-5 font-medium sm:text-sm"
+                >
                   Login ID *
                 </label>
                 <Input
+                  id="enrollment-login"
                   value={loginId}
                   onChange={(e) => setLoginId(e.target.value)}
                   placeholder="e.g. STU001"
@@ -1622,7 +1619,7 @@ export default function EnrollmentRequestsManager() {
                   </span>
                 </div>
                 <div className="space-y-2 text-[13px] leading-5 sm:text-sm">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-muted-foreground">Login ID:</span>
                     <div className="flex items-center gap-1.5">
                       <code className="font-mono text-foreground break-all">
@@ -1636,7 +1633,7 @@ export default function EnrollmentRequestsManager() {
                       </button>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-muted-foreground">
                       Default Password:
                     </span>

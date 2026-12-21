@@ -600,173 +600,195 @@ export default function StudentModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-2xl gap-0 overflow-y-auto rounded-xl p-0">
+        <DialogHeader className="border-b px-4 py-4 pr-12 text-left sm:px-6 sm:pr-12">
           <DialogTitle>{student ? 'Edit Student' : 'Add Student'}</DialogTitle>
           <DialogDescription>
             Provide enrollment details, guardian info, and training programs.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <StudentAvatarUploader
-              url={useWatch({
-                control: form.control,
-                name: 'profile_image_url',
-                defaultValue: form.getValues('profile_image_url'),
-              })}
-              onUploaded={handleAvatarUpload}
-            />
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Student Name" {...field} required />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="aadhar_number"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Aadhar Number</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="12 digit Aadhar"
-                      maxLength={12}
-                      {...field}
-                      required
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 [&>*]:min-w-0"
+          >
+            <div className="col-span-full px-4 pt-4 sm:px-6">
+              <StudentAvatarUploader
+                url={useWatch({
+                  control: form.control,
+                  name: 'profile_image_url',
+                  defaultValue: form.getValues('profile_image_url'),
+                })}
+                onUploaded={handleAvatarUpload}
+              />
+            </div>
+            <div className="col-span-full grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 sm:px-6 [&>*]:min-w-0">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Student Name" {...field} required />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="aadhar_number"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Aadhar Number</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="12 digits"
+                        inputMode="numeric"
+                        maxLength={12}
+                        {...field}
+                        required
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Primary Program */}
-            <FormField
-              control={form.control}
-              name="program"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Primary Program</FormLabel>
-                  <FormControl>
+              {/* Primary Program */}
+              <FormField
+                control={form.control}
+                name="program"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Primary Program</FormLabel>
+                    <FormControl>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        required
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select primary program" />
+                        </SelectTrigger>
+                        <SelectContent className="z-[110] max-w-[calc(100vw-3rem)]">
+                          {programOptions.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Additional Programs */}
+              <div className="space-y-2">
+                <label
+                  htmlFor="additional-program"
+                  className="text-sm font-medium"
+                >
+                  Additional programs
+                </label>
+                {additionalPrograms.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {additionalPrograms.map((programName) => (
+                      <Badge
+                        key={programName}
+                        variant="secondary"
+                        className="gap-1 pr-1"
+                      >
+                        {programName}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleRemoveAdditionalProgram(programName)
+                          }
+                          aria-label={`Remove ${programName}`}
+                          className="ml-1 hover:bg-destructive/20 rounded-full p-1.5"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                {availableToAdd.length > 0 && (
+                  <div className="flex gap-2">
                     <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      required
+                      value=""
+                      onValueChange={handleSelectAdditionalProgram}
                     >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select primary program" />
+                      <SelectTrigger
+                        id="additional-program"
+                        className="min-w-0 flex-1"
+                      >
+                        <SelectValue placeholder="Add another program" />
                       </SelectTrigger>
-                      <SelectContent>
-                        {programOptions.map((opt) => (
+                      <SelectContent className="z-[110] max-w-[calc(100vw-3rem)]">
+                        {availableToAdd.map((opt) => (
                           <SelectItem key={opt.value} value={opt.value}>
                             {opt.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Additional Programs */}
-            <div className="space-y-2">
-              <FormLabel>Additional Programs</FormLabel>
-              <div className="flex flex-wrap gap-1.5">
-                {additionalPrograms.map((programName) => (
-                  <Badge
-                    key={programName}
-                    variant="secondary"
-                    className="gap-1 pr-1"
-                  >
-                    {programName}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveAdditionalProgram(programName)}
-                      className="ml-1 hover:bg-destructive/20 rounded-full p-0.5"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                ))}
+                  </div>
+                )}
               </div>
-              {availableToAdd.length > 0 && (
-                <div className="flex gap-2">
-                  <Select
-                    value=""
-                    onValueChange={handleSelectAdditionalProgram}
-                  >
-                    <SelectTrigger className="flex-1 h-8 text-xs">
-                      <SelectValue placeholder="Select to add another program..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableToAdd.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
+
+              <FormField
+                control={form.control}
+                name="join_date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Join Date</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} required />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="parent_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Parent Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Parent Name" {...field} required />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="parent_contact"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Parent Contact</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="10 digits"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        {...field}
+                        required
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-
-            <FormField
-              control={form.control}
-              name="join_date"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Join Date</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} required />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="parent_name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Parent Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Parent Name" {...field} required />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="parent_contact"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Parent Contact</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="10 digit number"
-                      maxLength={10}
-                      {...field}
-                      required
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-full grid grid-cols-2 gap-3 px-4 sm:px-6">
               <FormField
                 control={form.control}
                 name="default_monthly_fee"
@@ -808,7 +830,7 @@ export default function StudentModal({
               />
             </div>
 
-            <div className="flex justify-end gap-2">
+            <div className="sticky bottom-0 z-10 col-span-full flex justify-end gap-2 border-t bg-card px-4 py-3 sm:px-6">
               <Button
                 type="button"
                 variant="outline"
@@ -816,7 +838,13 @@ export default function StudentModal({
               >
                 Cancel
               </Button>
-              <Button type="submit">{student ? 'Update' : 'Create'}</Button>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting
+                  ? 'Saving…'
+                  : student
+                    ? 'Save changes'
+                    : 'Add student'}
+              </Button>
             </div>
           </form>
         </Form>

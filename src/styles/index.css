@@ -294,10 +294,6 @@
 }
 
 @layer components {
-  .admin-shell {
-    @apply min-h-dvh bg-gradient-to-b from-slate-50/80 via-background to-slate-100/40;
-  }
-
   .admin-page {
     @apply mx-auto w-full max-w-[1600px] space-y-4 p-3 sm:space-y-5 sm:p-5 lg:space-y-6 lg:p-6;
   }

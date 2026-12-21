@@ -4,7 +4,17 @@ import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { ScheduleToolbar } from '@/components/admin/ScheduleToolbar';
+import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -13,14 +23,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { toast } from '@/hooks/useToast';
 import Spinner from '@/components/ui/spinner';
 import {
@@ -31,18 +33,14 @@ import {
   Calendar,
   Users,
   Award,
-  Search,
   ImageIcon,
   X,
   ExternalLink,
-  Grid3X3,
-  Table2,
+  Ellipsis,
+  MessageCircle,
   Trophy,
-  CheckCircle2,
-  Sparkles,
-  Clock3,
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import CompetitionCertificates from '@/components/admin/CompetitionCertificates';
 import CompetitionRegistrations from '@/components/admin/CompetitionRegistrations';
 import { isTimeoutError, withTimeout } from '@/utils/withTimeout';
@@ -79,10 +77,10 @@ const STATUS_OPTIONS = [
 const REQUEST_TIMEOUT_MS = 15000;
 
 const statusColors: Record<string, string> = {
-  upcoming: 'bg-primary/10 text-primary',
-  ongoing: 'bg-accent text-accent-foreground',
+  upcoming: 'bg-blue-50 text-blue-800',
+  ongoing: 'bg-emerald-100 text-emerald-800',
   completed: 'bg-muted text-muted-foreground',
-  cancelled: 'bg-destructive/10 text-destructive',
+  cancelled: 'bg-red-50 text-red-800',
 };
 
 const buildMapEmbedUrl = (locationText: string): string | null => {
@@ -147,12 +145,18 @@ export default function Competitions() {
   const [sendEmailNotification, setSendEmailNotification] = useState(true);
   const [prepareWhatsAppMessage, setPrepareWhatsAppMessage] = useState(true);
 
+  const [showMap, setShowMap] = useState(false);
   const mapEmbedUrl = buildMapEmbedUrl(form.location_text);
   const mapOpenUrl = form.location_text.trim()
     ? buildMapsOpenUrl(form.location_text)
     : null;
 
-  const { data: competitions = [], isLoading } = useQuery({
+  const {
+    data: competitions = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['competitions'],
     queryFn: async () => {
       const { data, error } = await withTimeout(
@@ -268,7 +272,7 @@ export default function Competitions() {
           status: form.status,
           created_at: '',
         });
-        navigator.clipboard.writeText(msg).catch(() => undefined);
+        navigator.clipboard?.writeText(msg).catch(() => undefined);
         openManualWhatsAppBroadcast(msg);
       }
 
@@ -312,6 +316,14 @@ export default function Competitions() {
     setFormOpen(true);
   };
 
+  useAdminCreateAction(openNew);
+  React.useEffect(
+    () => () => {
+      if (imagePreview?.startsWith('blob:')) URL.revokeObjectURL(imagePreview);
+    },
+    [imagePreview]
+  );
+
   const openEdit = (c: Competition) => {
     setEditing(c);
     setForm({
@@ -332,6 +344,7 @@ export default function Competitions() {
   };
 
   const closeForm = () => {
+    setShowMap(false);
     setFormOpen(false);
     setEditing(null);
     setImageFile(null);
@@ -377,7 +390,11 @@ export default function Competitions() {
     );
   };
 
-  const { data: regCounts = {} } = useQuery({
+  const {
+    data: regCounts = {},
+    isLoading: loadingCounts,
+    isError: countsError,
+  } = useQuery({
     queryKey: ['competition-reg-counts'],
     queryFn: async () => {
       const { data, error } = await withTimeout(
@@ -394,420 +411,274 @@ export default function Competitions() {
     },
   });
 
+  const clear = () => {
+    setSearch('');
+    setStatusFilter('all');
+  };
+  const dates = (competition: Competition) =>
+    format(parseISO(competition.date), 'd MMM yyyy') +
+    (competition.end_date && competition.end_date !== competition.date
+      ? ' – ' + format(parseISO(competition.end_date), 'd MMM yyyy')
+      : '');
+
+  const actions = (competition: Competition) => (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Button
+        variant="outline"
+        className="flex-1 gap-1.5 px-2"
+        onClick={() => setRegsOpen(competition)}
+      >
+        <Users />
+        Registrations
+        <span className="text-primary tabular-nums">
+          {loadingCounts
+            ? '…'
+            : countsError
+              ? '—'
+              : regCounts[competition.id] || 0}
+        </span>
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={'Edit ' + competition.name}
+        title="Edit competition"
+        onClick={() => openEdit(competition)}
+      >
+        <Pencil />
+      </Button>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={'More actions for ' + competition.name}
+            title="More actions"
+          >
+            <Ellipsis />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuItem
+            className="min-h-10 gap-2"
+            onSelect={() => setCertOpen(competition)}
+          >
+            <Award className="h-4 w-4" />
+            Certificates
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="min-h-10 gap-2"
+            onSelect={() => void handleManualWhatsApp(competition)}
+          >
+            <MessageCircle className="h-4 w-4" />
+            Share via WhatsApp
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="min-h-10 gap-2 text-destructive focus:text-destructive"
+            disabled={deleteMutation.isPending}
+            onSelect={() => {
+              if (
+                window.confirm(
+                  'Delete “' + competition.name + '”? This cannot be undone.'
+                )
+              )
+                deleteMutation.mutate(competition.id);
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+            Delete competition
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+  const status = (competition: Competition) => (
+    <Badge
+      variant="secondary"
+      className={'capitalize ' + statusColors[competition.status]}
+    >
+      {competition.status}
+    </Badge>
+  );
   return (
-    <div className="admin-page space-y-5 lg:space-y-6">
-      <section className="admin-panel overflow-hidden border-border/70 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 text-slate-100 shadow-md">
-        <div className="relative p-5 sm:p-6 lg:p-7">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
-          <div className="pointer-events-none absolute -left-20 -bottom-20 h-52 w-52 rounded-full bg-fuchsia-300/20 blur-3xl" />
-
-          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-3">
-              <Badge className="w-fit gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-slate-100 hover:bg-white/10">
-                <Sparkles className="h-3.5 w-3.5" />
-                Tournament Control Center
-              </Badge>
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Competitions Management
-                </h1>
-                <p className="mt-2 max-w-2xl text-sm text-slate-200 sm:text-base">
-                  Manage tournaments, registrations, certificates, and campaign
-                  announcements in one modern workspace.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={openNew} className="gap-1.5">
-                <Plus className="w-4 h-4" /> New Competition
-              </Button>
-            </div>
-          </div>
+    <div className="admin-page">
+      <AdminPageHeader
+        title="Competitions"
+        description="Manage registrations, results and certificates."
+        actions={
+          <Button onClick={openNew}>
+            <Plus />
+            Add competition
+          </Button>
+        }
+      />
+      <ScheduleToolbar
+        name="competitions"
+        query={search}
+        onQueryChange={setSearch}
+        view={viewMode}
+        onViewChange={setViewMode}
+        count={filtered.length}
+        loading={isLoading}
+        filters={[
+          { value: 'all', label: 'All', count: competitions.length },
+          ...STATUS_OPTIONS.map((value) => ({
+            value,
+            label: value.charAt(0).toUpperCase() + value.slice(1),
+            count: competitions.filter((c) => c.status === value).length,
+          })),
+        ]}
+        selected={statusFilter}
+        onSelect={setStatusFilter}
+        reset={search || statusFilter !== 'all' ? clear : undefined}
+      />
+      {error && (
+        <div role="alert" className="admin-panel admin-toolbar p-4 text-sm">
+          {formatError(error)}
+          <Button variant="outline" onClick={() => void refetch()}>
+            Retry
+          </Button>
         </div>
-      </section>
-
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-        {[
-          {
-            label: 'Total',
-            value: competitions.length,
-            icon: Award,
-            color: 'text-primary',
-          },
-          {
-            label: 'Upcoming',
-            value: competitions.filter((c) => c.status === 'upcoming').length,
-            icon: Calendar,
-            color: 'text-blue-500',
-          },
-          {
-            label: 'Ongoing',
-            value: competitions.filter((c) => c.status === 'ongoing').length,
-            icon: Trophy,
-            color: 'text-amber-500',
-          },
-          {
-            label: 'Completed',
-            value: competitions.filter((c) => c.status === 'completed').length,
-            icon: CheckCircle2,
-            color: 'text-green-500',
-          },
-          {
-            label: 'Filtered',
-            value: filtered.length,
-            icon: Clock3,
-            color: 'text-indigo-500',
-          },
-        ].map((stat) => (
-          <Card key={stat.label} className="border-border/60 bg-card/90">
-            <CardContent className="p-3 flex items-center gap-3">
-              <stat.icon className={`w-5 h-5 ${stat.color} shrink-0`} />
-              <div>
-                <p className="text-lg font-bold text-foreground">
-                  {stat.value}
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  {stat.label}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </section>
-
-      <section className="admin-panel">
-        <div className="admin-panel-header">
-          <div className="admin-toolbar">
-            <div>
-              <h2 className="text-base font-semibold text-foreground sm:text-lg">
-                Competition Operations
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Search, filter, and switch layouts for faster tournament
-                actions.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="admin-panel-body space-y-4">
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="relative xl:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search competitions, details, or location..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="all">All Status</option>
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-
-            <div className="admin-toggle rounded-lg justify-self-start">
-              <Button
-                variant={viewMode === 'cards' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('cards')}
-                className="h-8 px-2"
-              >
-                <Grid3X3 className="w-4 h-4" />
-              </Button>
-              <Button
-                variant={viewMode === 'table' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('table')}
-                className="h-8 px-2"
-              >
-                <Table2 className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border/70 bg-muted/20 px-3 py-2 text-xs text-muted-foreground sm:text-sm">
-            Showing {filtered.length} of {competitions.length} competitions.
-          </div>
-        </div>
-      </section>
-
+      )}
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner size={24} />
+        <div className="flex justify-center py-12" role="status">
+          <Spinner />
+          <span className="sr-only">Loading competitions</span>
         </div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          No competitions match current filters.
-        </div>
+      ) : !filtered.length ? (
+        !error && (
+          <div className="admin-panel space-y-3 px-4 py-12 text-center">
+            <Trophy className="mx-auto h-8 w-8 text-muted-foreground" />
+            <h2 className="font-semibold">
+              {competitions.length
+                ? 'No matching competitions'
+                : 'No competitions yet'}
+            </h2>
+            {competitions.length ? (
+              <Button variant="outline" onClick={clear}>
+                Clear filters
+              </Button>
+            ) : (
+              <Button onClick={openNew}>
+                <Plus />
+                Add competition
+              </Button>
+            )}
+          </div>
+        )
       ) : viewMode === 'cards' ? (
-        /* Card View */
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18.5rem),1fr))] gap-4">
           {filtered.map((c) => (
-            <Card
-              key={c.id}
-              className="group flex flex-col border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300 overflow-hidden rounded-xl"
-            >
-              {c.image_url ? (
-                <div className="h-40 overflow-hidden relative">
-                  <img
-                    src={c.image_url}
-                    alt={c.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-2 right-2">
-                    <Badge
-                      className={`${statusColors[c.status] || 'bg-muted text-muted-foreground'} text-[10px] shadow-sm`}
-                      variant="secondary"
-                    >
-                      {c.status}
-                    </Badge>
-                  </div>
-                </div>
-              ) : (
-                <div className="h-24 bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center relative">
-                  <Award className="w-10 h-10 text-primary/20" />
-                  <div className="absolute top-2 right-2">
-                    <Badge
-                      className={`${statusColors[c.status] || 'bg-muted text-muted-foreground'} text-[10px]`}
-                      variant="secondary"
-                    >
-                      {c.status}
-                    </Badge>
-                  </div>
-                </div>
+            <Card className="flex min-w-0 flex-col overflow-hidden" key={c.id}>
+              {c.image_url && (
+                <img
+                  src={c.image_url}
+                  alt=""
+                  loading="lazy"
+                  className="h-36 w-full object-cover"
+                />
               )}
-              <CardContent className="flex-1 p-4 space-y-3">
-                <h3 className="font-bold text-foreground line-clamp-2 text-base">
-                  {c.name}
-                </h3>
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Calendar className="w-3.5 h-3.5 text-primary/60" />
-                    {format(new Date(c.date), 'MMM d, yyyy')}
-                    {c.end_date &&
-                      ` — ${format(new Date(c.end_date), 'MMM d, yyyy')}`}
-                  </div>
-                  {c.location_text && (
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <MapPin className="w-3.5 h-3.5 text-primary/60" />{' '}
-                      <span className="truncate">{c.location_text}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Users className="w-3.5 h-3.5 text-primary/60" />{' '}
-                    {regCounts[c.id] || 0} registered
-                    {c.max_participants && ` / ${c.max_participants} max`}
-                  </div>
-                </div>
+              <div className="flex-1 space-y-2 p-4 [overflow-wrap:anywhere]">
+                {status(c)}
+                <h2 className="font-semibold">{c.name}</h2>
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 shrink-0" />
+                  {dates(c)}
+                </p>
+                {c.location_text && (
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4 shrink-0" />
+                    {c.location_text}
+                  </p>
+                )}
+                {c.max_participants !== null && (
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Users className="h-4 w-4 shrink-0" />
+                    Capacity {c.max_participants}
+                  </p>
+                )}
                 {c.description && (
-                  <p className="text-xs text-muted-foreground line-clamp-2">
+                  <p className="line-clamp-2 text-sm text-muted-foreground">
                     {c.description}
                   </p>
                 )}
-                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border/30">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="gap-1 text-xs h-8"
-                    onClick={() => handleManualWhatsApp(c)}
-                  >
-                    WhatsApp
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 gap-1 text-xs h-8"
-                    onClick={() => setRegsOpen(c)}
-                  >
-                    <Users className="w-3 h-3" /> Registrations
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1 text-xs h-8"
-                    onClick={() => setCertOpen(c)}
-                  >
-                    <Award className="w-3 h-3" /> Certs
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => openEdit(c)}
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-destructive hover:text-destructive"
-                    onClick={() => {
-                      if (confirm('Delete this competition?'))
-                        deleteMutation.mutate(c.id);
-                    }}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
-              </CardContent>
+              </div>
+              <div className="border-t p-3">{actions(c)}</div>
             </Card>
           ))}
         </div>
       ) : (
-        /* Table View */
-        <Card className="overflow-hidden border-border/50">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-              <Award className="w-5 h-5" /> Competitions Table
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Registered</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filtered.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          {c.image_url && (
-                            <img
-                              src={c.image_url}
-                              alt=""
-                              className="w-10 h-10 rounded-lg object-cover"
-                            />
-                          )}
-                          <div>
-                            <p className="font-medium text-foreground text-sm">
-                              {c.name}
-                            </p>
-                            {c.description && (
-                              <p className="text-xs text-muted-foreground line-clamp-1">
-                                {c.description}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm whitespace-nowrap">
-                        {format(new Date(c.date), 'MMM d, yyyy')}
-                        {c.end_date && (
-                          <span className="text-muted-foreground">
-                            {' '}
-                            – {format(new Date(c.end_date), 'MMM d')}
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-sm max-w-[150px] truncate">
-                        {c.location_text || '—'}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={
-                            statusColors[c.status] ||
-                            'bg-muted text-muted-foreground'
-                          }
-                          variant="secondary"
-                        >
-                          {c.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {regCounts[c.id] || 0}
-                        {c.max_participants ? ` / ${c.max_participants}` : ''}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2 text-xs"
-                            onClick={() => handleManualWhatsApp(c)}
-                          >
-                            WA
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2 text-xs"
-                            onClick={() => setRegsOpen(c)}
-                          >
-                            <Users className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2 text-xs"
-                            onClick={() => openEdit(c)}
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2 text-xs"
-                            onClick={() => setCertOpen(c)}
-                          >
-                            <Award className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2 text-xs text-destructive hover:text-destructive"
-                            onClick={() => {
-                              if (confirm('Delete?'))
-                                deleteMutation.mutate(c.id);
-                            }}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="admin-panel overflow-hidden">
+          <table className="block w-full table-fixed text-left text-sm md:table">
+            <caption className="sr-only">Competitions</caption>
+            <thead className="hidden bg-muted/70 text-muted-foreground md:table-header-group">
+              <tr>
+                <th className="p-4 font-medium">Competition</th>
+                <th className="w-[26%] p-4 font-medium">Dates & status</th>
+                <th className="w-[19rem] p-4 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="block divide-y md:table-row-group">
+              {filtered.map((c) => (
+                <tr
+                  className="grid gap-2 p-3 hover:bg-muted/30 md:table-row"
+                  key={c.id}
+                >
+                  <td className="space-y-1 [overflow-wrap:anywhere] md:p-4">
+                    <p className="font-semibold">{c.name}</p>
+                    {c.location_text && (
+                      <p className="text-sm text-muted-foreground">
+                        {c.location_text}
+                      </p>
+                    )}
+                    {c.max_participants !== null && (
+                      <p className="text-xs text-muted-foreground">
+                        Capacity {c.max_participants}
+                      </p>
+                    )}
+                    {c.description && (
+                      <p className="line-clamp-1 text-xs text-muted-foreground">
+                        {c.description}
+                      </p>
+                    )}
+                  </td>
+                  <td className="space-y-1 md:p-4">
+                    {status(c)}
+                    <p className="text-sm text-muted-foreground">{dates(c)}</p>
+                  </td>
+                  <td className="md:p-4">{actions(c)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-
       {/* Form Modal */}
-      <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto">
+      <Dialog
+        open={formOpen}
+        onOpenChange={(open) => {
+          if (!open && !saveMutation.isPending) closeForm();
+        }}
+      >
+        <DialogContent className="w-[95vw] max-w-xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle>
               {editing ? 'Edit Competition' : 'New Competition'}
             </DialogTitle>
             <DialogDescription>
-              Fill in the competition details.
+              {editing
+                ? 'Update the competition details and notification options.'
+                : 'New competitions also appear in the student portal.'}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
             <div>
-              <label className="text-sm font-medium">Name *</label>
+              <label htmlFor="competition-name" className="text-sm font-medium">
+                Name *
+              </label>
               <Input
+                id="competition-name"
                 value={form.name}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, name: e.target.value }))
@@ -816,8 +687,14 @@ export default function Competitions() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Description</label>
+              <label
+                htmlFor="competition-description"
+                className="text-sm font-medium"
+              >
+                Description
+              </label>
               <Textarea
+                id="competition-description"
                 value={form.description}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, description: e.target.value }))
@@ -825,11 +702,17 @@ export default function Competitions() {
                 rows={3}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium">Start Date *</label>
+                <label
+                  htmlFor="competition-date"
+                  className="text-sm font-medium"
+                >
+                  Start Date *
+                </label>
                 <Input
                   type="date"
+                  id="competition-date"
                   value={form.date}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, date: e.target.value }))
@@ -838,9 +721,16 @@ export default function Competitions() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">End Date</label>
+                <label
+                  htmlFor="competition-end_date"
+                  className="text-sm font-medium"
+                >
+                  End Date
+                </label>
                 <Input
                   type="date"
+                  min={form.date || undefined}
+                  id="competition-end_date"
                   value={form.end_date}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, end_date: e.target.value }))
@@ -849,8 +739,14 @@ export default function Competitions() {
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium">Location</label>
+              <label
+                htmlFor="competition-location_text"
+                className="text-sm font-medium"
+              >
+                Location
+              </label>
               <Input
+                id="competition-location_text"
                 value={form.location_text}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, location_text: e.target.value }))
@@ -858,7 +754,16 @@ export default function Competitions() {
                 placeholder="e.g. GSAI Campus, Lucknow"
               />
               <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>Free Google Maps embed preview</span>
+                {mapEmbedUrl && (
+                  <button
+                    type="button"
+                    aria-expanded={showMap}
+                    onClick={() => setShowMap(!showMap)}
+                    className="min-h-9 text-primary"
+                  >
+                    {showMap ? 'Hide map' : 'Preview map'}
+                  </button>
+                )}
                 {mapOpenUrl && (
                   <a
                     href={mapOpenUrl}
@@ -870,7 +775,7 @@ export default function Competitions() {
                   </a>
                 )}
               </div>
-              {mapEmbedUrl && (
+              {mapEmbedUrl && showMap && (
                 <div className="mt-2 overflow-hidden rounded-md border border-border">
                   <iframe
                     title="Competition location preview"
@@ -882,11 +787,18 @@ export default function Competitions() {
                 </div>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium">Max Participants</label>
+                <label
+                  htmlFor="competition-max_participants"
+                  className="text-sm font-medium"
+                >
+                  Max Participants
+                </label>
                 <Input
                   type="number"
+                  min={1}
+                  id="competition-max_participants"
                   value={form.max_participants}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, max_participants: e.target.value }))
@@ -894,8 +806,14 @@ export default function Competitions() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">Status</label>
+                <label
+                  htmlFor="competition-status"
+                  className="text-sm font-medium"
+                >
+                  Status
+                </label>
                 <select
+                  id="competition-status"
                   value={form.status}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, status: e.target.value }))
@@ -927,17 +845,18 @@ export default function Competitions() {
                       setImagePreview(null);
                       setForm((f) => ({ ...f, image_url: '' }));
                     }}
-                    className="absolute top-2 right-2 p-1 rounded-full bg-background/80 hover:bg-background text-foreground"
+                    aria-label="Remove image"
+                    className="absolute top-2 right-2 p-3 rounded-full bg-background/80 hover:bg-background text-foreground"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : (
-                <label className="mt-1 flex items-center justify-center gap-2 h-24 rounded-lg border-2 border-dashed border-border hover:border-primary/50 cursor-pointer transition-colors">
+                <label className="mt-1 flex items-center justify-center gap-2 h-24 rounded-lg border-2 border-dashed border-border hover:border-primary/50 cursor-pointer focus-within:ring-2 focus-within:ring-primary transition-colors">
                   <input
                     type="file"
                     accept="image/*"
-                    className="hidden"
+                    className="sr-only"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
@@ -948,7 +867,7 @@ export default function Competitions() {
                   />
                   <ImageIcon className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm text-muted-foreground">
-                    Click to upload image
+                    Choose image
                   </span>
                 </label>
               )}
@@ -966,7 +885,7 @@ export default function Competitions() {
                   htmlFor="competition-send-email-toggle"
                   className="text-sm font-medium"
                 >
-                  Send Email Notification: On/Off
+                  Email students when saved
                 </label>
               </div>
               <div className="flex items-center gap-3">
@@ -981,23 +900,29 @@ export default function Competitions() {
                   htmlFor="competition-prepare-whatsapp-toggle"
                   className="text-sm font-medium"
                 >
-                  Prepare WhatsApp Message: On/Off
+                  Prepare a WhatsApp message
                 </label>
               </div>
             </div>
-            <Button
-              type="submit"
-              disabled={saveMutation.isPending}
-              className="w-full"
-            >
-              {saveMutation.isPending ? (
-                <Spinner size={16} />
-              ) : editing ? (
-                'Update'
-              ) : (
-                'Create'
-              )}
-            </Button>
+            <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-card py-3">
+              <Button
+                variant="outline"
+                type="button"
+                disabled={saveMutation.isPending}
+                onClick={closeForm}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? (
+                  <Spinner size={16} />
+                ) : editing ? (
+                  'Save changes'
+                ) : (
+                  'Create competition'
+                )}
+              </Button>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
@@ -1023,7 +948,7 @@ export default function Competitions() {
 
       <AnnouncementDeliveryLogs
         typeFilter="competition"
-        title="Competition Campaign Delivery Logs"
+        title="Competition delivery history"
       />
     </div>
   );

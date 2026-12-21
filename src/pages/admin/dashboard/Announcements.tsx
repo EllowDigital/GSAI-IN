@@ -5,7 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import {
+  PublishingTools,
+  PublishingStatus,
+} from '@/components/admin/PublishingTools';
+import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
 import { Badge } from '@/components/ui/badge';
 import {
   Select,
@@ -20,7 +26,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   AlertDialog,
@@ -40,14 +46,13 @@ import {
   Pencil,
   Trash2,
   Clock,
-  Sparkles,
+  History,
   BellRing,
   CheckCircle2,
-  AlertTriangle,
   Loader2,
 } from 'lucide-react';
 import { format } from 'date-fns';
-import Spinner from '@/components/ui/spinner';
+
 import PushNotificationHistoryPanel from '@/components/admin/PushNotificationHistoryPanel';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
@@ -75,12 +80,27 @@ export default function AnnouncementsManager() {
   const [modalOpen, setModalOpen] = useState(false);
   const [pushScope, setPushScope] = useState<'admin' | 'student'>('student');
   const [pushUrl, setPushUrl] = useState('/student/dashboard');
-  const [sendLockById, setSendLockById] = useState<Record<string, boolean>>({});
+  const [pushTarget, setPushTarget] = useState<Announcement | null>(null);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('all');
+  const [tab, setTab] = useState('notices');
+  const resetFilters = () => {
+    setQuery('');
+    setStatus('all');
+  };
+  const create = () => {
+    setTab('notices');
+    setEditingAnn(null);
+    setModalOpen(true);
+  };
+  useAdminCreateAction(create);
 
   const {
     data: announcements = [],
     isLoading,
     dataUpdatedAt,
+    error,
+    refetch,
   } = useQuery({
     queryKey: ['admin-announcements'],
     queryFn: async () => {
@@ -125,6 +145,7 @@ export default function AnnouncementsManager() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-announcements'] });
+      if (!editingAnn) resetFilters();
       setModalOpen(false);
       setEditingAnn(null);
       toast.success(
@@ -181,6 +202,7 @@ export default function AnnouncementsManager() {
       };
     },
     onSuccess: (data) => {
+      setPushTarget(null);
       queryClient.invalidateQueries({
         queryKey: ['push-notification-delivery-logs'],
       });
@@ -200,17 +222,6 @@ export default function AnnouncementsManager() {
         getFriendlySupabaseMessage(e, 'Failed to send push notification.')
       ),
   });
-
-  const handleSendPush = async (announcement: Announcement) => {
-    if (sendLockById[announcement.id]) return;
-
-    setSendLockById((prev) => ({ ...prev, [announcement.id]: true }));
-    try {
-      await sendPushMutation.mutateAsync(announcement);
-    } finally {
-      setSendLockById((prev) => ({ ...prev, [announcement.id]: false }));
-    }
-  };
 
   const cleanupSubscriptionsMutation = useMutation({
     mutationFn: async () => {
@@ -244,352 +255,330 @@ export default function AnnouncementsManager() {
   });
 
   const priorityColor = (p: string) => {
-    if (p === 'urgent') return 'bg-red-500/10 text-red-500 border-red-500/20';
+    if (p === 'urgent') return 'bg-red-500/10 text-red-700 border-red-500/20';
     if (p === 'important')
-      return 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20';
-    return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+      return 'bg-yellow-500/10 text-amber-800 border-yellow-500/20';
+    return 'bg-blue-500/10 text-blue-700 border-blue-500/20';
   };
 
-  const activeAnnouncements = announcements.filter((item) => item.is_active);
-  const urgentAnnouncements = announcements.filter(
-    (item) => item.priority === 'urgent'
+  const expired = (item: Announcement) =>
+    !!item.expires_at && new Date(item.expires_at).getTime() <= dataUpdatedAt;
+  const active = announcements.filter(
+    (item) => item.is_active && !expired(item)
   );
-  const now = dataUpdatedAt;
-  const expiringSoon = announcements.filter((item) => {
-    if (!item.expires_at) return false;
-    const expiry = new Date(item.expires_at).getTime();
-    const inThreeDays = now + 1000 * 60 * 60 * 24 * 3;
-    return expiry >= now && expiry <= inThreeDays;
-  });
+  const urgent = announcements.filter((item) => item.priority === 'urgent');
+  const expiring = active.filter(
+    (item) =>
+      item.expires_at &&
+      new Date(item.expires_at).getTime() <=
+        dataUpdatedAt + 3 * 24 * 60 * 60 * 1000
+  );
+  const groups = [
+    { value: 'all', label: 'All notices', items: announcements },
+    { value: 'active', label: 'Active', items: active },
+    { value: 'urgent', label: 'Urgent', items: urgent },
+    { value: 'expiring', label: 'Expire within 3 days', items: expiring },
+    {
+      value: 'inactive',
+      label: 'Inactive',
+      items: announcements.filter((item) => !item.is_active),
+    },
+    {
+      value: 'expired',
+      label: 'Expired',
+      items: announcements.filter(expired),
+    },
+  ];
+  const items =
+    groups.find((group) => group.value === status)?.items ?? announcements;
+  const term = query.trim().toLowerCase();
+  const matching = term
+    ? items.filter((ann) =>
+        [ann.title, ann.content, ann.priority].some((field) =>
+          field.toLowerCase().includes(term)
+        )
+      )
+    : items;
+  const filtered = Boolean(query || status !== 'all');
 
   return (
-    <div className="admin-page space-y-5 lg:space-y-6">
-      <section className="admin-panel overflow-hidden border-border/70 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 text-slate-100 shadow-md">
-        <div className="relative p-5 sm:p-6 lg:p-7">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
-          <div className="pointer-events-none absolute -left-20 -bottom-20 h-52 w-52 rounded-full bg-emerald-300/20 blur-3xl" />
-
-          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-3">
-              <Badge className="w-fit gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-slate-100 hover:bg-white/10">
-                <Sparkles className="h-3.5 w-3.5" />
-                Broadcast Center
-              </Badge>
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Announcements Hub
-                </h1>
-                <p className="mt-2 max-w-2xl text-sm text-slate-200 sm:text-base">
-                  Publish timely updates with clear priority levels and
-                  expiration control for students.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid w-full gap-2 sm:grid-cols-3 lg:w-auto lg:min-w-[460px]">
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Total
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {isLoading ? '...' : announcements.length}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Active
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {isLoading ? '...' : activeAnnouncements.length}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Urgent
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {isLoading ? '...' : urgentAnnouncements.length}
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="admin-panel">
-        <div className="admin-panel-header">
-          <div className="admin-toolbar">
-            <div>
-              <h2 className="text-base font-semibold text-foreground sm:text-lg">
-                Announcement Operations
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Create, edit, prioritize, and retire notices shown to students.
-              </p>
-            </div>
-
-            <Dialog
-              open={modalOpen}
-              onOpenChange={(o) => {
-                setModalOpen(o);
-                if (!o) setEditingAnn(null);
-              }}
+    <div className="admin-page">
+      <AdminPageHeader
+        title="Announcements"
+        description="Publish notices for students and review push deliveries."
+        actions={
+          <Button onClick={create}>
+            <Plus />
+            New announcement
+          </Button>
+        }
+      />
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+        <TabsList className="admin-tabs" aria-label="Announcements">
+          <TabsTrigger value="notices">
+            <Megaphone className="h-4 w-4" />
+            Notices
+          </TabsTrigger>
+          <TabsTrigger value="history">
+            <History className="h-4 w-4" />
+            Delivery logs
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="notices" className="space-y-4">
+          <PublishingTools
+            search={query}
+            onSearch={setQuery}
+            placeholder="Search notices or priority"
+            count={matching.length}
+            total={announcements.length}
+            noun={announcements.length === 1 ? 'notice' : 'notices'}
+            onReset={filtered ? resetFilters : undefined}
+            summary={
+              <>
+                <span>{active.length} active</span>
+                <span>{urgent.length} urgent</span>
+              </>
+            }
+          >
+            <select
+              className="h-10 max-w-full rounded-lg border bg-card px-3 text-sm max-sm:w-full"
+              aria-label="Filter notices"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
             >
-              <DialogTrigger asChild>
-                <Button
-                  size="sm"
-                  className="gap-1.5"
-                  onClick={() => {
-                    setEditingAnn(null);
-                    setModalOpen(true);
-                  }}
-                >
-                  <Plus className="w-4 h-4" /> New Announcement
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-lg">
-                <DialogHeader>
-                  <DialogTitle>
-                    {editingAnn?.id ? 'Edit' : 'Create'} Announcement
-                  </DialogTitle>
-                </DialogHeader>
-                <AnnouncementForm
-                  key={editingAnn?.id ?? 'new'}
-                  initial={editingAnn}
-                  onSubmit={(data) => upsertMutation.mutate(data)}
-                  isPending={upsertMutation.isPending}
-                />
-              </DialogContent>
-            </Dialog>
-          </div>
-        </div>
-
-        <div className="admin-panel-body space-y-4">
-          <Card className="border-border/70 bg-card/80">
-            <CardContent className="p-4 space-y-3">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">
-                    Push Broadcast Settings
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Per-announcement push action uses these settings.
-                  </p>
-                </div>
-                <Badge variant="outline" className="text-[11px]">
-                  Free-tier optimized delivery
-                </Badge>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label>Target Portal Scope</Label>
-                  <Select
-                    value={pushScope}
-                    onValueChange={(value) =>
-                      setPushScope(value as 'admin' | 'student')
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="student">Student</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Target URL</Label>
-                  <Input
-                    value={pushUrl}
-                    onChange={(e) => setPushUrl(e.target.value)}
-                    placeholder="/student/dashboard"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="border-border/70 bg-card/80">
-              <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">Published Now</p>
-                <p className="mt-1 text-xl font-semibold text-foreground">
-                  {isLoading ? '...' : activeAnnouncements.length}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border-border/70 bg-card/80">
-              <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">Urgent Alerts</p>
-                <p className="mt-1 text-xl font-semibold text-foreground">
-                  {isLoading ? '...' : urgentAnnouncements.length}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border-border/70 bg-card/80">
-              <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">Expiring Soon</p>
-                <p className="mt-1 text-xl font-semibold text-foreground">
-                  {isLoading ? '...' : expiringSoon.length}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border-border/70 bg-card/80">
-              <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">Guideline</p>
-                <p className="mt-1 text-sm font-medium text-foreground">
-                  Keep messages short and action-oriented.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {isLoading ? (
-            <div className="flex justify-center py-12">
-              <Spinner size={20} />
-            </div>
-          ) : announcements.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                <Megaphone className="mx-auto mb-2 h-5 w-5" />
-                No announcements yet.
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {announcements.map((ann) => (
-                <Card
+              {groups.map((group) => (
+                <option key={group.value} value={group.value}>
+                  {group.label} ({group.items.length})
+                </option>
+              ))}
+            </select>
+          </PublishingTools>
+          <PublishingStatus
+            loading={isLoading}
+            error={error}
+            retry={() => refetch()}
+            empty={!matching.length}
+            filtered={filtered}
+            noun="announcements"
+          />
+          {matching.length > 0 && (
+            <div className="admin-panel divide-y">
+              {matching.map((ann) => (
+                <article
                   key={ann.id}
-                  className={`border border-border/70 transition-colors hover:bg-muted/20 ${!ann.is_active ? 'opacity-60' : ''}`}
+                  className="flex flex-col gap-4 p-4 md:flex-row md:items-center sm:p-5"
                 >
-                  <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1 min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-foreground text-sm">
-                          {ann.title}
-                        </h3>
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] ${priorityColor(ann.priority)}`}
-                        >
-                          {ann.priority}
-                        </Badge>
-                        {!ann.is_active && (
-                          <Badge variant="secondary" className="text-[10px]">
-                            Inactive
-                          </Badge>
-                        )}
-                        {ann.priority === 'urgent' && (
-                          <Badge className="text-[10px] bg-red-500/10 text-red-600 hover:bg-red-500/10">
-                            <AlertTriangle className="mr-1 h-3 w-3" />
-                            High Alert
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2">
-                        {ann.content}
-                      </p>
-                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground mt-1">
+                  <div className="min-w-0 flex-1 space-y-2 [overflow-wrap:anywhere]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-semibold">{ann.title}</h2>
+                      <Badge
+                        variant="outline"
+                        className={'capitalize ' + priorityColor(ann.priority)}
+                      >
+                        {ann.priority}
+                      </Badge>
+                      {!ann.is_active && (
+                        <Badge variant="secondary">Inactive</Badge>
+                      )}
+                      {expired(ann) && (
+                        <Badge variant="secondary">Expired</Badge>
+                      )}
+                    </div>
+                    <p className="line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                      {ann.content}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                      <span>
+                        Created {format(new Date(ann.created_at), 'd MMM yyyy')}
+                      </span>
+                      {ann.expires_at && (
                         <span className="inline-flex items-center gap-1">
-                          <BellRing className="h-3 w-3" />
-                          {format(new Date(ann.created_at), 'MMM d, yyyy')}
+                          <Clock className="h-3.5 w-3.5" />
+                          {expired(ann) ? 'Expired' : 'Expires'}{' '}
+                          {format(new Date(ann.expires_at), 'd MMM yyyy')}
                         </span>
-                        {ann.expires_at && (
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> Expires{' '}
-                            {format(new Date(ann.expires_at), 'MMM d, yyyy')}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5"
-                        disabled={Boolean(sendLockById[ann.id])}
-                        onClick={() => {
-                          void handleSendPush(ann);
-                        }}
-                      >
-                        {sendLockById[ann.id] ? (
-                          <Spinner size={14} />
-                        ) : (
-                          <BellRing className="w-3.5 h-3.5" />
-                        )}
-                        <span className="hidden sm:inline">Send Push</span>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5"
-                        onClick={() => {
-                          setEditingAnn(ann);
-                          setModalOpen(true);
-                        }}
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Edit</span>
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10"
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Button
+                      variant="outline"
+                      className="px-3 max-sm:flex-1"
+                      onClick={() => {
+                        setEditingAnn(ann);
+                        setModalOpen(true);
+                      }}
+                    >
+                      <Pencil />
+                      Edit
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="px-3 max-sm:flex-1"
+                      onClick={() => setPushTarget(ann)}
+                      disabled={sendPushMutation.isPending}
+                    >
+                      <BellRing />
+                      Push
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          aria-label={'Delete ' + ann.title}
+                          className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Delete announcement?
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            “{ann.title}” will be permanently removed.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground"
+                            onClick={() => deleteMutation.mutate(ann.id)}
+                            disabled={deleteMutation.isPending}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">Delete</span>
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Delete Announcement?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will permanently remove this announcement.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              className="bg-destructive text-destructive-foreground"
-                              onClick={() => deleteMutation.mutate(ann.id)}
-                              disabled={deleteMutation.isPending}
-                            >
-                              {deleteMutation.isPending ? (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              ) : (
-                                <CheckCircle2 className="mr-2 h-4 w-4" />
-                              )}
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </CardContent>
-                </Card>
+                            {deleteMutation.isPending ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                              <CheckCircle2 className="mr-2 h-4 w-4" />
+                            )}
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </article>
               ))}
             </div>
           )}
-
+        </TabsContent>
+        <TabsContent value="history">
           <PushNotificationHistoryPanel
-            title="Push Notification Delivery Logs"
+            title="Push notifications"
             cleanupLoading={cleanupSubscriptionsMutation.isPending}
             onCleanup={() => cleanupSubscriptionsMutation.mutate()}
           />
-        </div>
-      </section>
+        </TabsContent>
+      </Tabs>
+      <Dialog
+        open={modalOpen}
+        onOpenChange={(open) => {
+          if (!upsertMutation.isPending) {
+            setModalOpen(open);
+            if (!open) setEditingAnn(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingAnn ? 'Edit announcement' : 'New announcement'}
+            </DialogTitle>
+            <DialogDescription>
+              Active notices appear in the student portal. Send push
+              notifications separately.
+            </DialogDescription>
+          </DialogHeader>
+          <AnnouncementForm
+            key={editingAnn?.id ?? 'new'}
+            initial={editingAnn}
+            onSubmit={(data) => upsertMutation.mutate(data)}
+            isPending={upsertMutation.isPending}
+          />
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={!!pushTarget}
+        onOpenChange={(open) => {
+          if (!open && !sendPushMutation.isPending) setPushTarget(null);
+        }}
+      >
+        {pushTarget && (
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Send push notification?</DialogTitle>
+              <DialogDescription>
+                Check the message and audience before sending to subscribed
+                devices.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="rounded-xl bg-muted p-4 text-sm">
+              <p className="font-semibold">{pushTarget.title}</p>
+              <p className="mt-1 max-h-[26dvh] overflow-y-auto whitespace-pre-wrap">
+                {pushTarget.content}
+              </p>
+              {(!pushTarget.is_active || expired(pushTarget)) && (
+                <p className="mt-2 font-semibold text-amber-800">
+                  This notice is inactive or expired. Sending will still notify
+                  subscribers.
+                </p>
+              )}
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="push-scope">Audience</Label>
+              <Select
+                value={pushScope}
+                disabled={sendPushMutation.isPending}
+                onValueChange={(value) => {
+                  if (pushUrl === '/' + pushScope + '/dashboard')
+                    setPushUrl('/' + value + '/dashboard');
+                  setPushScope(value as 'admin' | 'student');
+                }}
+              >
+                <SelectTrigger id="push-scope">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="student">Students</SelectItem>
+                  <SelectItem value="admin">Admins</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="push-url">Open this link when tapped</Label>
+              <Input
+                id="push-url"
+                disabled={sendPushMutation.isPending}
+                value={pushUrl}
+                onChange={(e) => setPushUrl(e.target.value)}
+                placeholder={'/' + pushScope + '/dashboard'}
+              />
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setPushTarget(null)}
+                disabled={sendPushMutation.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                disabled={sendPushMutation.isPending}
+                onClick={() => sendPushMutation.mutate(pushTarget)}
+              >
+                {sendPushMutation.isPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <BellRing />
+                )}
+                Send to {pushScope === 'student' ? 'students' : 'admins'}
+              </Button>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }
@@ -630,8 +619,9 @@ function AnnouncementForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label>Title *</Label>
+        <Label htmlFor="notice-title">Title *</Label>
         <Input
+          id="notice-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Announcement title"
@@ -639,8 +629,9 @@ function AnnouncementForm({
         />
       </div>
       <div>
-        <Label>Content *</Label>
+        <Label htmlFor="notice-body">Content *</Label>
         <Textarea
+          id="notice-body"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Announcement content..."
@@ -652,11 +643,11 @@ function AnnouncementForm({
           {content.length}/1200
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label>Priority</Label>
+          <Label htmlFor="notice-priority">Priority</Label>
           <Select value={priority} onValueChange={setPriority}>
-            <SelectTrigger>
+            <SelectTrigger id="notice-priority">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -667,8 +658,9 @@ function AnnouncementForm({
           </Select>
         </div>
         <div>
-          <Label>Expires On</Label>
+          <Label htmlFor="notice-expiry">Expires on</Label>
           <Input
+            id="notice-expiry"
             type="date"
             value={expiresAt}
             onChange={(e) => setExpiresAt(e.target.value)}
@@ -676,8 +668,14 @@ function AnnouncementForm({
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <Switch checked={isActive} onCheckedChange={setIsActive} />
-        <Label className="mb-0">Active</Label>
+        <Switch
+          id="notice-active"
+          checked={isActive}
+          onCheckedChange={setIsActive}
+        />
+        <Label htmlFor="notice-active" className="mb-0">
+          Active
+        </Label>
       </div>
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? 'Saving...' : initial?.id ? 'Update' : 'Create'}

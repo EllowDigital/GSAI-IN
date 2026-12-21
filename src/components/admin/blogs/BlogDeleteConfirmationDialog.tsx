@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 
 interface BlogDeleteConfirmationDialogProps {
   open: boolean;
+  title?: string;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
   isDeleting: boolean;
@@ -20,6 +21,7 @@ interface BlogDeleteConfirmationDialogProps {
 
 export default function BlogDeleteConfirmationDialog({
   open,
+  title,
   onOpenChange,
   onConfirm,
   isDeleting,
@@ -28,10 +30,9 @@ export default function BlogDeleteConfirmationDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete the blog
-            post.
+          <AlertDialogTitle>Delete blog post?</AlertDialogTitle>
+          <AlertDialogDescription className="[overflow-wrap:anywhere]">
+            “{title}” will be permanently removed from the blog.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

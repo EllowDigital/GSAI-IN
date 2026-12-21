@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -39,18 +39,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Award,
-  Plus,
-  Wand2,
-  Edit,
-  Trash2,
-  Info,
-  Layers,
-  Save,
-  X,
-} from 'lucide-react';
+
+import { Plus, Wand2, Edit, Trash2, Info, Save, X } from 'lucide-react';
 import { toast } from '@/components/ui/sonner';
 import { supabase } from '@/services/supabase/client';
 import { useBeltLevels } from '@/hooks/useBeltLevels';
@@ -126,6 +116,7 @@ export default function BeltSetupManager() {
   const { data: belts = [], isLoading: beltsLoading } = useBeltLevels();
   const { data: levels = [], isLoading: levelsLoading } = useDisciplineLevels();
 
+  const [filter, setFilter] = useState('');
   const [autoSetupDialogOpen, setAutoSetupDialogOpen] = useState(false);
   const [selectedDiscipline, setSelectedDiscipline] = useState('');
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -338,16 +329,9 @@ export default function BeltSetupManager() {
     {} as Record<string, typeof belts>
   );
 
-  const groupedLevels = levels.reduce(
-    (acc, level) => {
-      const discipline = level.discipline;
-      if (!acc[discipline]) acc[discipline] = [];
-      acc[discipline].push(level);
-      return acc;
-    },
-    {} as Record<string, typeof levels>
+  const filteredGroups = Object.entries(groupedBelts).filter(
+    ([name]) => !filter || name === filter
   );
-
   if (beltsLoading || levelsLoading) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -363,140 +347,140 @@ export default function BeltSetupManager() {
 
   return (
     <div className="space-y-6">
-      {/* Header Actions */}
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold">Belt Setup</h2>
-          <p className="text-sm text-muted-foreground">
-            Manage belt hierarchies for belt-based disciplines (Karate,
-            Taekwondo, BJJ, etc.)
-          </p>
-        </div>
-        <div className="flex gap-2">
+      <div className="admin-toolbar">
+        <select
+          aria-label="Filter belts by discipline"
+          className="h-10 w-full min-w-0 rounded-lg border bg-card px-3 text-sm capitalize sm:w-56"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          <option value="">All disciplines</option>
+          {Object.keys(groupedBelts)
+            .sort()
+            .map((name) => (
+              <option value={name} key={name}>
+                {name}
+              </option>
+            ))}
+        </select>
+        <div className="flex flex-wrap gap-2">
           <Button
             onClick={() => setAutoSetupDialogOpen(true)}
             className="gap-2"
-            variant="default"
+            variant="outline"
           >
             <Wand2 className="h-4 w-4" />
-            Auto Setup
+            Auto setup
           </Button>
           <Button
             onClick={() => {
               setEditForm({
                 color: '',
                 rank: 1,
-                discipline: '',
+                discipline: filter,
                 min_sessions: 0,
                 min_age: 0,
               });
               setEditDialogOpen(true);
             }}
             className="gap-2"
-            variant="outline"
+            variant="default"
           >
             <Plus className="h-4 w-4" />
-            Add Belt
+            Add belt
           </Button>
         </div>
       </div>
 
-      <Alert>
-        <Info className="h-4 w-4" />
-        <AlertDescription>
-          Auto Setup creates standard belt hierarchies for martial arts
-          disciplines. Use custom add/edit for specific requirements.
-        </AlertDescription>
-      </Alert>
-
-      {/* Belt-Based Disciplines Only */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Award className="h-5 w-5" />
-            Belt Hierarchies
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ScrollArea className="h-[500px]">
-            <div className="space-y-6">
-              {Object.entries(groupedBelts).map(
-                ([discipline, disciplineBelts]) => (
-                  <div key={discipline} className="space-y-2">
-                    <h3 className="font-semibold text-lg capitalize flex items-center gap-2">
-                      {discipline}
-                      <Badge variant="outline">
-                        {disciplineBelts.length} belts
-                      </Badge>
-                    </h3>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Rank</TableHead>
-                          <TableHead>Color</TableHead>
-                          <TableHead>Min Sessions</TableHead>
-                          <TableHead>Min Age</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {disciplineBelts
-                          .sort((a, b) => a.rank - b.rank)
-                          .map((belt) => (
-                            <TableRow key={belt.id}>
-                              <TableCell className="font-medium">
-                                {belt.rank}
-                              </TableCell>
-                              <TableCell>
-                                <Badge>{belt.color}</Badge>
-                              </TableCell>
-                              <TableCell>{belt.min_sessions || '—'}</TableCell>
-                              <TableCell>{belt.min_age || '—'}</TableCell>
-                              <TableCell className="text-right">
-                                <div className="flex gap-1 justify-end">
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => handleEdit(belt)}
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => handleDelete(belt.id)}
-                                  >
-                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )
-              )}
-              {Object.keys(groupedBelts).length === 0 && (
-                <p className="text-center text-muted-foreground py-8">
-                  No belt hierarchies configured. Use Auto Setup to create
-                  standard belts.
-                </p>
-              )}
-            </div>
-          </ScrollArea>
-        </CardContent>
-      </Card>
-
+      {filteredGroups.map(([discipline, belts]) => (
+        <Card key={discipline}>
+          <CardContent className="p-3 sm:p-5">
+            <h2 className="mb-3 flex items-center gap-2 text-base font-semibold capitalize [overflow-wrap:anywhere]">
+              {discipline} <Badge variant="secondary">{belts.length}</Badge>
+            </h2>
+            <Table className="table-fixed">
+              <TableHeader className="hidden sm:table-header-group">
+                <TableRow>
+                  <TableHead className="w-16">Rank</TableHead>
+                  <TableHead>Belt</TableHead>
+                  <TableHead>Min. sessions</TableHead>
+                  <TableHead>Min. age</TableHead>
+                  <TableHead className="w-28 text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {belts
+                  .sort((a, b) => a.rank - b.rank)
+                  .map((belt) => (
+                    <TableRow
+                      key={belt.id}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 py-2 sm:table-row"
+                    >
+                      <TableCell className="hidden sm:table-cell">
+                        {belt.rank}
+                      </TableCell>
+                      <TableCell className="p-1 font-medium [overflow-wrap:anywhere] sm:p-4">
+                        <span className="mr-2 text-xs text-muted-foreground sm:hidden">
+                          #{belt.rank}
+                        </span>
+                        {belt.color}
+                        <span className="mt-1 block text-xs font-normal text-muted-foreground sm:hidden">
+                          Min. sessions {belt.min_sessions || '—'} · Min. age{' '}
+                          {belt.min_age || '—'}
+                        </span>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {belt.min_sessions || '—'}
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {belt.min_age || '—'}
+                      </TableCell>
+                      <TableCell className="p-0">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={'Edit ' + belt.color + ' belt'}
+                            onClick={() => handleEdit(belt)}
+                          >
+                            <Edit />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={'Delete ' + belt.color + ' belt'}
+                            onClick={() => handleDelete(belt.id)}
+                          >
+                            <Trash2 className="text-destructive" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      ))}
+      {!filteredGroups.length && (
+        <div className="admin-panel p-6 text-center text-sm text-muted-foreground">
+          {filter ? (
+            <Button variant="outline" onClick={() => setFilter('')}>
+              Show all disciplines
+            </Button>
+          ) : (
+            'Add a belt or use Auto setup to create a standard set of ranks.'
+          )}
+        </div>
+      )}
       {/* Auto Setup Dialog */}
       <Dialog open={autoSetupDialogOpen} onOpenChange={setAutoSetupDialogOpen}>
-        <DialogContent>
+        <DialogContent className="w-[95vw] max-h-[92dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Auto Setup Belt/Level Hierarchy</DialogTitle>
+            <DialogTitle>Set up belt ranks</DialogTitle>
             <DialogDescription>
-              Select a discipline to automatically create standard progression
-              levels. This will replace any existing belts/levels for that
-              discipline.
+              Choose a discipline to replace its existing ranks with the
+              standard set.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
@@ -521,7 +505,7 @@ export default function BeltSetupManager() {
               </Select>
             </div>
             {selectedDiscipline && (
-              <Alert>
+              <Alert variant="destructive">
                 <Info className="h-4 w-4" />
                 <AlertDescription>
                   This will delete existing progression data for{' '}
@@ -530,7 +514,7 @@ export default function BeltSetupManager() {
               </Alert>
             )}
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               variant="outline"
               onClick={() => {
@@ -541,10 +525,11 @@ export default function BeltSetupManager() {
               Cancel
             </Button>
             <Button
+              variant="destructive"
               onClick={handleAutoSetup}
               disabled={!selectedDiscipline || autoSetupMutation.isPending}
             >
-              {autoSetupMutation.isPending ? 'Creating...' : 'Create Hierarchy'}
+              {autoSetupMutation.isPending ? 'Creating...' : 'Replace ranks'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -552,7 +537,7 @@ export default function BeltSetupManager() {
 
       {/* Edit/Add Belt Dialog */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent>
+        <DialogContent className="w-[95vw] max-h-[92dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editForm.id ? 'Edit Belt' : 'Add New Belt'}
@@ -625,7 +610,7 @@ export default function BeltSetupManager() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               variant="outline"
               onClick={() => {

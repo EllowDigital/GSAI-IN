@@ -2,14 +2,12 @@ import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface Props {
-  imageFile: File | null;
   setImageFile: (f: File | null) => void;
   imagePreview: string | null;
   setImagePreview: (s: string | null) => void;
   onRemoveImage: () => void;
 }
 export default function EventImageUploader({
-  imageFile,
   setImageFile,
   imagePreview,
   setImagePreview,
@@ -17,16 +15,24 @@ export default function EventImageUploader({
 }: Props) {
   const ref = useRef<HTMLInputElement>(null);
 
+  React.useEffect(
+    () => () => {
+      if (imagePreview?.startsWith('blob:')) URL.revokeObjectURL(imagePreview);
+    },
+    [imagePreview]
+  );
+
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.[0]) return;
     const file = e.target.files[0];
     setImageFile(file);
+    e.target.value = '';
     setImagePreview(URL.createObjectURL(file));
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="font-medium text-sm">Image</div>
+    <div className="space-y-2">
+      <div className="font-medium text-sm">Image (optional)</div>
       {imagePreview && (
         <div className="relative">
           <img

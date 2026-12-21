@@ -72,6 +72,7 @@ export const useRealtime = () => {
           { event: '*', schema: 'public', table: 'fees' },
           () => {
             scheduleInvalidate(['fees']);
+            scheduleInvalidate(['admin-notification-counts']);
             invalidateDashboard();
           }
         )
@@ -150,6 +151,7 @@ export const useRealtime = () => {
             }
 
             scheduleInvalidate(['enrollment-requests']);
+            scheduleInvalidate(['admin-notification-counts']);
             invalidateDashboard();
           }
         )

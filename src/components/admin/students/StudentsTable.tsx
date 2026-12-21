@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Table,
   TableHeader,
@@ -8,63 +8,18 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import {
-  Edit,
-  Trash2,
-  User,
-  ChevronsUpDown,
-  Phone,
-  Calendar,
-  GraduationCap,
-  CreditCard,
-  Award,
-} from 'lucide-react';
+import { Edit, Trash2, ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { supabase } from '@/services/supabase/client';
-import { useAllStudentPrograms } from '@/hooks/useStudentPrograms';
+import StudentBelt from './StudentBelt';
+import type { DirectoryStudent } from '../StudentManager';
 import { StudentTableSkeleton } from '../AdminSkeletons';
 
-const BELT_COLORS: Record<string, string> = {
-  white: 'bg-muted text-foreground border-border',
-  yellow:
-    'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-400/50',
-  orange:
-    'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 border-orange-400/50',
-  green:
-    'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-400/50',
-  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-blue-400/50',
-  brown: 'bg-amber-700 text-white border-amber-800',
-  black: 'bg-foreground text-background border-foreground',
-};
-
-function getBeltColorClass(color: string): string {
-  return (
-    BELT_COLORS[color.toLowerCase()] ||
-    'bg-muted text-muted-foreground border-border'
-  );
-}
-
-type StudentRow = {
-  id: string;
-  name: string;
-  aadhar_number: string;
-  program: string;
-  join_date: string;
-  parent_name: string;
-  parent_contact: string;
-  profile_image_url: string | null;
-  created_at: string | null;
-  default_monthly_fee: number;
-  discount_percent: number;
-};
-type StudentWithBelt = StudentRow & { belt_color?: string; belt_rank?: number };
-
 type Props = {
-  students: StudentRow[];
-  onEdit: (student: StudentRow) => void;
-  onDelete: (student: StudentRow) => void;
+  students: DirectoryStudent[];
+  onEdit: (student: DirectoryStudent) => void;
+  onDelete: (student: DirectoryStudent) => void;
   loading: boolean;
   sortConfig: {
     key: 'name' | 'program' | 'join_date';
@@ -76,6 +31,7 @@ type Props = {
 const SortableHeader = ({
   children,
   active,
+  direction,
   onClick,
 }: {
   children: React.ReactNode;
@@ -84,18 +40,25 @@ const SortableHeader = ({
   onClick: () => void;
 }) => (
   <TableHead
-    className="cursor-pointer select-none hover:bg-muted/50 transition-colors"
-    onClick={onClick}
+    aria-sort={
+      active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'
+    }
   >
-    <div className="flex items-center gap-1.5">
+    <button
+      className="flex min-h-10 items-center gap-1.5 hover:text-primary"
+      onClick={onClick}
+    >
       {children}
-      <ChevronsUpDown
-        className={cn(
-          'h-3.5 w-3.5 transition-all',
-          active ? 'opacity-100 text-primary' : 'opacity-30'
-        )}
-      />
-    </div>
+      {active ? (
+        direction === 'asc' ? (
+          <ArrowUp className="h-4 w-4 text-primary" />
+        ) : (
+          <ArrowDown className="h-4 w-4 text-primary" />
+        )
+      ) : (
+        <ChevronsUpDown className="h-4 w-4" />
+      )}
+    </button>
   </TableHead>
 );
 
@@ -107,66 +70,10 @@ export default function StudentsTable({
   sortConfig,
   requestSort,
 }: Props) {
-  const [studentsWithBelts, setStudentsWithBelts] = useState<StudentWithBelt[]>(
-    []
-  );
-  const { data: programsMap = new Map<string, string[]>() } =
-    useAllStudentPrograms(students.map((s) => s.id));
-
-  useEffect(() => {
-    const fetchBelts = async () => {
-      if (students.length === 0) return;
-      const { data, error } = await supabase
-        .from('student_progress')
-        .select(`student_id, belt_levels:belt_levels(color, rank)`)
-        .in(
-          'student_id',
-          students.map((s) => s.id)
-        );
-
-      if (!error && data) {
-        const beltMap = new Map(
-          data.map((item) => [
-            item.student_id,
-            { color: item.belt_levels?.color, rank: item.belt_levels?.rank },
-          ])
-        );
-        setStudentsWithBelts(
-          students.map((s) => ({
-            ...s,
-            belt_color: beltMap.get(s.id)?.color || 'White',
-            belt_rank: beltMap.get(s.id)?.rank || 1,
-          }))
-        );
-      } else {
-        setStudentsWithBelts(
-          students.map((s) => ({ ...s, belt_color: 'White', belt_rank: 1 }))
-        );
-      }
-    };
-    fetchBelts();
-  }, [students]);
-
   if (loading) return <StudentTableSkeleton />;
 
-  if (studentsWithBelts.length === 0 && !loading) {
-    return (
-      <div className="rounded-xl border border-border/50 bg-card py-16 text-center">
-        <div className="w-14 h-14 mx-auto mb-3 bg-muted rounded-full flex items-center justify-center">
-          <User className="w-7 h-7 text-muted-foreground" />
-        </div>
-        <h3 className="text-base font-semibold text-foreground mb-1">
-          No students found
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          Add your first student to get started
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <Table className="min-w-[900px]">
+    <Table className="min-w-[900px] [overflow-wrap:anywhere]">
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead className="w-[60px]" />
@@ -195,14 +102,13 @@ export default function StudentsTable({
           </SortableHeader>
           <TableHead className="min-w-[120px]">Parent</TableHead>
           <TableHead className="min-w-[120px]">Contact</TableHead>
-          <TableHead className="w-[100px] text-center">Actions</TableHead>
+          <TableHead className="sticky right-0 w-[100px] bg-muted text-center">
+            Actions
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {studentsWithBelts.map((stu, index) => {
-          const allPrograms = (programsMap as Map<string, string[]>).get(
-            stu.id
-          ) || [stu.program];
+        {students.map((stu, index) => {
           return (
             <TableRow
               key={stu.id}
@@ -243,11 +149,11 @@ export default function StudentsTable({
               </TableCell>
               <TableCell className="py-2.5">
                 <div className="flex flex-wrap gap-1">
-                  {allPrograms.map((prog, i) => (
+                  {stu.programs.map((prog, i) => (
                     <Badge
                       key={prog}
                       variant={i === 0 ? 'default' : 'secondary'}
-                      className="text-[10px] px-1.5 py-0"
+                      className="text-xs px-2 py-0.5"
                     >
                       {prog}
                     </Badge>
@@ -255,12 +161,7 @@ export default function StudentsTable({
                 </div>
               </TableCell>
               <TableCell className="py-2.5">
-                <div
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${getBeltColorClass(stu.belt_color ?? 'white')}`}
-                >
-                  <Award className="h-2.5 w-2.5" />
-                  {stu.belt_color}
-                </div>
+                <StudentBelt color={stu.belt_color} />
               </TableCell>
               <TableCell className="py-2.5">
                 <span className="text-xs text-muted-foreground">
@@ -279,25 +180,30 @@ export default function StudentsTable({
                 </span>
               </TableCell>
               <TableCell className="py-2.5">
-                <span className="font-mono text-xs text-muted-foreground">
+                <a
+                  href={`tel:${stu.parent_contact}`}
+                  className="text-sm text-primary hover:underline"
+                >
                   {stu.parent_contact}
-                </span>
+                </a>
               </TableCell>
-              <TableCell className="py-2.5">
+              <TableCell className="sticky right-0 bg-card px-1 py-2.5">
                 <div className="flex gap-1.5 justify-center">
                   <Button
                     size="icon"
                     variant="ghost"
+                    aria-label={`Edit ${stu.name}`}
                     onClick={() => onEdit(stu)}
-                    className="h-8 w-8 rounded-lg hover:bg-primary/10 hover:text-primary"
+                    className="h-10 w-10 rounded-lg hover:bg-primary/10 hover:text-primary"
                   >
                     <Edit className="w-3.5 h-3.5" />
                   </Button>
                   <Button
                     size="icon"
                     variant="ghost"
+                    aria-label={`Delete ${stu.name}`}
                     onClick={() => onDelete(stu)}
-                    className="h-8 w-8 rounded-lg hover:bg-destructive/10 hover:text-destructive"
+                    className="h-10 w-10 rounded-lg hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>

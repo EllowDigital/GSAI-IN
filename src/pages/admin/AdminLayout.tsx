@@ -1,344 +1,259 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
-import { useAdminAuth } from './AdminAuthProvider';
-import { AppSidebar } from '@/components/admin/AppSidebar';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  RefreshCw,
+  ChevronRight,
+  Loader2,
   Menu,
   PanelLeftClose,
   PanelLeft,
   Search,
+  Plus,
 } from 'lucide-react';
+import { useAdminAuth } from './AdminAuthProvider';
+import { adminPages, createActions } from './navigation';
+import { AppSidebar, MobileAdminNav } from '@/components/admin/AppSidebar';
 import AdminCommandPalette from '@/components/admin/AdminCommandPalette';
 import AdminNotificationBell from '@/components/admin/AdminNotificationBell';
-import { useToast } from '@/hooks/useToast';
-import { cn } from '@/lib/utils';
-import { useRealtime } from '@/hooks/useRealtime';
-import { supabase } from '@/services/supabase/client';
 import {
-  STUDENTS_QUERY_KEY,
-  STUDENTS_SHARED_SELECT,
-} from '@/constants/studentsQuery';
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+} from '@/components/ui/dropdown-menu';
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { useToast } from '@/hooks/useToast';
+import { useRealtime } from '@/hooks/useRealtime';
+import { usePersistentState } from '@/hooks/usePersistentState';
+import { cn } from '@/lib/utils';
 
-// --- Constants ---
-const PAGE_TITLES: Record<string, string> = {
-  '/admin/dashboard': 'Dashboard',
-  '/admin/dashboard/enrollments': 'Enrollment Requests',
-  '/admin/dashboard/students': 'Students',
-  '/admin/dashboard/fees': 'Fee Management',
-  '/admin/dashboard/progression': 'Student Progression',
-  '/admin/dashboard/disciplines': 'Disciplines',
-  '/admin/dashboard/events': 'Events',
-  '/admin/dashboard/competitions': 'Competitions',
-  '/admin/dashboard/blogs': 'Blog Management',
-  '/admin/dashboard/news': 'News',
-  '/admin/dashboard/gallery': 'Gallery',
-  '/admin/dashboard/testimonials': 'Testimonials',
-  '/admin/dashboard/announcements': 'Announcements',
-  '/admin/dashboard/about': 'About',
-};
-
-const AdminLayout: React.FC = () => {
-  const { isAdmin, isLoading } = useAdminAuth();
+function AdminWorkspace() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return window.localStorage.getItem('admin:sidebar-collapsed') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [sidebarMode, setSidebarMode] = usePersistentState(
+    'admin:sidebar-collapsed',
+    '0',
+    ['0', '1'] as const
+  );
+  const collapsed = sidebarMode === '1';
   const [commandOpen, setCommandOpen] = useState(false);
-
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const location = useLocation();
-  const [sidebarPath, setSidebarPath] = useState(location.pathname);
-  if (sidebarPath !== location.pathname) {
-    setSidebarPath(location.pathname);
-    setSidebarOpen(false);
-  }
-
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const current = adminPages.find(
+    (item) => item.url === pathname.replace(/\/$/, '')
+  );
+  const pageTitle = current?.title ?? 'Page not found';
   useRealtime();
 
-  // --- Derived State ---
-  const pageTitle = useMemo(
-    () => PAGE_TITLES[location.pathname] || 'Admin',
-    [location.pathname]
-  );
-
-  // --- Dynamic Page Title ---
   useEffect(() => {
-    document.title = `${pageTitle} | GSAI Admin Portal`;
-  }, [pageTitle]);
+    document.title = pageTitle + ' | GSAI Admin';
+    main.current?.scrollTo(0, 0);
+    if (main.current?.contains(document.activeElement))
+      main.current.focus({ preventScroll: true });
+  }, [pathname, pageTitle]);
 
-  // --- Persist Sidebar Preference ---
   useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        'admin:sidebar-collapsed',
-        sidebarCollapsed ? '1' : '0'
-      );
-    } catch {
-      // Ignore storage failures; layout still works.
-    }
-  }, [sidebarCollapsed]);
-
-  // --- Keyboard Shortcuts (Cmd/Ctrl+K, [) ---
-  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeDrawer = () => setSidebarOpen(false);
     const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.repeat ||
+        event.defaultPrevented
+      )
+        return;
       const key = event.key.toLowerCase();
-      if ((event.metaKey || event.ctrlKey) && key === 'k') {
+      if (key === 'k') {
+        if (
+          document.querySelector(
+            '[role="dialog"]:not(:has([cmdk-root])), [role="alertdialog"]'
+          )
+        )
+          return;
         event.preventDefault();
         setCommandOpen((prev) => !prev);
-        return;
-      }
-      if ((event.metaKey || event.ctrlKey) && key === 'b') {
+      } else if (
+        key === 'b' &&
+        !(event.target as Element)?.closest(
+          'input,textarea,[contenteditable],[role="dialog"]'
+        )
+      ) {
         event.preventDefault();
-        setSidebarCollapsed((prev) => !prev);
+        if (desktop.matches)
+          setSidebarMode((prev) => (prev === '1' ? '0' : '1'));
+        else setSidebarOpen((prev) => !prev);
       }
     };
+    desktop.addEventListener('change', closeDrawer);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  // --- Mobile Scroll Lock ---
-  useEffect(() => {
-    if (window.innerWidth < 1024) {
-      document.body.style.overflow = sidebarOpen ? 'hidden' : '';
-    }
     return () => {
-      document.body.style.overflow = '';
+      desktop.removeEventListener('change', closeDrawer);
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [sidebarOpen]);
+  }, [setSidebarMode]);
 
-  // --- Data Prefetching (Cache Warming) ---
-  useEffect(() => {
-    if (!isAdmin) return;
-
-    const warmAdminData = async () => {
-      await Promise.allSettled([
-        queryClient.prefetchQuery({
-          queryKey: STUDENTS_QUERY_KEY,
-          queryFn: async () => {
-            const { data, error } = await supabase
-              .from('students')
-              .select(STUDENTS_SHARED_SELECT)
-              .order('created_at', { ascending: false });
-            if (error) throw error;
-            return data ?? [];
-          },
-          staleTime: 1000 * 60 * 10,
-        }),
-        queryClient.prefetchQuery({
-          queryKey: ['fees'],
-          queryFn: async () => {
-            const { data, error } = await supabase
-              .from('fees')
-              .select('*')
-              .order('created_at', { ascending: false });
-            if (error) throw error;
-            return data ?? [];
-          },
-          staleTime: 1000 * 60 * 5,
-        }),
-        queryClient.prefetchQuery({
-          queryKey: ['enrollment-requests'],
-          queryFn: async () => {
-            const { data, error } = await supabase
-              .from('enrollment_requests')
-              .select('*')
-              .order('created_at', { ascending: false });
-            if (error) throw error;
-            return data ?? [];
-          },
-          staleTime: 1000 * 60 * 5,
-        }),
-      ]);
-    };
-
-    const idle =
-      (
-        window as unknown as {
-          requestIdleCallback?: (cb: () => void) => number;
-        }
-      ).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
-    idle(() => {
-      void warmAdminData();
-    });
-  }, [isAdmin, queryClient]);
-
-  // --- Handlers ---
   const handleRefresh = async () => {
-    setIsRefreshing(true);
     try {
-      await queryClient.invalidateQueries();
-      await queryClient.refetchQueries();
-      toast({ title: 'Refreshed', description: 'All data has been updated.' });
+      await queryClient.invalidateQueries(
+        { refetchType: 'active' },
+        { throwOnError: true }
+      );
+      toast({ title: 'Data refreshed' });
     } catch {
       toast({
-        title: 'Refresh Failed',
-        description: 'Unable to refresh data. Please check your connection.',
+        title: 'Could not refresh data',
+        description: 'Check your connection and try again.',
         variant: 'error',
       });
-    } finally {
-      setTimeout(() => setIsRefreshing(false), 500);
     }
   };
 
-  // --- Render States ---
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-dvh w-screen bg-background text-foreground">
-        <div className="flex flex-col items-center gap-5">
-          <div className="relative flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl animate-pulse" />
-            <div className="animate-spin h-12 w-12 border-[3px] border-primary/20 border-t-primary rounded-full relative z-10" />
-          </div>
-          <p className="text-sm font-medium text-muted-foreground animate-pulse tracking-wide">
-            Loading Secure Environment...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return null;
-  }
-
   return (
-    <div className="admin-shell h-dvh w-full flex overflow-hidden bg-background text-foreground selection:bg-primary/20">
+    <div className="admin-shell flex h-dvh w-full overflow-hidden text-foreground selection:bg-blue-100">
       <a
         href="#admin-main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-white"
       >
         Skip to content
       </a>
-
       <AdminCommandPalette
         open={commandOpen}
         onOpenChange={setCommandOpen}
         onRefresh={handleRefresh}
       />
-
-      {/* Sidebar Navigation */}
-      <AppSidebar
-        open={sidebarOpen}
-        setOpen={setSidebarOpen}
-        collapsed={sidebarCollapsed}
-        setCollapsed={setSidebarCollapsed}
-      />
-
-      {/* Mobile Sidebar Overlay */}
       <div
-        aria-hidden="true"
         className={cn(
-          'fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden transition-all duration-300',
-          sidebarOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
+          'hidden shrink-0 lg:block',
+          collapsed ? 'w-[68px]' : 'w-[224px] xl:w-[240px]'
         )}
-        onClick={() => setSidebarOpen(false)}
-      />
-
-      {/* Main Layout Area */}
-      <div className="flex-1 flex flex-col h-dvh min-w-0 transition-all duration-300">
-        {/* Top Navigation Bar */}
-        <header className="sticky top-0 z-30 border-b border-border/60 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 flex-shrink-0 shadow-sm transition-colors">
-          <div className="flex h-16 items-center justify-between px-4 lg:px-8">
-            {/* Left: Mobile menu + Page Title */}
-            <div className="flex items-center gap-3">
-              <button
-                className="-ml-2 rounded-xl p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                onClick={() => setSidebarOpen(true)}
-                aria-label="Open sidebar menu"
+      >
+        <AppSidebar collapsed={collapsed} />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="admin-topbar flex shrink-0 items-center justify-between gap-2 border-b bg-white">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+            <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+              <SheetTrigger
+                className="admin-icon-button inline-flex lg:hidden"
+                aria-label="Open navigation"
               >
-                <Menu className="w-5 h-5" />
-              </button>
-
-              <button
-                className="hidden lg:inline-flex items-center justify-center rounded-xl p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                aria-label={
-                  sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
-                }
-                title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                <Menu />
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                aria-describedby={undefined}
+                className="admin-drawer w-[min(90vw,20rem)] border-none p-0 text-white"
               >
-                {sidebarCollapsed ? (
-                  <PanelLeft className="h-4 w-4" />
-                ) : (
-                  <PanelLeftClose className="h-4 w-4" />
-                )}
-              </button>
-
-              <div className="ml-1 sm:ml-2">
-                <h1 className="truncate text-base font-bold text-foreground tracking-tight leading-none sm:text-lg">
-                  {pageTitle}
-                </h1>
-                <p className="mt-1 hidden text-xs text-muted-foreground sm:block">
-                  GSAI Admin Portal
-                </p>
-              </div>
-            </div>
-
-            {/* Right: Actions */}
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={() => setCommandOpen(true)}
-                className="hidden md:inline-flex h-9 items-center gap-2 rounded-xl border border-border/60 bg-muted/40 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                aria-label="Open command palette"
-              >
-                <Search className="h-4 w-4" />
-                <span className="hidden lg:inline">Search…</span>
-                <kbd className="hidden lg:inline rounded border border-border/60 bg-background px-1.5 py-0.5 text-[10px] font-medium tracking-wide">
-                  ⌘K
-                </kbd>
-              </button>
-
-              <button
-                onClick={() => setCommandOpen(true)}
-                className="md:hidden rounded-xl p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                aria-label="Search"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-
-              <AdminNotificationBell />
-
-              <div className="h-6 w-px bg-border/60 mx-1 hidden sm:block" />
-
-              <button
-                onClick={handleRefresh}
-                disabled={isRefreshing}
-                className="rounded-xl p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                title="Refresh dashboard data"
-                aria-label="Refresh data"
-              >
-                <RefreshCw
-                  className={cn(
-                    'w-4 h-4',
-                    isRefreshing && 'animate-spin text-primary'
-                  )}
-                />
-              </button>
+                <SheetTitle className="sr-only">Admin menu</SheetTitle>
+                <AppSidebar onNavigate={() => setSidebarOpen(false)} />
+              </SheetContent>
+            </Sheet>
+            <button
+              className="admin-icon-button hidden lg:inline-flex"
+              onClick={() => setSidebarMode(collapsed ? '0' : '1')}
+              aria-label={
+                collapsed ? 'Expand navigation' : 'Collapse navigation'
+              }
+              title="Toggle navigation (Ctrl+B)"
+            >
+              {collapsed ? <PanelLeft /> : <PanelLeftClose />}
+            </button>
+            <div className="hidden h-5 w-px bg-border lg:block" />
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <span className="hidden items-center gap-2 text-muted-foreground md:flex">
+                {current?.group || 'Admin'}{' '}
+                <ChevronRight className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate font-semibold">{pageTitle}</span>
             </div>
           </div>
+          <div className="flex shrink-0 items-center sm:gap-2">
+            <button
+              onClick={() => setCommandOpen(true)}
+              aria-label="Search pages and actions"
+              className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-lg text-sm text-muted-foreground hover:bg-muted hover:text-foreground sm:h-10 sm:w-auto sm:border sm:bg-slate-50 sm:px-3"
+            >
+              <Search className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">
+                Search
+                <span className="hidden xl:inline"> pages and actions</span>…
+              </span>
+              <kbd className="ml-3 hidden rounded border bg-white px-1.5 py-0.5 font-sans text-[11px] sm:inline">
+                {/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}
+              </kbd>
+            </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="Create new"
+                title="Create new"
+                className="admin-icon-button inline-flex"
+              >
+                <Plus />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                collisionPadding={10}
+                className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-56 overflow-y-auto rounded-xl p-1.5"
+              >
+                <DropdownMenuLabel>Create new</DropdownMenuLabel>
+                {createActions.map(({ title, url, icon: Icon }) => (
+                  <DropdownMenuItem key={url} asChild>
+                    <Link to={url} className="min-h-11 cursor-pointer gap-3">
+                      <Icon className="h-4 w-4 text-muted-foreground" />
+                      {title}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <AdminNotificationBell />
+          </div>
         </header>
-
-        {/* Main Content Area */}
         <main
           id="admin-main-content"
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-smooth bg-muted/30 [content-visibility:auto]"
+          tabIndex={-1}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:ring-0"
+          ref={main}
         >
-          <Outlet />
+          <Suspense
+            fallback={
+              <div
+                className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground"
+                role="status"
+              >
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />{' '}
+                Loading {pageTitle}…
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
+        <MobileAdminNav />
       </div>
     </div>
   );
-};
+}
 
-export default AdminLayout;
+export default function AdminLayout() {
+  const { isAdmin, isLoading } = useAdminAuth();
+  if (isLoading) {
+    return (
+      <div
+        role="status"
+        className="grid h-dvh place-content-center justify-items-center gap-3 bg-slate-50 text-sm text-slate-600"
+      >
+        <Loader2 className="h-6 w-6 animate-spin text-primary" /> Checking
+        access…
+      </div>
+    );
+  }
+  return isAdmin ? <AdminWorkspace /> : null;
+}

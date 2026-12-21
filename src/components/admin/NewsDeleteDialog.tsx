@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 
 type Props = {
   open: boolean;
+  title?: string;
   onClose: () => void;
   onConfirm: () => void;
   isDeleting: boolean;
@@ -19,6 +20,7 @@ type Props = {
 
 export default function NewsDeleteDialog({
   open,
+  title,
   onClose,
   onConfirm,
   isDeleting,
@@ -27,13 +29,12 @@ export default function NewsDeleteDialog({
     <Dialog open={open} onOpenChange={() => !isDeleting && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete News</DialogTitle>
+          <DialogTitle>Delete article?</DialogTitle>
         </DialogHeader>
-        <DialogDescription>
-          Are you sure you want to delete this news article? This action cannot
-          be undone.
+        <DialogDescription className="[overflow-wrap:anywhere]">
+          “{title}” will be permanently removed from the news page.
         </DialogDescription>
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isDeleting}>
               Cancel

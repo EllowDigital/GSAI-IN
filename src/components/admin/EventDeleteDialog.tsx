@@ -17,10 +17,11 @@ type EventRow = Tables<'events'>;
 
 interface Props {
   event: EventRow | null;
+  onDeleted: () => void;
   onClose: () => void;
 }
 
-const EventDeleteDialog: React.FC<Props> = ({ event, onClose }) => {
+const EventDeleteDialog: React.FC<Props> = ({ event, onClose, onDeleted }) => {
   const [loading, setLoading] = useState(false);
 
   const getFriendlySupabaseMessage = (error: unknown, fallback: string) => {
@@ -40,6 +41,7 @@ const EventDeleteDialog: React.FC<Props> = ({ event, onClose }) => {
         .eq('id', event.id);
       if (error) throw error;
       toast.success('Event deleted.');
+      onDeleted();
       onClose();
     } catch (err: any) {
       toast.error(
@@ -56,7 +58,10 @@ const EventDeleteDialog: React.FC<Props> = ({ event, onClose }) => {
           <DialogTitle>Delete Event</DialogTitle>
           <DialogDescription>
             Are you sure you want to delete{' '}
-            <span className="font-bold">{event?.title}</span>?
+            <span className="font-bold [overflow-wrap:anywhere]">
+              {event?.title}
+            </span>
+            ?
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-end gap-3">
