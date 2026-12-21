@@ -90,6 +90,8 @@ export default function ProgramsSection() {
           ))}
         </motion.ul>
 
+        <div className="mt-8 flex flex-wrap items-center gap-3 rounded-lg border border-ink-line/50 bg-ink-elevated/40 p-5"><p className="mr-auto text-sm text-bone/65">Not sure which discipline fits you?</p><Link to="/program-finder" className="gs-link">Try the AI program finder <ArrowRight className="h-4 w-4" /></Link></div>
+
         <div className="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center md:mt-14">
           <a href="#contact" className="gs-btn">
             Start Your Journey Today

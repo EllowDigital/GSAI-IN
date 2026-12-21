@@ -124,6 +124,8 @@ export default function AllProgramsPage() {
             </p>
           </motion.div>
 
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-4 rounded-xl border border-ink-line/50 bg-ink p-5 font-body text-bone"><p className="text-sm text-bone/65">Not sure where to start? Get guidance based on your age, interests and experience.</p><Link to="/program-finder" className="gs-link">Try the AI program finder</Link></div>
+
           {/* Search Bar */}
           <motion.div
             className="max-w-md mx-auto mb-8"

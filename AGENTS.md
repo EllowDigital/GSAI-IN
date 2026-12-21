@@ -1,3 +1,6 @@
 # Project conventions
 
 - Keep reusable programme SVG icons in `src/components/icons`, looked up by programme slug, so public programme views share the same artwork.
+
+- Keep AI program guidance in `supabase/functions/recommend-programs`, with fixed Gateway models and server-side validation; the public form sends only preferences, not arbitrary prompts.
+- Keep the finder catalog aligned with `src/constants/programsData.ts` through its parity test, so AI recommends only the programs shown on the website.

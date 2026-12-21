@@ -56,6 +56,7 @@ const AllCompetitionsPage = lazy(
   () => import('@/pages/public/AllCompetitionsPage')
 );
 const EnrollPage = lazy(() => import('@/pages/public/EnrollPage'));
+const ProgramFinderPage = lazy(() => import('@/pages/public/ProgramFinderPage'));
 const CitationsPage = lazy(() => import('@/pages/public/CitationsPage'));
 const PressPage = lazy(() => import('@/pages/public/PressPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
@@ -420,6 +421,7 @@ const App = () => {
                     <Route path="/programs" element={<AllProgramsPage />} />
                     <Route path="/programs/:slug" element={<ProgramDetail />} />
                     <Route path="/enroll" element={<EnrollPage />} />
+                    <Route path="/program-finder" element={<ProgramFinderPage />} />
                     <Route path="/citations" element={<CitationsPage />} />
                     <Route path="/press" element={<PressPage />} />
 
