@@ -1,5 +1,8 @@
 # Roadmap
 
+## Current request
+- Add AI program finder, link from public pages, and verify recommendations and failure states.
+
 ## Completed homepage revamp
 - Revamped all homepage sections and the footer; preserved navbar and hero.
 - Replaced programme emoji with martial arts SVG icons on homepage, listings, details and comparison.
