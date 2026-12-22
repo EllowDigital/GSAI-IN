@@ -24,7 +24,12 @@ export default function AchievementsPage() {
       />
       <Navbar />
       <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
-        <PublicPageIntro eyebrow="Our achievements" title="The work." accent="The results." description="Explore our athletes’ achievements, competition results and milestones on the mat." />
+        <PublicPageIntro
+          eyebrow="Our achievements"
+          title="The work."
+          accent="The results."
+          description="Explore our athletes’ achievements, competition results and milestones on the mat."
+        />
         <AchievementSection />
         <Suspense fallback={null}>
           <CompetitionResultsSection />

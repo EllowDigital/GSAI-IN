@@ -126,7 +126,13 @@ const AllBlogsPage: React.FC = () => {
             </motion.button>
 
             {/* Page Header */}
-            <PublicPageIntro embedded eyebrow="Academy journal" title="Blog &" accent="Insights" description="Explore stories, training tips and inspiration from our academy—community highlights, athlete journeys and martial arts wisdom." />
+            <PublicPageIntro
+              embedded
+              eyebrow="Academy journal"
+              title="Blog &"
+              accent="Insights"
+              description="Explore stories, training tips and inspiration from our academy—community highlights, athlete journeys and martial arts wisdom."
+            />
           </div>
         </section>
 

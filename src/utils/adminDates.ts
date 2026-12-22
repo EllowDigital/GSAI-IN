@@ -12,8 +12,11 @@ export function isCalendarDate(value: string) {
 }
 
 export function isDateRangeValid(start: string, end: string) {
-  return (!start || isCalendarDate(start)) && (!end || isCalendarDate(end)) &&
-    (!start || !end || start <= end);
+  return (
+    (!start || isCalendarDate(start)) &&
+    (!end || isCalendarDate(end)) &&
+    (!start || !end || start <= end)
+  );
 }
 
 export function displayDate(value: string | null, pattern = 'd MMM yyyy') {

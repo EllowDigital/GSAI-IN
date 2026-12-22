@@ -46,9 +46,13 @@ export default function FacilitiesPage() {
       />
       <Navbar />
       <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
-        <PublicPageIntro eyebrow="Our facilities" title="Train with focus." accent="Move with confidence." description="Explore the academy’s training spaces, equipment and centres in Lucknow." />
+        <PublicPageIntro
+          eyebrow="Our facilities"
+          title="Train with focus."
+          accent="Move with confidence."
+          description="Explore the academy’s training spaces, equipment and centres in Lucknow."
+        />
         <section className="py-8 md:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {facilities.map((f) => (
               <article

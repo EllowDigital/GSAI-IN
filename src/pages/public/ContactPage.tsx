@@ -22,7 +22,12 @@ export default function ContactPage() {
       />
       <Navbar />
       <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
-        <PublicPageIntro eyebrow="Visit & connect" title="Your next chapter" accent="starts here." description="Speak with the academy about programs, admissions and finding a training path that fits you." />
+        <PublicPageIntro
+          eyebrow="Visit & connect"
+          title="Your next chapter"
+          accent="starts here."
+          description="Speak with the academy about programs, admissions and finding a training path that fits you."
+        />
         <ContactSection />
         <Suspense fallback={null}>
           <LocationSection />

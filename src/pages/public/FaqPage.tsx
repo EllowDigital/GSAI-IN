@@ -37,7 +37,12 @@ export default function FaqPage() {
       />
       <Navbar />
       <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
-        <PublicPageIntro eyebrow="Questions & answers" title="Every journey starts" accent="with a question." description="Get clear answers about our programs, training and admissions before taking your next step." />
+        <PublicPageIntro
+          eyebrow="Questions & answers"
+          title="Every journey starts"
+          accent="with a question."
+          description="Get clear answers about our programs, training and admissions before taking your next step."
+        />
         <FaqSection />
         <Suspense fallback={null}>
           <ProgramsAdmissionsFaqSection />

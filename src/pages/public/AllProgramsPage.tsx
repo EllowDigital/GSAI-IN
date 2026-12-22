@@ -86,7 +86,12 @@ export default function AllProgramsPage() {
       />
       <Navbar />
       <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
-        <PublicPageIntro eyebrow="Training programs" title="Find your discipline." accent="Build your strength." description="Explore martial arts and fitness training for your age, interests and experience. Compare your options or ask our AI program guide where to start." />
+        <PublicPageIntro
+          eyebrow="Training programs"
+          title="Find your discipline."
+          accent="Build your strength."
+          description="Explore martial arts and fitness training for your age, interests and experience. Compare your options or ask our AI program guide where to start."
+        />
         <div
           className={`container mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 ${compareList.length > 0 ? 'pb-28' : ''}`}
         >
@@ -146,8 +151,34 @@ export default function AllProgramsPage() {
             ))}
           </motion.div>
 
-          <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-bone/45" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'program' : 'programs'} to explore</p>
-          {filtered.length === 0 && <div className="mb-8 rounded-lg border border-ink-line/50 bg-ink p-8 text-center"><h2 className="font-display text-3xl text-bone">No matching programs</h2><p className="mt-3 text-sm text-bone/60">Try another search or clear your filters to explore every discipline.</p><button type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }} className="gs-btn-ghost mt-5">Clear filters</button></div>}
+          <p
+            className="mb-5 text-xs font-semibold uppercase tracking-widest text-bone/45"
+            aria-live="polite"
+          >
+            {filtered.length} {filtered.length === 1 ? 'program' : 'programs'}{' '}
+            to explore
+          </p>
+          {filtered.length === 0 && (
+            <div className="mb-8 rounded-lg border border-ink-line/50 bg-ink p-8 text-center">
+              <h2 className="font-display text-3xl text-bone">
+                No matching programs
+              </h2>
+              <p className="mt-3 text-sm text-bone/60">
+                Try another search or clear your filters to explore every
+                discipline.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveCategory('All');
+                }}
+                className="gs-btn-ghost mt-5"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
           {/* Grid */}
           <motion.div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
@@ -181,7 +212,7 @@ export default function AllProgramsPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => toggleCompare(prog.slug)}
-                          aria-label={`${isComparing ? "Remove" : "Add"} ${prog.title} ${isComparing ? "from" : "to"} comparison`}
+                          aria-label={`${isComparing ? 'Remove' : 'Add'} ${prog.title} ${isComparing ? 'from' : 'to'} comparison`}
                           aria-pressed={isComparing}
                           title={
                             isComparing

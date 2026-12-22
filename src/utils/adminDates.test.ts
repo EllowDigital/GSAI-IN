@@ -16,7 +16,14 @@ describe('Admin calendar dates', () => {
   });
 
   it('validates date input and filter ranges without accepting rolled-over days', () => {
-    for (const day of ['2025-02-29', '2026-04-31', '0000-01-01', '2026-1-1', '', 'bad']) {
+    for (const day of [
+      '2025-02-29',
+      '2026-04-31',
+      '0000-01-01',
+      '2026-1-1',
+      '',
+      'bad',
+    ]) {
       expect(isCalendarDate(day)).toBe(false);
     }
     expect(isDateRangeValid('2024-02-29', '2024-02-29')).toBe(true);
@@ -28,15 +35,25 @@ describe('Admin calendar dates', () => {
 
   it('uses local calendar boundaries and an exclusive next-day filter', () => {
     const day = '2026-03-08';
-    expect(dateInputTimestamp(day, 'start')).toBe(new Date(2026, 2, 8).toISOString());
-    expect(dateInputTimestamp(day, 'end')).toBe(new Date(2026, 2, 8, 23, 59, 59, 999).toISOString());
-    expect(dateInputTimestamp(day, 'next')).toBe(new Date(2026, 2, 9).toISOString());
+    expect(dateInputTimestamp(day, 'start')).toBe(
+      new Date(2026, 2, 8).toISOString()
+    );
+    expect(dateInputTimestamp(day, 'end')).toBe(
+      new Date(2026, 2, 8, 23, 59, 59, 999).toISOString()
+    );
+    expect(dateInputTimestamp(day, 'next')).toBe(
+      new Date(2026, 2, 9).toISOString()
+    );
     expect(dateInputTimestamp('', 'end')).toBeNull();
   });
 
   it('preserves the exact original timestamp if the calendar field did not change', () => {
     const original = '2026-02-01T02:12:30.894560+05:30';
-    expect(dateInputTimestamp(dateInputValue(original), 'start', original)).toBe(original);
-    expect(dateInputTimestamp(dateInputValue(original), 'end', original)).toBe(original);
+    expect(
+      dateInputTimestamp(dateInputValue(original), 'start', original)
+    ).toBe(original);
+    expect(dateInputTimestamp(dateInputValue(original), 'end', original)).toBe(
+      original
+    );
   });
 });

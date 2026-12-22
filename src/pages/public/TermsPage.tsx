@@ -27,8 +27,7 @@ const sections = [
     content: (
       <>
         Fees must be paid in full as per the selected program or membership
-        plan.{' '}
-        <strong className="text-bone">All fees are non-refundable</strong>{' '}
+        plan. <strong className="text-bone">All fees are non-refundable</strong>{' '}
         under any circumstances, including withdrawal, relocation, illness, or
         disciplinary removal.
       </>

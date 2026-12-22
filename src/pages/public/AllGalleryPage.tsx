@@ -198,7 +198,13 @@ export default function AllGalleryPage() {
             </motion.div>
 
             {/* Header Content */}
-            <PublicPageIntro embedded eyebrow="Life at the academy" title="Academy" accent="Moments" description="Explore training sessions, competitions and achievements. Witness the journey of our academy community." />
+            <PublicPageIntro
+              embedded
+              eyebrow="Life at the academy"
+              title="Academy"
+              accent="Moments"
+              description="Explore training sessions, competitions and achievements. Witness the journey of our academy community."
+            />
 
             {/* Stats */}
             <motion.div

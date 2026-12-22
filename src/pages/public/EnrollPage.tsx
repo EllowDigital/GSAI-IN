@@ -499,10 +499,7 @@ export default function EnrollPage() {
                       Ghatak Sports Admission & Enroll Now Online
                     </h1>
                     <h2 className="font-display text-6xl lg:text-7xl font-normal uppercase text-bone leading-[0.95]">
-                      Begin Your{' '}
-                      <span className="text-ember">
-                        Elite
-                      </span>{' '}
+                      Begin Your <span className="text-ember">Elite</span>{' '}
                       Legacy
                     </h2>
                     <p className="text-bone/60 text-lg leading-relaxed max-w-md">

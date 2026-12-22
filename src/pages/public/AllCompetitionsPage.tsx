@@ -145,8 +145,7 @@ const AllCompetitionsPage: React.FC = () => {
           </span>
           {comp.location_text && (
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-ember" />{' '}
-              {comp.location_text}
+              <MapPin className="w-3.5 h-3.5 text-ember" /> {comp.location_text}
             </span>
           )}
           {comp.max_participants && (
@@ -206,7 +205,13 @@ const AllCompetitionsPage: React.FC = () => {
               Back to Home
             </motion.button>
 
-            <PublicPageIntro embedded eyebrow="The competitive spirit" title="Competitions &" accent="Championships" description="Explore academy competitions and championships. Current students can register through the Student Portal." />
+            <PublicPageIntro
+              embedded
+              eyebrow="The competitive spirit"
+              title="Competitions &"
+              accent="Championships"
+              description="Explore academy competitions and championships. Current students can register through the Student Portal."
+            />
           </div>
         </section>
 

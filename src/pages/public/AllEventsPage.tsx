@@ -131,7 +131,13 @@ const AllEventsPage: React.FC = () => {
             </motion.button>
 
             {/* Page Header */}
-            <PublicPageIntro embedded eyebrow="Academy events" title="Events &" accent="Tournaments" description="Discover tournaments, workshops and special events. Join our martial arts community and be part of the action." />
+            <PublicPageIntro
+              embedded
+              eyebrow="Academy events"
+              title="Events &"
+              accent="Tournaments"
+              description="Discover tournaments, workshops and special events. Join our martial arts community and be part of the action."
+            />
           </div>
         </section>
 

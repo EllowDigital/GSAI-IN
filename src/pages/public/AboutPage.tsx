@@ -26,7 +26,12 @@ export default function AboutPage() {
       />
       <Navbar />
       <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
-        <PublicPageIntro eyebrow="Our academy" title="Built on purpose." accent="Driven by discipline." description="Discover the people, values and training culture behind Ghatak Sports Academy India." />
+        <PublicPageIntro
+          eyebrow="Our academy"
+          title="Built on purpose."
+          accent="Driven by discipline."
+          description="Discover the people, values and training culture behind Ghatak Sports Academy India."
+        />
         <AboutSection />
         <Suspense fallback={null}>
           <FounderSection />

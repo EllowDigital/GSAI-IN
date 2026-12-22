@@ -47,9 +47,13 @@ export default function CoachesPage() {
       />
       <Navbar />
       <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
-        <PublicPageIntro eyebrow="Our instructors" title="Guidance that builds" accent="your fighting spirit." description="Meet the instructors helping students develop technique, confidence and discipline." />
+        <PublicPageIntro
+          eyebrow="Our instructors"
+          title="Guidance that builds"
+          accent="your fighting spirit."
+          description="Meet the instructors helping students develop technique, confidence and discipline."
+        />
         <section className="py-8 md:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {coaches.map((c) => (
               <article

@@ -121,7 +121,13 @@ const AllNewsPage: React.FC = () => {
             </motion.button>
 
             {/* Page Header */}
-            <PublicPageIntro embedded eyebrow="Academy news" title="News &" accent="Highlights" description="Stay updated with the latest announcements, achievements and inspiring moments from Ghatak Sports Academy." />
+            <PublicPageIntro
+              embedded
+              eyebrow="Academy news"
+              title="News &"
+              accent="Highlights"
+              description="Stay updated with the latest announcements, achievements and inspiring moments from Ghatak Sports Academy."
+            />
           </div>
         </section>
 
