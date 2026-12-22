@@ -4,3 +4,5 @@
 
 - Keep AI program guidance in `supabase/functions/recommend-programs`, with fixed Gateway models and server-side validation; the public form sends only preferences, not arbitrary prompts.
 - Keep the finder catalog aligned with `src/constants/programsData.ts` through its parity test, so AI recommends only the programs shown on the website.
+
+- Keep shared editorial public-page introductions in `src/components/public`, using the existing Charcoal & Ember tokens so standalone public pages share one visual hierarchy.

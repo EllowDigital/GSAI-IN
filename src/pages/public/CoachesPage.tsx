@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
@@ -45,31 +46,24 @@ export default function CoachesPage() {
         ]}
       />
       <Navbar />
-      <main className="bg-black text-white pt-24">
-        <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-          <header className="text-center mb-14">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-yellow-400 to-red-500 bg-clip-text text-transparent">
-              Meet Our Coaches
-            </h1>
-            <p className="mt-4 text-gray-300 max-w-2xl mx-auto">
-              Certified instructors with national and international experience,
-              dedicated to building disciplined, confident athletes.
-            </p>
-          </header>
+      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+        <PublicPageIntro eyebrow="Our instructors" title="Guidance that builds" accent="your fighting spirit." description="Meet the instructors helping students develop technique, confidence and discipline." />
+        <section className="py-8 md:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {coaches.map((c) => (
               <article
                 key={c.name}
-                className="rounded-2xl border border-white/10 bg-white/5 p-6 hover:border-yellow-400/40 transition-colors"
+                className="rounded-2xl border border-bone/10 bg-bone/5 p-6 hover:border-ember/40 transition-colors"
               >
-                <h2 className="text-xl font-semibold text-white">{c.name}</h2>
-                <p className="text-yellow-400 text-sm mt-1">{c.role}</p>
-                <p className="text-gray-300 text-sm mt-4">{c.bio}</p>
+                <h2 className="text-xl font-semibold text-bone">{c.name}</h2>
+                <p className="text-ember text-sm mt-1">{c.role}</p>
+                <p className="text-bone/75 text-sm mt-4">{c.bio}</p>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {c.specialties.map((s) => (
                     <li
                       key={s}
-                      className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-gray-200"
+                      className="text-xs px-2.5 py-1 rounded-full bg-bone/10 text-bone/75"
                     >
                       {s}
                     </li>
@@ -81,7 +75,7 @@ export default function CoachesPage() {
           <div className="text-center mt-12">
             <Link
               to="/enroll"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-yellow-500 to-red-600 text-white font-semibold shadow-lg hover:shadow-orange-500/40 transition"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ember text-bone font-semibold shadow-lg hover:shadow-ember/40 transition"
             >
               Train with our coaches — Enroll today
             </Link>

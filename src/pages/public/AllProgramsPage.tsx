@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import React, { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
@@ -84,46 +85,11 @@ export default function AllProgramsPage() {
         structuredData={[buildFaqStructuredData(programsFaqs)]}
       />
       <Navbar />
-      <main className="min-h-screen bg-[#0a0a0a] pt-20">
+      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+        <PublicPageIntro eyebrow="Training programs" title="Find your discipline." accent="Build your strength." description="Explore martial arts and fitness training for your age, interests and experience. Compare your options or ask our AI program guide where to start." />
         <div
-          className={`container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 ${compareList.length > 0 ? 'pb-28' : ''}`}
+          className={`container mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 ${compareList.length > 0 ? 'pb-28' : ''}`}
         >
-          {/* Header */}
-          <div className="flex items-center gap-4 mb-8">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-gray-400 hover:text-yellow-500 transition-colors text-sm"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Home
-            </Link>
-          </div>
-
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="inline-flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/20">
-                <Shield className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-base font-semibold text-yellow-500 tracking-wide uppercase">
-                All Programs
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-              Our{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500">
-                Training Programs
-              </span>
-            </h1>
-            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-              Find the perfect martial arts or fitness program for your goals
-            </p>
-          </motion.div>
-
           <div className="mb-8 flex flex-wrap items-center justify-center gap-4 rounded-xl border border-ink-line/50 bg-ink p-5 font-body text-bone">
             <p className="text-sm text-bone/65">
               Not sure where to start? Get guidance based on your age, interests
@@ -142,13 +108,14 @@ export default function AllProgramsPage() {
             transition={{ duration: 0.5, delay: 0.15 }}
           >
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search programs…"
-                className="w-full bg-white/5 border border-white/10 rounded-full pl-11 pr-4 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-yellow-500/50 focus:ring-1 focus:ring-yellow-500/30 transition-all"
+                aria-label="Search programs"
+                className="w-full bg-bone/5 border border-bone/10 rounded-full pl-11 pr-4 py-2.5 text-sm text-bone placeholder:text-bone/45 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all"
               />
             </div>
           </motion.div>
@@ -164,10 +131,11 @@ export default function AllProgramsPage() {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
+                aria-pressed={activeCategory === cat}
                 className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 border ${
                   activeCategory === cat
-                    ? 'bg-gradient-to-r from-yellow-500 to-red-600 text-white border-transparent shadow-lg shadow-yellow-500/20'
-                    : 'bg-white/5 text-gray-400 border-white/10 hover:border-yellow-500/30 hover:text-yellow-500'
+                    ? 'bg-ember text-bone border-transparent shadow-lg shadow-none'
+                    : 'bg-bone/5 text-bone/60 border-bone/10 hover:border-ember/30 hover:text-ember'
                 }`}
               >
                 {cat === 'All' && (
@@ -178,6 +146,8 @@ export default function AllProgramsPage() {
             ))}
           </motion.div>
 
+          <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-bone/45" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'program' : 'programs'} to explore</p>
+          {filtered.length === 0 && <div className="mb-8 rounded-lg border border-ink-line/50 bg-ink p-8 text-center"><h2 className="font-display text-3xl text-bone">No matching programs</h2><p className="mt-3 text-sm text-bone/60">Try another search or clear your filters to explore every discipline.</p><button type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }} className="gs-btn-ghost mt-5">Clear filters</button></div>}
           {/* Grid */}
           <motion.div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
@@ -192,14 +162,14 @@ export default function AllProgramsPage() {
                 <motion.div
                   key={prog.slug}
                   variants={cardVariants}
-                  whileHover={{ y: -8 }}
-                  className={`group relative bg-white/5 backdrop-blur-md rounded-2xl shadow-xl p-6 lg:p-8 border overflow-hidden flex flex-col h-full transition-all hover:shadow-2xl hover:shadow-yellow-500/10 ${
+                  whileHover={{ y: -3 }}
+                  className={`group relative bg-bone/5 backdrop-blur-md rounded-2xl shadow-xl p-6 lg:p-8 border overflow-hidden flex flex-col h-full transition-all hover:shadow-2xl hover:shadow-none ${
                     isComparing
-                      ? 'border-yellow-500/50 ring-1 ring-yellow-500/30'
-                      : 'border-white/10 hover:border-yellow-500/30'
+                      ? 'border-ember/50 ring-1 ring-ember/30'
+                      : 'border-bone/10 hover:border-ember/30'
                   }`}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 via-transparent to-red-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-ember/10 via-transparent to-ember/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
                   <div className="relative z-10 flex flex-col h-full">
                     <div className="flex items-start justify-between mb-4">
                       <div className="text-4xl sm:text-5xl transform group-hover:scale-110 transition-transform duration-300">
@@ -211,44 +181,46 @@ export default function AllProgramsPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => toggleCompare(prog.slug)}
+                          aria-label={`${isComparing ? "Remove" : "Add"} ${prog.title} ${isComparing ? "from" : "to"} comparison`}
+                          aria-pressed={isComparing}
                           title={
                             isComparing
                               ? 'Remove from compare'
                               : 'Add to compare'
                           }
-                          className={`p-1.5 rounded-lg transition-all text-xs ${
+                          className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-all text-xs ${
                             isComparing
-                              ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
-                              : 'bg-white/5 text-gray-500 border border-white/10 hover:text-yellow-400 hover:border-yellow-500/30'
+                              ? 'bg-ember/20 text-ember border border-ember/30'
+                              : 'bg-bone/5 text-bone/45 border border-bone/10 hover:text-ember hover:border-ember/30'
                           }`}
                         >
                           <ArrowLeftRight className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-2.5 py-1 bg-yellow-500/10 text-yellow-500 text-xs font-bold uppercase tracking-wider rounded-full border border-yellow-500/20">
+                        <span className="px-2.5 py-1 bg-ember/10 text-ember text-xs font-bold uppercase tracking-wider rounded-full border border-ember/20">
                           {prog.category}
                         </span>
                       </div>
                     </div>
-                    <h3 className="text-xl font-bold text-white group-hover:text-yellow-500 transition-colors mb-2">
+                    <h3 className="font-display text-4xl font-normal text-bone transition-colors mb-2">
                       {prog.title}
                     </h3>
-                    <p className="text-gray-400 text-sm leading-relaxed mb-3 flex-grow">
+                    <p className="text-bone/60 text-sm leading-relaxed mb-3 flex-grow">
                       {prog.desc}
                     </p>
-                    <div className="text-xs text-gray-500 mb-1">
-                      <span className="text-gray-300">{prog.ageGroup}</span> ·{' '}
-                      <span className="text-gray-300">{prog.duration}</span>
+                    <div className="text-xs text-bone/45 mb-1">
+                      <span className="text-bone/75">{prog.ageGroup}</span> ·{' '}
+                      <span className="text-bone/75">{prog.duration}</span>
                     </div>
-                    <div className="flex justify-between items-center text-xs text-gray-500 font-medium mb-5 pt-3 border-t border-white/10">
+                    <div className="flex justify-between items-center text-xs text-bone/45 font-medium mb-5 pt-3 border-t border-bone/10">
                       <span>Level:</span>
-                      <span className="text-gray-300 font-bold bg-white/5 px-2 py-0.5 rounded">
+                      <span className="text-bone/75 font-bold bg-bone/5 px-2 py-0.5 rounded">
                         {prog.level}
                       </span>
                     </div>
                     <Link
                       to={`/programs/${prog.slug}`}
                       aria-label={`Learn more about ${prog.title}`}
-                      className="btn-primary w-full justify-center gap-2 py-2.5 text-sm bg-gradient-to-r from-yellow-500 to-red-600 hover:from-yellow-400 hover:to-red-500 border-0 text-white"
+                      className="gs-btn w-full justify-center gap-2 py-2.5"
                     >
                       Learn more about {prog.title} →
                     </Link>

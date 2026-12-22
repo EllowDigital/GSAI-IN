@@ -132,16 +132,16 @@ export default function BlogPost() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black relative overflow-hidden">
+      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="container mx-auto px-4 py-20">
           <div className="max-w-4xl mx-auto">
             <div className="animate-pulse space-y-8">
-              <div className="h-8 bg-white/10 rounded w-3/4"></div>
-              <div className="aspect-video bg-white/10 rounded-2xl"></div>
+              <div className="h-8 bg-bone/10 rounded w-3/4"></div>
+              <div className="aspect-video bg-bone/10 rounded-2xl"></div>
               <div className="space-y-4">
-                <div className="h-4 bg-white/10 rounded w-full"></div>
-                <div className="h-4 bg-white/10 rounded w-full"></div>
-                <div className="h-4 bg-white/10 rounded w-2/3"></div>
+                <div className="h-4 bg-bone/10 rounded w-full"></div>
+                <div className="h-4 bg-bone/10 rounded w-full"></div>
+                <div className="h-4 bg-bone/10 rounded w-2/3"></div>
               </div>
             </div>
           </div>
@@ -152,21 +152,21 @@ export default function BlogPost() {
 
   if (!post) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center relative overflow-hidden">
+      <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-yellow-600/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-red-600/20 rounded-full blur-[100px]" />
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
         </div>
 
         <div className="text-center relative z-10">
-          <h1 className="text-3xl font-bold text-white mb-4">
+          <h1 className="text-3xl font-normal text-bone mb-4 font-display uppercase">
             Blog post not found
           </h1>
           <Button
             onClick={() => navigate('/')}
             variant="outline"
-            className="border-white/20 text-white hover:bg-white/10 hover:text-yellow-500"
+            className="border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Go Back Home
@@ -264,11 +264,11 @@ export default function BlogPost() {
         ]}
       />
 
-      <div className="min-h-screen bg-black relative overflow-hidden">
+      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-yellow-600/10 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-red-600/10 rounded-full blur-[100px]" />
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
         </div>
 
         <div className="container mx-auto px-4 py-20 relative z-10">
@@ -283,7 +283,7 @@ export default function BlogPost() {
               <Button
                 onClick={() => navigate('/blogs')}
                 variant="ghost"
-                className="mb-4 text-gray-400 hover:text-yellow-500 hover:bg-white/5"
+                className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Blogs
@@ -292,14 +292,14 @@ export default function BlogPost() {
 
             {/* Header */}
             <header className="mb-10">
-              <h1 className="text-3xl md:text-5xl font-bold text-white mb-6 leading-tight">
+              <h1 className="text-3xl md:text-5xl font-normal text-bone mb-6 leading-tight font-display uppercase">
                 {post.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-6 text-gray-400 mb-8 border-b border-white/10 pb-8">
+              <div className="flex flex-wrap items-center gap-6 text-bone/60 mb-8 border-b border-bone/10 pb-8">
                 {post.published_at && (
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-yellow-500" />
+                    <Calendar className="h-4 w-4 text-ember" />
                     <span className="text-sm font-medium">
                       {formatDate(post.published_at)}
                     </span>
@@ -307,7 +307,7 @@ export default function BlogPost() {
                 )}
 
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-yellow-500" />
+                  <Clock className="h-4 w-4 text-ember" />
                   <span className="text-sm font-medium">
                     {getReadingTime(post.content)}
                   </span>
@@ -315,7 +315,7 @@ export default function BlogPost() {
 
                 {post.created_by && (
                   <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-yellow-500" />
+                    <User className="h-4 w-4 text-ember" />
                     <span className="text-sm font-medium">
                       by {post.created_by}
                     </span>
@@ -326,7 +326,7 @@ export default function BlogPost() {
                   onClick={handleShare}
                   variant="ghost"
                   size="sm"
-                  className="ml-auto text-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/10"
+                  className="ml-auto text-ember hover:text-ember hover:bg-ember/10"
                 >
                   <Share2 className="h-4 w-4 mr-2" />
                   Share
@@ -334,8 +334,8 @@ export default function BlogPost() {
               </div>
 
               {post.description && (
-                <div className="p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm">
-                  <p className="text-gray-300 text-lg leading-relaxed italic">
+                <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10 backdrop-blur-sm">
+                  <p className="text-bone/75 text-lg leading-relaxed italic">
                     "{post.description}"
                   </p>
                 </div>
@@ -345,7 +345,7 @@ export default function BlogPost() {
             {/* Featured Image */}
             {post.image_url && (
               <div className="mb-12">
-                <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-2xl shadow-yellow-900/20 border border-white/10">
+                <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-2xl shadow-none border border-bone/10">
                   <img
                     src={post.image_url}
                     alt={post.title}
@@ -356,7 +356,7 @@ export default function BlogPost() {
             )}
 
             {/* Content */}
-            <article className="prose prose-lg max-w-none prose-invert prose-headings:text-white prose-p:text-gray-300 prose-strong:text-white prose-li:text-gray-300 prose-a:text-yellow-500 hover:prose-a:text-yellow-400">
+            <article className="prose prose-lg max-w-none prose-invert prose-headings:text-bone prose-p:text-bone/75 prose-strong:text-bone prose-li:text-bone/75 prose-a:text-ember hover:prose-a:text-ember">
               <div
                 className="leading-relaxed"
                 dangerouslySetInnerHTML={{
@@ -396,21 +396,21 @@ export default function BlogPost() {
               ]}
             />
 
-            <div className="mt-16 p-8 bg-gradient-to-br from-yellow-500/10 to-red-600/10 rounded-3xl border border-white/10 backdrop-blur-md relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+            <div className="mt-16 p-8 bg-gradient-to-br from-ember/10 to-ember/10 rounded-3xl border border-bone/10 backdrop-blur-md relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-ember/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold text-white mb-3">
+                <h3 className="text-2xl font-bold text-bone mb-3">
                   Ready to Start Your Martial Arts Journey?
                 </h3>
-                <p className="text-gray-400 mb-6 max-w-2xl">
+                <p className="text-bone/60 mb-6 max-w-2xl">
                   Join Ghatak Sports Academy India and train with certified
                   professional coaches. Transform your life through discipline
                   and strength.
                 </p>
                 <Button
                   onClick={() => navigate('/#contact')}
-                  className="bg-gradient-to-r from-yellow-500 to-red-600 text-white border-0 hover:from-yellow-600 hover:to-red-700 shadow-lg shadow-orange-500/20"
+                  className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
                   size="lg"
                 >
                   Contact Us Today

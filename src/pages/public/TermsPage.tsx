@@ -28,7 +28,7 @@ const sections = [
       <>
         Fees must be paid in full as per the selected program or membership
         plan.{' '}
-        <strong className="text-white">All fees are non-refundable</strong>{' '}
+        <strong className="text-bone">All fees are non-refundable</strong>{' '}
         under any circumstances, including withdrawal, relocation, illness, or
         disciplinary removal.
       </>
@@ -61,7 +61,7 @@ const sections = [
 ];
 
 const TermsPage: React.FC = () => (
-  <div className="min-h-screen bg-black text-white font-montserrat relative overflow-hidden">
+  <div className="min-h-dvh bg-ink-deep text-bone font-montserrat relative overflow-hidden">
     <Seo
       title="Terms & Conditions | Ghatak Sports Academy India"
       description="Read the terms and conditions for training, fees, conduct, safety, and participation at Ghatak Sports Academy India."
@@ -70,8 +70,8 @@ const TermsPage: React.FC = () => (
 
     {/* Decorative Elements */}
     <div className="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-yellow-500/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-red-600/10 rounded-full blur-[120px]" />
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-ember/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-ember/10 rounded-full blur-[120px]" />
     </div>
 
     <div className="relative z-10 max-w-4xl mx-auto px-4 py-20">
@@ -85,7 +85,7 @@ const TermsPage: React.FC = () => (
           asChild
           variant="outline"
           size="sm"
-          className="bg-transparent border-white/10 text-gray-300 hover:bg-white/10 hover:text-white transition-colors"
+          className="bg-transparent border-bone/10 text-bone/75 hover:bg-bone/10 hover:text-bone transition-colors"
         >
           <Link to="/">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -97,22 +97,22 @@ const TermsPage: React.FC = () => (
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-8 md:p-12 shadow-2xl"
+        className="rounded-2xl bg-bone/5 backdrop-blur-xl border border-bone/10 p-8 md:p-12 shadow-2xl"
       >
-        <header className="border-b border-white/10 pb-8 mb-8 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-yellow-500 to-red-600 bg-clip-text text-transparent mb-4">
+        <header className="border-b border-bone/10 pb-8 mb-8 text-center">
+          <h1 className="text-4xl md:text-5xl font-normal text-ember mb-4 font-display uppercase">
             Terms &amp; Conditions
           </h1>
-          <p className="text-gray-400">Last updated: 12 February 2025</p>
+          <p className="text-bone/60">Last updated: 12 February 2025</p>
         </header>
 
         <div className="space-y-8">
           {sections.map((section, idx) => (
             <section key={idx} className="group">
-              <h2 className="text-xl md:text-2xl font-semibold text-yellow-500 mb-4 group-hover:text-yellow-400 transition-colors">
+              <h2 className="text-xl md:text-2xl font-semibold text-ember mb-4 group-hover:text-ember transition-colors">
                 {section.heading}
               </h2>
-              <div className="text-gray-300 leading-relaxed">
+              <div className="text-bone/75 leading-relaxed">
                 {section.content}
               </div>
             </section>
@@ -120,7 +120,7 @@ const TermsPage: React.FC = () => (
         </div>
       </motion.div>
 
-      <div className="mt-12 text-center text-gray-500 text-sm">
+      <div className="mt-12 text-center text-bone/45 text-sm">
         &copy; 2025 Ghatak Sports Academy India. All rights reserved.
       </div>
     </div>

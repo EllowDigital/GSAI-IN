@@ -1,5 +1,10 @@
 # Roadmap
 
+## Current website refresh
+- Refresh the opening section with always-visible text, academy media and clear next steps.
+- Modernise every public page, including gallery, news and events; preserve navbar, academy video and business logic.
+- Verify desktop and phone layouts, navigation and media controls.
+
 ## AI program finder
 - Added age, interests and experience form with AI Gateway recommendations and enrolment links.
 - Deployed and checked a real recommendation; validated eligibility rules and desktop/mobile states.

@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -107,20 +108,20 @@ const AllEventsPage: React.FC = () => {
 
       <Navbar />
 
-      <main className="min-h-screen bg-black relative overflow-hidden">
+      <main className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-yellow-600/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-red-600/20 rounded-full blur-[100px]" />
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
         </div>
 
         {/* Header Section */}
-        <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+        <section className="relative pt-28 pb-8 px-4 sm:px-6 lg:px-8">
           <div className="relative z-10 max-w-7xl mx-auto">
             {/* Back Button */}
             <motion.button
               onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-gray-400 hover:text-yellow-500 transition-colors rounded-full hover:bg-white/5"
+              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-ember transition-colors rounded-full hover:bg-bone/5"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
@@ -130,32 +131,7 @@ const AllEventsPage: React.FC = () => {
             </motion.button>
 
             {/* Page Header */}
-            <motion.div
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="inline-flex items-center gap-3 mb-6 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
-                <Calendar className="w-5 h-5 text-yellow-500" />
-                <span className="text-sm font-medium text-yellow-500 tracking-wide uppercase">
-                  All Events
-                </span>
-              </div>
-
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
-                Events &{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500">
-                  Tournaments
-                </span>
-              </h1>
-
-              <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                Discover all our exciting tournaments, workshops, and special
-                events. Join our martial arts community and be part of something
-                amazing.
-              </p>
-            </motion.div>
+            <PublicPageIntro embedded eyebrow="Academy events" title="Events &" accent="Tournaments" description="Discover tournaments, workshops and special events. Join our martial arts community and be part of the action." />
           </div>
         </section>
 
@@ -166,8 +142,8 @@ const AllEventsPage: React.FC = () => {
             {isLoading && (
               <div className="flex justify-center py-16">
                 <div className="flex flex-col items-center gap-4">
-                  <Spinner className="text-yellow-500" />
-                  <span className="text-gray-400 font-medium">
+                  <Spinner className="text-ember" />
+                  <span className="text-bone/60 font-medium">
                     Loading all events...
                   </span>
                 </div>
@@ -181,18 +157,18 @@ const AllEventsPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center py-16"
               >
-                <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-500/20">
-                  <Calendar className="w-10 h-10 text-red-500" />
+                <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-ember/20">
+                  <Calendar className="w-10 h-10 text-ember" />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-3">
+                <h3 className="text-2xl font-bold text-bone mb-3">
                   Unable to Load Events
                 </h3>
-                <p className="text-gray-400 mb-6 max-w-md mx-auto">
+                <p className="text-bone/60 mb-6 max-w-md mx-auto">
                   {formatErrorForDisplay(error)}
                 </p>
                 <button
                   onClick={() => window.location.reload()}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-all duration-300 shadow-lg shadow-red-600/20"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-bone rounded-xl font-semibold hover:bg-ember transition-all duration-300 shadow-lg shadow-none"
                 >
                   Try Again
                   <ArrowRight className="w-4 h-4" />
@@ -207,17 +183,17 @@ const AllEventsPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center py-16"
               >
-                <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-white/10">
-                  <Calendar className="w-12 h-12 text-yellow-500" />
+                <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
+                  <Calendar className="w-12 h-12 text-ember" />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-3">
+                <h3 className="text-2xl font-bold text-bone mb-3">
                   No Events Scheduled
                 </h3>
-                <p className="text-gray-400 max-w-md mx-auto mb-6">
+                <p className="text-bone/60 max-w-md mx-auto mb-6">
                   We're planning exciting events and tournaments. Stay tuned for
                   updates!
                 </p>
-                <div className="inline-flex items-center gap-2 text-yellow-500 font-semibold bg-yellow-500/10 px-4 py-2 rounded-full border border-yellow-500/20">
+                <div className="inline-flex items-center gap-2 text-ember font-semibold bg-ember/10 px-4 py-2 rounded-full border border-ember/20">
                   <Sparkles className="w-5 h-5" />
                   <span>Coming Soon</span>
                 </div>
@@ -237,7 +213,7 @@ const AllEventsPage: React.FC = () => {
                   return (
                     <motion.div
                       key={event.id}
-                      className="group relative bg-[#0a0a0a] rounded-2xl border border-white/10 overflow-hidden hover:border-yellow-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-yellow-500/10"
+                      className="group relative bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 hover:shadow-2xl hover:shadow-none"
                       initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: idx * 0.05 }}
@@ -245,7 +221,7 @@ const AllEventsPage: React.FC = () => {
                     >
                       {/* Image */}
                       <div className="relative h-56 overflow-hidden">
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent z-10" />
                         {event.image_url ? (
                           <img
                             src={event.image_url}
@@ -254,18 +230,18 @@ const AllEventsPage: React.FC = () => {
                             loading="lazy"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-[#111]">
-                            <Calendar className="w-12 h-12 text-white/20" />
+                          <div className="w-full h-full flex items-center justify-center bg-ink-elevated">
+                            <Calendar className="w-12 h-12 text-bone/20" />
                           </div>
                         )}
-                        <div className="absolute top-4 left-4 z-20 bg-black/60 backdrop-blur-md border border-white/10 text-white rounded-lg px-3 py-1 text-sm font-medium">
-                          <Calendar className="w-4 h-4 inline-block mr-2 text-yellow-500" />
+                        <div className="absolute top-4 left-4 z-20 bg-ink-deep/60 backdrop-blur-md border border-bone/10 text-bone rounded-lg px-3 py-1 text-sm font-medium">
+                          <Calendar className="w-4 h-4 inline-block mr-2 text-ember" />
                           {date.single
                             ? date.start
                             : `${date.start} - ${date.end}`}
                         </div>
                         {event.tag && (
-                          <div className="absolute top-4 right-4 z-20 bg-gradient-to-r from-yellow-500 to-red-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg">
+                          <div className="absolute top-4 right-4 z-20 bg-ember text-bone px-3 py-1 rounded-full text-xs font-bold shadow-lg">
                             {event.tag}
                           </div>
                         )}
@@ -273,26 +249,26 @@ const AllEventsPage: React.FC = () => {
 
                       {/* Content */}
                       <div className="p-6 relative z-20">
-                        <div className="flex items-center text-sm text-yellow-500 mb-3 font-medium">
+                        <div className="flex items-center text-sm text-ember mb-3 font-medium">
                           <Clock className="w-4 h-4 mr-2" />
                           Upcoming Event
                         </div>
-                        <h3 className="text-xl font-bold text-white mb-3 line-clamp-2 group-hover:text-yellow-500 transition-colors">
+                        <h3 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors">
                           {event.title}
                         </h3>
-                        <p className="text-gray-400 text-sm line-clamp-3 mb-6 leading-relaxed">
+                        <p className="text-bone/60 text-sm line-clamp-3 mb-6 leading-relaxed">
                           {event.description}
                         </p>
-                        <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                          <div className="flex items-center text-gray-400 text-sm">
-                            <MapPin className="w-4 h-4 mr-2 text-gray-500" />
+                        <div className="flex items-center justify-between pt-4 border-t border-bone/10">
+                          <div className="flex items-center text-bone/60 text-sm">
+                            <MapPin className="w-4 h-4 mr-2 text-bone/45" />
                             <span className="truncate max-w-[140px]">
                               Ghatak Sports Academy
                             </span>
                           </div>
                           <button
                             onClick={() => handleReadMore(event)}
-                            className="flex items-center gap-2 text-white font-medium group/btn hover:text-yellow-500 transition-colors"
+                            className="flex items-center gap-2 text-bone font-medium group/btn hover:text-ember transition-colors"
                           >
                             Read More
                             <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
