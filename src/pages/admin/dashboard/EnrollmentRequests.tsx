@@ -1,3 +1,4 @@
+import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -141,7 +142,10 @@ export default function EnrollmentRequestsManager() {
   const [adminNotes, setAdminNotes] = useState('');
   const [params, setParams] = useSearchParams();
   const selectedStatus = params.get('status') || '';
-  const statusFilter = Object.prototype.hasOwnProperty.call(STATUS_CONFIG, selectedStatus)
+  const statusFilter = Object.prototype.hasOwnProperty.call(
+    STATUS_CONFIG,
+    selectedStatus
+  )
     ? selectedStatus
     : 'all';
   const setStatusFilter = (value: string) => {
@@ -158,9 +162,7 @@ export default function EnrollmentRequestsManager() {
     'confirm' | 'credentials' | 'done'
   >('confirm');
   const [aadharNumber, setAadharNumber] = useState('');
-  const [joinDate, setJoinDate] = useState(
-    new Date().toISOString().slice(0, 10)
-  );
+  const [joinDate, setJoinDate] = useState(dateInputValue());
   const [loginId, setLoginId] = useState('');
   const [createdStudentId, setCreatedStudentId] = useState<string | null>(null);
   const [createdCreds, setCreatedCreds] = useState<{
@@ -567,7 +569,7 @@ export default function EnrollmentRequestsManager() {
     setApproveReq(req);
     setApproveStep('confirm');
     setAadharNumber(req.aadhar_number || '');
-    setJoinDate(new Date().toISOString().slice(0, 10));
+    setJoinDate(dateInputValue());
     const last4 = req.aadhar_number ? req.aadhar_number.slice(-4) : '0000';
     setLoginId(`GSAI-${last4}`);
     setCreatedStudentId(null);
@@ -575,7 +577,11 @@ export default function EnrollmentRequestsManager() {
   };
 
   const handleCreateStudent = async () => {
-    if (!approveReq) return;
+    if (!approveReq || approving) return;
+    if (!isCalendarDate(joinDate)) {
+      toast.error('Choose a valid join date.');
+      return;
+    }
     if (!/^\d{12}$/.test(aadharNumber)) {
       toast.error('Aadhar number must be exactly 12 digits');
       return;
@@ -1551,14 +1557,21 @@ export default function EnrollmentRequestsManager() {
                 <Input
                   type="date"
                   id="enrollment-join-date"
+                  required
+                  aria-invalid={!isCalendarDate(joinDate)}
                   value={joinDate}
                   onChange={(e) => setJoinDate(e.target.value)}
                   className="mt-1 text-[13px] leading-5 sm:text-sm"
                 />
+                {!isCalendarDate(joinDate) && (
+                  <p role="alert" className="mt-1 text-xs text-destructive">
+                    Choose a valid join date.
+                  </p>
+                )}
               </div>
               <Button
                 onClick={handleCreateStudent}
-                disabled={approving}
+                disabled={approving || !isCalendarDate(joinDate)}
                 className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm"
               >
                 {approving ? <Spinner size={16} /> : 'Create Student Record'}

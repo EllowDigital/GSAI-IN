@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Upload,
   Trash2,
@@ -13,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
+  Eye,
 } from 'lucide-react';
 import {
   Dialog,
@@ -28,29 +30,37 @@ import {
 } from '@/components/admin/PublishingTools';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
 import GalleryUploadDrawer from './GalleryUploadDrawer';
+import GalleryPreviewDialog from './GalleryPreviewDialog';
+import {
+  fetchGalleryImages,
+  galleryKey,
+  updateGalleryCache,
+  type GalleryImage,
+} from './galleryImages';
 import { exportGalleryToCsv } from '@/utils/exportToCsv';
-import { Tables } from '@/services/supabase/types';
 import RefreshButton from '@/components/admin/RefreshButton';
 import { toast } from '@/hooks/useToast';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
-type GalleryImage = Tables<'gallery_images'>;
+const galleryGrid =
+  'grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]';
 
 export default function Gallery() {
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
   useAdminCreateAction(() => setUploadDrawerOpen(true));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const resultsRef = React.useRef<HTMLDivElement>(null);
-  const [viewMode, setViewMode] = usePersistentState<'cards' | 'table'>(
-    'admin:layout:view-mode',
-    'cards',
-    ['cards', 'table']
-  );
+  const [viewMode, setViewMode] = useAdminView('gallery');
   const [tagFilter, setTagFilter] = useState('');
   const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
   const [requestedPage, setPage] = useState(1);
-  const [previewImage, setPreviewImage] = useState<GalleryImage | null>(null);
+  const [preview, setPreview] = useState<{
+    image: GalleryImage;
+    edit: boolean;
+  } | null>(null);
+  const openPreview = (image: GalleryImage, edit = false) =>
+    setPreview({ image, edit });
   const [query, setQuery] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -65,48 +75,29 @@ export default function Gallery() {
     error,
     refetch,
   } = useQuery<GalleryImage[]>({
-    queryKey: ['gallery_images'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('gallery_images')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data || []) as GalleryImage[];
-    },
-    staleTime: 1000 * 60 * 10,
-    gcTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    placeholderData: (previousData) => previousData,
+    queryKey: galleryKey,
+    queryFn: ({ signal }) => fetchGalleryImages(signal),
+    staleTime: 60_000,
   });
-
-  useEffect(() => {
-    const channel = supabase
-      .channel('gallery-realtime')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'gallery_images' },
-        () => queryClient.invalidateQueries({ queryKey: ['gallery_images'] })
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   const [deleteTargets, setDeleteTargets] = useState<string[]>([]);
   const deleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from('gallery_images')
-        .delete()
+        .delete({ count: 'exact' })
         .in('id', ids);
       if (error) throw error;
+      if (count !== ids.length)
+        throw new Error(
+          'Some images changed or could not be removed. Review the refreshed gallery.'
+        );
     },
-    onSuccess: (_, ids) => {
-      queryClient.invalidateQueries({ queryKey: ['gallery_images'] });
+    onSuccess: async (_, ids) => {
+      const removed = new Set(ids);
+      await updateGalleryCache(queryClient, (rows) =>
+        rows.filter((row) => !removed.has(row.id))
+      );
       toast({
         title: 'Deleted',
         description:
@@ -122,6 +113,8 @@ export default function Gallery() {
       setDeleteTargets([]);
     },
     onError: (error: Error) => {
+      void queryClient.invalidateQueries({ queryKey: galleryKey });
+      setDeleteTargets([]);
       toast({
         title: 'Could not delete images',
         description:
@@ -178,16 +171,23 @@ export default function Gallery() {
     [filteredImages, page]
   );
 
-  const totalTagged = images.filter((img) => !!img.tag).length;
+  const totalTagged = useMemo(
+    () => images.filter((img) => !!img.tag).length,
+    [images]
+  );
   const selected = filteredImages.filter((image) =>
     selectedImages.has(image.id)
   );
   const pageSelected =
     paginatedImages.length > 0 &&
     paginatedImages.every((img) => selectedImages.has(img.id));
-  const tags = Array.from(
-    new Set(images.flatMap((image) => (image.tag ? [image.tag] : [])))
-  ).sort();
+  const tags = useMemo(
+    () =>
+      Array.from(
+        new Set(images.flatMap((image) => (image.tag ? [image.tag] : [])))
+      ).sort(),
+    [images]
+  );
 
   const toggleSelect = (id: string) => {
     setSelectedImages((prev) => {
@@ -226,13 +226,22 @@ export default function Gallery() {
     </label>
   );
   const imageActions = (image: GalleryImage) => (
-    <div className="flex gap-2">
+    <div className="flex items-center gap-2">
       <Button
         variant="outline"
-        className="flex-1 px-3"
-        onClick={() => setPreviewImage(image)}
+        size="icon"
+        aria-label={'Preview ' + (image.caption || 'image')}
+        title="Preview"
+        onClick={() => openPreview(image)}
       >
-        Preview
+        <Eye />
+      </Button>
+      <Button
+        variant="outline"
+        className="flex-1 px-2"
+        onClick={() => openPreview(image, true)}
+      >
+        Edit caption
       </Button>
       <Button
         variant="outline"
@@ -264,9 +273,6 @@ export default function Gallery() {
         )}
       </div>
     </div>
-  );
-  const previewIndex = paginatedImages.findIndex(
-    (image) => image.id === previewImage?.id
   );
 
   return (
@@ -403,17 +409,37 @@ export default function Gallery() {
             )}
           </div>
         )}
-        <PublishingStatus
-          loading={isLoading}
-          error={error}
-          retry={() => refetch()}
-          empty={!filteredImages.length}
-          filtered={filtered}
-          noun="images"
-        />
+        {isLoading ? (
+          <div
+            role="status"
+            aria-label="Loading gallery"
+            className={viewMode === 'cards' ? galleryGrid : 'space-y-2'}
+          >
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="admin-panel overflow-hidden">
+                {viewMode === 'cards' && (
+                  <Skeleton className="aspect-[3/2] rounded-none" />
+                )}
+                <div className="space-y-2 p-4">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-1/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <PublishingStatus
+            loading={false}
+            error={error}
+            retry={() => refetch()}
+            empty={!filteredImages.length}
+            filtered={filtered}
+            noun="images"
+          />
+        )}
         {paginatedImages.length > 0 &&
           (viewMode === 'cards' ? (
-            <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]">
+            <div className={galleryGrid}>
               {paginatedImages.map((image) => (
                 <Card
                   key={image.id}
@@ -425,7 +451,7 @@ export default function Gallery() {
                       <button
                         type="button"
                         className="block w-full"
-                        onClick={() => setPreviewImage(image)}
+                        onClick={() => openPreview(image)}
                       >
                         <img
                           src={image.image_url}
@@ -453,7 +479,7 @@ export default function Gallery() {
                   <tr>
                     <th className="w-16 px-3 py-4 font-medium">Select</th>
                     <th className="px-3 font-medium">Image</th>
-                    <th className="w-48 px-4 text-right font-medium">
+                    <th className="w-64 px-4 text-right font-medium">
                       Actions
                     </th>
                   </tr>
@@ -471,7 +497,7 @@ export default function Gallery() {
                           <button
                             type="button"
                             className="shrink-0"
-                            onClick={() => setPreviewImage(image)}
+                            onClick={() => openPreview(image)}
                           >
                             <img
                               src={image.image_url}
@@ -586,61 +612,16 @@ export default function Gallery() {
           </div>
         </DialogContent>
       </Dialog>
-      <Dialog
-        open={!!previewImage}
-        onOpenChange={(open) => {
-          if (!open) setPreviewImage(null);
-        }}
-      >
-        {previewImage && (
-          <DialogContent className="max-h-[95dvh] w-[94vw] max-w-3xl overflow-y-auto rounded-xl p-4 sm:p-6">
-            <DialogHeader className="pr-7 text-left">
-              <DialogTitle>Image preview</DialogTitle>
-              <DialogDescription className="[overflow-wrap:anywhere]">
-                {previewImage.caption || 'Untitled image'}{' '}
-                {previewImage.tag && '#' + previewImage.tag}
-              </DialogDescription>
-            </DialogHeader>
-            <img
-              className="max-h-[65dvh] w-full rounded-lg bg-muted object-contain"
-              src={previewImage.image_url}
-              alt={previewImage.caption || 'Gallery preview'}
-            />
-            {previewIndex >= 0 && paginatedImages.length > 1 && (
-              <div className="flex items-center justify-between gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Previous image"
-                  disabled={previewIndex === 0}
-                  onClick={() =>
-                    setPreviewImage(paginatedImages[previewIndex - 1])
-                  }
-                >
-                  <ChevronLeft />
-                </Button>
-                <span
-                  className="text-sm text-muted-foreground"
-                  aria-live="polite"
-                >
-                  {previewIndex + 1} of {paginatedImages.length} on page
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Next image"
-                  disabled={previewIndex >= paginatedImages.length - 1}
-                  onClick={() =>
-                    setPreviewImage(paginatedImages[previewIndex + 1])
-                  }
-                >
-                  <ChevronRight />
-                </Button>
-              </div>
-            )}
-          </DialogContent>
-        )}
-      </Dialog>
+      {preview && (
+        <GalleryPreviewDialog
+          key={preview.image.id}
+          image={preview.image}
+          edit={preview.edit}
+          images={filteredImages}
+          onNavigate={openPreview}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </div>
   );
 }

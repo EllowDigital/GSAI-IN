@@ -1,3 +1,4 @@
+import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -45,7 +46,7 @@ const StudentSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   aadhar_number: z.string().length(12, 'Aadhar Number must be 12 digits'),
   program: z.string().min(2, 'Primary program is required'),
-  join_date: z.string(),
+  join_date: z.string().refine(isCalendarDate, 'Choose a valid join date.'),
   parent_name: z.string().min(2, 'Parent Name is required'),
   parent_contact: z.string().regex(/^\d{10}$/, 'Contact must be 10 digits'),
   profile_image_url: z.string().nullable(),
@@ -95,7 +96,7 @@ export default function StudentModal({
         .maybeSingle();
       return data?.value ? Number(data.value) : 2000;
     },
-    enabled: !student,
+    enabled: open && !student,
   });
 
   const form = useForm<StudentFormValues>({
@@ -104,7 +105,7 @@ export default function StudentModal({
       name: '',
       aadhar_number: '',
       program: '',
-      join_date: new Date().toISOString().slice(0, 10),
+      join_date: dateInputValue(),
       parent_name: '',
       parent_contact: '',
       profile_image_url: null,
@@ -148,7 +149,7 @@ export default function StudentModal({
         name: '',
         aadhar_number: '',
         program: '',
-        join_date: new Date().toISOString().slice(0, 10),
+        join_date: dateInputValue(),
         parent_name: '',
         parent_contact: '',
         profile_image_url: null,
@@ -254,17 +255,6 @@ export default function StudentModal({
     });
   };
 
-  const normalizeJoinDate = (joinDate?: string) => {
-    if (!joinDate) return new Date().toISOString().slice(0, 10);
-    const trimmed = joinDate.trim();
-    if (!trimmed) return new Date().toISOString().slice(0, 10);
-    const asDate = new Date(trimmed);
-    if (Number.isNaN(asDate.getTime())) {
-      return new Date().toISOString().slice(0, 10);
-    }
-    return asDate.toISOString().slice(0, 10);
-  };
-
   const dedupeProgramsCaseInsensitive = (programNames: string[]) => {
     const programMap = new Map<string, string>();
     programNames
@@ -294,7 +284,7 @@ export default function StudentModal({
     joinDate: string;
     additionalProgramNames: string[];
   }) => {
-    const normalizedJoinDate = normalizeJoinDate(joinDate);
+    const normalizedJoinDate = joinDate;
     const desiredPrograms = dedupeProgramsCaseInsensitive([
       primaryProgram,
       ...additionalProgramNames,
@@ -339,7 +329,8 @@ export default function StudentModal({
       if (!key || joinedAtByProgramKey.has(key)) return;
       joinedAtByProgramKey.set(
         key,
-        normalizeJoinDate(row.joined_at || normalizedJoinDate)
+        dateInputValue(row.joined_at || normalizedJoinDate) ||
+          normalizedJoinDate
       );
     });
 

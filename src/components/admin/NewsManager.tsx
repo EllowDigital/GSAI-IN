@@ -1,3 +1,4 @@
+import { displayDate } from '@/utils/adminDates';
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,7 @@ import { toast } from '@/hooks/useToast';
 import { useNewsQuery } from '@/hooks/useEnhancedQuery';
 import { handleSupabaseError } from '@/utils/errorHandling';
 import { supabase } from '@/services/supabase/client';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 
 type NewsRow = Tables<'news'>;
 
@@ -38,11 +39,7 @@ export default function NewsManager() {
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'Published' | 'Draft'
   >('all');
-  const [viewMode, setViewMode] = usePersistentState<'cards' | 'table'>(
-    'admin:layout:view-mode',
-    'cards',
-    ['cards', 'table']
-  );
+  const [viewMode, setViewMode] = useAdminView('news');
 
   const queryClient = useQueryClient();
 
@@ -108,14 +105,7 @@ export default function NewsManager() {
     setEditingNews(null);
   };
 
-  const formatDate = (dateString: string) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
+  const formatDate = displayDate;
 
   const isDeleting = (id: string) => deletingIds.has(id);
 

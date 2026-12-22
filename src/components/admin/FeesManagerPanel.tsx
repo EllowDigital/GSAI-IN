@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useProgramFees } from './FeeSettingsCard';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 import {
   STUDENTS_QUERY_KEY,
   STUDENTS_SHARED_SELECT,
@@ -65,9 +65,7 @@ export default function FeesManagerPanel({
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [historyStudent, setHistoryStudent] = useState<any | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [viewMode, setViewMode] = usePersistentState<
-    'cards' | 'table' | 'grouped'
-  >('admin:layout:view-mode', 'cards', ['cards', 'table', 'grouped']);
+  const [viewMode, setViewMode] = useAdminView('fees');
   const [selectedRowKeys, setSelectedRowKeys] = useState<Set<string>>(
     new Set()
   );

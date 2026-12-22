@@ -1,3 +1,4 @@
+import { displayDate } from '@/utils/adminDates';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -80,15 +81,7 @@ export default function StudentsCards({
                 <Calendar className="h-4 w-4" />
                 Joined
               </dt>
-              <dd className="text-right">
-                {stu.join_date
-                  ? new Date(stu.join_date).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })
-                  : '—'}
-              </dd>
+              <dd className="text-right">{displayDate(stu.join_date)}</dd>
               <dt className="flex items-center gap-2 text-muted-foreground">
                 <User className="h-4 w-4" />
                 Parent

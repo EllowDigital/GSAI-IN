@@ -17,7 +17,7 @@ import { exportBlogsToCsv } from '@/utils/exportToCsv';
 import { Tables } from '@/services/supabase/types';
 import RefreshButton from '@/components/admin/RefreshButton';
 import { toast } from '@/hooks/useToast';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
 type Blog = Tables<'blogs'>;
@@ -26,11 +26,7 @@ export default function Blogs() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = usePersistentState<'cards' | 'table'>(
-    'admin:layout:view-mode',
-    'cards',
-    ['cards', 'table']
-  );
+  const [viewMode, setViewMode] = useAdminView('blogs');
   const [deleteTarget, setDeleteTarget] = useState<Blog | null>(null);
   const [thisMonthOnly, setThisMonthOnly] = useState(false);
   const openCreate = () => {

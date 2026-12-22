@@ -19,7 +19,7 @@ import EventDeleteDialog from '@/components/admin/EventDeleteDialog';
 import Spinner from '@/components/ui/spinner';
 import { openManualWhatsAppBroadcast } from '@/utils/studentCommunication';
 import AnnouncementDeliveryLogs from '@/components/admin/AnnouncementDeliveryLogs';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
 type EventRow = Tables<'events'>;
@@ -42,11 +42,7 @@ export default function Events() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventRow | null>(null);
   const [deleteEvent, setDeleteEvent] = useState<EventRow | null>(null);
-  const [viewMode, setViewMode] = usePersistentState<'cards' | 'table'>(
-    'admin:layout:view-mode',
-    'cards',
-    ['cards', 'table']
-  );
+  const [viewMode, setViewMode] = useAdminView('events');
   const [search, setSearch] = useState('');
   const [tag, setTag] = useState('');
   const [period, setPeriod] = useState('all');

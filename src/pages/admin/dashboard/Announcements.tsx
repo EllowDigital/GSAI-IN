@@ -1,3 +1,8 @@
+import {
+  dateInputValue,
+  dateInputTimestamp,
+  isCalendarDate,
+} from '@/utils/adminDates';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -597,7 +602,7 @@ function AnnouncementForm({
   const [priority, setPriority] = useState(initial?.priority || 'normal');
   const [isActive, setIsActive] = useState(initial?.is_active ?? true);
   const [expiresAt, setExpiresAt] = useState(
-    initial?.expires_at?.split('T')[0] || ''
+    initial?.expires_at ? dateInputValue(initial.expires_at) : ''
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -606,13 +611,17 @@ function AnnouncementForm({
       toast.error('Title and content are required');
       return;
     }
+    if (expiresAt && !isCalendarDate(expiresAt)) {
+      toast.error('Choose a valid expiry date.');
+      return;
+    }
     onSubmit({
       ...(initial?.id ? { id: initial.id } : {}),
       title: title.trim(),
       content: content.trim(),
       priority,
       is_active: isActive,
-      expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
+      expires_at: dateInputTimestamp(expiresAt, 'end', initial?.expires_at),
     });
   };
 
@@ -664,7 +673,19 @@ function AnnouncementForm({
             type="date"
             value={expiresAt}
             onChange={(e) => setExpiresAt(e.target.value)}
+            aria-describedby="notice-expiry-note"
           />
+          <p
+            className="mt-1 text-xs text-muted-foreground"
+            id="notice-expiry-note"
+          >
+            {initial?.expires_at &&
+            expiresAt === dateInputValue(initial.expires_at)
+              ? 'Expires at ' +
+                format(new Date(initial.expires_at), 'p') +
+                ' local time.'
+              : 'New dates expire at the end of your local day. Leave blank for no expiry.'}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-2">

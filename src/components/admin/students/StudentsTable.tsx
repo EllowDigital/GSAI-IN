@@ -1,3 +1,4 @@
+import { displayDate } from '@/utils/adminDates';
 import React from 'react';
 import {
   Table,
@@ -165,13 +166,7 @@ export default function StudentsTable({
               </TableCell>
               <TableCell className="py-2.5">
                 <span className="text-xs text-muted-foreground">
-                  {stu.join_date
-                    ? new Date(stu.join_date).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })
-                    : '--'}
+                  {displayDate(stu.join_date)}
                 </span>
               </TableCell>
               <TableCell className="py-2.5">

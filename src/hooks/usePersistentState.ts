@@ -3,13 +3,16 @@ import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 export function usePersistentState<T extends string>(
   key: string,
   defaultValue: T,
-  allowedValues: readonly T[]
+  allowedValues: readonly T[],
+  legacyKey?: string
 ): [T, Dispatch<SetStateAction<T>>] {
   const [value, setValue] = useState<T>(() => {
     if (typeof window === 'undefined') return defaultValue;
 
     try {
-      const stored = window.localStorage.getItem(key);
+      const stored =
+        window.localStorage.getItem(key) ??
+        (legacyKey ? window.localStorage.getItem(legacyKey) : null);
       if (stored && allowedValues.includes(stored as T)) {
         return stored as T;
       }

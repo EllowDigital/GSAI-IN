@@ -1,3 +1,4 @@
+import { isDateRangeValid } from '@/utils/adminDates';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -50,7 +51,7 @@ import {
 } from '@/utils/studentCommunication';
 import { Checkbox } from '@/components/ui/checkbox';
 import AnnouncementDeliveryLogs from '@/components/admin/AnnouncementDeliveryLogs';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
 interface Competition {
@@ -125,11 +126,7 @@ export default function Competitions() {
   const [editing, setEditing] = useState<Competition | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [viewMode, setViewMode] = usePersistentState<'cards' | 'table'>(
-    'admin:layout:view-mode',
-    'cards',
-    ['cards', 'table']
-  );
+  const [viewMode, setViewMode] = useAdminView('competitions');
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -357,7 +354,12 @@ export default function Competitions() {
       toast.error('Name and date are required.');
       return;
     }
-    saveMutation.mutate({ ...form, id: editing?.id });
+    if (!isDateRangeValid(form.date, form.end_date)) {
+      toast.error('Choose a valid competition date range.');
+      return;
+    }
+    if (!saveMutation.isPending)
+      saveMutation.mutate({ ...form, id: editing?.id });
   };
 
   const filtered = useMemo(
@@ -835,8 +837,8 @@ export default function Competitions() {
                   <img
                     src={imagePreview}
                     alt="Competition preview"
-                    className="w-full h-32 object-cover"
-                    loading="lazy"
+                    className="max-h-[min(40dvh,18rem)] w-full bg-muted object-contain"
+                    decoding="async"
                   />
                   <button
                     type="button"

@@ -1,3 +1,4 @@
+import { isDateRangeValid } from '@/utils/adminDates';
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -120,6 +121,11 @@ const AdminEventFormModal: React.FC<ModalProps> = ({
       return;
     }
 
+    if (!isDateRangeValid(form.from_date, form.end_date)) {
+      toast.error('Choose a valid event date range.');
+      return;
+    }
+    if (loading) return;
     setLoading(true);
     try {
       let image_url = form.image_url ?? '';

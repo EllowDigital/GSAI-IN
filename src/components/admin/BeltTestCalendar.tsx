@@ -1,3 +1,8 @@
+import {
+  dateInputValue,
+  displayDate,
+  isCalendarDate,
+} from '@/utils/adminDates';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -14,12 +19,11 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  examDetails,
+  examDescription,
+  rescheduledEnd,
+} from '@/utils/beltTestSchedule';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,7 +31,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/hooks/useToast';
-import { format, isSameDay, parseISO } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 import {
   CalendarDays,
   Plus,
@@ -44,14 +48,15 @@ interface BeltTest {
   id: string;
   title: string;
   date: string;
+  end_date: string | null;
   description: string | null;
   tag: string | null;
 }
 
 export default function BeltTestCalendar() {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
-    new Date()
-  );
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [month, setMonth] = useState(selectedDate);
+  const [deleting, setDeleting] = useState<BeltTest | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [notifyDialogOpen, setNotifyDialogOpen] = useState(false);
   const [editingTest, setEditingTest] = useState<BeltTest | null>(null);
@@ -61,6 +66,7 @@ export default function BeltTestCalendar() {
   );
   const [notifyDiscipline, setNotifyDiscipline] = useState('');
   const [formData, setFormData] = useState({
+    date: '',
     title: '',
     description: '',
     time: '10:00',
@@ -68,12 +74,17 @@ export default function BeltTestCalendar() {
   });
   const queryClient = useQueryClient();
 
-  const { data: beltTests = [], isLoading } = useQuery({
+  const {
+    data: beltTests = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['belt-tests'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('events')
-        .select('*')
+        .select('id, title, date, end_date, description, tag')
         .eq('tag', 'belt_test')
         .order('date', { ascending: true });
       if (error) throw error;
@@ -81,7 +92,12 @@ export default function BeltTestCalendar() {
     },
   });
 
-  const { data: readyStudents = [] } = useQuery({
+  const {
+    data: readyStudents = [],
+    isLoading: loadingReady,
+    isError: readyError,
+    refetch: refreshReady,
+  } = useQuery({
     queryKey: ['students-ready-for-test'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -93,7 +109,14 @@ export default function BeltTestCalendar() {
     },
   });
 
-  const { data: allStudents = [] } = useQuery({
+  const {
+    data: allStudents = [],
+    isLoading: loadingStudents,
+    isError: studentsError,
+    refetch: refreshStudents,
+  } = useQuery({
+    enabled: notifyDialogOpen,
+    staleTime: 60_000,
     queryKey: ['all-students-for-notify'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -110,6 +133,7 @@ export default function BeltTestCalendar() {
       id?: string;
       title: string;
       date: string;
+      end_date: string | null;
       description: string;
     }) => {
       if (data.id) {
@@ -118,21 +142,28 @@ export default function BeltTestCalendar() {
           .update({
             title: data.title,
             date: data.date,
+            from_date: data.date,
+            end_date: data.end_date,
             description: data.description,
           })
-          .eq('id', data.id);
+          .eq('id', data.id)
+          .eq('tag', 'belt_test')
+          .select('id')
+          .single();
         if (error) throw error;
       } else {
         const { error } = await supabase.from('events').insert({
           title: data.title,
           date: data.date,
+          from_date: data.date,
           description: data.description,
           tag: 'belt_test',
         });
         if (error) throw error;
       }
     },
-    onSuccess: () => {
+    onSuccess: (_, values) => {
+      selectDay(parseISO(values.date));
       queryClient.invalidateQueries({ queryKey: ['belt-tests'] });
       queryClient.invalidateQueries({ queryKey: ['events'] });
       toast({
@@ -141,7 +172,7 @@ export default function BeltTestCalendar() {
       });
       handleCloseDialog();
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast({
         title: 'Error',
         description:
@@ -153,10 +184,17 @@ export default function BeltTestCalendar() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('events').delete().eq('id', id);
+      const { error } = await supabase
+        .from('events')
+        .delete()
+        .eq('id', id)
+        .eq('tag', 'belt_test')
+        .select('id')
+        .single();
       if (error) throw error;
     },
     onSuccess: () => {
+      setDeleting(null);
       queryClient.invalidateQueries({ queryKey: ['belt-tests'] });
       queryClient.invalidateQueries({ queryKey: ['events'] });
       toast({
@@ -164,7 +202,7 @@ export default function BeltTestCalendar() {
         description: 'Belt test removed from calendar',
       });
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast({
         title: 'Error',
         description:
@@ -208,7 +246,7 @@ export default function BeltTestCalendar() {
       setSelectedStudentIds(new Set());
       setNotifyTest(null);
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast({
         title: 'Error',
         description:
@@ -218,47 +256,55 @@ export default function BeltTestCalendar() {
     },
   });
 
+  const selectDay = (day: Date | undefined) => {
+    if (!day) return;
+    setSelectedDate(day);
+    setMonth(day);
+  };
+
   const handleOpenDialog = (test?: BeltTest) => {
-    if (test) {
-      setEditingTest(test);
-      setFormData({
-        title: test.title,
-        description: test.description || '',
-        time: '10:00',
-        discipline: '',
-      });
-    } else {
-      setEditingTest(null);
-      setFormData({
-        title: 'Belt Grading Test',
-        description: '',
-        time: '10:00',
-        discipline: '',
-      });
-    }
+    setEditingTest(test ?? null);
+    setFormData({
+      title: test?.title ?? 'Belt Grading Test',
+      date: test?.date ?? dateInputValue(selectedDate),
+      ...(test
+        ? examDetails(test.description)
+        : { time: '10:00', discipline: '', description: '' }),
+    });
     setDialogOpen(true);
   };
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
     setEditingTest(null);
-    setFormData({ title: '', description: '', time: '10:00', discipline: '' });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedDate) return;
+    if (saveMutation.isPending) return;
+    const { date, title, time, discipline, description } = formData;
+    if (!isCalendarDate(date) || !title.trim()) {
+      toast.error('Choose a date and enter a test title.');
+      return;
+    }
+    if (time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      toast.error('Choose a valid time.');
+      return;
+    }
     saveMutation.mutate({
       id: editingTest?.id,
-      title: formData.title,
-      date: format(selectedDate, 'yyyy-MM-dd'),
-      description: formData.description,
+      title: title.trim(),
+      date,
+      end_date: editingTest
+        ? rescheduledEnd(editingTest.date, editingTest.end_date, date)
+        : null,
+      description: examDescription(time, discipline, description),
     });
   };
 
   const handleOpenNotify = (test: BeltTest) => {
     setNotifyTest(test);
-    setNotifyDiscipline('');
+    setNotifyDiscipline(examDetails(test.description).discipline);
     setSelectedStudentIds(new Set());
     setNotifyDialogOpen(true);
   };
@@ -295,18 +341,17 @@ export default function BeltTestCalendar() {
       )
     : allStudents;
 
-  const testsOnSelectedDate = selectedDate
-    ? beltTests.filter((test) => isSameDay(parseISO(test.date), selectedDate))
-    : [];
-
+  const selectedDay = dateInputValue(selectedDate);
+  const testsOnSelectedDate = beltTests.filter(
+    (test) => test.date === selectedDay
+  );
   const testDates = beltTests.map((test) => parseISO(test.date));
-
-  const upcomingTests = beltTests.filter((test) => {
-    const testDate = parseISO(test.date);
-    const now = new Date();
-    const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    return testDate >= now && testDate <= thirtyDays;
-  });
+  const today = new Date();
+  const start = dateInputValue(today);
+  const until = dateInputValue(addDays(today, 30));
+  const upcomingTests = beltTests.filter(
+    (test) => test.date >= start && test.date <= until
+  );
 
   return (
     <div className="space-y-6">
@@ -326,25 +371,48 @@ export default function BeltTestCalendar() {
         </Button>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-3">
+        <Card className="admin-panel xl:col-span-2">
           <CardContent className="p-4">
             <Calendar
               mode="single"
+              required
+              month={month}
+              onMonthChange={setMonth}
               selected={selectedDate}
-              onSelect={setSelectedDate}
-              className="w-full"
+              onSelect={selectDay}
+              className="w-full p-0"
+              classNames={{
+                month: 'w-full space-y-3',
+                caption: 'relative flex h-11 items-center justify-center',
+                nav_button:
+                  'inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted',
+                head_row: 'grid grid-cols-7',
+                head_cell: 'text-xs font-medium text-muted-foreground',
+                row: 'grid grid-cols-7',
+                cell: 'min-w-0 text-center p-0',
+                day: 'h-11 w-full rounded-lg text-sm hover:bg-muted aria-selected:bg-primary aria-selected:text-white',
+                day_today: 'font-bold underline underline-offset-2',
+                day_outside: 'text-muted-foreground',
+              }}
               modifiers={{ hasTest: testDates }}
-              modifiersStyles={{
-                hasTest: {
-                  backgroundColor: 'hsl(var(--primary) / 0.2)',
-                  borderRadius: '50%',
-                  fontWeight: 'bold',
-                },
+              modifiersClassNames={{
+                hasTest:
+                  'font-bold text-primary after:mx-auto after:block after:h-1 after:w-1 after:rounded-full after:bg-current',
               }}
             />
 
-            {selectedDate && (
+            {isError ? (
+              <Button
+                variant="outline"
+                className="mt-3"
+                onClick={() => void refetch()}
+              >
+                Couldn’t load exams. Retry
+              </Button>
+            ) : isLoading ? (
+              <Skeleton className="mt-4 h-12" />
+            ) : (
               <div className="mt-4 pt-4 border-t">
                 <h3 className="font-medium text-sm mb-3">
                   {format(selectedDate, 'EEEE, MMMM d, yyyy')}
@@ -354,14 +422,14 @@ export default function BeltTestCalendar() {
                     {testsOnSelectedDate.map((test) => (
                       <div
                         key={test.id}
-                        className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 p-3 [overflow-wrap:anywhere]"
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
                           <Award className="w-4 h-4 text-primary" />
                           <div>
                             <p className="font-medium text-sm">{test.title}</p>
                             {test.description && (
-                              <p className="text-xs text-muted-foreground">
+                              <p className="whitespace-pre-line text-xs text-muted-foreground">
                                 {test.description}
                               </p>
                             )}
@@ -373,6 +441,7 @@ export default function BeltTestCalendar() {
                             size="sm"
                             onClick={() => handleOpenNotify(test)}
                             title="Send notifications"
+                            aria-label={'Notify students about ' + test.title}
                           >
                             <Bell className="w-4 h-4 text-primary" />
                           </Button>
@@ -386,7 +455,8 @@ export default function BeltTestCalendar() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => deleteMutation.mutate(test.id)}
+                            aria-label={'Delete ' + test.title}
+                            onClick={() => setDeleting(test)}
                             className="text-destructive hover:text-destructive"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -405,8 +475,8 @@ export default function BeltTestCalendar() {
           </CardContent>
         </Card>
 
-        <div className="space-y-4">
-          <Card>
+        <div className="min-w-0 space-y-4">
+          <Card className="admin-panel">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <Clock className="w-4 h-4" />
@@ -414,28 +484,41 @@ export default function BeltTestCalendar() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {isLoading ? (
-                <div className="flex justify-center py-4">
-                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-                </div>
+              {isError ? (
+                <p className="text-sm text-muted-foreground">
+                  Exam dates unavailable
+                </p>
+              ) : isLoading ? (
+                <Skeleton className="h-20" />
               ) : upcomingTests.length > 0 ? (
                 upcomingTests.map((test) => (
                   <div
                     key={test.id}
                     className="flex items-center justify-between p-2 rounded-lg bg-muted/30 text-sm"
                   >
-                    <div>
-                      <p className="font-medium">{test.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(parseISO(test.date), 'MMM d, yyyy')}
-                      </p>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selectDay(parseISO(test.date))}
+                      className="min-h-11 min-w-0 text-left [overflow-wrap:anywhere] hover:text-primary"
+                    >
+                      <span className="block font-medium">{test.title}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {[
+                          displayDate(test.date),
+                          examDetails(test.description).time,
+                          examDetails(test.description).discipline,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 w-7 p-0"
+                      className="h-10 w-10 shrink-0 p-0"
                       onClick={() => handleOpenNotify(test)}
                       title="Notify students"
+                      aria-label={'Notify students about ' + test.title}
                     >
                       <Bell className="w-3.5 h-3.5 text-primary" />
                     </Button>
@@ -462,8 +545,14 @@ export default function BeltTestCalendar() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 max-h-64 overflow-y-auto">
-              {readyStudents.length > 0 ? (
-                readyStudents.map((progress: any) => (
+              {readyError ? (
+                <Button variant="outline" onClick={() => void refreshReady()}>
+                  Retry student list
+                </Button>
+              ) : loadingReady ? (
+                <Skeleton className="h-16" />
+              ) : readyStudents.length > 0 ? (
+                readyStudents.map((progress) => (
                   <div
                     key={progress.id}
                     className="p-2 rounded-lg bg-green-500/10 text-sm"
@@ -488,7 +577,12 @@ export default function BeltTestCalendar() {
       </div>
 
       {/* Schedule Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(next) => {
+          if (!next && !saveMutation.isPending) handleCloseDialog();
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -496,9 +590,7 @@ export default function BeltTestCalendar() {
               {editingTest ? 'Edit Belt Test' : 'Schedule Belt Test'}
             </DialogTitle>
             <DialogDescription>
-              {selectedDate
-                ? `Scheduling for ${format(selectedDate, 'MMMM d, yyyy')}`
-                : 'Select a date first'}
+              Time and discipline will appear with the event notes.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -512,6 +604,18 @@ export default function BeltTestCalendar() {
                 }
                 placeholder="Belt Grading Test"
                 required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="exam-date">Exam date</Label>
+              <Input
+                id="exam-date"
+                type="date"
+                required
+                value={formData.date}
+                onChange={(e) =>
+                  setFormData({ ...formData, date: e.target.value })
+                }
               />
             </div>
             <div className="space-y-2">
@@ -553,13 +657,11 @@ export default function BeltTestCalendar() {
                 type="button"
                 variant="outline"
                 onClick={handleCloseDialog}
+                disabled={saveMutation.isPending}
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                disabled={saveMutation.isPending || !selectedDate}
-              >
+              <Button type="submit" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -574,8 +676,45 @@ export default function BeltTestCalendar() {
         </DialogContent>
       </Dialog>
 
+      <Dialog
+        open={!!deleting}
+        onOpenChange={(open) => {
+          if (!open && !deleteMutation.isPending) setDeleting(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete belt test?</DialogTitle>
+            <DialogDescription>
+              {deleting?.title} on {displayDate(deleting?.date)} will be removed
+              from the calendar and events. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              disabled={deleteMutation.isPending}
+              onClick={() => setDeleting(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleting && deleteMutation.mutate(deleting.id)}
+            >
+              Delete test
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {/* Notify Students Dialog */}
-      <Dialog open={notifyDialogOpen} onOpenChange={setNotifyDialogOpen}>
+      <Dialog
+        open={notifyDialogOpen}
+        onOpenChange={(next) => {
+          if (!notifyMutation.isPending) setNotifyDialogOpen(next);
+        }}
+      >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -595,10 +734,15 @@ export default function BeltTestCalendar() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Filter by Discipline</Label>
+              <Label htmlFor="exam-student-filter">Filter by discipline</Label>
               <Input
+                id="exam-student-filter"
                 value={notifyDiscipline}
-                onChange={(e) => setNotifyDiscipline(e.target.value)}
+                disabled={notifyMutation.isPending}
+                onChange={(e) => {
+                  setNotifyDiscipline(e.target.value);
+                  setSelectedStudentIds(new Set());
+                }}
                 placeholder="e.g. Karate (leave empty for all)"
               />
             </div>
@@ -611,12 +755,15 @@ export default function BeltTestCalendar() {
                 variant="ghost"
                 size="sm"
                 onClick={selectAllStudents}
-                className="text-xs h-7"
+                disabled={
+                  !filteredStudentsForNotify.length || notifyMutation.isPending
+                }
+                className="text-xs"
               >
                 Select All
               </Button>
             </div>
-            <ScrollArea className="h-[250px] border rounded-lg p-2">
+            <ScrollArea className="h-[min(32dvh,250px)] border rounded-lg p-2">
               <div className="space-y-1">
                 {filteredStudentsForNotify.map((student) => (
                   <label
@@ -625,6 +772,7 @@ export default function BeltTestCalendar() {
                   >
                     <Checkbox
                       checked={selectedStudentIds.has(student.id)}
+                      disabled={notifyMutation.isPending}
                       onCheckedChange={() => toggleStudent(student.id)}
                     />
                     <div className="flex-1 min-w-0">
@@ -637,10 +785,21 @@ export default function BeltTestCalendar() {
                     </div>
                   </label>
                 ))}
-                {filteredStudentsForNotify.length === 0 && (
-                  <p className="text-sm text-muted-foreground text-center py-8">
-                    No students found
-                  </p>
+                {studentsError ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => void refreshStudents()}
+                  >
+                    Retry student list
+                  </Button>
+                ) : loadingStudents ? (
+                  <Skeleton className="h-20" />
+                ) : (
+                  filteredStudentsForNotify.length === 0 && (
+                    <p className="text-sm text-muted-foreground text-center py-8">
+                      No students found
+                    </p>
+                  )
                 )}
               </div>
             </ScrollArea>
@@ -649,6 +808,7 @@ export default function BeltTestCalendar() {
             <Button
               variant="outline"
               onClick={() => setNotifyDialogOpen(false)}
+              disabled={notifyMutation.isPending}
             >
               Cancel
             </Button>

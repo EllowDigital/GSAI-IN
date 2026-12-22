@@ -120,7 +120,7 @@ export const useRealtime = () => {
           'postgres_changes',
           { event: '*', schema: 'public', table: 'gallery_images' },
           () => {
-            scheduleInvalidate(['gallery-images']);
+            invalidateMany([['gallery-images'], ['gallery_images']]);
             invalidateDashboard();
           }
         )
@@ -217,7 +217,7 @@ export const useRealtime = () => {
           'postgres_changes',
           { event: '*', schema: 'public', table: 'announcements' },
           () => {
-            scheduleInvalidate(['announcements']);
+            invalidateMany([['announcements'], ['admin-announcements']]);
             invalidateDashboard();
           }
         )

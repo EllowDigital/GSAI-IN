@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useStudents } from '@/hooks/useStudents';
 import { useAllStudentPrograms } from '@/hooks/useStudentPrograms';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 import { parseProgramNames } from '@/utils/studentPrograms';
 import { supabase } from '@/services/supabase/client';
 import StudentModal from './StudentModal';
@@ -43,11 +43,7 @@ export default function StudentManager() {
   const [deleteStudent, setDeleteStudent] = useState<DirectoryStudent | null>(
     null
   );
-  const [viewMode, setViewMode] = usePersistentState<'cards' | 'table'>(
-    'admin:students:view-mode',
-    'cards',
-    ['cards', 'table']
-  );
+  const [viewMode, setViewMode] = useAdminView('students');
 
   // Keep one lookup for the directory. Typing, sorting and switching layouts
   // should only change visible students, never trigger new belt requests.
