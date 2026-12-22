@@ -1,7 +1,8 @@
 # Roadmap
 
-## Current request
-- Add AI program finder, link from public pages, and verify recommendations and failure states.
+## AI program finder
+- Added age, interests and experience form with AI Gateway recommendations and enrolment links.
+- Deployed and checked a real recommendation; validated eligibility rules and desktop/mobile states.
 
 ## Completed homepage revamp
 - Revamped all homepage sections and the footer; preserved navbar and hero.

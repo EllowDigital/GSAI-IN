@@ -141,7 +141,7 @@ export default function EnrollmentRequestsManager() {
   const [adminNotes, setAdminNotes] = useState('');
   const [params, setParams] = useSearchParams();
   const selectedStatus = params.get('status') || '';
-  const statusFilter = Object.hasOwn(STATUS_CONFIG, selectedStatus)
+  const statusFilter = Object.prototype.hasOwnProperty.call(STATUS_CONFIG, selectedStatus)
     ? selectedStatus
     : 'all';
   const setStatusFilter = (value: string) => {
