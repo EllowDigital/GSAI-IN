@@ -1,3 +1,4 @@
+import { dateInputValue, displayDate } from '@/utils/adminDates';
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -335,7 +336,7 @@ function StudentCard({
             </span>
             {record.assessment_date && (
               <span className="text-xs text-muted-foreground ml-auto">
-                {format(new Date(record.assessment_date), 'MMM dd')}
+                {displayDate(record.assessment_date, 'MMM dd')}
               </span>
             )}
           </div>
@@ -959,7 +960,7 @@ export default function ProgressionBoard() {
     updateProgress({
       id,
       status,
-      assessment_date: new Date().toISOString().slice(0, 10),
+      assessment_date: dateInputValue(),
     });
   };
 
@@ -1313,7 +1314,7 @@ export default function ProgressionBoard() {
                 {
                   student_id: payload.studentId,
                   program_name: payload.selectedProgram,
-                  joined_at: new Date().toISOString().slice(0, 10),
+                  joined_at: dateInputValue(),
                   is_primary: false,
                 },
                 {
@@ -1354,7 +1355,7 @@ export default function ProgressionBoard() {
                 {
                   student_id: payload.studentId,
                   program_name: payload.selectedProgram,
-                  joined_at: new Date().toISOString().slice(0, 10),
+                  joined_at: dateInputValue(),
                   is_primary: false,
                 },
                 {

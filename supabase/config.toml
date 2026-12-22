@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.send-enrollment-received-email]
 verify_jwt = false
+
+[functions.recommend-programs]
+verify_jwt = false

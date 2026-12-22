@@ -1,0 +1,266 @@
+/* Radix menus and dialogs are mounted directly under body. Keep their tokens
+   in sync with the workspace while leaving public and student pages alone. */
+body:has(.admin-shell, .admin-login) {
+  --primary: 222 81% 50%;
+  --foreground: 222 43% 14%;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted: 218 38% 96%;
+  --muted-foreground: 218 17% 39%;
+  --accent: 218 100% 96%;
+  --accent-foreground: 223 78% 39%;
+  --border: 218 28% 89%;
+  --input: 217 24% 83%;
+  --ring: 220 80% 55%;
+  --destructive: 356 75% 45%;
+  --radius: 0.8rem;
+  --admin-gutter: clamp(0.875rem, 2.35vw, 2.25rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.admin-shell {
+  background: #f5f7fb;
+}
+
+.admin-navigation {
+  background-color: #101d36;
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+
+.admin-navigation > div {
+  scrollbar-width: thin;
+  scrollbar-color: #3a4a65 transparent;
+}
+
+.admin-navigation a:focus-visible,
+.admin-navigation button:focus-visible {
+  outline: 2px solid #a1c6ff;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+@media (min-width: 1024px) and (max-height: 850px) {
+  .admin-navigation .admin-nav-link {
+    min-height: 2.125rem;
+  }
+  .admin-navigation > div > div:not(:first-child) {
+    margin-top: 0.75rem;
+  }
+}
+
+.admin-drawer > button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  top: 0.625rem;
+  right: 0.5rem;
+}
+
+.admin-topbar {
+  padding: env(safe-area-inset-top)
+    max(calc(var(--admin-gutter) - 0.625rem), env(safe-area-inset-right)) 0
+    max(calc(var(--admin-gutter) - 0.625rem), env(safe-area-inset-left));
+  min-height: calc(4rem + env(safe-area-inset-top));
+}
+
+.admin-icon-button {
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 0.625rem;
+  color: hsl(var(--muted-foreground));
+  transition:
+    color 140ms,
+    background-color 140ms;
+}
+.admin-icon-button > svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.admin-icon-button:is(:hover, [data-state='open']) {
+  background-color: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+.admin-mobile-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (max-height: 520px) {
+  .admin-mobile-nav {
+    display: none;
+  }
+}
+
+#admin-main-content {
+  container-type: inline-size;
+  scroll-padding-block: 1rem;
+}
+
+#admin-main-content > .admin-page {
+  margin-inline: auto;
+  padding: var(--admin-gutter);
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  padding-inline: max(var(--admin-gutter), env(safe-area-inset-left))
+    max(var(--admin-gutter), env(safe-area-inset-right));
+}
+
+.admin-page-heading {
+  display: flex;
+  gap: 0.875rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.admin-page-heading > :first-child {
+  flex: 1 1 18rem;
+}
+
+.admin-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.admin-page-actions > * {
+  max-width: 100%;
+}
+.admin-page-actions :is(button, a) {
+  min-height: 2.5rem;
+}
+.admin-page-actions :is(button, a):not(.rounded-full) {
+  border-radius: 0.6rem;
+}
+
+.admin-shell .admin-panel {
+  min-width: 0;
+  border-color: hsl(var(--border));
+  border-radius: 0.95rem;
+  box-shadow: 0 2px 4px rgb(18 37 75 / 0.025);
+}
+.admin-shell
+  :is(.admin-panel, .admin-page, [role='tabpanel'])
+  > :is(div, section, header, form) {
+  min-width: 0;
+}
+.admin-shell .admin-tabs {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  padding: 0;
+  justify-content: flex-start;
+  background: transparent;
+  border-radius: 0;
+  border: none;
+  box-shadow: inset 0 -1px hsl(var(--border));
+  overflow-x: auto;
+  gap: clamp(0.5rem, 2.5vw, 2rem);
+  scrollbar-width: thin;
+}
+.admin-tabs [role='tab'] {
+  flex-shrink: 0;
+  padding: 0.7rem 0.35rem;
+  min-height: 2.75rem;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 0.4rem;
+}
+.admin-tabs [role='tab']:hover {
+  color: hsl(var(--foreground));
+}
+.admin-tabs [role='tab'][data-state='active'] {
+  color: hsl(var(--primary));
+  font-weight: 600;
+  background-color: transparent;
+  box-shadow: inset 0 -2px hsl(var(--primary));
+}
+.admin-tabs [role='tab']:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -3px;
+}
+
+body:has(.admin-shell) :is(input, textarea, button[role='combobox']) {
+  min-width: 0;
+}
+body:has(.admin-shell) [role='combobox'] > svg {
+  flex-shrink: 0;
+}
+body:has(.admin-shell)
+  [data-radix-popper-content-wrapper]:has(
+    [role='listbox'],
+    [role='menu'],
+    [role='dialog']
+  ) {
+  z-index: 110 !important;
+}
+body:has(.admin-shell) [role='listbox'] {
+  max-height: min(24rem, var(--radix-select-content-available-height));
+  max-width: calc(100vw - 1rem);
+}
+body:has(.admin-shell)
+  :is([role='dialog'], [role='alertdialog']).fixed:not(.admin-drawer) {
+  max-height: calc(100dvh - 1.5rem);
+  width: min(var(--admin-dialog-width, 100%), calc(100vw - 1.5rem));
+  border-radius: 1rem;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+body:has(.admin-shell)
+  :is([role='dialog'], [role='alertdialog']).fixed:not(
+    .overflow-hidden,
+    .admin-drawer
+  ) {
+  overflow-y: auto;
+}
+body:has(.admin-shell) :is([role='dialog'], [role='alertdialog']) > * {
+  min-width: 0;
+}
+body:has(.admin-shell) [role='dialog'] > button.absolute:last-child {
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  display: grid;
+  place-items: center;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+@media (max-width: 639px) {
+  .admin-topbar {
+    min-height: calc(3.5rem + env(safe-area-inset-top));
+  }
+  .admin-page-actions :is(button, a) {
+    min-height: 2.75rem;
+  }
+  body:has(.admin-shell)
+    :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+    font-size: 1rem;
+  }
+  body:has(.admin-shell) :is(button[role='combobox'], [role='option']) {
+    min-height: 2.65rem;
+  }
+  body:has(.admin-shell) :is([role='dialog'], [role='alertdialog']).p-6 {
+    padding: 1rem;
+  }
+  body:has(.admin-shell) :is([role='dialog'], [role='alertdialog']) h2 {
+    padding-inline-end: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.admin-shell, .admin-login) * {
+    scroll-behavior: auto;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

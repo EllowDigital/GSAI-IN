@@ -23,7 +23,6 @@ import {
   RefreshCw,
   CheckCircle,
   Info,
-  Sparkles,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
@@ -71,7 +70,12 @@ export default function StudentPortalManager() {
   const [newPassword, setNewPassword] = useState('');
   const [resetSuccess, setResetSuccess] = useState(false);
 
-  const { data: accounts = [], isLoading } = useQuery({
+  const {
+    data: accounts = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['portal-accounts'],
     queryFn: async () => {
       const { data, error } = (await withTimeout(
@@ -92,37 +96,39 @@ export default function StudentPortalManager() {
     placeholderData: (prev) => prev,
   });
 
-  const { data: availableStudents = [] } = useQuery({
-    queryKey: ['students-without-portal'],
-    queryFn: async () => {
-      const { data: allStudents, error: studentsError } = await withTimeout(
-        supabase
-          .from('students')
-          .select('id, name, program, aadhar_number, join_date'),
-        REQUEST_TIMEOUT_MS,
-        'Loading students timed out.'
-      );
-      if (studentsError) throw studentsError;
-      const { data: existingAccounts, error: accountsError } =
-        (await withTimeout(
-          supabase.from('student_portal_accounts').select('student_id'),
+  const { data: availableStudents = [], isLoading: loadingStudents } = useQuery(
+    {
+      queryKey: ['students-without-portal'],
+      queryFn: async () => {
+        const { data: allStudents, error: studentsError } = await withTimeout(
+          supabase
+            .from('students')
+            .select('id, name, program, aadhar_number, join_date'),
           REQUEST_TIMEOUT_MS,
-          'Loading existing portal accounts timed out.'
-        )) as any;
-      if (accountsError) throw accountsError;
-      const usedIds = new Set(
-        (existingAccounts || []).map(
-          (a: { student_id: string }) => a.student_id
-        )
-      );
-      return (allStudents || []).filter((s) => !usedIds.has(s.id));
-    },
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    placeholderData: (prev) => prev,
-  });
+          'Loading students timed out.'
+        );
+        if (studentsError) throw studentsError;
+        const { data: existingAccounts, error: accountsError } =
+          (await withTimeout(
+            supabase.from('student_portal_accounts').select('student_id'),
+            REQUEST_TIMEOUT_MS,
+            'Loading existing portal accounts timed out.'
+          )) as any;
+        if (accountsError) throw accountsError;
+        const usedIds = new Set(
+          (existingAccounts || []).map(
+            (a: { student_id: string }) => a.student_id
+          )
+        );
+        return (allStudents || []).filter((s) => !usedIds.has(s.id));
+      },
+      staleTime: 1000 * 60 * 5,
+      gcTime: 1000 * 60 * 30,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      placeholderData: (prev) => prev,
+    }
+  );
 
   const handleStudentSelect = (studentId: string) => {
     setSelectedStudent(studentId);
@@ -162,6 +168,7 @@ export default function StudentPortalManager() {
     onSuccess: (creds) => {
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['students-without-portal'] });
+      queryClient.invalidateQueries({ queryKey: ['students-portal-status'] });
       setCreatedCreds(creds);
       toast.success('Student portal account created!');
     },
@@ -180,6 +187,7 @@ export default function StudentPortalManager() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['students-without-portal'] });
+      queryClient.invalidateQueries({ queryKey: ['students-portal-status'] });
       toast.success('Account removed.');
     },
     onError: (error: Error) => toast.error(getErrorMessage(error)),
@@ -247,126 +255,93 @@ export default function StudentPortalManager() {
     setResetOpen(val);
   };
 
+  const searchTerm = search.trim().toLowerCase();
   const filtered = useMemo(
     () =>
       (accounts as any[]).filter(
         (a: any) =>
-          a.students?.name?.toLowerCase().includes(search.toLowerCase()) ||
-          a.login_id?.toLowerCase().includes(search.toLowerCase())
+          a.students?.name?.toLowerCase().includes(searchTerm) ||
+          a.login_id?.toLowerCase().includes(searchTerm)
       ),
-    [accounts, search]
+    [accounts, searchTerm]
   );
 
   return (
     <div className="space-y-5">
-      <section className="admin-panel overflow-hidden border-border/70 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 text-slate-100 shadow-md">
-        <div className="relative p-5 sm:p-6 lg:p-7">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
-          <div className="pointer-events-none absolute -left-20 -bottom-20 h-52 w-52 rounded-full bg-emerald-300/20 blur-3xl" />
-
-          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-3">
-              <Badge className="w-fit gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-slate-100 hover:bg-white/10">
-                <Sparkles className="h-3.5 w-3.5" />
-                Portal Identity Workspace
-              </Badge>
-              <div>
-                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Student Portal Accounts
-                </h2>
-                <p className="mt-2 max-w-2xl text-sm text-slate-200 sm:text-base">
-                  Create and manage student logins with safer reset and
-                  credential sharing workflows.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid w-full gap-2 sm:grid-cols-3 lg:w-auto lg:min-w-[460px]">
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Active Accounts
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {isLoading ? '...' : accounts.length}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Available Students
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {availableStudents.length}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Filtered
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {filtered.length}
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="admin-panel">
-        <div className="admin-panel-header">
-          <div className="admin-toolbar">
-            <div>
-              <h3 className="text-base font-semibold text-foreground sm:text-lg">
-                Account Operations
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Search portal users, reset credentials, and revoke access
-                quickly.
-              </p>
-            </div>
-            <Button
-              onClick={handleCreateOpen}
-              size="sm"
-              className="gap-1.5"
-              disabled={availableStudents.length === 0}
-            >
-              <UserPlus className="w-4 h-4" /> Create Account
-            </Button>
-          </div>
-        </div>
-
-        <div className="admin-panel-body space-y-4">
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-3 border-b p-3 sm:p-4">
+          <div className="relative min-w-[min(100%,15rem)] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by student name or login ID..."
+              type="search"
+              aria-label="Search by student name or login ID"
+              placeholder="Student name or login ID"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
             />
           </div>
-
+          <Button
+            onClick={handleCreateOpen}
+            className="w-full sm:w-auto"
+            disabled={!availableStudents.length}
+          >
+            <UserPlus />
+            Create account
+          </Button>
+          <div
+            role="status"
+            className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground"
+          >
+            {!isLoading && !isError && (
+              <span>
+                <strong className="text-foreground">{filtered.length}</strong>
+                {searchTerm && ` of ${accounts.length}`}{' '}
+                {accounts.length === 1 ? 'account' : 'accounts'}
+              </span>
+            )}
+            {!loadingStudents && (
+              <span>
+                {availableStudents.length}{' '}
+                {availableStudents.length === 1 ? 'student' : 'students'}{' '}
+                without a login
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="min-w-0">
           {isLoading ? (
             <div className="flex justify-center py-8">
               <Spinner size={20} />
             </div>
+          ) : isError ? (
+            <div role="alert" className="p-6 text-center text-sm">
+              Could not load portal accounts.{' '}
+              <Button variant="link" onClick={() => void refetch()}>
+                Try again
+              </Button>
+            </div>
           ) : filtered.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
-              No portal accounts found for current filter.
+              {searchTerm ? (
+                <>
+                  No matching accounts.
+                  <Button variant="link" onClick={() => setSearch('')}>
+                    Clear search
+                  </Button>
+                </>
+              ) : (
+                'No student logins yet.'
+              )}
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y">
               {filtered.map((account: any) => (
                 <Card
                   key={account.id}
-                  className="border border-border/70 transition-colors hover:bg-muted/20"
+                  className="rounded-none border-0 shadow-none transition-colors hover:bg-muted/20"
                 >
-                  <CardContent className="p-3 flex items-center justify-between gap-3">
+                  <CardContent className="flex min-w-0 flex-col justify-between gap-2 p-4 [overflow-wrap:anywhere] sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="text-sm font-medium text-foreground">
                         {account.students?.name}
@@ -381,11 +356,12 @@ export default function StudentPortalManager() {
                             navigator.clipboard.writeText(account.login_id);
                             toast.success('Copied!');
                           }}
-                          className="inline-flex items-center gap-1 hover:text-foreground"
+                          aria-label={`Copy login ID for ${account.students?.name}`}
+                          className="inline-flex min-h-9 items-center gap-1 px-1 text-primary hover:underline"
                         >
                           <Copy className="w-3 h-3" /> Copy
                         </button>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="max-w-full text-xs">
                           <UserCheck className="w-3 h-3 mr-1" />
                           {account.students?.program || 'Program'}
                         </Badge>
@@ -395,15 +371,17 @@ export default function StudentPortalManager() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="text-xs gap-1"
+                        className="h-10 flex-1 gap-1.5 sm:flex-none"
                         onClick={() => handleResetOpen(account)}
                       >
-                        <RefreshCw className="w-3 h-3" /> Reset
+                        <RefreshCw className="w-3 h-3" /> Reset password
                       </Button>
                       <Button
-                        variant="destructive"
-                        size="sm"
-                        className="text-xs"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove access for ${account.students?.name}`}
+                        title="Remove login"
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => {
                           if (confirm('Remove this portal account?')) {
                             deleteMutation.mutate(account.id);
@@ -422,7 +400,7 @@ export default function StudentPortalManager() {
       </section>
 
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:p-6">
           <DialogHeader>
             <DialogTitle>Create Student Account</DialogTitle>
             <DialogDescription>
@@ -440,10 +418,10 @@ export default function StudentPortalManager() {
                   </span>
                 </div>
                 <div className="space-y-2 text-sm">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="text-muted-foreground">Login ID:</span>
                     <div className="flex items-center gap-1.5">
-                      <code className="font-mono text-foreground">
+                      <code className="min-w-0 break-all font-mono text-foreground">
                         {createdCreds.loginId}
                       </code>
                       <button
@@ -451,16 +429,17 @@ export default function StudentPortalManager() {
                           navigator.clipboard.writeText(createdCreds.loginId);
                           toast.success('Copied!');
                         }}
-                        className="text-muted-foreground hover:text-foreground"
+                        aria-label="Copy value"
+                        className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="text-muted-foreground">Password:</span>
                     <div className="flex items-center gap-1.5">
-                      <code className="font-mono text-foreground">
+                      <code className="min-w-0 break-all font-mono text-foreground">
                         {createdCreds.password}
                       </code>
                       <button
@@ -468,7 +447,8 @@ export default function StudentPortalManager() {
                           navigator.clipboard.writeText(createdCreds.password);
                           toast.success('Copied!');
                         }}
-                        className="text-muted-foreground hover:text-foreground"
+                        aria-label="Copy value"
+                        className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
@@ -499,8 +479,11 @@ export default function StudentPortalManager() {
                 </p>
               </div>
               <div>
-                <label className="text-sm font-medium">Select Student *</label>
+                <label htmlFor="portal-student" className="text-sm font-medium">
+                  Select student *
+                </label>
                 <select
+                  id="portal-student"
                   value={selectedStudent}
                   onChange={(e) => handleStudentSelect(e.target.value)}
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm mt-1"
@@ -514,8 +497,14 @@ export default function StudentPortalManager() {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium">Login ID *</label>
+                <label
+                  htmlFor="portal-login-id"
+                  className="text-sm font-medium"
+                >
+                  Login ID *
+                </label>
                 <Input
+                  id="portal-login-id"
                   value={loginId}
                   onChange={(e) => setLoginId(e.target.value.toUpperCase())}
                   placeholder="e.g. GSAI-5549"
@@ -523,9 +512,15 @@ export default function StudentPortalManager() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">Password *</label>
+                <label
+                  htmlFor="portal-password"
+                  className="text-sm font-medium"
+                >
+                  Password *
+                </label>
                 <Input
                   type="text"
+                  id="portal-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="e.g. GSAI-STUDENT-2026"
@@ -552,7 +547,7 @@ export default function StudentPortalManager() {
       </Dialog>
 
       <Dialog open={resetOpen} onOpenChange={handleResetClose}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:p-6">
           <DialogHeader>
             <DialogTitle>Reset Password</DialogTitle>
             <DialogDescription>
@@ -573,7 +568,7 @@ export default function StudentPortalManager() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">New Password:</span>
                   <div className="flex items-center gap-1.5">
-                    <code className="font-mono text-foreground">
+                    <code className="min-w-0 break-all font-mono text-foreground">
                       {newPassword}
                     </code>
                     <button
@@ -581,7 +576,8 @@ export default function StudentPortalManager() {
                         navigator.clipboard.writeText(newPassword);
                         toast.success('Copied!');
                       }}
-                      className="text-muted-foreground hover:text-foreground"
+                      aria-label="Copy value"
+                      className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -602,9 +598,15 @@ export default function StudentPortalManager() {
           ) : (
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium">New Password *</label>
+                <label
+                  htmlFor="new-portal-password"
+                  className="text-sm font-medium"
+                >
+                  New password *
+                </label>
                 <Input
                   type="text"
+                  id="new-portal-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Min 6 characters"

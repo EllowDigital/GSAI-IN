@@ -16,7 +16,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center relative overflow-hidden px-4">
+    <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden px-4">
       <Seo
         title="Page Not Found | Ghatak Sports Academy India"
         description="The requested page was not found. Return to Ghatak Sports Academy India homepage for programs, events, and enrollment details."
@@ -26,8 +26,8 @@ const NotFound = () => {
 
       {/* Decorative Background */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-yellow-600/20 rounded-full blur-[100px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-red-600/20 rounded-full blur-[100px]" />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
       </div>
 
       <div className="relative z-10 text-center max-w-2xl mx-auto">
@@ -36,22 +36,22 @@ const NotFound = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-[120px] sm:text-[150px] md:text-[200px] font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-500/20 to-red-600/20 leading-none select-none">
+          <h1 className="text-[120px] sm:text-[150px] md:text-[200px] font-normal text-ember leading-none select-none font-display uppercase">
             404
           </h1>
 
           <div className="-mt-8 sm:-mt-12 md:-mt-20 relative">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-bone mb-4">
               Page Not Found
             </h2>
-            <p className="text-gray-400 text-lg mb-8 max-w-md mx-auto">
+            <p className="text-bone/60 text-lg mb-8 max-w-md mx-auto">
               The page you are looking for might have been removed, had its name
               changed, or is temporarily unavailable.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/">
-                <Button className="bg-gradient-to-r from-yellow-500 to-red-600 text-white border-0 hover:from-yellow-600 hover:to-red-700 shadow-lg shadow-orange-500/20 h-12 px-8 rounded-full w-full sm:w-auto">
+                <Button className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none h-12 px-8 rounded-full w-full sm:w-auto">
                   <Home className="mr-2 h-4 w-4" />
                   Back to Home
                 </Button>
@@ -59,7 +59,7 @@ const NotFound = () => {
               <Button
                 variant="outline"
                 onClick={() => window.history.back()}
-                className="bg-transparent border-white/10 text-white hover:bg-white/5 hover:text-yellow-500 h-12 px-8 rounded-full w-full sm:w-auto"
+                className="bg-transparent border-bone/10 text-bone hover:bg-bone/5 hover:text-ember h-12 px-8 rounded-full w-full sm:w-auto"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Go Back

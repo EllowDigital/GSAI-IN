@@ -84,9 +84,9 @@ const HIGHLIGHTS = [
 ];
 
 const INPUT_CLASSES =
-  'bg-white/[0.03] border-white/[0.1] text-white placeholder:text-zinc-600 focus-visible:ring-orange-500/30 focus-visible:border-orange-500/50 h-12 rounded-xl transition-all';
+  'bg-bone/[0.03] border-bone/[0.1] text-bone placeholder:text-bone/45 focus-visible:ring-ember/30 focus-visible:border-ember/50 h-12 rounded-xl transition-all';
 const LABEL_CLASSES =
-  'text-zinc-400 text-[11px] font-bold uppercase tracking-wider mb-1.5 ml-1';
+  'text-bone/60 text-[11px] font-bold uppercase tracking-wider mb-1.5 ml-1';
 
 const FieldError = memo(({ error }: { error?: string }) => (
   <AnimatePresence>
@@ -95,7 +95,7 @@ const FieldError = memo(({ error }: { error?: string }) => (
         initial={{ opacity: 0, height: 0 }}
         animate={{ opacity: 1, height: 'auto' }}
         exit={{ opacity: 0, height: 0 }}
-        className="text-red-400 text-[10px] font-bold mt-1.5 flex items-center gap-1 ml-1"
+        className="text-ember text-[10px] font-bold mt-1.5 flex items-center gap-1 ml-1"
       >
         <Info className="w-3.5 h-3.5" /> {error}
       </motion.p>
@@ -131,7 +131,7 @@ const FormSection = ({
   return (
     <div
       className={cn(
-        'border-b border-white/5 last:border-0 transition-all duration-500',
+        'border-b border-bone/5 last:border-0 transition-all duration-500',
         !isOpen && 'opacity-60'
       )}
     >
@@ -141,24 +141,24 @@ const FormSection = ({
         onClick={() => onStepChange(step)}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="w-full flex items-center justify-between p-6 sm:p-8 hover:bg-white/[0.02] transition-colors"
+        className="w-full flex items-center justify-between p-6 sm:p-8 hover:bg-bone/[0.02] transition-colors"
       >
         <div className="flex items-center gap-4">
           <div
             className={cn(
               'w-10 h-10 rounded-xl flex items-center justify-center transition-all',
               isOpen
-                ? 'bg-orange-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.3)]'
-                : 'bg-zinc-900 text-zinc-500'
+                ? 'bg-ember text-ember-foreground shadow-none'
+                : 'bg-ink text-bone/45'
             )}
           >
             <Icon className="w-5 h-5" />
           </div>
           <div className="text-left">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-500/80">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-ember/80">
               Step 0{step}
             </span>
-            <h3 className="text-lg font-bold text-white leading-none mt-1">
+            <h3 className="text-lg font-bold text-bone leading-none mt-1">
               {title}
             </h3>
             <span
@@ -166,7 +166,7 @@ const FormSection = ({
                 'mt-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
                 completed
                   ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-zinc-800/60 text-zinc-400 border border-zinc-700/60'
+                  : 'bg-ink/60 text-bone/60 border border-ink-line/60'
               )}
             >
               {completed ? 'Completed' : 'Incomplete'}
@@ -175,7 +175,7 @@ const FormSection = ({
         </div>
         <ChevronDown
           className={cn(
-            'w-5 h-5 text-zinc-600 transition-transform duration-500',
+            'w-5 h-5 text-bone/45 transition-transform duration-500',
             isOpen && 'rotate-180'
           )}
         />
@@ -456,7 +456,7 @@ export default function EnrollPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] selection:bg-orange-500/30">
+    <div className="min-h-dvh bg-ink-deep selection:bg-ember/30">
       <Navbar />
       <Seo
         title="Enroll Online — Martial Arts & Boxing Admission in Lucknow | GSAI"
@@ -469,7 +469,7 @@ export default function EnrollPage() {
         ]}
       />
 
-      <main className="relative pt-32 pb-20 px-4">
+      <main className="relative pt-32 pb-20 px-4 font-body text-bone">
         <div className="max-w-6xl mx-auto">
           <AnimatePresence mode="wait">
             {!isSubmitted ? (
@@ -483,7 +483,7 @@ export default function EnrollPage() {
                 <div className="lg:col-span-5 space-y-8 lg:sticky lg:top-32">
                   <Link
                     to="/"
-                    className="inline-flex items-center gap-2 text-zinc-500 hover:text-orange-500 transition-colors text-sm font-bold group"
+                    className="inline-flex items-center gap-2 text-bone/45 hover:text-ember transition-colors text-sm font-bold group"
                   >
                     <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
                     Return to Portal
@@ -491,21 +491,18 @@ export default function EnrollPage() {
                   <div className="space-y-4">
                     <Badge
                       variant="outline"
-                      className="border-orange-500/30 bg-orange-500/5 text-orange-500 rounded-full px-4 py-1.5 font-black text-[10px]"
+                      className="border-ember/30 bg-ember/5 text-ember rounded-full px-4 py-1.5 font-black text-[10px]"
                     >
                       ADMISSION OPEN 2026
                     </Badge>
-                    <h1 className="text-3xl lg:text-5xl font-black text-white leading-tight">
+                    <h1 className="text-xs sm:text-sm font-semibold tracking-[0.16em] text-bone/55 uppercase leading-relaxed">
                       Ghatak Sports Admission & Enroll Now Online
                     </h1>
-                    <h2 className="text-4xl lg:text-6xl font-black text-white leading-tight">
-                      Begin Your{' '}
-                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-600">
-                        Elite
-                      </span>{' '}
+                    <h2 className="font-display text-6xl lg:text-7xl font-normal uppercase text-bone leading-[0.95]">
+                      Begin Your <span className="text-ember">Elite</span>{' '}
                       Legacy
                     </h2>
-                    <p className="text-zinc-400 text-lg leading-relaxed max-w-md">
+                    <p className="text-bone/60 text-lg leading-relaxed max-w-md">
                       Start your Ghatak sports enrollment today through our
                       official admission portal. Ghatak Sports Academy India
                       welcomes aspiring martial artists for Boxing, Grappling,
@@ -515,14 +512,25 @@ export default function EnrollPage() {
                       official page to apply now.
                     </p>
                   </div>
+                  <Link
+                    to="/program-finder"
+                    className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"
+                  >
+                    <span className="block text-sm font-semibold text-ember">
+                      Not sure which program to choose?
+                    </span>
+                    <span className="mt-2 block text-sm text-bone/60">
+                      Try the AI program finder →
+                    </span>
+                  </Link>
                   <div className="grid grid-cols-2 gap-3">
                     {HIGHLIGHTS.map((h, i) => (
                       <div
                         key={i}
-                        className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.05] flex flex-col gap-2"
+                        className="p-4 rounded-lg bg-bone/[0.02] border border-bone/[0.05] flex flex-col gap-2"
                       >
-                        <h.icon className="w-5 h-5 text-orange-500" />
-                        <span className="text-[10px] font-bold text-zinc-300 uppercase tracking-wider">
+                        <h.icon className="w-5 h-5 text-ember" />
+                        <span className="text-[10px] font-bold text-bone/75 uppercase tracking-wider">
                           {h.label}
                         </span>
                       </div>
@@ -538,7 +546,7 @@ export default function EnrollPage() {
                         type="button"
                         variant="outline"
                         onClick={() => setExpandAllSections((prev) => !prev)}
-                        className="h-9 rounded-xl border-white/15 bg-white/[0.03] text-zinc-200 hover:bg-white/[0.07]"
+                        className="h-9 rounded-xl border-bone/15 bg-bone/[0.03] text-bone/75 hover:bg-bone/[0.07]"
                       >
                         {expandAllSections ? (
                           <>
@@ -559,18 +567,18 @@ export default function EnrollPage() {
                           initial={{ opacity: 0, y: -8 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
-                          className="mb-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3"
+                          className="mb-4 rounded-lg border border-ember/30 bg-ember/10 px-4 py-3"
                         >
-                          <p className="text-sm font-semibold text-amber-200">
+                          <p className="text-sm font-semibold text-ember">
                             {submitWarning}
                           </p>
-                          <p className="text-xs text-amber-100/80 mt-1">
+                          <p className="text-xs text-ember/80 mt-1">
                             Required fields are marked with *
                           </p>
                         </motion.div>
                       )}
                     </AnimatePresence>
-                    <Card className="bg-zinc-950/40 border-white/[0.08] shadow-2xl rounded-[2.5rem] backdrop-blur-xl overflow-hidden">
+                    <Card className="bg-ink/40 border-bone/[0.08] shadow-2xl rounded-xl backdrop-blur-xl overflow-hidden">
                       {/* Step 1 */}
                       <FormSection
                         step={1}
@@ -593,7 +601,7 @@ export default function EnrollPage() {
                               placeholder="Enter student name"
                               className={cn(
                                 INPUT_CLASSES,
-                                errors.studentName && 'border-red-500/50'
+                                errors.studentName && 'border-ember/50'
                               )}
                               value={form.studentName || ''}
                               onChange={(e) =>
@@ -614,7 +622,7 @@ export default function EnrollPage() {
                                 <SelectTrigger className={INPUT_CLASSES}>
                                   <SelectValue placeholder="Age" />
                                 </SelectTrigger>
-                                <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
+                                <SelectContent className="bg-ink border-ink-line text-bone">
                                   {Array.from(
                                     { length: 41 },
                                     (_, i) => i + 5
@@ -638,7 +646,7 @@ export default function EnrollPage() {
                                 <SelectTrigger className={INPUT_CLASSES}>
                                   <SelectValue placeholder="Gender" />
                                 </SelectTrigger>
-                                <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
+                                <SelectContent className="bg-ink border-ink-line text-bone">
                                   <SelectItem value="Male">Male</SelectItem>
                                   <SelectItem value="Female">Female</SelectItem>
                                   <SelectItem value="Other">Other</SelectItem>
@@ -652,7 +660,7 @@ export default function EnrollPage() {
                               Student Email
                             </Label>
                             <div className="relative">
-                              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+                              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
                               <Input
                                 type="email"
                                 placeholder="Optional"
@@ -672,7 +680,7 @@ export default function EnrollPage() {
                               Student Phone
                             </Label>
                             <div className="relative">
-                              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+                              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
                               <Input
                                 placeholder="Optional"
                                 maxLength={10}
@@ -709,7 +717,7 @@ export default function EnrollPage() {
                               Aadhaar Card Number *
                             </Label>
                             <div className="relative">
-                              <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+                              <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
                               <Input
                                 placeholder="12-digit number"
                                 maxLength={12}
@@ -768,7 +776,7 @@ export default function EnrollPage() {
                                 Primary Contact *
                               </Label>
                               <div className="relative">
-                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
                                 <Input
                                   placeholder="10-digit number"
                                   maxLength={10}
@@ -815,7 +823,7 @@ export default function EnrollPage() {
                               <SelectTrigger className={INPUT_CLASSES}>
                                 <SelectValue placeholder="Choose discipline" />
                               </SelectTrigger>
-                              <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
+                              <SelectContent className="bg-ink border-ink-line text-bone">
                                 {disciplineOptions.map((d) => (
                                   <SelectItem key={d.value} value={d.value}>
                                     {d.label}
@@ -846,7 +854,7 @@ export default function EnrollPage() {
                             <Button
                               type="submit"
                               disabled={isSaving}
-                              className="w-full h-14 rounded-2xl bg-gradient-to-r from-orange-600 to-red-700 hover:from-orange-500 hover:to-red-600 text-white font-black text-lg shadow-xl shadow-orange-900/20 group transition-all duration-500"
+                              className="w-full h-14 rounded-lg bg-ember hover:bg-ember-strong text-ember-foreground font-black text-lg shadow-xl shadow-none group transition-all duration-500"
                             >
                               {isSaving
                                 ? 'LOGGING DATA...'
@@ -855,7 +863,7 @@ export default function EnrollPage() {
                                 <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                               )}
                             </Button>
-                            <p className="text-center text-[10px] text-zinc-500 font-bold uppercase tracking-widest mt-4 flex items-center justify-center gap-2">
+                            <p className="text-center text-[10px] text-bone/45 font-bold uppercase tracking-widest mt-4 flex items-center justify-center gap-2">
                               <Lock className="w-3 h-3" /> End-to-End Encrypted
                               Admission
                             </p>
@@ -872,20 +880,20 @@ export default function EnrollPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex items-center justify-center min-h-[60vh]"
               >
-                <div className="max-w-md w-full text-center space-y-8 p-12 rounded-[3rem] bg-zinc-900/50 border border-white/10 backdrop-blur-3xl shadow-2xl">
+                <div className="max-w-md w-full text-center space-y-8 p-12 rounded-xl bg-ink/50 border border-bone/10 backdrop-blur-3xl shadow-2xl">
                   <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto border border-green-500/20">
                     <CheckCircle2 className="w-10 h-10 text-green-500" />
                   </div>
-                  <h2 className="text-3xl font-black text-white">
+                  <h2 className="text-3xl font-black text-bone">
                     Application Logged
                   </h2>
-                  <p className="text-zinc-400">
+                  <p className="text-bone/60">
                     A consultant will contact you at {form.parentPhone} within
                     24 hours for evaluation.
                   </p>
                   <Button
                     asChild
-                    className="w-full h-14 rounded-2xl bg-orange-600 font-bold text-lg"
+                    className="w-full h-14 rounded-lg bg-ember font-bold text-lg"
                   >
                     <Link to="/">Return to Portal</Link>
                   </Button>
@@ -895,17 +903,17 @@ export default function EnrollPage() {
           </AnimatePresence>
 
           {/* Internal link to Programs & Admissions FAQ for SEO + UX */}
-          <section className="mt-16 rounded-2xl border border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-red-500/10 p-6 md:p-8 text-center">
-            <h2 className="text-xl md:text-2xl font-bold text-white">
+          <section className="mt-16 rounded-lg border border-ember/30 bg-gradient-to-br from-ember/10 to-ember/10 p-6 md:p-8 text-center">
+            <h2 className="text-xl md:text-2xl font-bold text-bone">
               Have questions before enrolling?
             </h2>
-            <p className="mt-2 text-zinc-300 text-sm md:text-base">
+            <p className="mt-2 text-bone/75 text-sm md:text-base">
               Browse our Programs &amp; Admissions FAQ for details on fees, age
               groups, trial classes, schedules and women-only batches.
             </p>
             <Link
               to="/faq"
-              className="inline-flex mt-4 px-6 py-3 rounded-full bg-gradient-to-r from-yellow-500 to-red-600 text-white font-semibold"
+              className="inline-flex mt-4 px-6 py-3 rounded-full bg-ember text-ember-foreground font-semibold"
             >
               Read the Programs &amp; Admissions FAQ
             </Link>

@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { lazy, Suspense } from 'react';
 import Navbar from '@/components/layout/Navbar';
 import FooterSection from '@/components/layout/FooterSection';
@@ -22,7 +23,13 @@ export default function AchievementsPage() {
         ]}
       />
       <Navbar />
-      <main className="bg-black text-white pt-24">
+      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+        <PublicPageIntro
+          eyebrow="Our achievements"
+          title="The work."
+          accent="The results."
+          description="Explore our athletes’ achievements, competition results and milestones on the mat."
+        />
         <AchievementSection />
         <Suspense fallback={null}>
           <CompetitionResultsSection />

@@ -1,7 +1,6 @@
-import React from 'react';
-import { supabase } from '@/services/supabase/client';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,7 +13,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/useToast';
 import BlogImageUploader from './BlogImageUploader';
+import { supabase } from '@/services/supabase/client';
 import { Tables } from '@/services/supabase/types';
+import {
+  dateInputTimestamp,
+  dateInputValue,
+  isCalendarDate,
+} from '@/utils/adminDates';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
 type Blog = Tables<'blogs'>;
@@ -24,7 +29,7 @@ type BlogForm = {
   description: string;
   content: string;
   image_url: string;
-  published_at: string; // Must be string, e.g. '2024-06-14'
+  published_at: string;
 };
 
 type Props = {
@@ -34,285 +39,216 @@ type Props = {
   onClose(): void;
 };
 
-const getFriendlySupabaseMessage = (error: unknown, fallback: string) => {
-  const friendly = mapSupabaseErrorToFriendly(error);
-  if (friendly?.message) return friendly.message;
-  if (error instanceof Error && error.message) return error.message;
-  return fallback;
-};
+export default function BlogEditorModal(props: Props) {
+  return props.open ? (
+    <BlogEditor key={props.blog?.id ?? 'new'} {...props} />
+  ) : null;
+}
 
-export default function BlogEditorModal({ open, mode, blog, onClose }: Props) {
+function BlogEditor({ mode, blog, onClose }: Props) {
   const queryClient = useQueryClient();
-
-  const defaultValues: BlogForm = {
-    title: blog?.title || '',
-    description: blog?.description || '',
-    content: blog?.content || '',
-    image_url: blog?.image_url || '',
-    published_at: blog?.published_at
-      ? blog.published_at.split('T')[0]
-      : new Date().toISOString().split('T')[0],
-  };
-
+  const [uploading, setUploading] = useState(false);
   const {
     register,
     handleSubmit,
-    reset,
+    control,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<BlogForm>({
-    defaultValues,
+    defaultValues: {
+      title: blog?.title ?? '',
+      description: blog?.description ?? '',
+      content: blog?.content ?? '',
+      image_url: blog?.image_url ?? '',
+      published_at: dateInputValue(blog?.published_at || new Date()),
+    },
   });
 
-  React.useEffect(() => {
-    if (open) {
-      reset(defaultValues);
-    }
-  }, [blog, open]);
-
-  // Mutations
-  const createBlog = useMutation({
-    mutationFn: async (val: BlogForm) => {
-      // Convert published_at to ISO string (Supabase expects string, not Date)
-      const published_at_string =
-        val.published_at.length === 10
-          ? `${val.published_at}T00:00:00Z`
-          : val.published_at;
-
-      const { error } = await supabase.from('blogs').insert([
-        {
-          title: val.title,
-          description: val.description,
-          content: val.content,
-          image_url: val.image_url,
-          published_at: published_at_string,
-          created_by: 'admin', // Optional: you can put current user email
-        },
-      ]);
-      if (error) throw new Error(error.message);
+  const imageUrl = useWatch({ control, name: 'image_url' });
+  const save = useMutation({
+    mutationFn: async (values: BlogForm) => {
+      const payload = {
+        ...values,
+        published_at: dateInputTimestamp(
+          values.published_at,
+          'start',
+          blog?.published_at
+        ),
+      };
+      if (mode === 'edit' && !blog?.id) throw new Error('No post selected.');
+      const { error } =
+        mode === 'edit'
+          ? await supabase
+              .from('blogs')
+              .update(payload)
+              .eq('id', blog.id)
+              .select('id')
+              .single()
+          : await supabase
+              .from('blogs')
+              .insert({ ...payload, created_by: 'admin' });
+      if (error) throw error;
     },
     onSuccess: () => {
-      toast({ title: 'Blog created!' });
-      queryClient.invalidateQueries({ queryKey: ['blogs'] });
+      toast({
+        title: mode === 'create' ? 'Blog post created' : 'Blog post updated',
+      });
+      void queryClient.invalidateQueries({ queryKey: ['blogs'] });
       onClose();
     },
-    onError: (err: any) => {
+    onError: (error) => {
       toast({
-        title: 'Error!',
-        description: getFriendlySupabaseMessage(err, 'Failed to create blog.'),
+        title: 'Could not save post',
+        description:
+          mapSupabaseErrorToFriendly(error)?.message ||
+          'Check your connection and try again.',
         variant: 'error',
       });
     },
   });
-
-  const updateBlog = useMutation({
-    mutationFn: async (val: BlogForm) => {
-      if (!blog?.id) throw new Error('No blog ID');
-
-      // Convert published_at to ISO string properly
-      const published_at_string =
-        val.published_at.length === 10
-          ? `${val.published_at}T00:00:00Z`
-          : val.published_at;
-
-      const { error } = await supabase
-        .from('blogs')
-        .update({
-          title: val.title,
-          description: val.description,
-          content: val.content,
-          image_url: val.image_url,
-          published_at: published_at_string,
-        })
-        .eq('id', blog.id);
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => {
-      toast({ title: 'Blog updated!' });
-      queryClient.invalidateQueries({ queryKey: ['blogs'] });
-      onClose();
-    },
-    onError: (err: any) => {
-      toast({
-        title: 'Error!',
-        description: getFriendlySupabaseMessage(err, 'Failed to update blog.'),
-        variant: 'error',
-      });
-    },
-  });
-
-  // Image URL for live preview
-  const imgUrl = typeof window !== 'undefined' ? watchImage() || '' : '';
-
-  function watchImage() {
-    // Hacky because react-hook-form's "watch" doesn't trigger rerender by default
-    return (
-      (document.getElementById('blog-image-url') as HTMLInputElement)?.value ??
-      ''
-    );
-  }
+  const busy = uploading || save.isPending;
 
   return (
     <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        if (!o) onClose();
+      open
+      onOpenChange={(next) => {
+        if (!next && !busy) onClose();
       }}
     >
-      <DialogContent className="w-[95vw] max-w-3xl max-h-[90vh] overflow-hidden p-0">
-        <div className="flex flex-col h-full max-h-[90vh]">
-          <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-2 flex-shrink-0">
-            <DialogTitle className="text-lg sm:text-xl">
-              {mode === 'create' ? 'Create New Blog' : 'Edit Blog'}
-            </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
-              Update the blog title, summary, hero image, content, and published
-              date before pushing it live.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="flex-1 overflow-y-auto px-4 sm:px-6">
-            <form
-              className="space-y-4 sm:space-y-5 pb-4 w-full font-montserrat"
-              onSubmit={handleSubmit((data) => {
-                mode === 'create'
-                  ? createBlog.mutate(data)
-                  : updateBlog.mutate(data);
-              })}
-            >
-              <div>
-                <label className="block font-semibold mb-1 text-sm sm:text-base">
-                  Title
-                </label>
-                <Input
-                  {...register('title', { required: 'Title is required' })}
-                  disabled={isSubmitting}
-                  placeholder="Blog title"
-                  maxLength={100}
-                  className="rounded-lg"
-                  autoFocus
-                />
-                {errors.title && (
-                  <span className="text-sm text-red-500 font-medium">
-                    {errors.title.message}
-                  </span>
-                )}
-              </div>
-              <div>
-                <label className="block font-semibold mb-1 text-sm sm:text-base">
-                  Description
-                </label>
-                <Input
-                  {...register('description', {
-                    required: 'Description is required',
-                  })}
-                  disabled={isSubmitting}
-                  placeholder="Short description"
-                  maxLength={220}
-                  className="rounded-lg"
-                />
-                {errors.description && (
-                  <span className="text-sm text-red-500 font-medium">
-                    {errors.description.message}
-                  </span>
-                )}
-              </div>
-              <div>
-                <label className="block font-semibold mb-1 text-sm sm:text-base">
-                  Content
-                </label>
-                <Textarea
-                  {...register('content', { required: 'Content is required' })}
-                  disabled={isSubmitting}
-                  placeholder="Full blog content"
-                  rows={6}
-                  className="rounded-lg resize-none"
-                />
-                {errors.content && (
-                  <span className="text-sm text-red-500 font-medium">
-                    {errors.content.message}
-                  </span>
-                )}
-              </div>
-              <div>
-                <label className="block font-semibold mb-1 text-sm sm:text-base">
-                  Blog Image
-                </label>
-                <BlogImageUploader
-                  url={imgUrl || blog?.image_url || ''}
-                  disabled={isSubmitting}
-                  onUpload={(url) =>
-                    setValue('image_url', url, { shouldValidate: true })
-                  }
-                />
-                {/* Hidden input to track image_url */}
-                <Input
-                  id="blog-image-url"
-                  type="hidden"
-                  {...register('image_url', { required: 'Image is required' })}
-                />
-                {errors.image_url && (
-                  <span className="text-sm text-red-500 font-medium">
-                    {errors.image_url.message}
-                  </span>
-                )}
-              </div>
-              <div>
-                <label className="block font-semibold mb-1 text-sm sm:text-base">
-                  Publish Date
-                </label>
-                <Input
-                  type="date"
-                  {...register('published_at', {
-                    required: 'Publish date is required',
-                  })}
-                  disabled={isSubmitting}
-                  className="rounded-lg"
-                />
-                {errors.published_at && (
-                  <span className="text-sm text-red-500 font-medium">
-                    {errors.published_at.message}
-                  </span>
-                )}
-              </div>
-            </form>
-          </div>
-
-          <div className="flex-shrink-0 px-4 sm:px-6 pb-4 sm:pb-6 pt-2 border-t bg-background/80 backdrop-blur-sm">
-            <div className="flex flex-col sm:flex-row gap-3 justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onClose}
-                className="rounded-xl order-2 sm:order-1"
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                onClick={handleSubmit((data) => {
-                  mode === 'create'
-                    ? createBlog.mutate(data)
-                    : updateBlog.mutate(data);
+      <DialogContent className="w-[95vw] max-w-3xl max-h-[92dvh] overflow-y-auto p-0">
+        <DialogHeader className="px-4 pt-5 text-left sm:px-6">
+          <DialogTitle className="pr-7 text-xl">
+            {mode === 'create' ? 'New blog post' : 'Edit blog post'}
+          </DialogTitle>
+          <DialogDescription>
+            Posts appear on the public website when saved.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className="min-w-0 space-y-4"
+          onSubmit={handleSubmit((data) => {
+            if (!busy) save.mutate(data);
+          })}
+        >
+          <div className="grid gap-4 px-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6">
+            <div className="min-w-0 space-y-1.5">
+              <label htmlFor="blog-title" className="text-sm font-medium">
+                Title
+              </label>
+              <Input
+                id="blog-title"
+                {...register('title', { required: 'Title is required' })}
+                disabled={save.isPending}
+                placeholder="Blog title"
+                maxLength={100}
+                autoFocus
+              />
+              {errors.title && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.title.message}
+                </p>
+              )}
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <label htmlFor="blog-published" className="text-sm font-medium">
+                Publish date
+              </label>
+              <Input
+                id="blog-published"
+                type="date"
+                {...register('published_at', {
+                  validate: (value) =>
+                    isCalendarDate(value) || 'Choose a valid date.',
                 })}
-                className="rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold order-1 sm:order-2"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <span className="animate-spin border-2 border-t-transparent border-black rounded-full w-4 h-4" />
-                    Saving...
-                  </span>
-                ) : mode === 'create' ? (
-                  'Create'
-                ) : (
-                  'Update'
-                )}
-              </Button>
+                disabled={save.isPending}
+                required
+              />
+              {errors.published_at && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.published_at.message}
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <label htmlFor="blog-description" className="text-sm font-medium">
+                Description
+              </label>
+              <Input
+                id="blog-description"
+                {...register('description', {
+                  required: 'Description is required',
+                })}
+                disabled={save.isPending}
+                maxLength={220}
+                placeholder="Short description"
+              />
+              {errors.description && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.description.message}
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <label htmlFor="blog-content" className="text-sm font-medium">
+                Content
+              </label>
+              <Textarea
+                id="blog-content"
+                {...register('content', { required: 'Content is required' })}
+                disabled={save.isPending}
+                rows={6}
+                placeholder="Full blog content"
+              />
+              {errors.content && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.content.message}
+                </p>
+              )}
+            </div>
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <p className="text-sm font-medium">Cover image</p>
+              <BlogImageUploader
+                url={imageUrl || ''}
+                disabled={save.isPending}
+                onUploadingChange={setUploading}
+                onUpload={(url) =>
+                  setValue('image_url', url, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+              />
+              <input
+                type="hidden"
+                {...register('image_url', { required: 'Image is required' })}
+              />
+              {errors.image_url && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.image_url.message}
+                </p>
+              )}
             </div>
           </div>
-        </div>
+          <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-background px-4 py-3 sm:px-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {uploading
+                ? 'Uploading…'
+                : save.isPending
+                  ? 'Saving…'
+                  : mode === 'create'
+                    ? 'Create post'
+                    : 'Save changes'}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

@@ -73,7 +73,7 @@ const lucknowStructuredData = {
 
 export default function LocationLucknow() {
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-dvh bg-ink-deep text-bone">
       <Seo
         title="Martial Arts & Boxing Academy in Lucknow (Indira Nagar) | GSAI"
         description="Train at Ghatak Sports Academy India in Indira Nagar, Lucknow. Karate, Taekwondo, MMA, Boxing, Kickboxing, BJJ, Self-Defense & Fitness for kids, women and adults — open Mon–Sun."
@@ -102,28 +102,28 @@ export default function LocationLucknow() {
 
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 py-16 sm:py-20">
-        <section className="rounded-3xl border border-white/10 bg-white/5 p-8 sm:p-12 shadow-xl">
-          <p className="text-xs uppercase tracking-widest text-yellow-500">
+      <main className="mx-auto max-w-5xl px-4 py-16 sm:py-20 font-body text-bone">
+        <section className="rounded-3xl border border-bone/10 bg-bone/5 p-8 sm:p-12 shadow-xl">
+          <p className="text-xs uppercase tracking-widest text-ember">
             Lucknow, Uttar Pradesh
           </p>
-          <h1 className="mt-3 text-3xl sm:text-4xl font-bold text-white">
+          <h1 className="mt-3 text-3xl sm:text-4xl font-normal text-bone font-display uppercase">
             Ghatak Sports Academy India - Lucknow
           </h1>
-          <p className="mt-4 text-gray-300 leading-relaxed">
+          <p className="mt-4 text-bone/75 leading-relaxed">
             Train at our flagship Lucknow academy in Indira Nagar, Takrohi. We
             offer structured martial arts and fitness programs led by certified
             coaches. Students train in karate, taekwondo, MMA, boxing,
             kickboxing, self-defense, grappling, and conditioning.
           </p>
-          <p className="mt-4 text-gray-300 leading-relaxed">
+          <p className="mt-4 text-bone/75 leading-relaxed">
             Our Lucknow center focuses on skill development, discipline, and
             confidence for kids, teens, adults, and corporate teams. Join a
             supportive community with clear progression and practical coaching.
           </p>
-          <div className="mt-6 rounded-2xl border border-yellow-500/20 bg-black/40 p-5">
-            <h2 className="text-lg font-semibold text-white">Hours</h2>
-            <p className="mt-2 text-gray-300 text-sm">
+          <div className="mt-6 rounded-2xl border border-ember/20 bg-ink-deep/40 p-5">
+            <h2 className="text-lg font-semibold text-bone">Hours</h2>
+            <p className="mt-2 text-bone/75 text-sm">
               Mon-Sat: 4:00 PM - 8:00 PM
               <br />
               Sun: 7:00 AM - 11:00 AM

@@ -1,49 +1,66 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Upload,
-  Table as TableIcon,
-  Image as ImageIcon,
-  Eye,
   Trash2,
-  CalendarDays,
-  Search,
-  Sparkles,
   CheckSquare,
-  XCircle,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  Eye,
 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import {
+  PublishingStatus,
+  PublishingTools,
+} from '@/components/admin/PublishingTools';
+import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
 import GalleryUploadDrawer from './GalleryUploadDrawer';
+import GalleryPreviewDialog from './GalleryPreviewDialog';
+import {
+  fetchGalleryImages,
+  galleryKey,
+  updateGalleryCache,
+  type GalleryImage,
+} from './galleryImages';
 import { exportGalleryToCsv } from '@/utils/exportToCsv';
-import { Tables } from '@/services/supabase/types';
 import RefreshButton from '@/components/admin/RefreshButton';
 import { toast } from '@/hooks/useToast';
-import { usePersistentState } from '@/hooks/usePersistentState';
+import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
-type GalleryImage = Tables<'gallery_images'>;
+const galleryGrid =
+  'grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]';
 
 export default function Gallery() {
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [viewMode, setViewMode] = usePersistentState<'cards' | 'table'>(
-    'admin:layout:view-mode',
-    'cards',
-    ['cards', 'table']
-  );
+  useAdminCreateAction(() => setUploadDrawerOpen(true));
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const resultsRef = React.useRef<HTMLDivElement>(null);
+  const [viewMode, setViewMode] = useAdminView('gallery');
   const [tagFilter, setTagFilter] = useState('');
-  const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([
-    null,
-    null,
-  ]);
   const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
-  const [page, setPage] = useState(1);
-  const [previewImage, setPreviewImage] = useState<GalleryImage | null>(null);
+  const [requestedPage, setPage] = useState(1);
+  const [preview, setPreview] = useState<{
+    image: GalleryImage;
+    edit: boolean;
+  } | null>(null);
+  const openPreview = (image: GalleryImage, edit = false) =>
+    setPreview({ image, edit });
   const [query, setQuery] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -51,154 +68,100 @@ export default function Gallery() {
   const IMAGES_PER_PAGE = 20;
   const queryClient = useQueryClient();
 
-  const { data: images = [], isLoading } = useQuery<GalleryImage[]>({
-    queryKey: ['gallery_images'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('gallery_images')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data || []) as GalleryImage[];
-    },
-    staleTime: 1000 * 60 * 10,
-    gcTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    placeholderData: (previousData) => previousData,
+  const {
+    data: images = [],
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery<GalleryImage[]>({
+    queryKey: galleryKey,
+    queryFn: ({ signal }) => fetchGalleryImages(signal),
+    staleTime: 60_000,
   });
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('gallery-realtime')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'gallery_images' },
-        () => queryClient.invalidateQueries({ queryKey: ['gallery_images'] })
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
-
+  const [deleteTargets, setDeleteTargets] = useState<string[]>([]);
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from('gallery_images')
-        .delete()
-        .eq('id', id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['gallery_images'] });
-      toast({ title: 'Deleted', description: 'Image removed successfully' });
-    },
-    onError: (error: any) => {
-      const friendly = mapSupabaseErrorToFriendly(error);
-      toast({
-        title: 'Error',
-        description: friendly?.message || error.message,
-        variant: 'error',
-      });
-    },
-  });
-
-  const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from('gallery_images')
-        .delete()
+        .delete({ count: 'exact' })
         .in('id', ids);
       if (error) throw error;
+      if (count !== ids.length)
+        throw new Error(
+          'Some images changed or could not be removed. Review the refreshed gallery.'
+        );
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['gallery_images'] });
+    onSuccess: async (_, ids) => {
+      const removed = new Set(ids);
+      await updateGalleryCache(queryClient, (rows) =>
+        rows.filter((row) => !removed.has(row.id))
+      );
       toast({
         title: 'Deleted',
-        description: 'Selected images removed successfully',
+        description:
+          ids.length === 1
+            ? 'Image removed from the gallery.'
+            : 'Selected images removed from the gallery.',
       });
-      setSelectedImages(new Set());
+      setSelectedImages((prev) => {
+        const next = new Set(prev);
+        ids.forEach((id) => next.delete(id));
+        return next;
+      });
+      setDeleteTargets([]);
     },
-    onError: (error: any) => {
-      const friendly = mapSupabaseErrorToFriendly(error);
+    onError: (error: Error) => {
+      void queryClient.invalidateQueries({ queryKey: galleryKey });
+      setDeleteTargets([]);
       toast({
-        title: 'Error',
-        description: friendly?.message || error.message,
+        title: 'Could not delete images',
+        description:
+          mapSupabaseErrorToFriendly(error)?.message || error.message,
         variant: 'error',
       });
     },
   });
 
-  const handleDelete = (id: string) => {
-    if (!window.confirm('Delete this image?')) return;
-    deleteMutation.mutate(id);
-  };
-
-  const handleDeleteMany = () => {
-    if (selectedImages.size === 0) return;
-    if (!window.confirm(`Delete ${selectedImages.size} selected images?`)) {
-      return;
-    }
-    bulkDeleteMutation.mutate(Array.from(selectedImages));
-  };
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await queryClient.invalidateQueries({ queryKey: ['gallery_images'] });
-      await queryClient.refetchQueries({ queryKey: ['gallery_images'] });
-      toast({
-        title: 'Refreshed',
-        description: 'Gallery updated successfully',
-      });
-    } catch {
-      toast({
-        title: 'Error',
-        description: 'Failed to refresh gallery',
-        variant: 'error',
-      });
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
   const filteredImages = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    const tag = tagFilter.trim().toLowerCase();
+    const fromDate = dateFrom ? new Date(dateFrom + 'T00:00:00') : null;
+    const toDate = dateTo ? new Date(dateTo + 'T23:59:59.999') : null;
     return images.filter((img) => {
-      const searchable = `${img.caption || ''} ${img.tag || ''}`.toLowerCase();
-      const matchesQuery = query.trim()
-        ? searchable.includes(query.toLowerCase().trim())
-        : true;
-      const matchesTag = tagFilter
-        ? img.tag?.toLowerCase().includes(tagFilter.toLowerCase())
-        : true;
-
-      const createdAt = new Date(img.created_at || '');
-      const fromDate = dateFrom ? new Date(`${dateFrom}T00:00:00`) : null;
-      const toDate = dateTo ? new Date(`${dateTo}T23:59:59`) : null;
-
-      const withinDateRange =
-        (!fromDate || createdAt >= fromDate) &&
-        (!toDate || createdAt <= toDate);
-
-      return matchesQuery && matchesTag && withinDateRange;
+      if (
+        term &&
+        ![img.caption, img.tag].some((value) =>
+          value?.toLowerCase().includes(term)
+        )
+      )
+        return false;
+      if (tag && !img.tag?.toLowerCase().includes(tag)) return false;
+      if (!fromDate && !toDate) return true;
+      const created = new Date(img.created_at || '');
+      return (
+        (!fromDate || created >= fromDate) && (!toDate || created <= toDate)
+      );
     });
   }, [images, query, tagFilter, dateFrom, dateTo]);
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setPage(1);
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [query, tagFilter, dateFrom, dateTo, viewMode]);
-
-  const activeDateRange = useMemo(
-    () => [dateFrom || null, dateTo || null] as [string | null, string | null],
-    [dateFrom, dateTo]
-  );
-
+  const activeFilters = [tagFilter, dateFrom, dateTo].filter(Boolean).length;
+  const filtered = Boolean(query || activeFilters);
+  const resetFilters = () => {
+    setPage(1);
+    setQuery('');
+    setTagFilter('');
+    setDateFrom('');
+    setDateTo('');
+  };
   const totalPages = Math.ceil(filteredImages.length / IMAGES_PER_PAGE);
+  const page = Math.min(requestedPage, Math.max(totalPages, 1));
+  const changePage = (value: number) => {
+    setPage(value);
+    resultsRef.current?.scrollIntoView({ block: 'start' });
+    resultsRef.current?.focus({ preventScroll: true });
+  };
   const paginatedImages = useMemo(
     () =>
       filteredImages.slice(
@@ -208,8 +171,23 @@ export default function Gallery() {
     [filteredImages, page]
   );
 
-  const totalTagged = images.filter((img) => !!img.tag).length;
-  const selectedCount = selectedImages.size;
+  const totalTagged = useMemo(
+    () => images.filter((img) => !!img.tag).length,
+    [images]
+  );
+  const selected = filteredImages.filter((image) =>
+    selectedImages.has(image.id)
+  );
+  const pageSelected =
+    paginatedImages.length > 0 &&
+    paginatedImages.every((img) => selectedImages.has(img.id));
+  const tags = useMemo(
+    () =>
+      Array.from(
+        new Set(images.flatMap((image) => (image.tag ? [image.tag] : [])))
+      ).sort(),
+    [images]
+  );
 
   const toggleSelect = (id: string) => {
     setSelectedImages((prev) => {
@@ -218,8 +196,6 @@ export default function Gallery() {
       return newSet;
     });
   };
-
-  const handleImageClick = (img: GalleryImage) => setPreviewImage(img);
 
   const toggleSelectAllOnPage = () => {
     setSelectedImages((prev) => {
@@ -238,424 +214,413 @@ export default function Gallery() {
     });
   };
 
+  const selectionControl = (image: GalleryImage) => (
+    <label className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-card/95">
+      <input
+        type="checkbox"
+        className="h-5 w-5 accent-primary"
+        checked={selectedImages.has(image.id)}
+        onChange={() => toggleSelect(image.id)}
+        aria-label={'Select ' + (image.caption || 'image')}
+      />
+    </label>
+  );
+  const imageActions = (image: GalleryImage) => (
+    <div className="flex items-center gap-2">
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={'Preview ' + (image.caption || 'image')}
+        title="Preview"
+        onClick={() => openPreview(image)}
+      >
+        <Eye />
+      </Button>
+      <Button
+        variant="outline"
+        className="flex-1 px-2"
+        onClick={() => openPreview(image, true)}
+      >
+        Edit caption
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        className="text-red-700 hover:bg-red-50 hover:text-red-800"
+        aria-label={'Delete ' + (image.caption || 'image')}
+        onClick={() => setDeleteTargets([image.id])}
+        disabled={deleteMutation.isPending}
+      >
+        <Trash2 />
+      </Button>
+    </div>
+  );
+  const metadata = (image: GalleryImage) => (
+    <div className="min-w-0 flex-1 space-y-1">
+      <p className="truncate text-sm font-semibold">
+        {image.caption || 'Untitled image'}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        {image.tag ? (
+          <Badge variant="outline" className="max-w-full">
+            <span className="truncate">#{image.tag}</span>
+          </Badge>
+        ) : (
+          'No tag'
+        )}
+        {image.created_at && (
+          <span>{new Date(image.created_at).toLocaleDateString()}</span>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="admin-page space-y-5 lg:space-y-6">
-      <section className="admin-panel overflow-hidden border-border/70 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 text-slate-100 shadow-md">
-        <div className="relative p-5 sm:p-6 lg:p-7">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
-          <div className="pointer-events-none absolute -left-20 -bottom-20 h-52 w-52 rounded-full bg-cyan-300/20 blur-3xl" />
-
-          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-3">
-              <Badge className="w-fit gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-slate-100 hover:bg-white/10">
-                <Sparkles className="h-3.5 w-3.5" />
-                Visual Content Workspace
-              </Badge>
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Gallery Management
-                </h1>
-                <p className="mt-2 max-w-2xl text-sm text-slate-200 sm:text-base">
-                  Upload, organize, preview, and curate gallery assets in one
-                  streamlined modern workspace.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid w-full gap-2 sm:grid-cols-3 lg:w-auto lg:min-w-[460px]">
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Total
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {isLoading ? '...' : images.length}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    With Tags
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {isLoading ? '...' : totalTagged}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-white/20 bg-white/10 text-slate-100">
-                <CardContent className="p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-300">
-                    Selected
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">{selectedCount}</p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="admin-panel">
-        <div className="admin-panel-header">
-          <div className="admin-toolbar">
-            <div>
-              <h2 className="text-base font-semibold text-foreground sm:text-lg">
-                Gallery Controls
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Filter and switch layouts quickly while keeping media operations
-                simple.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <RefreshButton
-                onRefresh={handleRefresh}
-                isLoading={isLoading || isRefreshing}
-                className="flex-shrink-0"
-              />
-              <Button
-                onClick={() => setUploadDrawerOpen(true)}
-                className="gap-2"
-                size="sm"
-              >
-                <Upload className="w-4 h-4" />
-                Upload Images
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div className="admin-panel-body space-y-4">
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="relative xl:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by caption or tag..."
-                className="pl-9"
-              />
-            </div>
-
-            <Input
-              value={tagFilter}
-              onChange={(e) => setTagFilter(e.target.value)}
-              placeholder="Filter by tag..."
+    <div className="admin-page">
+      <AdminPageHeader
+        title="Gallery"
+        description="Upload, preview and organise academy photos."
+        actions={
+          <>
+            <RefreshButton
+              showText={false}
+              isLoading={isFetching}
+              onRefresh={async () => {
+                await refetch({ throwOnError: true });
+              }}
             />
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="relative">
-                <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-              <div className="relative">
-                <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 sm:gap-3">
-            <div className="admin-toggle">
-              <Button
-                variant={viewMode === 'cards' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('cards')}
-                className="rounded-full px-3"
-              >
-                <ImageIcon className="w-4 h-4" />
-                <span className="ml-1 hidden sm:inline">Cards</span>
-              </Button>
-              <Button
-                variant={viewMode === 'table' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('table')}
-                className="rounded-full px-3"
-              >
-                <TableIcon className="w-4 h-4" />
-                <span className="ml-1 hidden sm:inline">Table</span>
-              </Button>
-            </div>
-
-            <Button
-              onClick={() => exportGalleryToCsv(filteredImages)}
-              disabled={filteredImages.length === 0}
-              variant="outline"
-              size="sm"
-            >
-              Export CSV
+            <Button onClick={() => setUploadDrawerOpen(true)}>
+              <Upload /> Upload image
             </Button>
-
+          </>
+        }
+      />
+      <PublishingTools
+        search={query}
+        onSearch={(value) => {
+          setQuery(value);
+          setPage(1);
+        }}
+        placeholder="Search captions or tags"
+        count={filteredImages.length}
+        total={images.length}
+        noun={images.length === 1 ? 'image' : 'images'}
+        onReset={filtered ? resetFilters : undefined}
+        summary={<span>{totalTagged} tagged</span>}
+        layout={{
+          view: viewMode,
+          onChange: setViewMode,
+          onExport: () => exportGalleryToCsv(filteredImages),
+        }}
+      >
+        <Button
+          variant="outline"
+          aria-expanded={filtersOpen}
+          aria-controls="gallery-filters"
+          onClick={() => setFiltersOpen(!filtersOpen)}
+          className="max-sm:w-full aria-expanded:bg-primary/10 aria-expanded:text-primary"
+        >
+          <SlidersHorizontal /> Filters{' '}
+          {activeFilters > 0 && '(' + activeFilters + ')'}
+        </Button>
+      </PublishingTools>
+      <div id="gallery-filters" hidden={!filtersOpen}>
+        <div className="admin-panel grid gap-3 p-4 sm:grid-cols-3">
+          <label className="min-w-0 space-y-1 text-sm font-medium">
+            <span>Tag</span>
+            <Input
+              list="gallery-tags"
+              placeholder="Any tag"
+              value={tagFilter}
+              onChange={(e) => {
+                setTagFilter(e.target.value);
+                setPage(1);
+              }}
+            />
+            <datalist id="gallery-tags">
+              {tags.map((tag) => (
+                <option key={tag} value={tag} />
+              ))}
+            </datalist>
+          </label>
+          <label className="min-w-0 space-y-1 text-sm font-medium">
+            <span>Uploaded from</span>
+            <Input
+              type="date"
+              className="min-w-0"
+              value={dateFrom}
+              max={dateTo || undefined}
+              onChange={(e) => {
+                setDateFrom(e.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+          <label className="min-w-0 space-y-1 text-sm font-medium">
+            <span>Uploaded to</span>
+            <Input
+              type="date"
+              className="min-w-0"
+              value={dateTo}
+              min={dateFrom || undefined}
+              onChange={(e) => {
+                setDateTo(e.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+        </div>
+      </div>
+      <div
+        className="scroll-mt-3 space-y-3 focus:outline-none"
+        ref={resultsRef}
+        tabIndex={-1}
+      >
+        {paginatedImages.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
-              size="sm"
               onClick={toggleSelectAllOnPage}
-              disabled={paginatedImages.length === 0}
-              className="gap-1.5"
+              className="px-3"
+              aria-pressed={pageSelected}
             >
-              <CheckSquare className="h-4 w-4" />
-              Select Page
+              <CheckSquare />
+              {pageSelected ? 'Deselect page' : 'Select page'}
             </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSelectedImages(new Set())}
-              disabled={selectedImages.size === 0}
-              className="gap-1.5"
-            >
-              <XCircle className="h-4 w-4" />
-              Clear Selection
-            </Button>
-
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleDeleteMany}
-              disabled={
-                selectedImages.size === 0 || bulkDeleteMutation.isPending
-              }
-              className="gap-1.5"
-            >
-              {bulkDeleteMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Trash2 className="h-4 w-4" />
-              )}
-              Delete Selected ({selectedImages.size})
-            </Button>
+            {selectedImages.size > 0 && (
+              <Button
+                variant="ghost"
+                onClick={() => setSelectedImages(new Set())}
+                className="px-2"
+              >
+                Clear selection
+              </Button>
+            )}
+            {selected.length > 0 && (
+              <Button
+                variant="destructive"
+                onClick={() => setDeleteTargets(selected.map((img) => img.id))}
+                disabled={deleteMutation.isPending}
+                className="sm:ml-auto"
+              >
+                <Trash2 />
+                Delete selected ({selected.length})
+              </Button>
+            )}
           </div>
-
-          <div className="rounded-xl border border-border/70 bg-muted/20 px-3 py-2 text-xs text-muted-foreground sm:text-sm">
-            Showing {paginatedImages.length} of {filteredImages.length} filtered
-            images.
-            {activeDateRange[0] || activeDateRange[1]
-              ? ' Date range filter active.'
-              : ''}
+        )}
+        {isLoading ? (
+          <div
+            role="status"
+            aria-label="Loading gallery"
+            className={viewMode === 'cards' ? galleryGrid : 'space-y-2'}
+          >
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="admin-panel overflow-hidden">
+                {viewMode === 'cards' && (
+                  <Skeleton className="aspect-[3/2] rounded-none" />
+                )}
+                <div className="space-y-2 p-4">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-1/3" />
+                </div>
+              </div>
+            ))}
           </div>
-
-          <div className="max-h-[68vh] overflow-y-auto">
-            {isLoading || isRefreshing ? (
-              <div className="flex justify-center py-10">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : filteredImages.length === 0 ? (
-              <div className="text-center py-10 px-4">
-                <ImageIcon className="w-16 h-16 mx-auto mb-3 text-muted-foreground/40" />
-                <p className="text-sm text-muted-foreground">
-                  No images matched your filters.
-                </p>
-              </div>
-            ) : viewMode === 'cards' ? (
-              <div className="admin-card-grid">
-                {paginatedImages.map((image) => (
-                  <Card
-                    key={image.id}
-                    className="overflow-hidden border-border/70 transition-colors hover:bg-muted/20"
-                  >
-                    <CardContent className="p-0">
+        ) : (
+          <PublishingStatus
+            loading={false}
+            error={error}
+            retry={() => refetch()}
+            empty={!filteredImages.length}
+            filtered={filtered}
+            noun="images"
+          />
+        )}
+        {paginatedImages.length > 0 &&
+          (viewMode === 'cards' ? (
+            <div className={galleryGrid}>
+              {paginatedImages.map((image) => (
+                <Card
+                  key={image.id}
+                  className="min-w-0 overflow-hidden shadow-sm data-[selected=true]:ring-2 data-[selected=true]:ring-primary"
+                  data-selected={selectedImages.has(image.id)}
+                >
+                  <CardContent className="p-0">
+                    <div className="relative">
                       <button
                         type="button"
-                        className="w-full"
-                        onClick={() => handleImageClick(image)}
+                        className="block w-full"
+                        onClick={() => openPreview(image)}
                       >
                         <img
                           src={image.image_url}
-                          alt={image.caption ?? 'Gallery image'}
-                          className="h-44 w-full object-cover"
+                          alt={image.caption || 'View image'}
                           loading="lazy"
+                          className="aspect-[3/2] w-full bg-muted object-cover"
                         />
                       </button>
-                      <div className="space-y-2 p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-sm font-medium text-foreground">
-                            {image.caption || 'Untitled image'}
-                          </p>
-                          <input
-                            type="checkbox"
-                            checked={selectedImages.has(image.id)}
-                            onChange={() => toggleSelect(image.id)}
-                            aria-label="Select image"
-                          />
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          {image.tag ? (
-                            <Badge variant="outline" className="text-xs">
-                              #{image.tag}
-                            </Badge>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">
-                              No tag
-                            </span>
-                          )}
-                          <span className="text-xs text-muted-foreground">
-                            {new Date(
-                              image.created_at || ''
-                            ).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleImageClick(image)}
-                            className="flex-1"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => handleDelete(image.id)}
-                            disabled={deleteMutation.isPending}
-                            className="flex-1"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                      <div className="absolute left-2 top-2">
+                        {selectionControl(image)}
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="admin-table-wrap">
-                <table className="w-full text-left border-collapse">
-                  <thead className="bg-muted/50">
-                    <tr>
-                      <th className="p-3 font-semibold">Select</th>
-                      <th className="p-3 font-semibold">Preview</th>
-                      <th className="p-3 font-semibold">Caption</th>
-                      <th className="p-3 font-semibold">Tag</th>
-                      <th className="p-3 font-semibold">Uploaded</th>
-                      <th className="p-3 font-semibold text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {paginatedImages.map((image) => (
-                      <tr
-                        key={image.id}
-                        className="hover:bg-muted/30 transition"
-                      >
-                        <td className="p-3">
-                          <input
-                            type="checkbox"
-                            checked={selectedImages.has(image.id)}
-                            onChange={() => toggleSelect(image.id)}
-                          />
-                        </td>
-                        <td className="p-3">
-                          <img
-                            src={image.image_url}
-                            alt={image.caption ?? 'Image'}
-                            className="h-16 w-24 object-cover rounded-md border"
-                            loading="lazy"
-                          />
-                        </td>
-                        <td className="p-3 max-w-xs truncate">
-                          {image.caption || 'Untitled image'}
-                        </td>
-                        <td className="p-3">
-                          {image.tag ? (
-                            <Badge variant="outline">#{image.tag}</Badge>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">
-                              No tag
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-3 text-sm text-muted-foreground">
-                          {new Date(
-                            image.created_at || ''
-                          ).toLocaleDateString()}
-                        </td>
-                        <td className="p-3 text-right space-x-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleImageClick(image)}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleDelete(image.id)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            Delete
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {totalPages > 1 && (
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (p) => (
-                    <Button
-                      key={p}
-                      size="sm"
-                      variant={p === page ? 'default' : 'outline'}
-                      onClick={() => setPage(p)}
+                    </div>
+                    <div className="space-y-3 p-3">
+                      {metadata(image)}
+                      {imageActions(image)}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="admin-panel overflow-hidden">
+              <table className="w-full table-fixed text-left text-sm max-sm:block">
+                <thead className="bg-muted/60 text-muted-foreground max-sm:sr-only">
+                  <tr>
+                    <th className="w-16 px-3 py-4 font-medium">Select</th>
+                    <th className="px-3 font-medium">Image</th>
+                    <th className="w-64 px-4 text-right font-medium">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y max-sm:block">
+                  {paginatedImages.map((image) => (
+                    <tr
+                      key={image.id}
+                      data-selected={selectedImages.has(image.id)}
+                      className="data-[selected=true]:bg-primary/5 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:p-3"
                     >
-                      {p}
-                    </Button>
-                  )
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
+                      <td className="sm:px-3">{selectionControl(image)}</td>
+                      <td className="min-w-0 sm:p-3">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            className="shrink-0"
+                            onClick={() => openPreview(image)}
+                          >
+                            <img
+                              src={image.image_url}
+                              alt={image.caption || 'Preview image'}
+                              className="h-12 w-12 rounded-lg object-cover sm:w-20"
+                              loading="lazy"
+                            />
+                          </button>
+                          {metadata(image)}
+                        </div>
+                      </td>
+                      <td className="col-span-2 sm:px-4">
+                        {imageActions(image)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        {totalPages > 1 && (
+          <nav
+            aria-label="Gallery pagination"
+            className="flex flex-wrap items-center justify-center gap-3"
+          >
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Previous page"
+              onClick={() => changePage(page - 1)}
+              disabled={page <= 1}
+            >
+              <ChevronLeft />
+            </Button>
+            <select
+              aria-label="Gallery page"
+              className="h-10 rounded-lg border bg-card px-3 text-sm"
+              value={page}
+              onChange={(event) => changePage(Number(event.target.value))}
+            >
+              {Array.from({ length: totalPages }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  Page {i + 1} of {totalPages}
+                </option>
+              ))}
+            </select>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Next page"
+              onClick={() => changePage(page + 1)}
+              disabled={page === totalPages}
+            >
+              <ChevronRight />
+            </Button>
+          </nav>
+        )}
+      </div>
       <GalleryUploadDrawer
         open={uploadDrawerOpen}
         onClose={() => setUploadDrawerOpen(false)}
       />
-
-      {previewImage && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-lg max-w-3xl w-full">
-            <div className="flex justify-between items-center p-4 border-b">
-              <h3 className="text-lg font-semibold">Image Preview</h3>
-              <button
-                onClick={() => setPreviewImage(null)}
-                className="text-red-500 font-bold"
-              >
-                X
-              </button>
-            </div>
-            <div className="p-4">
-              <img
-                src={previewImage.image_url}
-                alt={previewImage.caption ?? 'Preview'}
-                className="w-full max-h-[70vh] object-contain rounded"
-              />
-              <div className="mt-2 text-sm text-muted-foreground">
-                {previewImage.caption}{' '}
-                {previewImage.tag && (
-                  <span className="ml-2">#{previewImage.tag}</span>
-                )}
-              </div>
-            </div>
+      <Dialog
+        open={!!deleteTargets.length}
+        onOpenChange={(open) => {
+          if (!open && !deleteMutation.isPending) setDeleteTargets([]);
+        }}
+      >
+        <DialogContent className="max-h-[90dvh] w-[94vw] overflow-y-auto rounded-xl">
+          <DialogHeader>
+            <DialogTitle>
+              Delete{' '}
+              {deleteTargets.length === 1
+                ? 'image'
+                : deleteTargets.length + ' images'}
+              ?
+            </DialogTitle>
+            <DialogDescription>
+              These photos will be removed from the gallery. This action cannot
+              be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex max-h-[35dvh] flex-wrap gap-2 overflow-y-auto">
+            {images
+              .filter((image) => deleteTargets.includes(image.id))
+              .map((image) => (
+                <img
+                  src={image.image_url}
+                  alt={image.caption || 'Selected image'}
+                  key={image.id}
+                  className="h-14 w-14 rounded-md object-cover"
+                  loading="lazy"
+                />
+              ))}
           </div>
-        </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={deleteMutation.isPending}
+              onClick={() => setDeleteTargets([])}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteMutation.mutate(deleteTargets)}
+            >
+              {deleteMutation.isPending && <Loader2 className="animate-spin" />}
+              Delete
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      {preview && (
+        <GalleryPreviewDialog
+          key={preview.image.id}
+          image={preview.image}
+          edit={preview.edit}
+          images={filteredImages}
+          onNavigate={openPreview}
+          onClose={() => setPreview(null)}
+        />
       )}
     </div>
   );

@@ -1,9 +1,6 @@
-import React from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -23,20 +20,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { RefreshCcw, Trash2 } from 'lucide-react';
-import Spinner from '@/components/ui/spinner';
-
-type PushLogRow = {
-  id: string;
-  portal_scope: 'admin' | 'student' | null;
-  title: string;
-  body: string;
-  total_targets: number;
-  sent_count: number;
-  failed_count: number;
-  created_at: string;
-  target_url: string | null;
-};
+import { BellOff, Loader2, X } from 'lucide-react';
+import ClearDeliveryLogs from './ClearDeliveryLogs';
+import { DeliveryLogList } from './DeliveryLogList';
+import RefreshButton from './RefreshButton';
+import { deliveryClient, deliveryQueryKey } from './deliveryLogs';
+import { deliveryDateRange } from './deliveryDateRange';
 
 type Props = {
   title?: string;
@@ -44,269 +33,219 @@ type Props = {
   onCleanup?: () => void;
 };
 
-const scopeBadgeClass = (scope: PushLogRow['portal_scope']) => {
-  if (scope === 'admin') return 'bg-sky-500/10 text-sky-700 border-sky-500/20';
-  if (scope === 'student')
-    return 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20';
-  return 'bg-muted text-muted-foreground';
-};
+const historyLimit = 50;
 
 export default function PushNotificationHistoryPanel({
   title,
   cleanupLoading = false,
   onCleanup,
 }: Props) {
-  const [scopeFilter, setScopeFilter] = React.useState<
-    'all' | 'admin' | 'student'
-  >('all');
-  const [fromDate, setFromDate] = React.useState('');
-  const [toDate, setToDate] = React.useState('');
+  const [scopeFilter, setScopeFilter] = useState('all');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const filtered = Boolean(fromDate || toDate || scopeFilter !== 'all');
+  const range = deliveryDateRange(fromDate, toDate);
 
   const {
     data: logs = [],
     isLoading,
+    isError,
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: [
-      'push-notification-delivery-logs',
-      scopeFilter,
-      fromDate,
-      toDate,
-    ],
-    queryFn: async () => {
-      let query = supabase
-        .from('push_notification_delivery_logs' as any)
+    queryKey: [...deliveryQueryKey('push'), scopeFilter, range],
+    enabled: !!range,
+    queryFn: async ({ signal }) => {
+      if (!range) return [];
+      let query = deliveryClient
+        .from('push_notification_delivery_logs')
         .select(
-          'id, portal_scope, title, body, total_targets, sent_count, failed_count, created_at, target_url'
+          'id, portal_scope, title, body, total_targets, sent_count, failed_count, created_at'
         )
         .order('created_at', { ascending: false })
-        .limit(50) as any;
-
-      if (scopeFilter !== 'all') {
-        query = query.eq('portal_scope', scopeFilter);
-      }
-      if (fromDate) {
-        query = query.gte('created_at', `${fromDate}T00:00:00.000Z`);
-      }
-      if (toDate) {
-        query = query.lte('created_at', `${toDate}T23:59:59.999Z`);
-      }
-
-      const { data, error } = await query;
-
+        .limit(historyLimit);
+      if (scopeFilter !== 'all') query = query.eq('portal_scope', scopeFilter);
+      if (range.start) query = query.gte('created_at', range.start);
+      if (range.before) query = query.lt('created_at', range.before);
+      const { data, error } = await query.abortSignal(signal);
       if (error) throw error;
-      return (data || []) as PushLogRow[];
+      return data ?? [];
     },
-    staleTime: 1000 * 30,
+    staleTime: 30_000,
   });
 
-  const totals = React.useMemo(() => {
-    return logs.reduce(
-      (acc, log) => {
-        acc.sent += log.sent_count || 0;
-        acc.failed += log.failed_count || 0;
-        acc.targets += log.total_targets || 0;
-        return acc;
-      },
-      { sent: 0, failed: 0, targets: 0 }
-    );
-  }, [logs]);
+  const totals = logs.reduce(
+    (acc, log) => {
+      acc.sent += log.sent_count;
+      acc.failed += log.failed_count;
+      acc.targets += log.total_targets;
+      return acc;
+    },
+    { sent: 0, failed: 0, targets: 0 }
+  );
 
   return (
-    <Card className="border-border/70 bg-card/80">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <CardTitle className="text-base font-semibold">
-            {title || 'Push Notification History'}
-          </CardTitle>
-          <div className="flex items-center gap-2 flex-wrap">
-            <Select
-              value={scopeFilter}
-              onValueChange={(value) =>
-                setScopeFilter(value as 'all' | 'admin' | 'student')
-              }
-            >
-              <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Scope" />
+    <section className="admin-panel overflow-hidden">
+      <div className="space-y-4 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold">
+              {title || 'Push notification history'}
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Latest {historyLimit} deliveries matching your filters
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {range && (
+              <RefreshButton
+                isLoading={isFetching}
+                showText={false}
+                onRefresh={async () => {
+                  await refetch({ throwOnError: true });
+                }}
+              />
+            )}
+            <ClearDeliveryLogs
+              scope="push"
+              disabled={!range || isError || !logs.length}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-[1_1_10rem] space-y-1">
+            <label htmlFor="log-portal" className="block text-sm font-medium">
+              Portal
+            </label>
+            <Select value={scopeFilter} onValueChange={setScopeFilter}>
+              <SelectTrigger id="log-portal" className="h-11">
+                <SelectValue placeholder="Portal" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All scopes</SelectItem>
+                <SelectItem value="all">All portals</SelectItem>
                 <SelectItem value="student">Student</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
               </SelectContent>
             </Select>
-
+          </div>
+          <label className="min-w-0 flex-[1_1_11rem] space-y-1 text-sm font-medium">
+            <span>From date</span>
             <Input
               type="date"
               value={fromDate}
+              max={toDate || undefined}
               onChange={(e) => setFromDate(e.target.value)}
-              className="w-[150px]"
-              aria-label="From date"
+              aria-invalid={!range}
             />
-
+          </label>
+          <label className="min-w-0 flex-[1_1_11rem] space-y-1 text-sm font-medium">
+            <span>To date</span>
             <Input
               type="date"
               value={toDate}
+              min={fromDate || undefined}
               onChange={(e) => setToDate(e.target.value)}
-              className="w-[150px]"
-              aria-label="To date"
+              aria-invalid={!range}
             />
-
+          </label>
+          {filtered && (
             <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              onClick={() => refetch()}
-              disabled={isFetching}
+              variant="ghost"
+              className="h-11 text-primary"
+              onClick={() => {
+                setScopeFilter('all');
+                setFromDate('');
+                setToDate('');
+              }}
             >
-              {isFetching ? (
-                <Spinner size={14} />
-              ) : (
-                <RefreshCcw className="h-3.5 w-3.5" />
-              )}
-              Refresh
+              <X /> Clear filters
             </Button>
-            {onCleanup && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10"
-                    disabled={cleanupLoading}
-                  >
-                    {cleanupLoading ? (
-                      <Spinner size={14} />
-                    ) : (
-                      <Trash2 className="h-3.5 w-3.5" />
-                    )}
-                    Cleanup Stale
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Cleanup stale subscriptions?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This will deactivate stale or repeatedly failing push
-                      subscriptions. This action is safe but impacts future push
-                      delivery for affected devices.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                      className="bg-destructive text-destructive-foreground"
-                      onClick={onCleanup}
-                    >
-                      Confirm Cleanup
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="grid grid-cols-3 gap-2 border-b border-border/50 bg-muted/10 px-4 py-3">
-          <div>
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              Sent
-            </p>
-            <p className="text-sm font-semibold text-foreground">
-              {totals.sent}
-            </p>
-          </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              Failed
-            </p>
-            <p className="text-sm font-semibold text-destructive">
-              {totals.failed}
-            </p>
-          </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              Total Targets
-            </p>
-            <p className="text-sm font-semibold text-foreground">
-              {totals.targets}
-            </p>
-          </div>
+          )}
         </div>
 
-        {isLoading ? (
-          <div className="px-4 py-6 text-sm text-muted-foreground">
-            Loading push logs...
-          </div>
-        ) : logs.length === 0 ? (
-          <div className="px-4 py-6 text-sm text-muted-foreground">
-            No push notifications sent yet.
-          </div>
+        {!range ? (
+          <p role="alert" className="text-sm text-destructive">
+            Choose a valid date range with the start on or before the end date.
+          </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className="text-left px-3 py-2 font-medium">When</th>
-                  <th className="text-left px-3 py-2 font-medium">Scope</th>
-                  <th className="text-left px-3 py-2 font-medium">Title</th>
-                  <th className="text-left px-3 py-2 font-medium">Sent</th>
-                  <th className="text-left px-3 py-2 font-medium">Failed</th>
-                  <th className="text-left px-3 py-2 font-medium">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logs.map((log) => (
-                  <tr
-                    key={log.id}
-                    className="border-t border-border/50 align-top"
-                  >
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      {new Date(log.created_at).toLocaleString()}
-                    </td>
-                    <td className="px-3 py-2">
-                      <Badge
-                        variant="outline"
-                        className={scopeBadgeClass(log.portal_scope)}
-                      >
-                        {log.portal_scope || 'mixed'}
-                      </Badge>
-                    </td>
-                    <td className="px-3 py-2 min-w-[260px]">
-                      <div className="font-medium text-foreground">
-                        {log.title}
-                      </div>
-                      <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
-                        {log.body}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2">
-                      <Badge variant="secondary">{log.sent_count}</Badge>
-                    </td>
-                    <td className="px-3 py-2">
-                      <Badge
-                        variant="secondary"
-                        className={
-                          log.failed_count > 0
-                            ? 'bg-destructive/10 text-destructive'
-                            : ''
-                        }
-                      >
-                        {log.failed_count}
-                      </Badge>
-                    </td>
-                    <td className="px-3 py-2">{log.total_targets}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          !isError &&
+          logs.length > 0 && (
+            <dl
+              className="flex flex-wrap gap-x-6 gap-y-2 text-sm"
+              aria-label="Totals for displayed deliveries"
+            >
+              <div className="flex gap-2">
+                <dt>Sent</dt>
+                <dd className="font-semibold">{totals.sent}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt>Failed</dt>
+                <dd className="font-semibold text-destructive">
+                  {totals.failed}
+                </dd>
+              </div>
+              <div className="flex gap-2">
+                <dt>Total targets</dt>
+                <dd className="font-semibold">{totals.targets}</dd>
+              </div>
+            </dl>
+          )
         )}
-      </CardContent>
-    </Card>
+      </div>
+
+      {range && (
+        <DeliveryLogList
+          logs={logs}
+          loading={isLoading}
+          failed={isError}
+          filtered={filtered}
+          retry={() => void refetch()}
+        />
+      )}
+
+      {onCleanup && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 p-4">
+          <p className="text-sm font-medium">Device subscriptions</p>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="outline"
+                disabled={cleanupLoading}
+                className="h-auto min-h-10 whitespace-normal"
+              >
+                {cleanupLoading ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <BellOff />
+                )}
+                Deactivate stale subscriptions
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Deactivate stale subscriptions?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  Devices that have been inactive for 60 days or have at least
+                  three failures will stop receiving push notifications.
+                  Delivery logs will stay unchanged.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={onCleanup}
+                >
+                  Deactivate subscriptions
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      )}
+    </section>
   );
 }

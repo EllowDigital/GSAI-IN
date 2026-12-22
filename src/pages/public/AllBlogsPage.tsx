@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -103,19 +104,19 @@ const AllBlogsPage: React.FC = () => {
 
       <Navbar />
 
-      <main className="min-h-screen bg-black text-white">
+      <main className="min-h-dvh bg-ink-deep font-body text-bone">
         {/* Header Section */}
-        <section className="relative py-24 lg:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <section className="relative pt-28 pb-8 lg:pt-32 lg:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-20 left-10 w-96 h-96 bg-yellow-600/10 rounded-full blur-[120px]" />
-            <div className="absolute bottom-20 right-10 w-80 h-80 bg-red-600/10 rounded-full blur-[120px]" />
+            <div className="absolute top-20 left-10 w-96 h-96 bg-ember/10 rounded-full blur-[120px]" />
+            <div className="absolute bottom-20 right-10 w-80 h-80 bg-ember/10 rounded-full blur-[120px]" />
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto">
             {/* Back Button */}
             <motion.button
               onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all duration-300 border border-white/5 hover:border-white/20"
+              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-bone bg-bone/5 hover:bg-bone/10 rounded-full transition-all duration-300 border border-bone/5 hover:border-bone/20"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
@@ -125,32 +126,13 @@ const AllBlogsPage: React.FC = () => {
             </motion.button>
 
             {/* Page Header */}
-            <motion.div
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="inline-flex items-center gap-3 mb-6 px-4 py-2 rounded-full bg-yellow-500/10 border border-yellow-500/20 backdrop-blur-sm">
-                <BookOpenText className="w-5 h-5 text-yellow-500" />
-                <span className="text-sm font-bold text-yellow-500 tracking-wide uppercase">
-                  All Articles
-                </span>
-              </div>
-
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-6 tracking-tight">
-                Blog &{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-600 animate-gradient-x">
-                  Insights
-                </span>
-              </h1>
-
-              <p className="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                Explore all our stories, expert tips, and inspiration from
-                Ghatak Sports Academy—community highlights, athlete journeys,
-                and martial arts wisdom.
-              </p>
-            </motion.div>
+            <PublicPageIntro
+              embedded
+              eyebrow="Academy journal"
+              title="Blog &"
+              accent="Insights"
+              description="Explore stories, training tips and inspiration from our academy—community highlights, athlete journeys and martial arts wisdom."
+            />
           </div>
         </section>
 
@@ -167,20 +149,20 @@ const AllBlogsPage: React.FC = () => {
                 Array.from({ length: 6 }).map((_, idx) => (
                   <motion.div
                     key={idx}
-                    className="group bg-[#0a0a0a] rounded-2xl overflow-hidden border border-white/10"
+                    className="group bg-ink rounded-2xl overflow-hidden border border-bone/10"
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: idx * 0.05 }}
                   >
-                    <div className="h-48 bg-white/5 animate-pulse" />
+                    <div className="h-48 bg-bone/5 animate-pulse" />
                     <div className="p-6 space-y-4">
                       <div className="flex items-center gap-2">
-                        <div className="h-4 bg-white/5 rounded w-24 animate-pulse" />
-                        <div className="h-4 bg-white/5 rounded w-20 animate-pulse" />
+                        <div className="h-4 bg-bone/5 rounded w-24 animate-pulse" />
+                        <div className="h-4 bg-bone/5 rounded w-20 animate-pulse" />
                       </div>
-                      <div className="h-6 bg-white/5 rounded w-full animate-pulse" />
-                      <div className="h-4 bg-white/5 rounded w-3/4 animate-pulse" />
-                      <div className="h-4 bg-white/5 rounded w-1/2 animate-pulse" />
+                      <div className="h-6 bg-bone/5 rounded w-full animate-pulse" />
+                      <div className="h-4 bg-bone/5 rounded w-3/4 animate-pulse" />
+                      <div className="h-4 bg-bone/5 rounded w-1/2 animate-pulse" />
                     </div>
                   </motion.div>
                 ))
@@ -188,7 +170,7 @@ const AllBlogsPage: React.FC = () => {
                 posts.map((post, index) => (
                   <motion.article
                     key={post.id}
-                    className="group bg-[#0a0a0a] rounded-2xl shadow-lg hover:shadow-yellow-500/10 transition-all duration-500 overflow-hidden border border-white/10 hover:border-yellow-500/30"
+                    className="group bg-ink rounded-2xl shadow-lg hover:shadow-none transition-all duration-500 overflow-hidden border border-bone/10 hover:border-ember/30"
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: index * 0.05 }}
@@ -203,56 +185,56 @@ const AllBlogsPage: React.FC = () => {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-900 to-black flex items-center justify-center border-b border-white/5">
-                          <BookOpenText className="w-16 h-16 text-white/10 group-hover:text-yellow-500/20 transition-colors" />
+                        <div className="w-full h-full bg-gradient-to-br from-gray-900 to-ink-deep flex items-center justify-center border-b border-bone/5">
+                          <BookOpenText className="w-16 h-16 text-bone/10 group-hover:text-ember/20 transition-colors" />
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
                       {index === 0 && (
-                        <div className="absolute top-4 left-4 bg-gradient-to-r from-yellow-500 to-red-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg shadow-orange-500/20 uppercase tracking-wider">
+                        <div className="absolute top-4 left-4 bg-ember text-bone px-3 py-1 rounded-full text-xs font-bold shadow-lg shadow-none uppercase tracking-wider">
                           Featured
                         </div>
                       )}
                     </div>
 
                     <div className="p-6">
-                      <div className="flex items-center gap-4 mb-4 text-xs font-medium text-gray-500">
-                        <div className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-full border border-white/5">
-                          <Calendar className="w-3.5 h-3.5 text-yellow-500" />
+                      <div className="flex items-center gap-4 mb-4 text-xs font-medium text-bone/45">
+                        <div className="flex items-center gap-1.5 bg-bone/5 px-2.5 py-1 rounded-full border border-bone/5">
+                          <Calendar className="w-3.5 h-3.5 text-ember" />
                           <span>
                             {post.published_at
                               ? formatDate(post.published_at)
                               : 'Draft'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-full border border-white/5">
-                          <Clock className="w-3.5 h-3.5 text-orange-500" />
+                        <div className="flex items-center gap-1.5 bg-bone/5 px-2.5 py-1 rounded-full border border-bone/5">
+                          <Clock className="w-3.5 h-3.5 text-ember" />
                           <span>{getReadingTime(post.description)}</span>
                         </div>
                       </div>
 
-                      <h3 className="text-xl font-bold text-white mb-3 line-clamp-2 group-hover:text-yellow-400 transition-colors duration-300">
+                      <h3 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
                         {post.title}
                       </h3>
 
-                      <p className="text-gray-400 text-sm leading-relaxed line-clamp-3 mb-6">
+                      <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-6">
                         {post.description ||
                           'Discover insights and stories from our martial arts community...'}
                       </p>
 
-                      <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                      <div className="flex items-center justify-between pt-4 border-t border-bone/5">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-500 to-red-600 flex items-center justify-center text-[10px] font-bold text-white">
+                          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-ember to-ember flex items-center justify-center text-[10px] font-bold text-bone">
                             GS
                           </div>
-                          <span className="text-xs font-medium text-gray-400">
+                          <span className="text-xs font-medium text-bone/60">
                             GSAI Team
                           </span>
                         </div>
 
                         <button
                           onClick={() => handleReadMore(post.id)}
-                          className="inline-flex items-center gap-2 text-yellow-500 hover:text-yellow-400 font-semibold text-sm transition-all duration-200 group-hover:gap-3"
+                          className="inline-flex items-center gap-2 text-ember hover:text-ember font-semibold text-sm transition-all duration-200 group-hover:gap-3"
                         >
                           Read More
                           <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -268,23 +250,23 @@ const AllBlogsPage: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4 }}
                 >
-                  <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-white/10">
-                    <BookOpenText className="w-10 h-10 text-gray-600" />
+                  <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
+                    <BookOpenText className="w-10 h-10 text-bone/45" />
                   </div>
 
-                  <h3 className="text-2xl font-bold text-white mb-4">
+                  <h3 className="text-2xl font-bold text-bone mb-4">
                     No Blogs Yet
                   </h3>
 
-                  <p className="text-gray-400 text-lg leading-relaxed mb-8">
+                  <p className="text-bone/60 text-lg leading-relaxed mb-8">
                     We're working on creating amazing content for you. Stay
                     tuned for our latest insights, training tips, and inspiring
                     stories from the world of martial arts!
                   </p>
 
-                  <div className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 rounded-full border border-white/10">
-                    <Clock className="w-5 h-5 text-yellow-500" />
-                    <span className="text-gray-300 font-medium">
+                  <div className="inline-flex items-center gap-2 px-6 py-3 bg-bone/5 rounded-full border border-bone/10">
+                    <Clock className="w-5 h-5 text-ember" />
+                    <span className="text-bone/75 font-medium">
                       Coming Soon
                     </span>
                   </div>

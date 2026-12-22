@@ -193,7 +193,7 @@ const napStructured = {
 
 export default function CitationsPage() {
   return (
-    <div className="min-h-screen bg-black text-white font-montserrat">
+    <div className="min-h-dvh bg-ink-deep text-bone font-montserrat">
       <Seo
         title="Verified Citations & Listings | Ghatak Sports Academy India"
         description="Official directory listings and verified business citations for Ghatak Sports Academy India in Lucknow. Consistent NAP details for local SEO."
@@ -207,10 +207,10 @@ export default function CitationsPage() {
       />
       <Navbar />
 
-      <main className="relative pt-28 pb-20">
+      <main className="relative pt-28 pb-20 font-body text-bone">
         <div className="absolute inset-0 pointer-events-none opacity-30">
-          <div className="absolute top-10 left-10 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-80 h-80 bg-red-600/10 rounded-full blur-3xl" />
+          <div className="absolute top-10 left-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 right-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
         </div>
 
         <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
@@ -218,7 +218,7 @@ export default function CitationsPage() {
             asChild
             variant="outline"
             size="sm"
-            className="bg-transparent border-white/10 text-gray-300 hover:bg-white/10 hover:text-white mb-8"
+            className="bg-transparent border-bone/10 text-bone/75 hover:bg-bone/10 hover:text-bone mb-8"
           >
             <Link to="/">
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -232,13 +232,13 @@ export default function CitationsPage() {
             transition={{ duration: 0.5 }}
             className="text-center mb-12"
           >
-            <span className="text-sm font-semibold text-yellow-500 tracking-widest uppercase">
+            <span className="text-sm font-semibold text-ember tracking-widest uppercase">
               Local SEO • Verified Listings
             </span>
-            <h1 className="text-4xl md:text-6xl font-bold mt-3 mb-4 bg-gradient-to-r from-yellow-500 to-red-600 bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-6xl font-normal mt-3 mb-4 text-ember font-display uppercase">
               Citations & Directory Listings
             </h1>
-            <p className="text-gray-400 max-w-2xl mx-auto text-base md:text-lg">
+            <p className="text-bone/60 max-w-2xl mx-auto text-base md:text-lg">
               Our verified presence across business directories, map services
               and sports listings. Use the canonical NAP details below when
               citing or linking to us.
@@ -251,69 +251,69 @@ export default function CitationsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             aria-labelledby="nap-heading"
-            className="rounded-2xl bg-gradient-to-br from-yellow-900/20 via-black to-red-900/20 border border-white/10 p-6 md:p-8 mb-12"
+            className="rounded-2xl bg-gradient-to-br from-ember/20 via-ink-deep to-ember/20 border border-bone/10 p-6 md:p-8 mb-12"
           >
             <div className="flex items-center gap-2 mb-4">
-              <ShieldCheck className="w-5 h-5 text-yellow-500" />
+              <ShieldCheck className="w-5 h-5 text-ember" />
               <h2
                 id="nap-heading"
-                className="text-xl md:text-2xl font-bold text-white"
+                className="text-xl md:text-2xl font-bold text-bone"
               >
                 Official NAP — Use Exactly As Shown
               </h2>
             </div>
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base">
               <div>
-                <dt className="text-gray-500 mb-1">Business Name</dt>
-                <dd className="text-white font-semibold">{NAP.name}</dd>
+                <dt className="text-bone/45 mb-1">Business Name</dt>
+                <dd className="text-bone font-semibold">{NAP.name}</dd>
               </div>
               <div>
-                <dt className="text-gray-500 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
                   <MapPin className="w-4 h-4" /> Address
                 </dt>
-                <dd className="text-white">{NAP.address}</dd>
+                <dd className="text-bone">{NAP.address}</dd>
               </div>
               <div>
-                <dt className="text-gray-500 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
                   <Phone className="w-4 h-4" /> Phone
                 </dt>
-                <dd className="text-white">
+                <dd className="text-bone">
                   <a
                     href={`tel:${NAP.phone.replace(/\s/g, '')}`}
-                    className="hover:text-yellow-500"
+                    className="hover:text-ember"
                   >
                     {NAP.phone}
                   </a>
-                  <span className="text-gray-600 mx-2">|</span>
+                  <span className="text-bone/45 mx-2">|</span>
                   <a
                     href={`tel:${NAP.altPhone.replace(/\s/g, '')}`}
-                    className="hover:text-yellow-500"
+                    className="hover:text-ember"
                   >
                     {NAP.altPhone}
                   </a>
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
                   <Mail className="w-4 h-4" /> Email
                 </dt>
                 <dd>
                   <a
                     href={`mailto:${NAP.email}`}
-                    className="text-yellow-500 hover:text-yellow-400"
+                    className="text-ember hover:text-ember"
                   >
                     {NAP.email}
                   </a>
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
                   <Globe className="w-4 h-4" /> Website
                 </dt>
                 <dd>
                   <a
                     href={NAP.website}
-                    className="text-yellow-500 hover:text-yellow-400"
+                    className="text-ember hover:text-ember"
                     rel="noopener"
                   >
                     {NAP.website}
@@ -321,8 +321,8 @@ export default function CitationsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500 mb-1">Hours</dt>
-                <dd className="text-white">{NAP.hours}</dd>
+                <dt className="text-bone/45 mb-1">Hours</dt>
+                <dd className="text-bone">{NAP.hours}</dd>
               </div>
             </dl>
           </motion.section>
@@ -333,7 +333,7 @@ export default function CitationsPage() {
               <section key={category} aria-labelledby={`cat-${category}`}>
                 <h2
                   id={`cat-${category}`}
-                  className="text-2xl font-bold text-white mb-4"
+                  className="text-2xl font-bold text-bone mb-4"
                 >
                   {category}
                 </h2>
@@ -344,9 +344,9 @@ export default function CitationsPage() {
                         href={c.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-yellow-500/30 px-4 py-3 transition-colors group"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-bone/10 bg-bone/5 hover:bg-bone/10 hover:border-ember/30 px-4 py-3 transition-colors group"
                       >
-                        <span className="flex items-center gap-2 text-white group-hover:text-yellow-500">
+                        <span className="flex items-center gap-2 text-bone group-hover:text-ember">
                           {c.name}
                           {c.verified && (
                             <ShieldCheck
@@ -355,7 +355,7 @@ export default function CitationsPage() {
                             />
                           )}
                         </span>
-                        <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-yellow-500" />
+                        <ExternalLink className="w-4 h-4 text-bone/60 group-hover:text-ember" />
                       </a>
                     </li>
                   ))}
@@ -364,11 +364,11 @@ export default function CitationsPage() {
             ))}
           </div>
 
-          <p className="mt-12 text-sm text-gray-500 text-center">
+          <p className="mt-12 text-sm text-bone/45 text-center">
             Spotted an inconsistent listing? Please report it to{' '}
             <a
               href={`mailto:${NAP.email}`}
-              className="text-yellow-500 hover:text-yellow-400"
+              className="text-ember hover:text-ember"
             >
               {NAP.email}
             </a>{' '}

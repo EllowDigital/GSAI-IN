@@ -1,441 +1,176 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
-import {
-  Home,
-  BadgeDollarSign,
-  BookOpen,
-  Newspaper,
-  Image as GalleryIcon,
-  Users,
-  Calendar,
-  LogOut,
-  Globe,
-  Trophy,
-  MessageSquare,
-  X,
-  Swords,
-  Megaphone,
-  UserPlus,
-  Dumbbell,
-  ChevronsLeft,
-  ChevronsRight,
-  Info,
-} from 'lucide-react';
+import { NavLink, Link } from 'react-router-dom';
+import { ExternalLink, LogOut } from 'lucide-react';
+import { adminGroups, adminPages } from '@/pages/admin/navigation';
 import { useAdminAuth } from '@/pages/admin/AdminAuthProvider';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
-  TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
+  TooltipContent,
 } from '@/components/ui/tooltip';
 
-// --- Static Data ---
-const navItems = [
-  { title: 'Dashboard', url: '/admin/dashboard', icon: Home, category: 'main' },
-  {
-    title: 'Enrollments',
-    url: '/admin/dashboard/enrollments',
-    icon: UserPlus,
-    category: 'manage',
-  },
-  {
-    title: 'Students',
-    url: '/admin/dashboard/students',
-    icon: Users,
-    category: 'manage',
-  },
-  {
-    title: 'Fees',
-    url: '/admin/dashboard/fees',
-    icon: BadgeDollarSign,
-    category: 'manage',
-  },
-  {
-    title: 'Progression',
-    url: '/admin/dashboard/progression',
-    icon: Trophy,
-    category: 'manage',
-  },
-  {
-    title: 'Disciplines',
-    url: '/admin/dashboard/disciplines',
-    icon: Dumbbell,
-    category: 'manage',
-  },
-  {
-    title: 'Events',
-    url: '/admin/dashboard/events',
-    icon: Calendar,
-    category: 'content',
-  },
-  {
-    title: 'Competitions',
-    url: '/admin/dashboard/competitions',
-    icon: Swords,
-    category: 'content',
-  },
-  {
-    title: 'Blogs',
-    url: '/admin/dashboard/blogs',
-    icon: BookOpen,
-    category: 'content',
-  },
-  {
-    title: 'News',
-    url: '/admin/dashboard/news',
-    icon: Newspaper,
-    category: 'content',
-  },
-  {
-    title: 'Gallery',
-    url: '/admin/dashboard/gallery',
-    icon: GalleryIcon,
-    category: 'content',
-  },
-  {
-    title: 'Testimonials',
-    url: '/admin/dashboard/testimonials',
-    icon: MessageSquare,
-    category: 'content',
-  },
-  {
-    title: 'Announcements',
-    url: '/admin/dashboard/announcements',
-    icon: Megaphone,
-    category: 'content',
-  },
-  {
-    title: 'About',
-    url: '/admin/dashboard/about',
-    icon: Info,
-    category: 'about',
-  },
-];
-
-// Pre-filter to avoid unnecessary recalculations on render
-const NAV_GROUPS = {
-  main: navItems.filter((i) => i.category === 'main'),
-  manage: navItems.filter((i) => i.category === 'manage'),
-  content: navItems.filter((i) => i.category === 'content'),
-  about: navItems.filter((i) => i.category === 'about'),
-};
-
-// --- Types ---
-interface AppSidebarProps {
-  open?: boolean;
-  setOpen?: (open: boolean) => void;
+interface SidebarProps {
   collapsed?: boolean;
-  setCollapsed?: (collapsed: boolean) => void;
+  onNavigate?: () => void;
 }
 
-interface FooterActionProps {
-  collapsed: boolean;
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  tone?: 'default' | 'danger';
-  onClick?: () => void;
-  href?: string;
-}
-
-// --- Subcomponents ---
-function FooterAction({
-  collapsed,
-  onClick,
-  href,
-  icon: Icon,
-  label,
-  tone = 'default',
-}: FooterActionProps) {
-  const baseTone =
-    tone === 'danger'
-      ? 'text-destructive/80 hover:text-destructive hover:bg-destructive/10 focus-visible:ring-destructive/50'
-      : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent focus-visible:ring-sidebar-ring';
-
-  const classes = cn(
-    'flex w-full items-center rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2',
-    baseTone,
-    collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
-  );
-
-  const content = (
-    <>
-      <Icon className="h-4 w-4 shrink-0" />
-      {!collapsed && <span className="truncate">{label}</span>}
-    </>
-  );
-
-  const trigger = href ? (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className={classes}
-      aria-label={collapsed ? label : undefined}
-    >
-      {content}
-    </a>
-  ) : (
-    <button
-      onClick={onClick}
-      className={classes}
-      aria-label={collapsed ? label : undefined}
-    >
-      {content}
-    </button>
-  );
-
+export function AppSidebar({ collapsed = false, onNavigate }: SidebarProps) {
+  const { signOut, userEmail } = useAdminAuth();
   return (
-    <Tooltip delayDuration={150}>
-      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-      {collapsed && (
-        <TooltipContent side="right" className="text-xs font-medium">
-          {label}
-        </TooltipContent>
-      )}
-    </Tooltip>
-  );
-}
-
-function NavSection({
-  label,
-  items,
-  setOpen,
-  collapsed,
-}: {
-  label: string;
-  items: typeof navItems;
-  setOpen?: (open: boolean) => void;
-  collapsed?: boolean;
-}) {
-  if (items.length === 0) return null;
-
-  return (
-    <div className="mb-4">
-      {!collapsed ? (
-        <p className="px-4 pb-2 pt-1 text-[11px] font-bold text-sidebar-foreground/50 uppercase tracking-wider">
-          {label}
-        </p>
-      ) : (
-        <div className="mx-auto mb-3 mt-1 w-6 border-t border-sidebar-border/50" />
-      )}
-      <ul className="space-y-1 px-2">
-        {items.map(({ title, url, icon: Icon }) => {
-          const link = (
-            <NavLink
-              to={url}
-              end
-              onClick={() => {
-                if (window.innerWidth < 1024 && setOpen) setOpen(false);
-              }}
-              className={({ isActive }) =>
-                cn(
-                  'group flex w-full items-center rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-                  collapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2',
-                  isActive
-                    ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
-                    : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={cn(
-                      'inline-flex shrink-0 items-center justify-center rounded-md transition-colors',
-                      collapsed
-                        ? 'h-8 w-8 bg-sidebar-accent/50 group-hover:bg-sidebar-accent'
-                        : 'h-5 w-5'
-                    )}
+    <nav
+      aria-label="Admin navigation"
+      className="admin-navigation flex h-full min-h-0 flex-col text-slate-300"
+    >
+      <Link
+        to="/admin/dashboard"
+        aria-label="GSAI dashboard"
+        onClick={onNavigate}
+        className={cn(
+          'flex h-16 shrink-0 items-center gap-3 border-b border-white/10',
+          collapsed ? 'justify-center' : 'px-5'
+        )}
+      >
+        <img
+          className="h-10 w-10 rounded-full bg-white object-contain"
+          src="/assets/images/logo.webp"
+          alt=""
+        />
+        {!collapsed && (
+          <span className="text-lg font-bold tracking-tight text-white">
+            GSAI <span className="font-medium text-slate-300">Admin</span>
+          </span>
+        )}
+      </Link>
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
+        {adminGroups.map(({ group, items }) => (
+          <div key={group}>
+            {group !== 'Overview' &&
+              (collapsed ? (
+                <hr className="mx-2 mb-3 border-white/15" />
+              ) : (
+                <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  {group}
+                </p>
+              ))}
+            <ul className="space-y-0.5">
+              {items.map(({ title, url, icon: Icon, preload }) => {
+                const link = (
+                  <NavLink
+                    end
+                    to={url}
+                    aria-label={title}
+                    onClick={onNavigate}
+                    onPointerEnter={preload}
+                    onFocus={preload}
+                    className={({ isActive }) =>
+                      cn(
+                        'admin-nav-link flex min-h-11 items-center gap-3 rounded-lg text-sm font-medium transition-colors lg:min-h-10',
+                        collapsed ? 'justify-center' : 'px-3',
+                        isActive
+                          ? 'bg-primary text-white'
+                          : 'hover:bg-white/10 hover:text-white'
+                      )
+                    }
                   >
                     <Icon
-                      className={cn(
-                        'shrink-0 transition-colors',
-                        collapsed
-                          ? 'h-4 w-4 text-sidebar-foreground/70 group-hover:text-sidebar-foreground'
-                          : 'h-4 w-4',
-                        isActive &&
-                          collapsed &&
-                          'text-sidebar-primary-foreground'
-                      )}
+                      aria-hidden
+                      className="h-[18px] w-[18px] shrink-0"
+                      strokeWidth={1.8}
                     />
-                  </span>
-                  {!collapsed && <span className="truncate">{title}</span>}
-                </>
-              )}
-            </NavLink>
-          );
-
-          if (collapsed) {
-            return (
-              <li key={title}>
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right" className="text-xs font-medium">
-                    {title}
-                  </TooltipContent>
-                </Tooltip>
-              </li>
-            );
-          }
-          return <li key={title}>{link}</li>;
-        })}
-      </ul>
-    </div>
+                    {!collapsed && title}
+                  </NavLink>
+                );
+                return (
+                  <li key={url}>
+                    {collapsed ? (
+                      <Tooltip delayDuration={150}>
+                        <TooltipTrigger asChild>{link}</TooltipTrigger>
+                        <TooltipContent side="right">{title}</TooltipContent>
+                      </Tooltip>
+                    ) : (
+                      link
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="shrink-0 border-t border-white/10 p-3">
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="View website"
+          title="View website"
+          className={cn(
+            'flex h-10 items-center gap-3 rounded-lg text-sm hover:bg-white/10 hover:text-white',
+            collapsed ? 'justify-center' : 'px-3'
+          )}
+        >
+          <ExternalLink className="h-[18px] w-[18px]" />
+          {!collapsed && 'View website'}
+        </a>
+        <div className="mt-1 flex items-center gap-2">
+          {!collapsed && (
+            <>
+              <div className="ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-bold uppercase text-blue-900">
+                {userEmail?.[0] || 'A'}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-white">Administrator</p>
+                <p
+                  className="truncate text-xs text-slate-400"
+                  title={userEmail}
+                >
+                  {userEmail}
+                </p>
+              </div>
+            </>
+          )}
+          <button
+            onClick={() => void signOut()}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-white/10 hover:text-white"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+      </div>
+    </nav>
   );
 }
 
-// --- Main Component ---
-export function AppSidebar({
-  open = false,
-  setOpen,
-  collapsed = false,
-  setCollapsed,
-}: AppSidebarProps) {
-  const { signOut } = useAdminAuth();
+const mobileLinks = adminPages.filter(({ segment }) =>
+  ['', 'students', 'fees', 'enrollments'].includes(segment)
+);
 
+export function MobileAdminNav() {
   return (
-    <TooltipProvider>
-      <nav
-        className={cn(
-          'fixed left-0 top-0 z-50 flex h-dvh flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300 ease-in-out',
-          // Mobile behavior
-          open ? 'translate-x-0 shadow-2xl' : '-translate-x-full',
-          // Desktop behavior
-          'lg:static lg:translate-x-0 lg:shadow-none',
-          // Width
-          collapsed ? 'w-[72px]' : 'w-[260px]'
-        )}
-        aria-label="Main Navigation"
-      >
-        {/* Mobile close */}
-        {setOpen && (
-          <button
-            className="absolute right-3 top-3 z-10 rounded-md p-1.5 text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-            onClick={() => setOpen(false)}
-            aria-label="Close sidebar"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        )}
-
-        {/* Logo Area */}
-        <div
-          className={cn(
-            'flex h-16 shrink-0 items-center border-b border-sidebar-border/60 transition-all',
-            collapsed ? 'justify-center px-2' : 'gap-3 px-5'
-          )}
+    <nav
+      aria-label="Quick navigation"
+      className="admin-mobile-nav grid shrink-0 grid-cols-4 border-t bg-white sm:hidden"
+    >
+      {mobileLinks.map(({ url, title, icon: Icon }) => (
+        <NavLink
+          key={url}
+          to={url}
+          end
+          className={({ isActive }) =>
+            cn(
+              'flex min-h-14 flex-col items-center justify-center gap-1 font-medium',
+              isActive ? 'text-primary' : 'text-muted-foreground'
+            )
+          }
         >
-          <img
-            src="/assets/images/logo.webp"
-            alt="GSAI Logo"
-            className="h-8 w-8 shrink-0 rounded-lg object-contain shadow-sm bg-white"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
-          />
-          {!collapsed && (
-            <div className="flex flex-col min-w-0">
-              <span className="truncate text-[15px] font-bold tracking-tight text-sidebar-foreground">
-                GSAI Admin
-              </span>
-              <span className="truncate text-[10px] font-medium tracking-wider uppercase text-sidebar-foreground/50">
-                Management Portal
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Scrollable Navigation */}
-        <ScrollArea className="flex-1 min-h-0 pt-4">
-          <NavSection
-            label="Overview"
-            items={NAV_GROUPS.main}
-            setOpen={setOpen}
-            collapsed={collapsed}
-          />
-          <NavSection
-            label="Management"
-            items={NAV_GROUPS.manage}
-            setOpen={setOpen}
-            collapsed={collapsed}
-          />
-          <NavSection
-            label="Content"
-            items={NAV_GROUPS.content}
-            setOpen={setOpen}
-            collapsed={collapsed}
-          />
-          <NavSection
-            label="System"
-            items={NAV_GROUPS.about}
-            setOpen={setOpen}
-            collapsed={collapsed}
-          />
-        </ScrollArea>
-
-        {/* Footer Area */}
-        <div
-          className={cn(
-            'shrink-0 border-t border-sidebar-border/60 transition-all',
-            collapsed ? 'p-2 space-y-1' : 'p-4 space-y-2'
-          )}
-        >
-          {/* Desktop Collapse Toggle */}
-          {setCollapsed && (
-            <Tooltip delayDuration={150}>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={() => setCollapsed(!collapsed)}
-                  className={cn(
-                    'hidden lg:flex w-full items-center rounded-lg text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-                    collapsed ? 'h-10 justify-center' : 'gap-2.5 px-3 py-2'
-                  )}
-                  aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                >
-                  {collapsed ? (
-                    <ChevronsRight className="h-4 w-4 shrink-0" />
-                  ) : (
-                    <>
-                      <ChevronsLeft className="h-4 w-4 shrink-0" />
-                      <span>Collapse View</span>
-                    </>
-                  )}
-                </button>
-              </TooltipTrigger>
-              {collapsed && (
-                <TooltipContent side="right" className="text-xs font-medium">
-                  Expand sidebar
-                </TooltipContent>
-              )}
-            </Tooltip>
-          )}
-
-          <FooterAction
-            collapsed={collapsed}
-            href="/" // Changed from onClick to href for better SEO/a11y
-            icon={Globe}
-            label="View Live Website"
-          />
-
-          <FooterAction
-            collapsed={collapsed}
-            onClick={() => signOut()}
-            icon={LogOut}
-            label="Secure Sign Out"
-            tone="danger"
-          />
-
-          {!collapsed && (
-            <div className="pt-2 text-center">
-              <p className="text-[10px] font-medium tracking-wider text-sidebar-foreground/40 uppercase">
-                v2.4.0 · EllowDigital
-              </p>
-            </div>
-          )}
-        </div>
-      </nav>
-    </TooltipProvider>
+          <Icon className="h-5 w-5" aria-hidden />
+          <span className="text-[clamp(0.625rem,2.8vw,0.75rem)]">
+            {title === 'Dashboard' ? 'Home' : title}
+          </span>
+        </NavLink>
+      ))}
+    </nav>
   );
 }

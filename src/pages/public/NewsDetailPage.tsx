@@ -103,16 +103,16 @@ export default function NewsDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black relative overflow-hidden">
+      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="container mx-auto px-4 py-20">
           <div className="max-w-4xl mx-auto">
             <div className="animate-pulse space-y-8">
-              <div className="h-8 bg-white/10 rounded w-3/4"></div>
-              <div className="aspect-video bg-white/10 rounded-2xl"></div>
+              <div className="h-8 bg-bone/10 rounded w-3/4"></div>
+              <div className="aspect-video bg-bone/10 rounded-2xl"></div>
               <div className="space-y-4">
-                <div className="h-4 bg-white/10 rounded w-full"></div>
-                <div className="h-4 bg-white/10 rounded w-full"></div>
-                <div className="h-4 bg-white/10 rounded w-2/3"></div>
+                <div className="h-4 bg-bone/10 rounded w-full"></div>
+                <div className="h-4 bg-bone/10 rounded w-full"></div>
+                <div className="h-4 bg-bone/10 rounded w-2/3"></div>
               </div>
             </div>
           </div>
@@ -123,21 +123,21 @@ export default function NewsDetail() {
 
   if (!news) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center relative overflow-hidden">
+      <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-yellow-600/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-red-600/20 rounded-full blur-[100px]" />
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
         </div>
 
         <div className="text-center relative z-10">
-          <h1 className="text-3xl font-bold text-white mb-4">
+          <h1 className="text-3xl font-normal text-bone mb-4 font-display uppercase">
             News article not found
           </h1>
           <Button
             onClick={() => navigate('/')}
             variant="outline"
-            className="border-white/20 text-white hover:bg-white/10 hover:text-yellow-500"
+            className="border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Go Back Home
@@ -235,11 +235,11 @@ export default function NewsDetail() {
         ]}
       />
 
-      <div className="min-h-screen bg-black relative overflow-hidden">
+      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-yellow-600/10 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-red-600/10 rounded-full blur-[100px]" />
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
         </div>
 
         <div className="container mx-auto px-4 py-20 relative z-10">
@@ -254,7 +254,7 @@ export default function NewsDetail() {
               <Button
                 onClick={() => navigate('/news')}
                 variant="ghost"
-                className="mb-4 text-gray-400 hover:text-yellow-500 hover:bg-white/5"
+                className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to News
@@ -264,7 +264,7 @@ export default function NewsDetail() {
             {/* Header */}
             <header className="mb-10">
               <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <h1 className="text-3xl md:text-5xl font-bold text-white leading-tight">
+                <h1 className="text-3xl md:text-5xl font-normal text-bone leading-tight font-display uppercase">
                   {news.title}
                 </h1>
                 {news.status && (
@@ -272,25 +272,25 @@ export default function NewsDetail() {
                     variant={
                       news.status === 'published' ? 'default' : 'secondary'
                     }
-                    className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20 hover:bg-yellow-500/20"
+                    className="bg-ember/10 text-ember border-ember/20 hover:bg-ember/20"
                   >
                     {news.status}
                   </Badge>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 text-gray-400 mb-8 border-b border-white/10 pb-8">
+              <div className="flex flex-wrap items-center gap-6 text-bone/60 mb-8 border-b border-bone/10 pb-8">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-yellow-500" />
-                  <span className="text-sm font-medium text-white">
+                  <Calendar className="h-4 w-4 text-ember" />
+                  <span className="text-sm font-medium text-bone">
                     {formatDate(news.date)}
                   </span>
                 </div>
 
                 {news.created_by && (
                   <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-yellow-500" />
-                    <span className="text-sm font-medium text-white">
+                    <User className="h-4 w-4 text-ember" />
+                    <span className="text-sm font-medium text-bone">
                       by {news.created_by}
                     </span>
                   </div>
@@ -300,7 +300,7 @@ export default function NewsDetail() {
                   onClick={handleShare}
                   variant="ghost"
                   size="sm"
-                  className="ml-auto text-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/10"
+                  className="ml-auto text-ember hover:text-ember hover:bg-ember/10"
                 >
                   <Share2 className="h-4 w-4 mr-2" />
                   Share
@@ -308,8 +308,8 @@ export default function NewsDetail() {
               </div>
 
               {news.short_description && (
-                <div className="p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm">
-                  <p className="text-gray-300 text-lg leading-relaxed italic">
+                <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10 backdrop-blur-sm">
+                  <p className="text-bone/75 text-lg leading-relaxed italic">
                     "{news.short_description}"
                   </p>
                 </div>
@@ -319,7 +319,7 @@ export default function NewsDetail() {
             {/* Featured Image */}
             {news.image_url && (
               <div className="mb-12">
-                <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-2xl shadow-yellow-900/20 border border-white/10">
+                <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-2xl shadow-none border border-bone/10">
                   <img
                     src={news.image_url}
                     alt={news.title}
@@ -332,7 +332,7 @@ export default function NewsDetail() {
             {/* Content */}
             <article className="mb-12">
               {/* Since the news table only has short_description, we'll expand on that */}
-              <div className="prose prose-lg max-w-none prose-invert prose-p:text-gray-300 prose-headings:text-white">
+              <div className="prose prose-lg max-w-none prose-invert prose-p:text-bone/75 prose-headings:text-bone">
                 <p
                   className="leading-relaxed text-lg"
                   dangerouslySetInnerHTML={{ __html: sanitizedNewsContent }}
@@ -355,11 +355,11 @@ export default function NewsDetail() {
 
             {/* Related Information */}
             <div className="grid md:grid-cols-2 gap-6 mb-12">
-              <div className="p-6 bg-white/5 rounded-2xl border border-white/10 hover:border-yellow-500/30 transition-colors">
-                <h3 className="text-lg font-bold text-white mb-3">
+              <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10 hover:border-ember/30 transition-colors">
+                <h3 className="text-lg font-bold text-bone mb-3">
                   About Our Programs
                 </h3>
-                <p className="text-gray-400 text-sm leading-relaxed mb-4">
+                <p className="text-bone/60 text-sm leading-relaxed mb-4">
                   Discover our comprehensive martial arts programs including
                   Karate, Taekwondo, Self-Defense, and Fitness training designed
                   for all age groups and skill levels.
@@ -368,31 +368,31 @@ export default function NewsDetail() {
                   onClick={() => navigate('/#programs')}
                   variant="outline"
                   size="sm"
-                  className="bg-transparent border-white/20 text-white hover:bg-white/10 hover:text-yellow-500"
+                  className="bg-transparent border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                 >
                   View Programs
                 </Button>
               </div>
 
-              <div className="p-6 bg-white/5 rounded-2xl border border-white/10 hover:border-yellow-500/30 transition-colors">
-                <h3 className="text-lg font-bold text-white mb-3">
+              <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10 hover:border-ember/30 transition-colors">
+                <h3 className="text-lg font-bold text-bone mb-3">
                   Get in Touch
                 </h3>
-                <div className="space-y-3 text-sm text-gray-400 mb-4">
+                <div className="space-y-3 text-sm text-bone/60 mb-4">
                   <p className="flex flex-col gap-1">
-                    <strong className="text-white">Phone:</strong>
-                    <span className="hover:text-yellow-500 transition-colors">
+                    <strong className="text-bone">Phone:</strong>
+                    <span className="hover:text-ember transition-colors">
                       +91 6394135988
                     </span>
                   </p>
                   <p className="flex flex-col gap-1">
-                    <strong className="text-white">Email:</strong>
-                    <span className="hover:text-yellow-500 transition-colors">
+                    <strong className="text-bone">Email:</strong>
+                    <span className="hover:text-ember transition-colors">
                       {ACADEMY_CONTACT_EMAIL}
                     </span>
                   </p>
                   <p className="flex flex-col gap-1">
-                    <strong className="text-white">Location:</strong>
+                    <strong className="text-bone">Location:</strong>
                     <span>
                       Badshah kheda, Takrohi Rd, Indira Nagar, Lucknow
                     </span>
@@ -402,7 +402,7 @@ export default function NewsDetail() {
                   onClick={() => navigate('/#contact')}
                   variant="outline"
                   size="sm"
-                  className="bg-transparent border-white/20 text-white hover:bg-white/10 hover:text-yellow-500"
+                  className="bg-transparent border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                 >
                   Contact Us
                 </Button>
@@ -440,21 +440,21 @@ export default function NewsDetail() {
               ]}
             />
 
-            <div className="p-8 bg-gradient-to-r from-yellow-500/10 to-red-600/10 rounded-3xl border border-white/10 backdrop-blur-md relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+            <div className="p-8 bg-gradient-to-r from-ember/10 to-ember/10 rounded-3xl border border-bone/10 backdrop-blur-md relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-ember/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold text-white mb-2">
+                <h3 className="text-2xl font-bold text-bone mb-2">
                   Join Our Martial Arts Community
                 </h3>
-                <p className="text-gray-400 mb-6 max-w-2xl">
+                <p className="text-bone/60 mb-6 max-w-2xl">
                   Be part of Ghatak Sports Academy India and start your journey
                   in martial arts with professional guidance.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
                     onClick={() => navigate('/#contact')}
-                    className="bg-gradient-to-r from-yellow-500 to-red-600 text-white border-0 hover:from-yellow-600 hover:to-red-700 shadow-lg shadow-orange-500/20"
+                    className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
                     size="lg"
                   >
                     Start Your Journey
@@ -462,7 +462,7 @@ export default function NewsDetail() {
                   <Button
                     onClick={() => navigate('/#about')}
                     variant="outline"
-                    className="bg-transparent border-white/20 text-white hover:bg-white/10 hover:text-yellow-500"
+                    className="bg-transparent border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                     size="lg"
                   >
                     Learn More About Us

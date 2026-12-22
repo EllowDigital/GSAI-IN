@@ -1,7 +1,7 @@
 import React from 'react';
-import { Button } from '@/components/ui/button';
+import { ArticleActions } from '../PublishingTools';
 import { Card, CardContent } from '@/components/ui/card';
-import { Edit, Trash2 } from 'lucide-react';
+
 import { Tables } from '@/services/supabase/types';
 
 type Blog = Tables<'blogs'>;
@@ -22,58 +22,43 @@ export default function BlogsCards({
   formatDate,
 }: BlogsCardsProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
+    <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))]">
       {blogs.map((blog) => (
-        <Card
-          key={blog.id}
-          className="rounded-xl shadow-lg bg-white hover:shadow-xl transition-shadow duration-200"
-        >
-          <CardContent className="p-4">
+        <Card key={blog.id} className="min-w-0 overflow-hidden shadow-sm">
+          <CardContent className="flex h-full flex-col p-0">
             {blog.image_url && (
               <img
                 src={blog.image_url}
-                alt={blog.title}
-                className="w-full h-32 sm:h-40 object-cover rounded-lg mb-3"
+                alt=""
+                loading="lazy"
+                className="aspect-[2/1] w-full object-cover"
               />
             )}
-            <div className="space-y-2">
-              <h3 className="font-bold text-lg text-gray-800 line-clamp-2 leading-tight">
+            <div className="flex flex-1 flex-col gap-2 p-4 [overflow-wrap:anywhere]">
+              <h2 className="line-clamp-2 font-semibold leading-snug">
                 {blog.title}
-              </h3>
+              </h2>
               {blog.description && (
-                <p className="text-sm text-gray-600 line-clamp-3">
+                <p className="line-clamp-3 text-sm text-muted-foreground">
                   {blog.description}
                 </p>
               )}
-              <div className="flex justify-between items-center text-xs text-gray-500 border-t pt-2">
-                <span>Published</span>
-                <span>{formatDate(blog.published_at)}</span>
-              </div>
-              <div className="flex justify-between items-center text-xs text-gray-500">
-                <span>Updated</span>
-                <span>{formatDate(blog.updated_at)}</span>
-              </div>
-              <div className="flex gap-2 pt-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onEdit(blog)}
-                  className="flex-1 rounded-full text-xs"
-                >
-                  <Edit className="w-3 h-3 mr-1" />
-                  Edit
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => onDelete(blog.id)}
-                  disabled={isDeleting(blog.id)}
-                  className="flex-1 rounded-full text-xs"
-                >
-                  <Trash2 className="w-3 h-3 mr-1" />
-                  {isDeleting(blog.id) ? 'Deleting...' : 'Delete'}
-                </Button>
-              </div>
+              <dl className="mt-auto space-y-1 py-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <dt>Published</dt>
+                  <dd>{formatDate(blog.published_at)}</dd>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <dt>Updated</dt>
+                  <dd>{formatDate(blog.updated_at)}</dd>
+                </div>
+              </dl>
+              <ArticleActions
+                title={blog.title}
+                onEdit={() => onEdit(blog)}
+                onDelete={() => onDelete(blog.id)}
+                deleting={isDeleting(blog.id)}
+              />
             </div>
           </CardContent>
         </Card>

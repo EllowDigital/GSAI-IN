@@ -1,45 +1,32 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import ProgressionBoard from '@/components/admin/progression/ProgressionBoard';
 import BeltTestCalendar from '@/components/admin/BeltTestCalendar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Award, CalendarDays } from 'lucide-react';
 
 export default function Progression() {
+  const [params, setParams] = useSearchParams();
   return (
     <div className="admin-page">
-      <Tabs defaultValue="progression" className="space-y-4">
-        <section className="admin-panel overflow-hidden">
-          <div className="admin-panel-body bg-gradient-to-r from-primary/5 via-background to-background">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-                  Progression Workspace
-                </h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Track student advancement, assessments, and belt exam
-                  planning.
-                </p>
-              </div>
-              <TabsList className="grid h-10 w-full grid-cols-2 rounded-xl border border-border/70 bg-card p-1 sm:w-[300px]">
-                <TabsTrigger
-                  value="progression"
-                  className="gap-2 rounded-lg text-xs sm:text-sm"
-                >
-                  <Award className="w-4 h-4" />
-                  <span>Progression</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="calendar"
-                  className="gap-2 rounded-lg text-xs sm:text-sm"
-                >
-                  <CalendarDays className="w-4 h-4" />
-                  <span>Belt Exams</span>
-                </TabsTrigger>
-              </TabsList>
-            </div>
-          </div>
-        </section>
-
+      <AdminPageHeader
+        title="Student progression"
+        description="Track assessments, record promotions and schedule belt exams."
+      />
+      <Tabs
+        value={params.get('tab') === 'calendar' ? 'calendar' : 'progression'}
+        onValueChange={(tab) => setParams({ tab }, { replace: true })}
+        className="space-y-4"
+      >
+        <TabsList className="admin-tabs" aria-label="Student progression">
+          <TabsTrigger value="progression" className="gap-2">
+            <Award className="h-4 w-4" /> Assessments
+          </TabsTrigger>
+          <TabsTrigger value="calendar" className="gap-2">
+            <CalendarDays className="h-4 w-4" /> Belt exams
+          </TabsTrigger>
+        </TabsList>
         <TabsContent value="progression">
           <ProgressionBoard />
         </TabsContent>

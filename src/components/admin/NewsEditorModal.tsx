@@ -1,5 +1,5 @@
-import React from 'react';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
 import {
@@ -7,26 +7,22 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-  DialogClose,
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/useToast';
 import NewsImageUploader from './NewsImageUploader';
 import { Tables } from '@/services/supabase/types';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
+import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
 
 type NewsRow = Tables<'news'>;
-
-type NewsEditorForm = {
-  title: string;
-  short_description: string;
-  date: string;
-  status: string;
-  image_url?: string | null;
-};
+type NewsEditorForm = Pick<
+  NewsRow,
+  'title' | 'short_description' | 'date' | 'status' | 'image_url'
+>;
 
 type Props = {
   open: boolean;
@@ -34,232 +30,185 @@ type Props = {
   editingNews?: NewsRow | null;
 };
 
-const requiredMsg = 'This field is required';
+export default function NewsEditorModal(props: Props) {
+  return props.open ? (
+    <NewsEditor key={props.editingNews?.id ?? 'new'} {...props} />
+  ) : null;
+}
 
-export default function NewsEditorModal({
-  open,
-  onOpenChange,
-  editingNews,
-}: Props) {
+function NewsEditor({ onOpenChange, editingNews }: Props) {
   const queryClient = useQueryClient();
-
+  const [uploading, setUploading] = useState(false);
   const {
     register,
     handleSubmit,
-    reset,
+    control,
+    setValue,
     formState: { errors },
   } = useForm<NewsEditorForm>({
     defaultValues: {
-      title: '',
-      short_description: '',
-      date: '',
-      status: 'Draft',
-      image_url: null,
+      title: editingNews?.title ?? '',
+      short_description: editingNews?.short_description ?? '',
+      date: dateInputValue(editingNews?.date || new Date()),
+      status: editingNews?.status || 'Draft',
+      image_url: editingNews?.image_url ?? null,
     },
   });
-
-  const [imageUrl, setImageUrl] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    if (editingNews) {
-      const frame = window.requestAnimationFrame(() => {
-        reset({
-          title: editingNews.title,
-          short_description: editingNews.short_description,
-          date: editingNews.date,
-          status: editingNews.status,
-          image_url: editingNews.image_url,
-        });
-        setImageUrl(editingNews.image_url);
-      });
-      return () => window.cancelAnimationFrame(frame);
-    } else {
-      const frame = window.requestAnimationFrame(() => {
-        reset({
-          title: '',
-          short_description: '',
-          date: '',
-          status: 'Draft',
-          image_url: null,
-        });
-        setImageUrl(null);
-      });
-      return () => window.cancelAnimationFrame(frame);
-    }
-  }, [editingNews, open, reset]);
+  const imageUrl = useWatch({ control, name: 'image_url' });
 
   const mutation = useMutation({
     mutationFn: async (data: NewsEditorForm) => {
-      const newsData = {
-        ...data,
-        image_url: imageUrl,
-      };
-
-      if (editingNews) {
-        const { error } = await supabase
-          .from('news')
-          .update(newsData)
-          .eq('id', editingNews.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('news').insert([newsData]);
-        if (error) throw error;
-      }
+      const { error } = editingNews
+        ? await supabase
+            .from('news')
+            .update(data)
+            .eq('id', editingNews.id)
+            .select('id')
+            .single()
+        : await supabase.from('news').insert(data);
+      if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['news'] });
-      toast({
-        title: 'Success',
-        description: editingNews
-          ? 'News updated successfully'
-          : 'News created successfully',
-      });
+      void queryClient.invalidateQueries({ queryKey: ['news'] });
+      toast({ title: editingNews ? 'News updated' : 'News created' });
       onOpenChange(false);
     },
-    onError: (error: any) => {
-      const friendly = mapSupabaseErrorToFriendly(error);
+    onError: (error) => {
       toast({
-        title: 'Error',
-        description: friendly?.message || error.message,
+        title: 'Could not save news',
+        description:
+          mapSupabaseErrorToFriendly(error)?.message ||
+          'Check your connection and try again.',
         variant: 'error',
       });
     },
   });
-
-  async function onFormSubmit(data: NewsEditorForm) {
-    mutation.mutate(data);
-  }
+  const busy = mutation.isPending || uploading;
 
   return (
     <Dialog
-      open={open}
-      onOpenChange={(open) => {
-        if (!mutation.isPending) onOpenChange(open);
+      open
+      onOpenChange={(next) => {
+        if (!busy) onOpenChange(next);
       }}
     >
-      <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-hidden p-0">
-        <div className="flex flex-col h-full max-h-[90vh]">
-          <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-2 flex-shrink-0">
-            <DialogTitle className="text-lg sm:text-xl">
-              {editingNews ? 'Edit News' : 'Add News'}
-            </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
-              Manage the headline, summary, schedule, status, and cover image
-              used on the public news pages.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="flex-1 overflow-y-auto px-4 sm:px-6">
-            <form
-              onSubmit={handleSubmit(onFormSubmit)}
-              className="space-y-4 sm:space-y-5 pb-4"
-            >
-              <div>
-                <label className="block mb-1 font-medium text-sm sm:text-base">
-                  Title
-                </label>
-                <Input
-                  {...register('title', { required: requiredMsg })}
-                  disabled={mutation.isPending}
-                  placeholder="News title"
-                  className="rounded-lg"
-                />
-                {errors.title && (
-                  <div className="text-red-500 text-xs mt-1">
-                    {errors.title.message}
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="block mb-1 font-medium text-sm sm:text-base">
-                  Short Description
-                </label>
-                <Input
-                  {...register('short_description', { required: requiredMsg })}
-                  disabled={mutation.isPending}
-                  placeholder="Brief description"
-                  className="rounded-lg"
-                />
-                {errors.short_description && (
-                  <div className="text-red-500 text-xs mt-1">
-                    {errors.short_description.message}
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="block mb-1 font-medium text-sm sm:text-base">
-                  Date
-                </label>
-                <Input
-                  type="date"
-                  {...register('date', { required: requiredMsg })}
-                  disabled={mutation.isPending}
-                  className="rounded-lg"
-                />
-                {errors.date && (
-                  <div className="text-red-500 text-xs mt-1">
-                    {errors.date.message}
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="block mb-1 font-medium text-sm sm:text-base">
-                  Status
-                </label>
-                <select
-                  {...register('status', { required: requiredMsg })}
-                  className="border rounded-lg px-3 py-2 w-full bg-background"
-                  disabled={mutation.isPending}
-                >
-                  <option value="Published">Published</option>
-                  <option value="Draft">Draft</option>
-                </select>
-                {errors.status && (
-                  <div className="text-red-500 text-xs mt-1">
-                    {errors.status.message}
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="block mb-1 font-medium text-sm sm:text-base">
-                  Image
-                </label>
-                <NewsImageUploader
-                  imageUrl={imageUrl}
-                  onUpload={setImageUrl}
-                  disabled={mutation.isPending}
-                />
-              </div>
-            </form>
-          </div>
-
-          <div className="flex-shrink-0 px-4 sm:px-6 pb-4 sm:pb-6 pt-2 border-t bg-background/80 backdrop-blur-sm">
-            <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3">
-              <DialogClose asChild>
-                <Button
-                  variant="secondary"
-                  type="button"
-                  disabled={mutation.isPending}
-                  className="rounded-xl order-2 sm:order-1"
-                >
-                  Cancel
-                </Button>
-              </DialogClose>
-              <Button
-                variant="default"
-                type="submit"
-                onClick={handleSubmit(onFormSubmit)}
+      <DialogContent className="w-[95vw] max-w-2xl max-h-[92dvh] overflow-y-auto p-0">
+        <DialogHeader className="px-4 pt-5 text-left sm:px-6">
+          <DialogTitle className="pr-7 text-xl">
+            {editingNews ? 'Edit news' : 'Add news'}
+          </DialogTitle>
+          <DialogDescription>
+            Save a draft or publish an update on the website.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={handleSubmit((data) => {
+            if (!busy) mutation.mutate(data);
+          })}
+          className="min-w-0 space-y-4"
+        >
+          <div className="grid gap-4 px-4 sm:grid-cols-2 sm:px-6">
+            <div className="space-y-1.5 sm:col-span-2">
+              <label htmlFor="news-title" className="text-sm font-medium">
+                Title
+              </label>
+              <Input
+                id="news-title"
+                {...register('title', { required: 'Title is required' })}
                 disabled={mutation.isPending}
-                className="rounded-xl order-1 sm:order-2"
+                placeholder="News title"
+              />
+              {errors.title && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.title.message}
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <label htmlFor="news-summary" className="text-sm font-medium">
+                Short description
+              </label>
+              <Textarea
+                id="news-summary"
+                {...register('short_description', {
+                  required: 'Description is required',
+                })}
+                rows={3}
+                disabled={mutation.isPending}
+                placeholder="Brief description"
+              />
+              {errors.short_description && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.short_description.message}
+                </p>
+              )}
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <label htmlFor="news-date" className="text-sm font-medium">
+                Date
+              </label>
+              <Input
+                id="news-date"
+                type="date"
+                required
+                {...register('date', {
+                  validate: (value) =>
+                    isCalendarDate(value) || 'Choose a valid date.',
+                })}
+                disabled={mutation.isPending}
+              />
+              {errors.date && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.date.message}
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="news-status" className="text-sm font-medium">
+                Status
+              </label>
+              <select
+                id="news-status"
+                {...register('status', { required: 'Choose a status' })}
+                className="h-11 w-full rounded-xl border bg-background px-3 text-sm"
+                disabled={mutation.isPending}
               >
-                {mutation.isPending ? (
-                  <span className="animate-spin inline-block w-4 h-4 border-t-2 border-white border-solid rounded-full mr-2" />
-                ) : null}
-                {editingNews ? 'Update' : 'Create'}
-              </Button>
+                <option value="Published">Published</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <p className="text-sm font-medium">Cover image</p>
+              <NewsImageUploader
+                imageUrl={imageUrl}
+                onUploadingChange={setUploading}
+                disabled={mutation.isPending}
+                onUpload={(url) =>
+                  setValue('image_url', url || null, { shouldDirty: true })
+                }
+              />
             </div>
           </div>
-        </div>
+          <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-background px-4 py-3 sm:px-6">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {uploading
+                ? 'Uploading…'
+                : mutation.isPending
+                  ? 'Saving…'
+                  : editingNews
+                    ? 'Save changes'
+                    : 'Create news'}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
