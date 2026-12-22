@@ -6,7 +6,12 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { AdminRecord, AdminRecords, AdminRecordsSkeleton, AdminViewToggle } from '@/components/admin/AdminRecords';
+import {
+  AdminRecord,
+  AdminRecords,
+  AdminRecordsSkeleton,
+  AdminViewToggle,
+} from '@/components/admin/AdminRecords';
 import { useAdminView } from '@/hooks/useAdminView';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -987,7 +992,9 @@ export default function EnrollmentRequestsManager() {
         </div>
         <div className="min-w-0">
           {isLoading ? (
-            <div className="p-3"><AdminRecordsSkeleton view={view} label="enrollments" /></div>
+            <div className="p-3">
+              <AdminRecordsSkeleton view={view} label="enrollments" />
+            </div>
           ) : isError ? (
             <div role="alert" className="p-6 text-center text-sm">
               Could not load enrollment requests.{' '}
@@ -1030,7 +1037,12 @@ export default function EnrollmentRequestsManager() {
               )}
             </div>
           ) : (
-            <AdminRecords view={view} label="Enrollment requests" columns={['Student', 'Contact and notes', 'Actions']} embedded>
+            <AdminRecords
+              view={view}
+              label="Enrollment requests"
+              columns={['Student', 'Contact and notes', 'Actions']}
+              embedded
+            >
               {filtered.map((req) => {
                 const config =
                   STATUS_CONFIG[req.status] || STATUS_CONFIG.pending;
@@ -1067,17 +1079,21 @@ export default function EnrollmentRequestsManager() {
                             {format(new Date(req.created_at), 'MMM d, yyyy')}
                           </span>
                         </div>
-                      </div>}
-                    detail={<div className="min-w-0 space-y-2">
+                      </div>
+                    }
+                    detail={
+                      <div className="min-w-0 space-y-2">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                           <span className="inline-flex min-w-0 items-center gap-1">
-                            <User className="h-3.5 w-3.5 shrink-0" /> {req.parent_name}
+                            <User className="h-3.5 w-3.5 shrink-0" />{' '}
+                            {req.parent_name}
                           </span>
                           <a
                             href={`tel:${req.parent_phone}`}
                             className="inline-flex min-h-9 items-center gap-1 text-primary hover:underline"
                           >
-                            <Phone className="h-3.5 w-3.5 shrink-0" /> {req.parent_phone}
+                            <Phone className="h-3.5 w-3.5 shrink-0" />{' '}
+                            {req.parent_phone}
                           </a>
                         </div>
                         {req.admin_notes && (
@@ -1085,8 +1101,10 @@ export default function EnrollmentRequestsManager() {
                             Note: {req.admin_notes}
                           </div>
                         )}
-                      </div>}
-                    actions={<div className="flex flex-wrap items-center gap-2">
+                      </div>
+                    }
+                    actions={
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -1182,7 +1200,8 @@ export default function EnrollmentRequestsManager() {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>}
+                      </div>
+                    }
                   />
                 );
               })}

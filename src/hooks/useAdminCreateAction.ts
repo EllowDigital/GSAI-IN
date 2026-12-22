@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export function useAdminCreateAction(openEditor: () => void) {
   const { key, pathname, search, hash } = useLocation();
   const navigate = useNavigate();
-  const {can} = useAdminAuth();
+  const { can } = useAdminAuth();
   const handled = useRef<string>();
 
   useEffect(() => {
@@ -16,6 +16,7 @@ export function useAdminCreateAction(openEditor: () => void) {
     handled.current = key;
     params.delete('action');
     navigate({ pathname, search: params.toString(), hash }, { replace: true });
-    if(can(pathname.replace(/\/+$/,'').split('/').pop()+'.create')) openEditor();
+    if (can(pathname.replace(/\/+$/, '').split('/').pop() + '.create'))
+      openEditor();
   }, [key, pathname, search, hash, navigate, openEditor, can]);
 }

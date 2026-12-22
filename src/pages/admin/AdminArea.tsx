@@ -12,8 +12,8 @@ const NotFoundAdmin = lazy(() => import('./NotFoundAdmin'));
 export default function AdminArea() {
   return (
     <AdminAuthProvider>
-      <Suspense fallback={<AdminLoading/>}>
-<Routes>
+      <Suspense fallback={<AdminLoading />}>
+        <Routes>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="login" element={<AdminLogin />} />
           <Route path="dashboard" element={<AdminLayout />}>

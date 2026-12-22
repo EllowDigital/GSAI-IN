@@ -206,7 +206,12 @@ Ghatak Sports Academy`;
         <span className="truncate">Remind</span>
       </Button>
 
-      <Dialog open={dialogOpen} onOpenChange={value=>{if(!sending)setDialogOpen(value)}}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(value) => {
+          if (!sending) setDialogOpen(value);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -284,14 +289,16 @@ Ghatak Sports Academy`;
               <Button
                 type="button"
                 variant="outline"
-                disabled={sending} onClick={() => setDialogOpen(false)}
+                disabled={sending}
+                onClick={() => setDialogOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="button"
                 variant="secondary"
-                disabled={sending} onClick={handleWhatsAppClick}
+                disabled={sending}
+                onClick={handleWhatsAppClick}
               >
                 <Phone className="w-4 h-4 mr-2" /> WhatsApp
               </Button>

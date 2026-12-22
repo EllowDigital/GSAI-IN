@@ -1,4 +1,4 @@
-import {clearCmsLogs} from '@/services/supabase/cms';
+import { clearCmsLogs } from '@/services/supabase/cms';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Trash2 } from 'lucide-react';
@@ -34,7 +34,7 @@ export default function ClearDeliveryLogs({
     // Never queue a destructive action for a later reconnect.
     networkMode: 'always',
     mutationFn: async () => {
-      if(scope==='all') return clearCmsLogs();
+      if (scope === 'all') return clearCmsLogs();
       const { data, error } = await deliveryClient.rpc('clear_delivery_logs', {
         p_scope: scope,
       });
@@ -42,17 +42,22 @@ export default function ClearDeliveryLogs({
       return data;
     },
     onSuccess: async (count) => {
-      const scopes:DeliveryScope[]=scope==='all'?['event','competition','push']:[scope];
-      await Promise.all(scopes.map(async item=>{
-        const filter = { queryKey: deliveryQueryKey(item) };
-        await client.cancelQueries(filter);
-        client.setQueriesData(filter, []);
-        void client.invalidateQueries(filter);
-      }));
-      void client.invalidateQueries({queryKey:['cms-log-counts']});
+      const scopes: DeliveryScope[] =
+        scope === 'all' ? ['event', 'competition', 'push'] : [scope];
+      await Promise.all(
+        scopes.map(async (item) => {
+          const filter = { queryKey: deliveryQueryKey(item) };
+          await client.cancelQueries(filter);
+          client.setQueriesData(filter, []);
+          void client.invalidateQueries(filter);
+        })
+      );
+      void client.invalidateQueries({ queryKey: ['cms-log-counts'] });
       setOpen(false);
       toast.success(
-        scope==='all'?'Application logs cleared':'Delivery history cleared',
+        scope === 'all'
+          ? 'Application logs cleared'
+          : 'Delivery history cleared',
         count + (count === 1 ? ' log removed.' : ' logs removed.')
       );
     },
@@ -70,24 +75,34 @@ export default function ClearDeliveryLogs({
       <AlertDialogTrigger asChild>
         <Button
           type="button"
-          variant={scope==='all'?'destructive':'outline'}
+          variant={scope === 'all' ? 'destructive' : 'outline'}
           disabled={disabled || clear.isPending}
-          className={scope!=='all'?'text-destructive hover:bg-destructive/5 hover:text-destructive':undefined}
+          className={
+            scope !== 'all'
+              ? 'text-destructive hover:bg-destructive/5 hover:text-destructive'
+              : undefined
+          }
         >
           <Trash2 /> Clear All Logs
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{scope==='all'?'Clear all application logs?':'Clear all '+scope+' delivery logs?'}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {scope === 'all'
+              ? 'Clear all application logs?'
+              : 'Clear all ' + scope + ' delivery logs?'}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {scope==='all'?'This permanently deletes all activity and delivery logs, including older entries for both portals. Security audits, subscriptions, user accounts, media and academy records will stay unchanged.':scope === 'push'
-              ? 'This permanently removes all push delivery logs for both portals, including records outside the current filters. Subscriptions and announcements will stay unchanged.'
-              : 'This permanently removes all ' +
-                scope +
-                ' delivery logs, including older entries. The ' +
-                scope +
-                ' records and other delivery histories will stay unchanged.'}{' '}
+            {scope === 'all'
+              ? 'This permanently deletes all activity and delivery logs, including older entries for both portals. Security audits, subscriptions, user accounts, media and academy records will stay unchanged.'
+              : scope === 'push'
+                ? 'This permanently removes all push delivery logs for both portals, including records outside the current filters. Subscriptions and announcements will stay unchanged.'
+                : 'This permanently removes all ' +
+                  scope +
+                  ' delivery logs, including older entries. The ' +
+                  scope +
+                  ' records and other delivery histories will stay unchanged.'}{' '}
             You can’t undo this action.
           </AlertDialogDescription>
         </AlertDialogHeader>

@@ -9,8 +9,8 @@ import {
   CommandSeparator,
 } from '@/components/ui/command';
 import { RefreshCw, Globe } from 'lucide-react';
-import {allowedNavigation} from '@/pages/admin/navigation';
-import {useAdminAuth} from '@/pages/admin/AdminAuthProvider';
+import { allowedNavigation } from '@/pages/admin/navigation';
+import { useAdminAuth } from '@/pages/admin/AdminAuthProvider';
 
 export type AdminCommandPaletteProps = {
   open: boolean;
@@ -18,17 +18,19 @@ export type AdminCommandPaletteProps = {
   onRefresh: () => void;
 };
 
-
-
 export default function AdminCommandPalette({
   open,
   onOpenChange,
   onRefresh,
 }: AdminCommandPaletteProps) {
   const navigate = useNavigate();
-  const {isAdmin,can}=useAdminAuth();
-  const {pages,create,shortcuts}=allowedNavigation(isAdmin,can);
-  const groups=[{heading:'Pages',items:pages},{heading:'Create',items:create},{heading:'Shortcuts',items:shortcuts}].filter(group=>group.items.length);
+  const { isAdmin, can } = useAdminAuth();
+  const { pages, create, shortcuts } = allowedNavigation(isAdmin, can);
+  const groups = [
+    { heading: 'Pages', items: pages },
+    { heading: 'Create', items: create },
+    { heading: 'Shortcuts', items: shortcuts },
+  ].filter((group) => group.items.length);
   const run = (action: () => void) => {
     onOpenChange(false);
     action();

@@ -1,6 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   ChevronRight,
   Menu,
@@ -46,13 +50,13 @@ function AdminWorkspace() {
   const { toast } = useToast();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
-  const {isAdmin,can}=useAdminAuth();
-  const {pages,create}=allowedNavigation(isAdmin,can);
+  const { isAdmin, can } = useAdminAuth();
+  const { pages, create } = allowedNavigation(isAdmin, can);
   const current = pages.find(
     (item) => item.url === pathname.replace(/\/$/, '')
   );
   const pageTitle = current?.title ?? 'Page not found';
-  useRealtime(isAdmin,can);
+  useRealtime(isAdmin, can);
 
   useEffect(() => {
     document.title = pageTitle + ' | GSAI Admin';
@@ -191,30 +195,32 @@ function AdminWorkspace() {
                 {/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}
               </kbd>
             </button>
-            {create.length>0 && <DropdownMenu>
-              <DropdownMenuTrigger
-                aria-label="Create new"
-                title="Create new"
-                className="admin-icon-button inline-flex"
-              >
-                <Plus />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                collisionPadding={10}
-                className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-56 overflow-y-auto rounded-xl p-1.5"
-              >
-                <DropdownMenuLabel>Create new</DropdownMenuLabel>
-                {create.map(({ title, url, icon: Icon }) => (
-                  <DropdownMenuItem key={url} asChild>
-                    <Link to={url} className="min-h-11 cursor-pointer gap-3">
-                      <Icon className="h-4 w-4 text-muted-foreground" />
-                      {title}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>}
+            {create.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label="Create new"
+                  title="Create new"
+                  className="admin-icon-button inline-flex"
+                >
+                  <Plus />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  collisionPadding={10}
+                  className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-56 overflow-y-auto rounded-xl p-1.5"
+                >
+                  <DropdownMenuLabel>Create new</DropdownMenuLabel>
+                  {create.map(({ title, url, icon: Icon }) => (
+                    <DropdownMenuItem key={url} asChild>
+                      <Link to={url} className="min-h-11 cursor-pointer gap-3">
+                        <Icon className="h-4 w-4 text-muted-foreground" />
+                        {title}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             {isAdmin && <AdminNotificationBell />}
           </div>
         </header>
@@ -224,7 +230,7 @@ function AdminWorkspace() {
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:ring-0"
           ref={main}
         >
-          <Suspense fallback={<AdminLoading label={'Loading '+pageTitle}/>}>
+          <Suspense fallback={<AdminLoading label={'Loading ' + pageTitle} />}>
             <Outlet />
           </Suspense>
         </main>
@@ -234,26 +240,42 @@ function AdminWorkspace() {
   );
 }
 
-
 // Never reuse a previous account's drafts or sensitive query results. A fresh
 // cache also prevents admin-only content from leaking into public query keys.
-function WorkspaceCache(){
-  const [client]=useState(()=>new QueryClient({defaultOptions:{
-    queries:{retry:1, staleTime:30_000, gcTime:300_000, refetchOnReconnect:true},
-    mutations:{retry:false,networkMode:'always'},
-  }}));
-  useEffect(()=>()=>client.clear(),[client]);
-  return <QueryClientProvider client={client}><AdminWorkspace/></QueryClientProvider>;
+function WorkspaceCache() {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: 1,
+            staleTime: 30_000,
+            gcTime: 300_000,
+            refetchOnReconnect: true,
+          },
+          mutations: { retry: false, networkMode: 'always' },
+        },
+      })
+  );
+  useEffect(() => () => client.clear(), [client]);
+  return (
+    <QueryClientProvider client={client}>
+      <AdminWorkspace />
+    </QueryClientProvider>
+  );
 }
 
 export default function AdminLayout() {
-  const {isAdmin,can,isLoading,accessKey}=useAdminAuth();
-  const {pathname,search}=useLocation();
-  if(isLoading) return <AdminLoading label="Checking access" />;
-  const {pages,home}=allowedNavigation(isAdmin,can);
-  if(!home) return <Navigate to="/admin/login" replace state={{from:pathname+search}}/>;
-  const page=pages.find(page=>page.url===pathname.replace(/\/+$/,''));
+  const { isAdmin, can, isLoading, accessKey } = useAdminAuth();
+  const { pathname, search } = useLocation();
+  if (isLoading) return <AdminLoading label="Checking access" />;
+  const { pages, home } = allowedNavigation(isAdmin, can);
+  if (!home)
+    return (
+      <Navigate to="/admin/login" replace state={{ from: pathname + search }} />
+    );
+  const page = pages.find((page) => page.url === pathname.replace(/\/+$/, ''));
   // Authorize before mounting the outlet, including for pasted deep links.
-  if(!page) return <Navigate to={home} replace/>;
-  return <WorkspaceCache key={accessKey}/>;
+  if (!page) return <Navigate to={home} replace />;
+  return <WorkspaceCache key={accessKey} />;
 }

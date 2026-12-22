@@ -1,5 +1,10 @@
 import {
-  createContext, useCallback, useContext, useEffect, useState, type ReactNode
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
 } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
@@ -14,7 +19,7 @@ type AdminAuthContextType = {
   isLoading: boolean;
   accessError: boolean;
   retryAccess: () => void;
-  can: (permission:string)=>boolean;
+  can: (permission: string) => boolean;
   accessKey: string;
   signIn: (login: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -22,55 +27,80 @@ type AdminAuthContextType = {
 
 const AdminAuthContext = createContext<AdminAuthContextType | null>(null);
 
-export function AdminAuthProvider({children}:{children:ReactNode}) {
+export function AdminAuthProvider({ children }: { children: ReactNode }) {
   // INITIAL_SESSION and subsequent account changes use the same verification path.
   const [session, setSession] = useState<Session | null | undefined>();
-  useEffect(()=>{
-    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event, next) => {
+  useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
     });
     return () => subscription.unsubscribe();
-  },[]);
+  }, []);
   const access = useQuery({
-    queryKey:['cms-access',session?.user.id],
-    enabled:!!session,
-    queryFn:({signal})=>fetchAccess(signal),
-    gcTime:0,
-    staleTime:15_000,
-    refetchInterval:60_000,
-    refetchOnWindowFocus:true,
-    refetchOnReconnect:'always',
-    retry:1,
-    networkMode:'always',
+    queryKey: ['cms-access', session?.user.id],
+    enabled: !!session,
+    queryFn: ({ signal }) => fetchAccess(signal),
+    gcTime: 0,
+    staleTime: 15_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: 'always',
+    retry: 1,
+    networkMode: 'always',
   });
   const verified = session && !access.isError ? access.data : undefined;
-  const isAdmin = verified?.is_admin===true;
-  const can = useCallback((permission:string)=>isAdmin || !!verified?.permissions.includes(permission),[isAdmin,verified]);
-  const accessKey=JSON.stringify([session?.user.id,isAdmin,[...(verified?.permissions??[])].sort()]);
+  const isAdmin = verified?.is_admin === true;
+  const can = useCallback(
+    (permission: string) =>
+      isAdmin || !!verified?.permissions.includes(permission),
+    [isAdmin, verified]
+  );
+  const accessKey = JSON.stringify([
+    session?.user.id,
+    isAdmin,
+    [...(verified?.permissions ?? [])].sort(),
+  ]);
 
-  async function signIn(login:string,password:string){
-    const id=login.trim().toLowerCase();
-    const email=id.includes('@')?id:id+'@student.gsai.app';
-    const {error}=await supabase.auth.signInWithPassword({email,password});
-    if(error) throw error;
+  async function signIn(login: string, password: string) {
+    const id = login.trim().toLowerCase();
+    const email = id.includes('@') ? id : id + '@student.gsai.app';
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw error;
   }
-  async function signOut(){
+  async function signOut() {
     try {
-      const {error}=await supabase.auth.signOut({scope:'local'});
-      if(error) throw error;
-    }catch{
-      toast.error('Sign out failed','Check your connection and try again.');
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+    } catch {
+      toast.error('Sign out failed', 'Check your connection and try again.');
     }
   }
-  return <AdminAuthContext.Provider value={{
-    session:session??null,userEmail:session?.user.email??null,isAdmin,
-    isLoading:session===undefined || (!!session && access.isPending),
-    accessError:!!session && access.isError, retryAccess:()=>void access.refetch(),
-    can, accessKey, signIn, signOut
-  }}>{children}</AdminAuthContext.Provider>;
+  return (
+    <AdminAuthContext.Provider
+      value={{
+        session: session ?? null,
+        userEmail: session?.user.email ?? null,
+        isAdmin,
+        isLoading: session === undefined || (!!session && access.isPending),
+        accessError: !!session && access.isError,
+        retryAccess: () => void access.refetch(),
+        can,
+        accessKey,
+        signIn,
+        signOut,
+      }}
+    >
+      {children}
+    </AdminAuthContext.Provider>
+  );
 }
-export function useAdminAuth(){
-  const value=useContext(AdminAuthContext);
-  if(!value) throw new Error('AdminAuthProvider is missing');
+export function useAdminAuth() {
+  const value = useContext(AdminAuthContext);
+  if (!value) throw new Error('AdminAuthProvider is missing');
   return value;
 }

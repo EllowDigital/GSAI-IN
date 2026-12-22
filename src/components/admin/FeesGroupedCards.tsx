@@ -1,5 +1,5 @@
-import type {FeeRow, FeeStudent, FeesCardsProps} from './FeesCards';
-import {Checkbox} from '@/components/ui/checkbox';
+import type { FeeRow, FeeStudent, FeesCardsProps } from './FeesCards';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +15,9 @@ export default function FeesGroupedCards({
   onDeleteFee,
   filterMonth,
   filterYear,
-bulkMode, selectedIds, onToggleSelect,
+  bulkMode,
+  selectedIds,
+  onToggleSelect,
 }: FeesCardsProps) {
   const grouped = rows.reduce(
     (acc, row) => {
@@ -49,10 +51,7 @@ bulkMode, selectedIds, onToggleSelect,
   return (
     <div className="space-y-4">
       {groups.map((group) => (
-        <Card
-          key={group.student.id}
-          className="admin-panel"
-        >
+        <Card key={group.student.id} className="admin-panel">
           <CardContent className="p-3 sm:p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -101,7 +100,19 @@ bulkMode, selectedIds, onToggleSelect,
                     className="rounded-lg border border-border/70 p-3 bg-background/70"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      {bulkMode && <Checkbox checked={selectedIds?.has(row.rowKey)} aria-label={'Select '+row.student.name+' · '+row.programName} disabled={status==='paid'} onCheckedChange={()=>onToggleSelect?.(row.rowKey)} />}
+                      {bulkMode && (
+                        <Checkbox
+                          checked={selectedIds?.has(row.rowKey)}
+                          aria-label={
+                            'Select ' +
+                            row.student.name +
+                            ' · ' +
+                            row.programName
+                          }
+                          disabled={status === 'paid'}
+                          onCheckedChange={() => onToggleSelect?.(row.rowKey)}
+                        />
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold truncate">
                           {row.programName}
@@ -142,71 +153,73 @@ bulkMode, selectedIds, onToggleSelect,
                       </div>
                     </div>
 
-                    {!bulkMode && <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
-                      {status !== 'paid' ? (
-                        <FeeReminderButton
-                          studentName={row.student.name}
-                          parentName={row.student.parent_name || 'Parent'}
-                          parentContact={row.student.parent_contact || ''}
-                          studentEmail={row.reminderEmail || ''}
-                          parentEmail={row.student.parent_email || ''}
-                          amount={
-                            row.fee
-                              ? row.fee.balance_due
-                              : row.expectedMonthlyFee
-                          }
-                          month={row.fee ? row.fee.month : filterMonth}
-                          year={row.fee ? row.fee.year : filterYear}
-                        />
-                      ) : (
-                        <div className="hidden sm:block" />
-                      )}
-
-                      <Button
-                        size="sm"
-                        variant={row.fee ? 'secondary' : 'default'}
-                        className="h-10"
-                        onClick={() =>
-                          onEditFee({
-                            student: row.student,
-                            fee: row.fee || undefined,
-                            programName: row.programName,
-                          })
-                        }
-                      >
-                        {row.fee ? (
-                          <>
-                            <Edit className="w-3.5 h-3.5 mr-1" />
-                            Edit
-                          </>
+                    {!bulkMode && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
+                        {status !== 'paid' ? (
+                          <FeeReminderButton
+                            studentName={row.student.name}
+                            parentName={row.student.parent_name || 'Parent'}
+                            parentContact={row.student.parent_contact || ''}
+                            studentEmail={row.reminderEmail || ''}
+                            parentEmail={row.student.parent_email || ''}
+                            amount={
+                              row.fee
+                                ? row.fee.balance_due
+                                : row.expectedMonthlyFee
+                            }
+                            month={row.fee ? row.fee.month : filterMonth}
+                            year={row.fee ? row.fee.year : filterYear}
+                          />
                         ) : (
-                          <>
-                            <Plus className="w-3.5 h-3.5 mr-1" />
-                            Add
-                          </>
+                          <div className="hidden sm:block" />
                         )}
-                      </Button>
 
-                      {row.fee ? (
                         <Button
                           size="sm"
-                          variant="outline"
-                          className="h-10 text-red-700 hover:bg-red-50 hover:text-red-800"
+                          variant={row.fee ? 'secondary' : 'default'}
+                          className="h-10"
                           onClick={() =>
-                            onDeleteFee?.({
-                              fee: row.fee,
+                            onEditFee({
                               student: row.student,
+                              fee: row.fee || undefined,
                               programName: row.programName,
                             })
                           }
                         >
-                          <Trash2 className="w-3.5 h-3.5 mr-1" />
-                          Delete
+                          {row.fee ? (
+                            <>
+                              <Edit className="w-3.5 h-3.5 mr-1" />
+                              Edit
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-3.5 h-3.5 mr-1" />
+                              Add
+                            </>
+                          )}
                         </Button>
-                      ) : (
-                        <div className="hidden sm:block" />
-                      )}
-                    </div>}
+
+                        {row.fee ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-10 text-red-700 hover:bg-red-50 hover:text-red-800"
+                            onClick={() =>
+                              onDeleteFee?.({
+                                fee: row.fee,
+                                student: row.student,
+                                programName: row.programName,
+                              })
+                            }
+                          >
+                            <Trash2 className="w-3.5 h-3.5 mr-1" />
+                            Delete
+                          </Button>
+                        ) : (
+                          <div className="hidden sm:block" />
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

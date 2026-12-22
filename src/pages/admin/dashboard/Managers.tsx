@@ -380,13 +380,17 @@ export default function Managers() {
           stale={
             rolesQuery.isError ||
             (target.kind === 'user'
-              ? usersQuery.isError || users.find((item) => item.id === target.user.id) !== target.user
+              ? usersQuery.isError ||
+                users.find((item) => item.id === target.user.id) !== target.user
               : !!target.role && roleMap.get(target.role.id) !== target.role)
           }
           onClose={() => setTarget(null)}
           onSaved={async () => {
             await queryClient.invalidateQueries({
-              queryKey: target.kind === 'role' ? ['cms-managers', 'roles'] : ['cms-managers'],
+              queryKey:
+                target.kind === 'role'
+                  ? ['cms-managers', 'roles']
+                  : ['cms-managers'],
             });
             if (target.kind === 'role' && !target.role) setTab('roles');
           }}

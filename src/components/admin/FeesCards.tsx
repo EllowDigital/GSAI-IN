@@ -1,4 +1,4 @@
-import type {Tables} from '@/services/supabase/types';
+import type { Tables } from '@/services/supabase/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -8,7 +8,18 @@ import { getStatusTextAndColor } from '@/utils/feeStatusUtils';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import FeeReminderButton from './FeeReminderButton';
 
-export type FeeStudent = Pick<Tables<'students'>, 'name'|'id'|'program'|'profile_image_url'|'parent_name'|'parent_contact'|'parent_email'|'discount_percent'|'default_monthly_fee'>;
+export type FeeStudent = Pick<
+  Tables<'students'>,
+  | 'name'
+  | 'id'
+  | 'program'
+  | 'profile_image_url'
+  | 'parent_name'
+  | 'parent_contact'
+  | 'parent_email'
+  | 'discount_percent'
+  | 'default_monthly_fee'
+>;
 
 export type FeeRow = {
   student: FeeStudent;
@@ -21,9 +32,9 @@ export type FeeRow = {
 
 export interface FeesCardsProps {
   rows: FeeRow[];
-  onEditFee: (args: Pick<FeeRow,'student'|'fee'|'programName'>) => void;
+  onEditFee: (args: Pick<FeeRow, 'student' | 'fee' | 'programName'>) => void;
   onShowHistory: (student: FeeStudent) => void;
-  onDeleteFee?: (args: Pick<FeeRow,'student'|'fee'|'programName'>) => void;
+  onDeleteFee?: (args: Pick<FeeRow, 'student' | 'fee' | 'programName'>) => void;
   bulkMode?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (rowKey: string) => void;
@@ -80,7 +91,9 @@ export default function FeesCards({
                   : 'border-border hover:border-primary/30',
                 bulkMode && status !== 'paid' && 'cursor-pointer'
               )}
-              onClick={() => bulkMode && status !== 'paid' && onToggleSelect?.(rowKey)}
+              onClick={() =>
+                bulkMode && status !== 'paid' && onToggleSelect?.(rowKey)
+              }
             >
               {/* Status indicator bar */}
               <div
@@ -98,8 +111,10 @@ export default function FeesCards({
                   {bulkMode && (
                     <Checkbox
                       checked={isSelected}
-                      aria-label={'Select '+student.name+' · '+programName}
-                      disabled={status==='paid'}
+                      aria-label={
+                        'Select ' + student.name + ' · ' + programName
+                      }
+                      disabled={status === 'paid'}
                       onCheckedChange={() => onToggleSelect?.(rowKey)}
                       className="mt-1 flex-shrink-0"
                       onClick={(e) => e.stopPropagation()}
@@ -141,7 +156,8 @@ export default function FeesCards({
                     <span className="text-muted-foreground text-[10px] sm:text-xs">
                       Month
                     </span>
-                    <span className="font-medium text-foreground">{String(filterMonth).padStart(2,'0')}/{filterYear}
+                    <span className="font-medium text-foreground">
+                      {String(filterMonth).padStart(2, '0')}/{filterYear}
                     </span>
                   </div>
                   <div className="flex flex-col text-right">

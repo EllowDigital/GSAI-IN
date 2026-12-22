@@ -85,8 +85,10 @@ export function ManagerEditor({
     target.kind === 'role' &&
     (name.trim().length < 2 || duplicate || !permissions.length);
   const outdated =
-    stale || user?.is_admin || selectedRoles.length !== roleIds.length ||
-    selectedRoles.some(item => !initialRoles.includes(item));
+    stale ||
+    user?.is_admin ||
+    selectedRoles.length !== roleIds.length ||
+    selectedRoles.some((item) => !initialRoles.includes(item));
 
   const mutation = useMutation({
     retry: false,
@@ -153,9 +155,10 @@ export function ManagerEditor({
       <DialogContent
         className="max-w-2xl grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden p-0"
         onOpenAutoFocus={() => {
-          if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement;
+          if (document.activeElement instanceof HTMLElement)
+            opener.current = document.activeElement;
         }}
-        onCloseAutoFocus={event => {
+        onCloseAutoFocus={(event) => {
           if (!opener.current?.isConnected) return;
           event.preventDefault();
           opener.current.focus();
@@ -201,7 +204,8 @@ export function ManagerEditor({
                   <p>
                     {selectedRoles.map((item) => item.name).join(', ') ||
                       'No roles'}{' '}
-                    · {permissions.length} direct {permissions.length === 1 ? 'permission' : 'permissions'}
+                    · {permissions.length} direct{' '}
+                    {permissions.length === 1 ? 'permission' : 'permissions'}
                   </p>
                   {revoking && (
                     <p className="mt-1 text-destructive">
@@ -304,7 +308,10 @@ export function ManagerEditor({
         </div>
         <div className="border-t bg-background p-3 sm:px-6 sm:py-4">
           {mutation.isError && (
-            <p role="alert" className="mb-2 max-h-20 overflow-y-auto text-sm text-destructive">
+            <p
+              role="alert"
+              className="mb-2 max-h-20 overflow-y-auto text-sm text-destructive"
+            >
               {handleSupabaseError(mutation.error).message}
             </p>
           )}
