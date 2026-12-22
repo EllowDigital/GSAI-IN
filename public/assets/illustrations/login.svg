@@ -1,11 +1,162 @@
-<svg width="320" height="280" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
-  <rect width="320" height="280" rx="32" fill="#FFF9DB"/>
-  <circle cx="80" cy="110" r="36" fill="#FDE047"/>
-  <circle cx="80" cy="110" r="20" fill="#FACC15"/>
-  <rect x="60" y="160" width="40" height="68" rx="12" fill="#FEF08A"/>
-  <path d="M150 90h120c11 0 20 9 20 20v100c0 11-9 20-20 20H150c-11 0-20-9-20-20V110c0-11 9-20 20-20z" fill="#FFF" stroke="#FACC15" stroke-width="4"/>
-  <rect x="170" y="130" width="80" height="12" rx="6" fill="#FACC15" opacity="0.9"/>
-  <rect x="170" y="160" width="100" height="12" rx="6" fill="#FDE047" opacity="0.6"/>
-  <rect x="170" y="190" width="70" height="12" rx="6" fill="#FACC15" opacity="0.5"/>
-  <text x="32" y="60" fill="#A16207" font-size="20" font-family="'Segoe UI',sans-serif" font-weight="600">GSAI LOGIN</text>
+<svg width="320" height="280" viewBox="0 0 320 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gsai-login-title">
+  <title id="gsai-login-title">GSAI Login</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="320" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF5"></stop>
+      <stop offset="55%" stop-color="#FFFBEB"></stop>
+      <stop offset="100%" stop-color="#FEF3C7"></stop>
+    </linearGradient>
+    <radialGradient id="glowTopRight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(278 36) scale(125)">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.38"></stop>
+      <stop offset="100%" stop-color="#FDE047" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="glowBottomLeft" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 248) scale(110)">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.22"></stop>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="320" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"></stop>
+      <stop offset="50%" stop-color="#FDE68A" stop-opacity="0.8"></stop>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.35"></stop>
+    </linearGradient>
+    <linearGradient id="brandGrad" x1="24" y1="22" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"></stop>
+      <stop offset="100%" stop-color="#D97706"></stop>
+    </linearGradient>
+    <linearGradient id="avatarBg" x1="33" y1="112" x2="105" y2="184" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"></stop>
+      <stop offset="100%" stop-color="#FDE68A"></stop>
+    </linearGradient>
+    <linearGradient id="avatarFigure" x1="69" y1="126" x2="69" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"></stop>
+      <stop offset="100%" stop-color="#B45309"></stop>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="24" y1="103" x2="114" y2="193" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.75"></stop>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.25"></stop>
+    </linearGradient>
+    <linearGradient id="btnGrad" x1="144" y1="198" x2="280" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"></stop>
+      <stop offset="100%" stop-color="#D97706"></stop>
+    </linearGradient>
+    <filter id="cardShadow" x="96" y="48" width="232" height="240" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#92400E" flood-opacity="0.12"></feDropShadow>
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"></feDropShadow>
+    </filter>
+    <filter id="avatarShadow" x="12" y="96" width="114" height="122" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#B45309" flood-opacity="0.16"></feDropShadow>
+    </filter>
+    <filter id="badgeShadow" x="74" y="152" width="44" height="48" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.14"></feDropShadow>
+    </filter>
+    <filter id="btnShadow" x="132" y="190" width="160" height="54" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#D97706" flood-opacity="0.28"></feDropShadow>
+    </filter>
+    <clipPath id="canvasClip">
+      <rect width="320" height="280" rx="28"></rect>
+    </clipPath>
+    <clipPath id="avatarClip">
+      <circle cx="69" cy="148" r="34.5"></circle>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#canvasClip)">
+    <rect width="320" height="280" rx="28" fill="url(#bgGrad)"></rect>
+    <rect width="320" height="280" fill="url(#glowTopRight)"></rect>
+    <rect width="320" height="280" fill="url(#glowBottomLeft)"></rect>
+    <circle cx="69" cy="148" r="78" stroke="#F59E0B" stroke-opacity="0.08" stroke-width="1"></circle>
+    <circle cx="69" cy="148" r="108" stroke="#F59E0B" stroke-opacity="0.05" stroke-width="1"></circle>
+    <g fill="#D97706" opacity="0.18">
+      <circle cx="28" cy="248" r="1.5"></circle><circle cx="40" cy="248" r="1.5"></circle><circle cx="52" cy="248" r="1.5"></circle><circle cx="64" cy="248" r="1.5"></circle>
+      <circle cx="28" cy="260" r="1.5"></circle><circle cx="40" cy="260" r="1.5"></circle><circle cx="52" cy="260" r="1.5"></circle><circle cx="64" cy="260" r="1.5"></circle>
+    </g>
+  </g>
+  <rect x="0.75" y="0.75" width="318.5" height="278.5" rx="27.25" stroke="url(#borderGrad)" stroke-width="1.5"></rect>
+  <g id="header">
+    <rect x="24" y="22" width="32" height="32" rx="10" fill="url(#brandGrad)"></rect>
+    <path d="M40 29.5C40.5 34.4 43.6 37.5 48.5 38C43.6 38.5 40.5 41.6 40 46.5C39.5 41.6 36.4 38.5 31.5 38C36.4 37.5 39.5 34.4 40 29.5Z" fill="#FFFFFF"></path>
+    <circle cx="46.2" cy="31.2" r="1.4" fill="#FEF08A"></circle>
+    <text x="66" y="43.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" letter-spacing="0.6">
+      <tspan font-weight="800" fill="#0F172A">GSAI</tspan>
+      <tspan dx="4" font-weight="600" fill="#B45309">LOGIN</tspan>
+    </text>
+    <g>
+      <rect x="230" y="27" width="66" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.9" stroke="#FDE68A" stroke-width="1"></rect>
+      <circle cx="242" cy="38" r="3" fill="#10B981"></circle>
+      <text x="250" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.5" fill="#92400E">SECURE</text>
+    </g>
+  </g>
+  <g id="avatar-module">
+    <circle cx="69" cy="148" r="45" stroke="url(#ringGrad)" stroke-width="1.5" stroke-dasharray="4 4"></circle>
+    <path d="M33 102C33.3 105 35.1 106.7 38 107C35.1 107.3 33.3 109 33 112C32.7 109 30.9 107.3 28 107C30.9 106.7 32.7 105 33 102Z" fill="#F59E0B" opacity="0.85"></path>
+    <circle cx="106" cy="110" r="2.2" fill="#FBBF24" opacity="0.9"></circle>
+    <g filter="url(#avatarShadow)">
+      <circle cx="69" cy="148" r="36" fill="url(#avatarBg)"></circle>
+    </g>
+    <g clip-path="url(#avatarClip)">
+      <circle cx="69" cy="136.5" r="11.5" fill="url(#avatarFigure)"></circle>
+      <path d="M43 188C43 166.5 54 154 69 154C84 154 95 166.5 95 188H43Z" fill="url(#avatarFigure)"></path>
+      <path d="M62 154.5C65.2 157.8 72.8 157.8 76 154.5" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round" opacity="0.65"></path>
+    </g>
+    <circle cx="69" cy="148" r="35.25" stroke="#FFFFFF" stroke-width="3"></circle>
+    <g filter="url(#badgeShadow)">
+      <circle cx="96" cy="173" r="11.5" fill="#FFFFFF"></circle>
+      <circle cx="96" cy="173" r="8.8" fill="#10B981"></circle>
+      <path d="M92 173.2L94.8 176L100.3 170.3" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+    </g>
+    <rect x="35" y="205" width="68" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.9" stroke="#FDE68A" stroke-width="1"></rect>
+    <text x="69" y="218" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="0.7" fill="#92400E">VERIFIED</text>
+  </g>
+  <g fill="#F59E0B" opacity="0.55">
+    <circle cx="117.5" cy="148" r="1.5"></circle>
+    <circle cx="122.5" cy="148" r="1.5"></circle>
+  </g>
+  <g id="login-card">
+    <g filter="url(#cardShadow)">
+      <rect x="128" y="72" width="168" height="176" rx="18" fill="#FFFFFF"></rect>
+    </g>
+    <rect x="128.5" y="72.5" width="167" height="175" rx="17.5" stroke="#FDE68A" stroke-opacity="0.8" stroke-width="1"></rect>
+    <text x="144" y="99" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Welcome back</text>
+    <text x="144" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="500" fill="#64748B">Enter your credentials</text>
+    <circle cx="270" cy="99" r="10" fill="#FEF3C7"></circle>
+    <g stroke="#D97706" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle cx="268.2" cy="99" r="2.6"></circle>
+      <path d="M270.8 99H274.8M273.3 99V101.2"></path>
+    </g>
+    <g id="email-field">
+      <rect x="144" y="124" width="136" height="28" rx="8" fill="#FFFDF5" stroke="#F59E0B" stroke-width="1.4"></rect>
+      <rect x="142.5" y="122.5" width="139" height="31" rx="9.5" stroke="#F59E0B" stroke-opacity="0.16" stroke-width="2.5"></rect>
+      <g stroke="#D97706" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <rect x="152.5" y="133.5" width="11" height="9" rx="2"></rect>
+        <path d="M153.2 134.8L158 138.4L162.8 134.8"></path>
+      </g>
+      <rect x="170" y="135.5" width="66" height="5" rx="2.5" fill="#94A3B8" opacity="0.6"></rect>
+    </g>
+    <g id="password-field">
+      <rect x="144" y="160" width="136" height="28" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"></rect>
+      <g stroke="#94A3B8" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <rect x="153.5" y="173.5" width="9" height="7" rx="1.8"></rect>
+        <path d="M155.3 173.5V171.6C155.3 170.1 156.5 168.9 158 168.9C159.5 168.9 160.7 170.1 160.7 171.6V173.5"></path>
+      </g>
+      <g fill="#475569">
+        <circle cx="172" cy="174" r="2.2"></circle>
+        <circle cx="180" cy="174" r="2.2"></circle>
+        <circle cx="188" cy="174" r="2.2"></circle>
+        <circle cx="196" cy="174" r="2.2"></circle>
+        <circle cx="204" cy="174" r="2.2"></circle>
+        <circle cx="212" cy="174" r="2.2"></circle>
+      </g>
+      <g stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M261.5 174C262.7 171.9 264.6 170.8 267 170.8C269.4 170.8 271.3 171.9 272.5 174C271.3 176.1 269.4 177.2 267 177.2C264.6 177.2 262.7 176.1 261.5 174Z"></path>
+        <circle cx="267" cy="174" r="1.4" fill="#94A3B8" stroke="none"></circle>
+      </g>
+    </g>
+    <g id="cta-button">
+      <g filter="url(#btnShadow)">
+        <rect x="144" y="198" width="136" height="32" rx="9" fill="url(#btnGrad)"></rect>
+      </g>
+      <rect x="144.75" y="198.75" width="134.5" height="30.5" rx="8.25" stroke="#FEF08A" stroke-opacity="0.35" stroke-width="1"></rect>
+      <text x="205" y="217.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.2" fill="#FFFFFF">Sign in</text>
+      <path d="M229 214H236.5M233.5 211L236.5 214L233.5 217" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    </g>
+  </g>
 </svg>

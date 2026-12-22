@@ -1,11 +1,173 @@
-<svg width="320" height="280" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
-  <rect width="320" height="280" rx="32" fill="#DBEAFE"/>
-  <circle cx="110" cy="90" r="26" fill="#1D4ED8"/>
-  <path d="M98 120l40 15-10 70" stroke="#1E40AF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M118 205l40 30" stroke="#2563EB" stroke-width="10" stroke-linecap="round"/>
-  <path d="M140 140l80-20" stroke="#60A5FA" stroke-width="10" stroke-linecap="round"/>
-  <path d="M210 90c30 0 55 24 55 54s-25 54-55 54-55-24-55-54 25-54 55-54z" fill="#EFF6FF" stroke="#93C5FD" stroke-width="4"/>
-  <path d="M200 120h40" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>
-  <path d="M200 150h60" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>
-  <text x="32" y="48" fill="#1E3A8A" font-size="18" font-family="'Segoe UI',sans-serif" font-weight="600">GSAI JOURNEY</text>
-</svg>
+<svg width="320" height="280" viewBox="0 0 320 280" fill="none"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gsai-jrn-bg" x1="0" y1="0" x2="320" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAFDFE" />
+      <stop offset="52%" stop-color="#EFF6FF" />
+      <stop offset="100%" stop-color="#DBEAFE" />
+    </linearGradient>
+
+    <linearGradient id="gsai-jrn-border" x1="0" y1="0" x2="320" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#BFDBFE" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.65" />
+    </linearGradient>
+
+    <radialGradient id="gsai-jrn-glow-tr" cx="265" cy="64" r="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="gsai-jrn-glow-center" cx="160" cy="156" r="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#EFF6FF" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="gsai-jrn-panel" x1="100" y1="92" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="48%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+
+    <linearGradient id="gsai-jrn-path-glow" x1="120" y1="204" x2="180" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD" />
+      <stop offset="55%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+
+    <linearGradient id="gsai-jrn-pin" x1="171" y1="103" x2="193" y2="130.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DBEAFE" />
+    </linearGradient>
+
+    <linearGradient id="gsai-jrn-pin-dot" x1="178" y1="110" x2="186" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+
+    <linearGradient id="gsai-jrn-needle-n" x1="75" y1="121.5" x2="82.5" y2="128.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+
+    <linearGradient id="gsai-jrn-spark-area" x1="239" y1="197" x2="239" y2="210.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#EFF6FF" stop-opacity="0" />
+    </linearGradient>
+
+    <pattern id="gsai-jrn-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#60A5FA" fill-opacity="0.48" />
+    </pattern>
+
+    <filter id="gsai-jrn-pill-shadow" x="-15%" y="-50%" width="130%" height="220%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1E3A8A" flood-opacity="0.08" />
+    </filter>
+
+    <filter id="gsai-jrn-card-shadow" x="-30%" y="-25%" width="160%" height="165%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#1E3A8A" flood-opacity="0.14" />
+    </filter>
+
+    <filter id="gsai-jrn-chip-shadow" x="-60%" y="-50%" width="220%" height="230%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#1E3A8A" flood-opacity="0.14" />
+    </filter>
+
+    <filter id="gsai-jrn-pin-shadow" x="-80%" y="-60%" width="260%" height="250%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#0F172A" flood-opacity="0.28" />
+    </filter>
+
+    <clipPath id="gsai-jrn-card-clip">
+      <rect width="320" height="280" rx="28" />
+    </clipPath>
+
+    <clipPath id="gsai-jrn-inner-clip">
+      <rect x="100" y="92" width="120" height="128" rx="14" />
+    </clipPath>
+  </defs>
+
+
+  <rect width="320" height="280" rx="28" fill="url(#gsai-jrn-bg)" />
+
+
+  <g clip-path="url(#gsai-jrn-card-clip)">
+    <circle cx="265" cy="64" r="138" fill="url(#gsai-jrn-glow-tr)" />
+    <circle cx="160" cy="156" r="94" fill="url(#gsai-jrn-glow-center)" />
+    <rect x="200" y="60" width="98" height="96" fill="url(#gsai-jrn-dots)" opacity="0.52" />
+  </g>
+
+
+  <rect x="0.75" y="0.75" width="318.5" height="278.5" rx="27.25" stroke="url(#gsai-jrn-border)" stroke-width="1.5" />
+
+
+  <g filter="url(#gsai-jrn-pill-shadow)">
+    <rect x="24" y="22" width="156" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.92" stroke="#BFDBFE" stroke-width="1" />
+  </g>
+  <circle cx="40" cy="37" r="7.5" fill="#2563EB" fill-opacity="0.16" />
+  <circle cx="40" cy="37" r="3.6" fill="#1D4ED8" />
+  <text x="54" y="41" fill="#1E3A8A" font-size="11" font-family="Inter, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-weight="700" letter-spacing="0.09em">GSAI JOURNEY</text>
+
+  <rect x="220" y="25" width="76" height="24" rx="12" fill="#DBEAFE" fill-opacity="0.90" stroke="#BFDBFE" stroke-width="1" />
+  <text x="258" y="40.5" text-anchor="middle" fill="#1D4ED8" font-size="9" font-family="Inter, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-weight="700" letter-spacing="0.08em">ON TRACK</text>
+
+
+  <ellipse cx="160" cy="246" rx="84" ry="7" fill="#1E3A8A" fill-opacity="0.09" />
+
+
+  <path d="M248 84L250 89.5L255.5 91.5L250 93.5L248 99L246 93.5L240.5 91.5L246 89.5Z" fill="#3B82F6" fill-opacity="0.68" />
+  <circle cx="264" cy="130" r="4" stroke="#93C5FD" stroke-width="1.8" opacity="0.8" />
+  <circle cx="268" cy="170" r="2.8" fill="#60A5FA" opacity="0.6" />
+  <path d="M64 176L65.6 180.4L70 182L65.6 183.6L64 188L62.4 183.6L58 182L62.4 180.4Z" fill="#2563EB" fill-opacity="0.45" />
+  <circle cx="72" cy="84" r="2.8" fill="#93C5FD" opacity="0.75" />
+  <circle cx="76" cy="212" r="2.6" fill="#60A5FA" opacity="0.45" />
+
+
+  <g filter="url(#gsai-jrn-card-shadow)">
+    <rect x="88" y="80" width="144" height="152" rx="22" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.4" />
+  </g>
+
+
+  <g clip-path="url(#gsai-jrn-inner-clip)">
+    <rect x="100" y="92" width="120" height="128" rx="14" fill="url(#gsai-jrn-panel)" />
+
+
+    <circle cx="182" cy="118" r="44" fill="#93C5FD" fill-opacity="0.28" />
+    <path d="M96 90L174 88L128 224L96 224Z" fill="#FFFFFF" fill-opacity="0.06" />
+
+
+    <circle cx="182" cy="124" r="24" stroke="#FFFFFF" stroke-opacity="0.11" stroke-width="1" />
+    <circle cx="182" cy="124" r="42" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1" />
+    <circle cx="182" cy="124" r="62" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1" />
+    <circle cx="182" cy="124" r="84" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1" />
+
+
+    <rect x="110" y="102" width="44" height="20" rx="6" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="0.8" />
+    <circle cx="118.5" cy="112" r="2.6" fill="#7DD3FC" />
+    <rect x="125" y="108.5" width="21" height="2.6" rx="1.3" fill="#FFFFFF" fill-opacity="0.88" />
+    <rect x="125" y="113.5" width="13" height="2.4" rx="1.2" fill="#BFDBFE" fill-opacity="0.68" />
+
+
+    <path d="M120 204C168 204 198 190 190 173C182 156 134 166 138 148C142 130 164 130 182 130" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="11" stroke-linecap="round" />
+
+
+    <path d="M138 148C142 130 164 130 182 130" stroke="#BFDBFE" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.5 5" />
+
+
+    <path d="M120 204C168 204 198 190 190 173C182 156 134 166 138 148" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="10" stroke-linecap="round" />
+    <path d="M120 204C168 204 198 190 190 173C182 156 134 166 138 148" stroke="url(#gsai-jrn-path-glow)" stroke-width="4.5" stroke-linecap="round" />
+
+
+    <circle cx="120" cy="204" r="5.5" fill="#FFFFFF" />
+    <circle cx="120" cy="204" r="2.5" fill="#2563EB" />
+
+
+    <circle cx="190" cy="173" r="9.5" fill="#93C5FD" fill-opacity="0.24" />
+    <circle cx="190" cy="173" r="5.8" fill="#FFFFFF" />
+    <circle cx="190" cy="173" r="2.7" fill="#0284C7" />
+
+
+    <circle cx="138" cy="148" r="12.5" fill="#7DD3FC" fill-opacity="0.24" />
+    <circle cx="138" cy="148" r="7.8" fill="#FFFFFF" />
+    <circle cx="138" cy="148" r="4.5" fill="#0EA5E9" />
+    <circle cx="136.5" cy="146.5" r="1.35" fill="#FFFFFF" fill-opacity="0.88" />
+
+    
+    
