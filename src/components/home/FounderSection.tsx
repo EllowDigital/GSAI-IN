@@ -5,8 +5,8 @@ import { SectionHeader } from '@/components/home/SectionHeader';
 const founderImg = '/assets/images/founder-720.webp';
 
 const stats = [
-  { number: '8+', label: 'Years Experience' },
-  { number: '500+', label: 'Students Trained' },
+  { number: '12+', label: 'Years Experience' },
+  { number: '1500+', label: 'Students Trained' },
 ];
 
 export default function FounderSection() {
