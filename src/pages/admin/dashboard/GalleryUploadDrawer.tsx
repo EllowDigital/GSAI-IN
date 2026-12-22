@@ -12,13 +12,18 @@ import {
 } from '@/components/ui/dialog';
 import { supabase } from '@/services/supabase/client';
 import { toast } from '@/hooks/useToast';
+import { usePublishingAccess } from '@/components/admin/usePublishingAccess';
+import {
+  acceptedImageTypes,
+  imageFileError,
+  imageFileName,
+  imageFormats,
+} from '@/components/admin/publishingImages';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 import {
   captionLimit,
   galleryFields,
-  galleryFileError,
   galleryKey,
-  imageExtensions,
   normalizeCaption,
   updateGalleryCache,
 } from './galleryImages';
@@ -29,6 +34,7 @@ type Props = {
 };
 
 export default function GalleryUploadDrawer({ open, onClose }: Props) {
+  const { canCreate } = usePublishingAccess('gallery');
   const [selection, setSelection] = useState<{
     file: File;
     url: string;
@@ -49,7 +55,7 @@ export default function GalleryUploadDrawer({ open, onClose }: Props) {
 
   function chooseFile(file?: File) {
     if (uploading) return;
-    const problem = file ? galleryFileError(file) : null;
+    const problem = file ? imageFileError(file) : null;
     setReady(false);
     setError(problem);
     setSelection(
@@ -68,19 +74,13 @@ export default function GalleryUploadDrawer({ open, onClose }: Props) {
 
   async function handleUpload(event: FormEvent) {
     event.preventDefault();
-    if (!selection || !ready || uploading) return;
+    if (!canCreate || !selection || !ready || uploading) return;
     const { file } = selection;
-    const extension = imageExtensions.get(file.type);
-    if (!extension) return;
     setError(null);
     setUploading(true);
 
     try {
-      const path =
-        'gallery/' +
-        crypto.getRandomValues(new Uint32Array(4)).join('-') +
-        '.' +
-        extension;
+      const path = 'gallery/' + imageFileName(file);
       const bucket = supabase.storage.from('gallery');
       const { error: uploadError } = await bucket.upload(path, file, {
         cacheControl: '3600',
@@ -131,7 +131,7 @@ export default function GalleryUploadDrawer({ open, onClose }: Props) {
 
   return (
     <Dialog
-      open={open}
+      open={open && canCreate}
       onOpenChange={(next) => {
         if (!next && !uploading) close();
       }}
@@ -166,7 +166,7 @@ export default function GalleryUploadDrawer({ open, onClose }: Props) {
               <input
                 type="file"
                 className="sr-only"
-                accept={Array.from(imageExtensions.keys()).join(',')}
+                accept={acceptedImageTypes}
                 aria-label="Choose an image"
                 disabled={uploading}
                 onChange={(event) => {
@@ -205,7 +205,7 @@ export default function GalleryUploadDrawer({ open, onClose }: Props) {
                     Choose an image or drop it here
                   </span>
                   <span className="mb-2 text-xs text-muted-foreground">
-                    JPG, PNG, WebP, AVIF or GIF up to 8 MB
+                    {imageFormats}
                   </span>
                 </>
               )}

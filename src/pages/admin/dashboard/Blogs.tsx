@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -10,19 +10,19 @@ import {
 } from '@/components/admin/PublishingTools';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
 import BlogDeleteConfirmationDialog from '@/components/admin/blogs/BlogDeleteConfirmationDialog';
-import BlogEditorModal from '@/components/admin/BlogEditorModal';
+import BlogEditorModal, { type Blog } from '@/components/admin/BlogEditorModal';
 import BlogsTable from '@/components/admin/blogs/BlogsTable';
 import BlogsCards from '@/components/admin/blogs/BlogsCards';
 import { exportBlogsToCsv } from '@/utils/exportToCsv';
-import { Tables } from '@/services/supabase/types';
+import { usePublishingAccess } from '@/components/admin/usePublishingAccess';
 import RefreshButton from '@/components/admin/RefreshButton';
 import { toast } from '@/hooks/useToast';
 import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
-type Blog = Tables<'blogs'>;
-
 export default function Blogs() {
+  const { canRead, canCreate, canUpdate, canDelete, requireAccess } =
+    usePublishingAccess('blogs');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -30,6 +30,7 @@ export default function Blogs() {
   const [deleteTarget, setDeleteTarget] = useState<Blog | null>(null);
   const [thisMonthOnly, setThisMonthOnly] = useState(false);
   const openCreate = () => {
+    if (!canCreate) return;
     setEditingBlog(null);
     setModalOpen(true);
   };
@@ -45,46 +46,45 @@ export default function Blogs() {
     refetch,
   } = useQuery({
     queryKey: ['blogs'],
-    queryFn: async () => {
+    enabled: canRead,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) => {
       const { data, error } = await supabase
         .from('blogs')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select(
+          'id, title, description, content, published_at, image_url, created_at, updated_at'
+        )
+        .order('created_at', { ascending: false })
+        .abortSignal(signal);
       if (error) throw error;
       return data || [];
     },
   });
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('blogs-realtime')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'blogs' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['blogs'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
-
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('blogs').delete().eq('id', id);
+      requireAccess('delete');
+      const { error, count } = await supabase
+        .from('blogs')
+        .delete({ count: 'exact' })
+        .eq('id', id);
       if (error) throw error;
+      if (count !== 1)
+        throw new Error(
+          'This post is no longer available or you cannot delete it.'
+        );
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['blogs'] });
       toast({
         title: 'Success',
         description: 'Blog deleted successfully',
       });
     },
-    onError: (error: any) => {
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['blogs'] });
+    },
+    onError: (error) => {
       const friendly = mapSupabaseErrorToFriendly(error);
       toast({
         title: 'Error',
@@ -139,11 +139,13 @@ export default function Blogs() {
   const filtered = !!searchQuery || thisMonthOnly;
   const Results = viewMode === 'cards' ? BlogsCards : BlogsTable;
 
+  if (!canRead) return null;
+
   return (
     <div className="admin-page">
       <AdminPageHeader
         title="Blog posts"
-        description="Write and update stories for the academy website."
+        description="Stories for the academy website."
         actions={
           <>
             <RefreshButton
@@ -153,9 +155,11 @@ export default function Blogs() {
                 await refetch({ throwOnError: true });
               }}
             />
-            <Button onClick={openCreate}>
-              <Plus /> New post
-            </Button>
+            {canCreate && (
+              <Button onClick={openCreate}>
+                <Plus /> New post
+              </Button>
+            )}
           </>
         }
       />
@@ -202,9 +206,12 @@ export default function Blogs() {
       {filteredBlogs.length > 0 && (
         <Results
           blogs={filteredBlogs}
-          onEdit={handleEdit}
-          onDelete={(id) =>
-            setDeleteTarget(blogs.find((blog) => blog.id === id) ?? null)
+          onEdit={canUpdate ? handleEdit : undefined}
+          onDelete={
+            canDelete
+              ? (id) =>
+                  setDeleteTarget(blogs.find((blog) => blog.id === id) ?? null)
+              : undefined
           }
           isDeleting={(id) =>
             deleteMutation.isPending && deleteMutation.variables === id
@@ -213,13 +220,13 @@ export default function Blogs() {
         />
       )}
       <BlogEditorModal
-        open={modalOpen}
+        open={modalOpen && (editingBlog ? canUpdate : canCreate)}
         mode={editingBlog ? 'edit' : 'create'}
         blog={editingBlog ?? undefined}
         onClose={handleModalClose}
       />
       <BlogDeleteConfirmationDialog
-        open={!!deleteTarget}
+        open={canDelete && !!deleteTarget}
         title={deleteTarget?.title}
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);

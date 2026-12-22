@@ -29,6 +29,7 @@ import {
   PublishingTools,
 } from '@/components/admin/PublishingTools';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
+import { usePublishingAccess } from '@/components/admin/usePublishingAccess';
 import GalleryUploadDrawer from './GalleryUploadDrawer';
 import GalleryPreviewDialog from './GalleryPreviewDialog';
 import {
@@ -47,8 +48,13 @@ const galleryGrid =
   'grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]';
 
 export default function Gallery() {
+  const { canRead, canCreate, canUpdate, canDelete, requireAccess } =
+    usePublishingAccess('gallery');
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
-  useAdminCreateAction(() => setUploadDrawerOpen(true));
+  const openUpload = () => {
+    if (canCreate) setUploadDrawerOpen(true);
+  };
+  useAdminCreateAction(openUpload);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const resultsRef = React.useRef<HTMLDivElement>(null);
   const [viewMode, setViewMode] = useAdminView('gallery');
@@ -76,6 +82,8 @@ export default function Gallery() {
     refetch,
   } = useQuery<GalleryImage[]>({
     queryKey: galleryKey,
+    enabled: canRead,
+    refetchOnWindowFocus: true,
     queryFn: ({ signal }) => fetchGalleryImages(signal),
     staleTime: 60_000,
   });
@@ -83,6 +91,7 @@ export default function Gallery() {
   const [deleteTargets, setDeleteTargets] = useState<string[]>([]);
   const deleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
+      requireAccess('delete');
       const { error, count } = await supabase
         .from('gallery_images')
         .delete({ count: 'exact' })
@@ -236,23 +245,27 @@ export default function Gallery() {
       >
         <Eye />
       </Button>
-      <Button
-        variant="outline"
-        className="flex-1 px-2"
-        onClick={() => openPreview(image, true)}
-      >
-        Edit caption
-      </Button>
-      <Button
-        variant="outline"
-        size="icon"
-        className="text-red-700 hover:bg-red-50 hover:text-red-800"
-        aria-label={'Delete ' + (image.caption || 'image')}
-        onClick={() => setDeleteTargets([image.id])}
-        disabled={deleteMutation.isPending}
-      >
-        <Trash2 />
-      </Button>
+      {canUpdate && (
+        <Button
+          variant="outline"
+          className="flex-1 px-2"
+          onClick={() => openPreview(image, true)}
+        >
+          Edit caption
+        </Button>
+      )}
+      {canDelete && (
+        <Button
+          variant="outline"
+          size="icon"
+          className="text-red-700 hover:bg-red-50 hover:text-red-800"
+          aria-label={'Delete ' + (image.caption || 'image')}
+          onClick={() => setDeleteTargets([image.id])}
+          disabled={deleteMutation.isPending}
+        >
+          <Trash2 />
+        </Button>
+      )}
     </div>
   );
   const metadata = (image: GalleryImage) => (
@@ -275,11 +288,13 @@ export default function Gallery() {
     </div>
   );
 
+  if (!canRead) return null;
+
   return (
     <div className="admin-page">
       <AdminPageHeader
         title="Gallery"
-        description="Upload, preview and organise academy photos."
+        description="Photos in the public academy gallery."
         actions={
           <>
             <RefreshButton
@@ -289,9 +304,11 @@ export default function Gallery() {
                 await refetch({ throwOnError: true });
               }}
             />
-            <Button onClick={() => setUploadDrawerOpen(true)}>
-              <Upload /> Upload image
-            </Button>
+            {canCreate && (
+              <Button onClick={openUpload}>
+                <Upload /> Upload image
+              </Button>
+            )}
           </>
         }
       />
@@ -376,7 +393,7 @@ export default function Gallery() {
         ref={resultsRef}
         tabIndex={-1}
       >
-        {paginatedImages.length > 0 && (
+        {canDelete && paginatedImages.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
@@ -444,7 +461,7 @@ export default function Gallery() {
                 <Card
                   key={image.id}
                   className="min-w-0 overflow-hidden shadow-sm data-[selected=true]:ring-2 data-[selected=true]:ring-primary"
-                  data-selected={selectedImages.has(image.id)}
+                  data-selected={canDelete && selectedImages.has(image.id)}
                 >
                   <CardContent className="p-0">
                     <div className="relative">
@@ -460,9 +477,11 @@ export default function Gallery() {
                           className="aspect-[3/2] w-full bg-muted object-cover"
                         />
                       </button>
-                      <div className="absolute left-2 top-2">
-                        {selectionControl(image)}
-                      </div>
+                      {canDelete && (
+                        <div className="absolute left-2 top-2">
+                          {selectionControl(image)}
+                        </div>
+                      )}
                     </div>
                     <div className="space-y-3 p-3">
                       {metadata(image)}
@@ -477,9 +496,13 @@ export default function Gallery() {
               <table className="w-full table-fixed text-left text-sm max-sm:block">
                 <thead className="bg-muted/60 text-muted-foreground max-sm:sr-only">
                   <tr>
-                    <th className="w-16 px-3 py-4 font-medium">Select</th>
-                    <th className="px-3 font-medium">Image</th>
-                    <th className="w-64 px-4 text-right font-medium">
+                    {canDelete && (
+                      <th className="w-16 px-3 py-4 font-medium">Select</th>
+                    )}
+                    <th className="px-3 py-4 font-medium">Image</th>
+                    <th
+                      className={`px-4 text-right font-medium ${canUpdate ? 'w-64' : canDelete ? 'w-32' : 'w-24'}`}
+                    >
                       Actions
                     </th>
                   </tr>
@@ -488,10 +511,12 @@ export default function Gallery() {
                   {paginatedImages.map((image) => (
                     <tr
                       key={image.id}
-                      data-selected={selectedImages.has(image.id)}
-                      className="data-[selected=true]:bg-primary/5 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:p-3"
+                      data-selected={canDelete && selectedImages.has(image.id)}
+                      className={`data-[selected=true]:bg-primary/5 max-sm:grid max-sm:items-center max-sm:gap-2 max-sm:p-3 ${canDelete ? 'max-sm:grid-cols-[auto_minmax(0,1fr)]' : 'max-sm:grid-cols-1'}`}
                     >
-                      <td className="sm:px-3">{selectionControl(image)}</td>
+                      {canDelete && (
+                        <td className="sm:px-3">{selectionControl(image)}</td>
+                      )}
                       <td className="min-w-0 sm:p-3">
                         <div className="flex items-center gap-3">
                           <button
@@ -509,7 +534,7 @@ export default function Gallery() {
                           {metadata(image)}
                         </div>
                       </td>
-                      <td className="col-span-2 sm:px-4">
+                      <td className="col-span-full sm:px-4">
                         {imageActions(image)}
                       </td>
                     </tr>
@@ -556,12 +581,14 @@ export default function Gallery() {
           </nav>
         )}
       </div>
-      <GalleryUploadDrawer
-        open={uploadDrawerOpen}
-        onClose={() => setUploadDrawerOpen(false)}
-      />
+      {canCreate && (
+        <GalleryUploadDrawer
+          open={uploadDrawerOpen}
+          onClose={() => setUploadDrawerOpen(false)}
+        />
+      )}
       <Dialog
-        open={!!deleteTargets.length}
+        open={canDelete && !!deleteTargets.length}
         onOpenChange={(open) => {
           if (!open && !deleteMutation.isPending) setDeleteTargets([]);
         }}

@@ -1,6 +1,6 @@
 import { displayDate } from '@/utils/adminDates';
-import React, { useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -12,25 +12,24 @@ import {
   PublishingTools,
 } from './PublishingTools';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
-import NewsEditorModal from './NewsEditorModal';
+import NewsEditorModal, { type NewsRow } from './NewsEditorModal';
 import NewsDeleteDialog from './NewsDeleteDialog';
 import { exportNewsToCsv } from '@/utils/exportToCsv';
-import { Tables } from '@/services/supabase/types';
 import RefreshButton from './RefreshButton';
 import { toast } from '@/hooks/useToast';
-import { useNewsQuery } from '@/hooks/useEnhancedQuery';
+import { usePublishingAccess } from './usePublishingAccess';
 import { handleSupabaseError } from '@/utils/errorHandling';
 import { supabase } from '@/services/supabase/client';
 import { useAdminView } from '@/hooks/useAdminView';
 
-type NewsRow = Tables<'news'>;
-
 export default function NewsManager() {
+  const { canRead, canCreate, canUpdate, canDelete, requireAccess } =
+    usePublishingAccess('news');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsRow | null>(null);
   const [deleteNewsId, setDeleteNewsId] = useState<string | null>(null);
-  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const openCreate = () => {
+    if (!canCreate) return;
     setEditingNews(null);
     setModalOpen(true);
   };
@@ -43,31 +42,50 @@ export default function NewsManager() {
 
   const queryClient = useQueryClient();
 
-  // Enhanced data fetching
   const {
     data: news = [],
     isLoading,
     error,
     refetch,
     isFetching,
-  } = useNewsQuery();
+  } = useQuery({
+    queryKey: ['news'],
+    enabled: canRead,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .from('news')
+        .select(
+          'id, title, short_description, date, status, image_url, created_at'
+        )
+        .order('created_at', { ascending: false })
+        .abortSignal(signal);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('news').delete().eq('id', id);
+      requireAccess('delete');
+      const { error, count } = await supabase
+        .from('news')
+        .delete({ count: 'exact' })
+        .eq('id', id);
       if (error) throw error;
-    },
-    onMutate: (id) => {
-      setDeletingIds((prev) => new Set(prev).add(id));
+      if (count !== 1)
+        throw new Error(
+          'This article is no longer available or you cannot delete it.'
+        );
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['news'] });
       toast({
         title: 'Success',
         description: 'News deleted successfully',
       });
     },
-    onError: (error: any) => {
+    onError: (error) => {
       const appError = handleSupabaseError(error);
       toast({
         title: 'Error',
@@ -75,12 +93,9 @@ export default function NewsManager() {
         variant: 'error',
       });
     },
-    onSettled: (_, __, id) => {
-      setDeletingIds((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(id);
-        return newSet;
-      });
+    onSettled: () => {
+      setDeleteNewsId(null);
+      void queryClient.invalidateQueries({ queryKey: ['news'] });
     },
   });
 
@@ -89,14 +104,9 @@ export default function NewsManager() {
     setModalOpen(true);
   };
 
-  const handleDelete = (id: string) => {
-    setDeleteNewsId(id);
-  };
-
   const confirmDelete = () => {
-    if (deleteNewsId) {
+    if (deleteNewsId && !deleteMutation.isPending) {
       deleteMutation.mutate(deleteNewsId);
-      setDeleteNewsId(null);
     }
   };
 
@@ -104,10 +114,6 @@ export default function NewsManager() {
     setModalOpen(false);
     setEditingNews(null);
   };
-
-  const formatDate = displayDate;
-
-  const isDeleting = (id: string) => deletingIds.has(id);
 
   const filteredNews = useMemo(() => {
     return news.filter((item) => {
@@ -144,17 +150,21 @@ export default function NewsManager() {
   const renderActions = (item: NewsRow) => (
     <ArticleActions
       title={item.title}
-      onEdit={() => handleEdit(item)}
-      onDelete={() => handleDelete(item.id)}
-      deleting={isDeleting(item.id)}
+      onEdit={canUpdate ? () => handleEdit(item) : undefined}
+      onDelete={canDelete ? () => setDeleteNewsId(item.id) : undefined}
+      deleting={
+        deleteMutation.isPending && deleteMutation.variables === item.id
+      }
     />
   );
+
+  if (!canRead) return null;
 
   return (
     <div className="admin-page">
       <AdminPageHeader
         title="News"
-        description="Manage drafts and publish academy updates."
+        description="Academy news, including drafts and published updates."
         actions={
           <>
             <RefreshButton
@@ -165,9 +175,11 @@ export default function NewsManager() {
                 if (result.error) throw result.error;
               }}
             />
-            <Button onClick={openCreate}>
-              <Plus /> New article
-            </Button>
+            {canCreate && (
+              <Button onClick={openCreate}>
+                <Plus /> New article
+              </Button>
+            )}
           </>
         }
       />
@@ -238,7 +250,7 @@ export default function NewsManager() {
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-2 py-2">
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <CalendarDays className="h-3.5 w-3.5" />
-                        {formatDate(item.created_at)}
+                        {displayDate(item.date)}
                       </span>
                       {renderStatus(item)}
                     </div>
@@ -255,8 +267,12 @@ export default function NewsManager() {
                 <tr>
                   <th className="p-4 font-medium">Article</th>
                   <th className="w-28 font-medium">Status</th>
-                  <th className="w-32 font-medium">Created</th>
-                  <th className="w-48 px-4 text-right font-medium">Actions</th>
+                  <th className="w-32 font-medium">Article date</th>
+                  {(canUpdate || canDelete) && (
+                    <th className="w-48 px-4 text-right font-medium">
+                      Actions
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y max-sm:block">
@@ -287,11 +303,13 @@ export default function NewsManager() {
                     </td>
                     <td>{renderStatus(item)}</td>
                     <td className="text-muted-foreground max-sm:text-right max-sm:text-xs">
-                      {formatDate(item.created_at)}
+                      {displayDate(item.date)}
                     </td>
-                    <td className="col-span-2 sm:px-4">
-                      {renderActions(item)}
-                    </td>
+                    {(canUpdate || canDelete) && (
+                      <td className="col-span-2 sm:px-4">
+                        {renderActions(item)}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -299,13 +317,13 @@ export default function NewsManager() {
           </div>
         ))}
       <NewsEditorModal
-        open={modalOpen}
+        open={modalOpen && (editingNews ? canUpdate : canCreate)}
         onOpenChange={handleModalClose}
         editingNews={editingNews}
       />
 
       <NewsDeleteDialog
-        open={!!deleteNewsId}
+        open={canDelete && !!deleteNewsId}
         title={news.find((item) => item.id === deleteNewsId)?.title}
         onClose={() => setDeleteNewsId(null)}
         onConfirm={confirmDelete}

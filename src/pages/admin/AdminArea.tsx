@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import AdminLoading from '@/components/admin/AdminLoading';
 import { AdminAuthProvider } from './AdminAuthProvider';
 import { adminPages } from './navigation';
 import '@/styles/admin.css';
@@ -12,18 +12,8 @@ const NotFoundAdmin = lazy(() => import('./NotFoundAdmin'));
 export default function AdminArea() {
   return (
     <AdminAuthProvider>
-      <Suspense
-        fallback={
-          <div
-            role="status"
-            className="flex min-h-dvh items-center justify-center gap-3 bg-slate-50 text-sm text-slate-600"
-          >
-            <Loader2 className="h-5 w-5 animate-spin text-primary" /> Loading
-            admin…
-          </div>
-        }
-      >
-        <Routes>
+      <Suspense fallback={<AdminLoading/>}>
+<Routes>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="login" element={<AdminLogin />} />
           <Route path="dashboard" element={<AdminLayout />}>

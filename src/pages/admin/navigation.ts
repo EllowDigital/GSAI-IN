@@ -21,6 +21,8 @@ import {
   GraduationCap,
   History,
   Settings2,
+  ShieldCheck,
+  Settings,
   CalendarCheck,
   CircleDollarSign,
 } from 'lucide-react';
@@ -128,6 +130,8 @@ export const adminPages = [
     group: 'Website',
     ...page(() => import('./dashboard/About')),
   },
+  { segment:'managers', title:'Managers & roles', icon:ShieldCheck, group:'System', ...page(()=>import('./dashboard/Managers')) },
+  { segment:'settings', title:'Settings', icon:Settings, group:'System', ...page(()=>import('./dashboard/Settings')) },
 ].map((item) => ({
   ...item,
   url: item.segment ? '/admin/dashboard/' + item.segment : '/admin/dashboard',
@@ -220,3 +224,14 @@ export const adminShortcuts = [
     url: '/admin/dashboard/progression?tab=calendar',
   },
 ];
+
+export function allowedNavigation(isAdmin:boolean, can:(permission:string)=>boolean) {
+  const pages = adminPages.filter(page=>isAdmin||can(page.segment+'.read'));
+  const links=new Set(pages.map(page=>page.url));
+  const groups=adminGroups.map(({group,items})=>({group,items:items.filter(page=>links.has(page.url))})).filter(group=>group.items.length);
+  const create=createActions.filter(action=>{
+    const url=action.url.split('?')[0];
+    return links.has(url) && (isAdmin||can(url.split('/').pop()+'.create'));
+  });
+  return {pages, groups, create, shortcuts: isAdmin?adminShortcuts:[], home:pages[0]?.url};
+}

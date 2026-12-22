@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useAdminAuth } from '@/pages/admin/AdminAuthProvider';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // Consume a shortcut once, including when navigating to the current section.
@@ -6,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export function useAdminCreateAction(openEditor: () => void) {
   const { key, pathname, search, hash } = useLocation();
   const navigate = useNavigate();
+  const {can} = useAdminAuth();
   const handled = useRef<string>();
 
   useEffect(() => {
@@ -14,6 +16,6 @@ export function useAdminCreateAction(openEditor: () => void) {
     handled.current = key;
     params.delete('action');
     navigate({ pathname, search: params.toString(), hash }, { replace: true });
-    openEditor();
-  }, [key, pathname, search, hash, navigate, openEditor]);
+    if(can(pathname.replace(/\/+$/,'').split('/').pop()+'.create')) openEditor();
+  }, [key, pathname, search, hash, navigate, openEditor, can]);
 }

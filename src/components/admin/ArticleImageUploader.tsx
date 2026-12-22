@@ -3,8 +3,16 @@ import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/services/supabase/client';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
+import {
+  acceptedImageTypes,
+  imageFileError,
+  imageFileName,
+  imageFormats,
+} from './publishingImages';
+import { usePublishingAccess } from './usePublishingAccess';
 
 export interface ArticleUploadProps {
+  action: 'create' | 'update';
   disabled?: boolean;
   onUpload: (url: string) => void;
   onUploadingChange?: (busy: boolean) => void;
@@ -13,6 +21,7 @@ export interface ArticleUploadProps {
 export function ArticleImageUploader({
   url,
   bucket,
+  action,
   disabled,
   onUpload,
   onUploadingChange,
@@ -20,37 +29,41 @@ export function ArticleImageUploader({
   url?: string | null;
   bucket: 'blog-images' | 'news-images';
 }) {
+  const { canCreate, canUpdate } = usePublishingAccess(
+    bucket === 'news-images' ? 'news' : 'blogs'
+  );
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [failedUrl, setFailedUrl] = useState('');
-  const locked = disabled || busy;
+  const locked =
+    disabled || busy || !(action === 'create' ? canCreate : canUpdate);
 
   async function upload(file?: File) {
     if (!file || locked) return;
-    setError('');
-    if (
-      !file.type.startsWith('image/') ||
-      file.type === 'image/svg+xml' ||
-      !file.size
-    ) {
-      setError(
-        'Choose a photo in a supported format such as JPEG, PNG or WebP.'
-      );
-      return;
-    }
+    const issue = imageFileError(file);
+    setError(issue ?? '');
+    if (issue) return;
     setBusy(true);
     onUploadingChange?.(true);
     try {
+      // Reject damaged or mislabeled images before they reach public storage.
+      const preview = new Image();
+      preview.src = URL.createObjectURL(file);
+      try {
+        await preview.decode();
+      } catch {
+        setError('This image could not be opened. Choose a different file.');
+        return;
+      } finally {
+        URL.revokeObjectURL(preview.src);
+      }
       const storage = supabase.storage.from(bucket);
-      const extension = file.type.split('/')[1].replace(/[^a-z0-9]/gi, '');
       const path =
-        (bucket === 'news-images' ? 'news-images/' : '') +
-        crypto.randomUUID() +
-        '.' +
-        extension;
+        (bucket === 'news-images' ? 'news-images/' : '') + imageFileName(file);
       const { error } = await storage.upload(path, file, {
         cacheControl: '3600',
+        contentType: file.type,
         upsert: false,
       });
       if (error) throw error;
@@ -90,7 +103,7 @@ export function ArticleImageUploader({
         <input
           ref={input}
           type="file"
-          accept="image/*"
+          accept={acceptedImageTypes}
           className="hidden"
           disabled={locked}
           onChange={(event) => {
@@ -107,6 +120,10 @@ export function ArticleImageUploader({
           disabled={locked}
           onDrop={(event) => {
             event.preventDefault();
+            if (event.dataTransfer.files.length !== 1) {
+              setError('Choose one image at a time.');
+              return;
+            }
             void upload(event.dataTransfer.files[0]);
           }}
           onDragOver={(event) => event.preventDefault()}
@@ -134,6 +151,7 @@ export function ArticleImageUploader({
           </Button>
         )}
       </div>
+      <p className="text-xs text-muted-foreground">{imageFormats}</p>
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}

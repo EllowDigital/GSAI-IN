@@ -1,6 +1,6 @@
 import { NavLink, Link } from 'react-router-dom';
 import { ExternalLink, LogOut } from 'lucide-react';
-import { adminGroups, adminPages } from '@/pages/admin/navigation';
+import { allowedNavigation, adminPages } from '@/pages/admin/navigation';
 import { useAdminAuth } from '@/pages/admin/AdminAuthProvider';
 import { cn } from '@/lib/utils';
 import {
@@ -15,14 +15,15 @@ interface SidebarProps {
 }
 
 export function AppSidebar({ collapsed = false, onNavigate }: SidebarProps) {
-  const { signOut, userEmail } = useAdminAuth();
+  const { signOut, userEmail, isAdmin, can } = useAdminAuth();
+  const {groups,home}=allowedNavigation(isAdmin,can);
   return (
     <nav
       aria-label="Admin navigation"
       className="admin-navigation flex h-full min-h-0 flex-col text-slate-300"
     >
       <Link
-        to="/admin/dashboard"
+        to={home}
         aria-label="GSAI dashboard"
         onClick={onNavigate}
         className={cn(
@@ -42,7 +43,7 @@ export function AppSidebar({ collapsed = false, onNavigate }: SidebarProps) {
         )}
       </Link>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
-        {adminGroups.map(({ group, items }) => (
+        {groups.map(({ group, items }) => (
           <div key={group}>
             {group !== 'Overview' &&
               (collapsed ? (
@@ -119,7 +120,7 @@ export function AppSidebar({ collapsed = false, onNavigate }: SidebarProps) {
                 {userEmail?.[0] || 'A'}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-white">Administrator</p>
+                <p className="text-sm font-medium text-white">{isAdmin?'Administrator':'Manager'}</p>
                 <p
                   className="truncate text-xs text-slate-400"
                   title={userEmail}
@@ -148,12 +149,15 @@ const mobileLinks = adminPages.filter(({ segment }) =>
 );
 
 export function MobileAdminNav() {
+  const {isAdmin,can}=useAdminAuth();
+  const links=isAdmin?mobileLinks:allowedNavigation(isAdmin,can).pages;
+  if(links.length<2) return null;
   return (
     <nav
       aria-label="Quick navigation"
-      className="admin-mobile-nav grid shrink-0 grid-cols-4 border-t bg-white sm:hidden"
+      className="admin-mobile-nav grid shrink-0 auto-cols-fr grid-flow-col border-t bg-white sm:hidden"
     >
-      {mobileLinks.map(({ url, title, icon: Icon }) => (
+      {links.map(({ url, title, icon: Icon }) => (
         <NavLink
           key={url}
           to={url}
@@ -167,7 +171,7 @@ export function MobileAdminNav() {
         >
           <Icon className="h-5 w-5" aria-hidden />
           <span className="text-[clamp(0.625rem,2.8vw,0.75rem)]">
-            {title === 'Dashboard' ? 'Home' : title}
+            {title === 'Dashboard' ? 'Home' : title==='Testimonials' ? 'Reviews' : title}
           </span>
         </NavLink>
       ))}

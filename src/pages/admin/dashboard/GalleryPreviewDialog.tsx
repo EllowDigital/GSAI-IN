@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/hooks/useToast';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
+import { usePublishingAccess } from '@/components/admin/usePublishingAccess';
 import {
   captionLimit,
   galleryKey,
@@ -44,7 +45,9 @@ export default function GalleryPreviewDialog({
   onClose,
 }: Props) {
   const client = useQueryClient();
-  const [editing, setEditing] = useState(edit);
+  const { canUpdate, requireAccess } = usePublishingAccess('gallery');
+  const [showEditor, setShowEditor] = useState(edit);
+  const editing = showEditor && canUpdate;
   const [caption, setCaption] = useState(image.caption ?? '');
   const [preview, setPreview] = useState<'loading' | 'ready' | 'failed'>(
     'loading'
@@ -53,7 +56,10 @@ export default function GalleryPreviewDialog({
   const changed = normalizeCaption(caption) !== image.caption;
   const canSave = changed && caption.length <= captionLimit;
   const mutation = useMutation({
-    mutationFn: () => saveGalleryCaption(image, caption),
+    mutationFn: async () => {
+      requireAccess('update');
+      return saveGalleryCaption(image, caption);
+    },
     onSuccess: async (saved) => {
       await updateGalleryCache(client, (rows) =>
         rows.map((row) => (row.id === saved.id ? saved : row))
@@ -175,7 +181,7 @@ export default function GalleryPreviewDialog({
                 onClick={() => {
                   if (edit) onClose();
                   else {
-                    setEditing(false);
+                    setShowEditor(false);
                     setCaption(image.caption ?? '');
                     mutation.reset();
                   }
@@ -223,9 +229,11 @@ export default function GalleryPreviewDialog({
                 </Button>
               </div>
             )}
-            <Button className="ml-auto" onClick={() => setEditing(true)}>
-              <Pencil /> Edit caption
-            </Button>
+            {canUpdate && (
+              <Button className="ml-auto" onClick={() => setShowEditor(true)}>
+                <Pencil /> Edit caption
+              </Button>
+            )}
           </div>
         )}
       </DialogContent>

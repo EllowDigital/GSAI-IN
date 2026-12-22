@@ -1,3 +1,4 @@
+import { useChartPeriod, chartPeriods } from '@/hooks/useCmsSettings';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -88,7 +89,9 @@ function ContentCounts() {
 }
 
 function Charts({summary}:{summary:ReturnType<typeof summarize>}) {
-  const [months,setMonths]=useState(6);
+  const {data:defaultMonths=6}=useChartPeriod();
+  const [selectedMonths,setMonths]=useState<number>();
+  const months=selectedMonths??defaultMonths;
   const series = summary.series.slice(-months);
   const periodTotal = series.reduce((sum,row)=>sum+row.received,0);
   return <div className="admin-overview-grid">
@@ -100,7 +103,7 @@ function Charts({summary}:{summary:ReturnType<typeof summarize>}) {
         </div>
         <select aria-label="Chart period" value={months} onChange={event=>setMonths(Number(event.target.value))}
           className="h-10 rounded-lg border bg-card px-2 text-sm font-medium">
-          {[3,6,12].map(count=><option key={count} value={count}>{count} months</option>)}
+          {chartPeriods.map(count=><option key={count} value={count}>{count} months</option>)}
         </select>
       </div>
       <div className="mt-5 h-52 w-full min-w-0 sm:h-60" aria-hidden>
@@ -161,9 +164,9 @@ export default function DashboardHome() {
   const cards=[
     {label:'Total students', value:data?.students, icon:Users, tone:'bg-blue-50 text-blue-700',
       hint:data && (data.programs.length+' program groups'),link:'students'},
-    {label:'Fees collected', value:data && money(data.current.received), icon:IndianRupee, tone:'bg-emerald-50 text-emerald-700',
+    {label:'Fees this month', value:data && money(data.current.received), icon:IndianRupee, tone:'bg-emerald-50 text-emerald-700',
       hint:data && (money(data.total)+' all time'),link:'fees'},
-    {label:'Collection rate', value:data && (data.collectionRate===null?'—':data.collectionRate+'%'), icon:CirclePercent,tone:'bg-violet-50 text-violet-700',
+    {label:'Monthly collection rate', value:data && (data.collectionRate===null?'—':data.collectionRate+'%'), icon:CirclePercent,tone:'bg-violet-50 text-violet-700',
       hint:counts.data && (counts.data.unpaidFees+' unpaid records'),link:'fees?tab=stats'},
     {label:'Applications',value:counts.data?.pendingEnrollments, icon:UserPlus,tone:'bg-amber-50 text-amber-700',
       hint:'Awaiting review',link:'enrollments?status=pending'},

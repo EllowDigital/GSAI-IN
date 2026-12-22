@@ -21,7 +21,11 @@ interface PublishingToolsProps {
   total: number;
   noun: string;
   onReset?: () => void;
-  layout?: { view: View; onChange: (view: View) => void; onExport?: () => void };
+  layout?: {
+    view: View;
+    onChange: (view: View) => void;
+    onExport?: () => void;
+  };
   children?: React.ReactNode;
   summary?: React.ReactNode;
 }
@@ -55,14 +59,16 @@ export function PublishingTools({
         {children}
         {layout && (
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            {layout.onExport && <Button
-              variant="outline"
-              className="px-3"
-              disabled={!count}
-              onClick={layout.onExport}
-            >
-              <Download /> Export CSV
-            </Button>}
+            {layout.onExport && (
+              <Button
+                variant="outline"
+                className="px-3"
+                disabled={!count}
+                onClick={layout.onExport}
+              >
+                <Download /> Export CSV
+              </Button>
+            )}
             <AdminViewToggle view={layout.view} onChange={layout.onChange} />
           </div>
         )}
@@ -138,30 +144,35 @@ export function ArticleActions({
   deleting,
 }: {
   title: string;
-  onEdit: () => void;
-  onDelete: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
   deleting: boolean;
 }) {
+  if (!onEdit && !onDelete) return null;
   return (
     <div className="flex items-center gap-2">
-      <Button
-        variant="outline"
-        onClick={onEdit}
-        className="flex-1 px-3"
-        aria-label={'Edit ' + title}
-        disabled={deleting}
-      >
-        Edit
-      </Button>
-      <Button
-        variant="outline"
-        onClick={onDelete}
-        aria-label={'Delete ' + title}
-        disabled={deleting}
-        className="px-3 text-red-700 hover:bg-red-50 hover:text-red-800"
-      >
-        {deleting ? 'Deleting…' : 'Delete'}
-      </Button>
+      {onEdit && (
+        <Button
+          variant="outline"
+          onClick={onEdit}
+          className="flex-1 px-3"
+          aria-label={'Edit ' + title}
+          disabled={deleting}
+        >
+          Edit
+        </Button>
+      )}
+      {onDelete && (
+        <Button
+          variant="outline"
+          onClick={onDelete}
+          aria-label={'Delete ' + title}
+          disabled={deleting}
+          className="px-3 text-red-700 hover:bg-red-50 hover:text-red-800"
+        >
+          {deleting ? 'Deleting…' : 'Delete'}
+        </Button>
+      )}
     </div>
   );
 }
