@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSearchParams } from 'react-router-dom';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminRecord, AdminRecords, AdminRecordsSkeleton, AdminViewToggle } from '@/components/admin/AdminRecords';
+import { useAdminView } from '@/hooks/useAdminView';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -45,10 +47,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
-import {
-  EnrollmentStatsSkeleton,
-  EnrollmentListSkeleton,
-} from '@/components/admin/EnrollmentSkeletons';
+import { EnrollmentStatsSkeleton } from '@/components/admin/EnrollmentSkeletons';
 import { createWhatsAppUrl, openWhatsAppConversation } from '@/utils/whatsapp';
 import {
   buildEnrollmentPortalMessage,
@@ -137,6 +136,7 @@ function getFriendlySupabaseMessage(error: unknown, fallback: string): string {
 
 export default function EnrollmentRequestsManager() {
   const queryClient = useQueryClient();
+  const [view, setView] = useAdminView('enrollments');
   const [search, setSearch] = useState('');
   const [viewReq, setViewReq] = useState<EnrollmentRequest | null>(null);
   const [adminNotes, setAdminNotes] = useState('');
@@ -952,7 +952,7 @@ export default function EnrollmentRequestsManager() {
       )}
       <section className="admin-panel">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3 sm:p-4">
-          <div className="relative w-full sm:max-w-sm sm:flex-1">
+          <div className="relative w-full min-w-[min(100%,14rem)] sm:max-w-sm sm:flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
@@ -983,10 +983,11 @@ export default function EnrollmentRequestsManager() {
               </Button>
             )}
           </div>
+          <AdminViewToggle view={view} onChange={setView} />
         </div>
         <div className="min-w-0">
           {isLoading ? (
-            <EnrollmentListSkeleton count={5} />
+            <div className="p-3"><AdminRecordsSkeleton view={view} label="enrollments" /></div>
           ) : isError ? (
             <div role="alert" className="p-6 text-center text-sm">
               Could not load enrollment requests.{' '}
@@ -1029,17 +1030,16 @@ export default function EnrollmentRequestsManager() {
               )}
             </div>
           ) : (
-            <div className="divide-y">
+            <AdminRecords view={view} label="Enrollment requests" columns={['Student', 'Contact and notes', 'Actions']} embedded>
               {filtered.map((req) => {
                 const config =
                   STATUS_CONFIG[req.status] || STATUS_CONFIG.pending;
                 return (
-                  <article
+                  <AdminRecord
                     key={req.id}
-                    className="min-w-0 p-4 transition-colors [overflow-wrap:anywhere] hover:bg-muted/25 sm:p-5"
-                  >
-                    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                      <div className="min-w-0 flex-1 space-y-2">
+                    view={view}
+                    heading={
+                      <div className="min-w-0 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-sm font-semibold text-foreground sm:text-base">
                             {req.student_name}
@@ -1059,15 +1059,6 @@ export default function EnrollmentRequestsManager() {
                         </div>
 
                         <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
-                          <span className="inline-flex items-center gap-1">
-                            <User className="h-3 w-3" /> {req.parent_name}
-                          </span>
-                          <a
-                            href={`tel:${req.parent_phone}`}
-                            className="inline-flex items-center gap-1 text-primary hover:underline"
-                          >
-                            <Phone className="h-3 w-3" /> {req.parent_phone}
-                          </a>
                           <span>
                             Age {req.age} • {req.gender}
                           </span>
@@ -1076,15 +1067,26 @@ export default function EnrollmentRequestsManager() {
                             {format(new Date(req.created_at), 'MMM d, yyyy')}
                           </span>
                         </div>
-
+                      </div>}
+                    detail={<div className="min-w-0 space-y-2">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                          <span className="inline-flex min-w-0 items-center gap-1">
+                            <User className="h-3.5 w-3.5 shrink-0" /> {req.parent_name}
+                          </span>
+                          <a
+                            href={`tel:${req.parent_phone}`}
+                            className="inline-flex min-h-9 items-center gap-1 text-primary hover:underline"
+                          >
+                            <Phone className="h-3.5 w-3.5 shrink-0" /> {req.parent_phone}
+                          </a>
+                        </div>
                         {req.admin_notes && (
                           <div className="rounded-lg border border-border/60 bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
                             Note: {req.admin_notes}
                           </div>
                         )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2 xl:max-w-[48%] xl:justify-end">
+                      </div>}
+                    actions={<div className="flex flex-wrap items-center gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -1180,12 +1182,11 @@ export default function EnrollmentRequestsManager() {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>
-                    </div>
-                  </article>
+                      </div>}
+                  />
                 );
               })}
-            </div>
+            </AdminRecords>
           )}
         </div>
       </section>

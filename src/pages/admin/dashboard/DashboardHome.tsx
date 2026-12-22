@@ -1,778 +1,209 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatDistanceToNow } from 'date-fns';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDistanceToNow, format } from 'date-fns';
 import {
-  Users,
-  DollarSign,
-  BookOpen,
-  Newspaper,
-  Calendar,
-  Image,
-  TrendingUp,
-  Clock,
-  UserPlus,
-  CreditCard,
-  CalendarPlus,
-  ArrowRight,
-  Activity,
-  MessageSquare,
-  ArrowUpRight,
-  Zap,
+  ArrowUpRight, ChevronRight, Users, UserRoundPlus, IndianRupee, CirclePercent, UserPlus,
+  BookOpenText, CalendarDays, Images, Newspaper, Megaphone, Plus, Wallet, CreditCard, CalendarPlus,
 } from 'lucide-react';
-import {
-  AreaChart,
-  Area,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from 'recharts';
+import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import RefreshButton from '@/components/admin/RefreshButton';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAdminCounts } from '@/hooks/useAdminCounts';
+import { fetchSummary, fetchActivity, fetchContentCounts, summarize, money } from './dashboardData';
 
-/* ── Skeleton ── */
-function DashboardSkeleton() {
-  return (
-    <div className="admin-page animate-pulse">
-      <section className="admin-panel">
-        <div className="p-4 sm:p-6 space-y-5">
-          <div className="space-y-2">
-            <Skeleton className="h-7 w-44" />
-            <Skeleton className="h-4 w-64" />
-          </div>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="rounded-xl border border-border/50 bg-card p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <Skeleton className="h-9 w-9 rounded-lg" />
-                  <Skeleton className="h-5 w-16 rounded-full" />
-                </div>
-                <Skeleton className="h-7 w-14" />
-                <Skeleton className="h-3 w-28" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section>
-        <Skeleton className="h-5 w-28 mb-3" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="rounded-xl border border-border/50 bg-card p-4 space-y-3"
-            >
-              <Skeleton className="h-10 w-10 rounded-xl" />
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-3 w-14" />
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="admin-panel xl:col-span-8">
-          <div className="p-4 sm:p-6">
-            <Skeleton className="h-5 w-32 mb-5" />
-            <Skeleton className="h-56 sm:h-64 rounded-lg" />
-          </div>
-        </div>
-        <div className="space-y-4 xl:col-span-4">
-          <div className="admin-panel">
-            <div className="p-4 sm:p-6 space-y-3">
-              <Skeleton className="h-5 w-24" />
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="space-y-1.5">
-                  <div className="flex justify-between">
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-8" />
-                  </div>
-                  <Skeleton className="h-1.5 w-full rounded-full" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+const dashboard = '/admin/dashboard/';
+const chartTicks = new Intl.NumberFormat('en-IN', {notation:'compact',maximumFractionDigits:1});
+const shortcuts = [
+  {label:'Record fees', icon:CreditCard, link:'fees'},
+  {label:'New announcement', icon:Megaphone, link:'announcements?action=create'},
+  {label:'Schedule event', icon:CalendarPlus, link:'events?action=create'},
+  {label:'Upload photos', icon:Images, link:'gallery?action=create'},
+  {label:'Post news', icon:Newspaper, link:'news?action=create'},
+];
+const contentItems = [
+  {key:'blogs',label:'Blog posts',icon:BookOpenText},
+  {key:'news',label:'News articles',icon:Newspaper},
+  {key:'events',label:'Events',icon:CalendarDays},
+  {key:'gallery',label:'Gallery photos',icon:Images},
+  {key:'announcements',label:'Active announcements',icon:Megaphone},
+] as const;
+const activityIcons={students:UserRoundPlus, enrollments:UserPlus, fees:Wallet};
+
+function Retry({retry, message}:{retry:()=>void;message:string}) {
+  return <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm text-muted-foreground" role="alert">
+    {message}<Button size="sm" variant="outline" onClick={retry}>Try again</Button>
+  </div>;
 }
 
-/* ── Main ── */
+function Activity() {
+  const {data,refetch,isError}=useQuery({
+    queryKey:['dashboard-analytics','activity'],
+    queryFn:({signal})=>fetchActivity(signal),
+    staleTime:30_000,
+  });
+  return <section className="admin-panel overflow-hidden">
+    <h2 className="border-b px-4 py-4 font-semibold sm:px-5">Recent activity</h2>
+    {isError && <Retry message="Couldn’t refresh activity." retry={()=>void refetch()}/>}
+    {!data && !isError && <Skeleton className="m-4 h-44" />}
+    {data?.length === 0 && <p className="p-5 text-sm text-muted-foreground">New students, applications and payments will appear here.</p>}
+    <ul className="divide-y divide-border/70">
+      {data?.map(item=>{
+        const Icon=activityIcons[item.section];
+        return <li key={item.id}>
+          <Link to={dashboard+item.section} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 sm:px-5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><Icon className="h-4 w-4" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{item.title}</span>
+              <span className="block truncate text-xs text-muted-foreground">{item.detail}</span>
+            </span>
+            <time className="max-w-[34%] text-right text-xs text-muted-foreground" dateTime={item.time} title={new Date(item.time).toLocaleString()}>
+              {formatDistanceToNow(new Date(item.time),{addSuffix:true})}
+            </time>
+          </Link>
+        </li>
+      })}
+    </ul>
+  </section>;
+}
+
+function ContentCounts() {
+  const {data,isError,refetch}=useQuery({
+    queryKey:['dashboard-analytics','content'],
+    queryFn:({signal})=>fetchContentCounts(signal),
+    staleTime:120_000,
+  });
+  return <section className="admin-panel overflow-hidden">
+    <h2 className="border-b px-4 py-4 font-semibold sm:px-5">Website content</h2>
+    {isError && <Retry message="Couldn’t refresh content." retry={()=>void refetch()} />}
+    {contentItems.map(({key,icon:Icon,label})=>
+      <Link key={key} to={dashboard+key} className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm hover:bg-slate-50 sm:px-5">
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground"/>{label}
+        <span className="ml-auto font-semibold">{data ? data[key] ?? '—' : isError ? '—' : <Skeleton className="h-4 w-9" />}</span>
+        <ChevronRight className="h-4 w-4 text-slate-400"/>
+      </Link>)}
+  </section>;
+}
+
+function Charts({summary}:{summary:ReturnType<typeof summarize>}) {
+  const [months,setMonths]=useState(6);
+  const series = summary.series.slice(-months);
+  const periodTotal = series.reduce((sum,row)=>sum+row.received,0);
+  return <div className="admin-overview-grid">
+    <section className="admin-panel p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="font-semibold">Fee collections</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{money(periodTotal)} over {months} months</p>
+        </div>
+        <select aria-label="Chart period" value={months} onChange={event=>setMonths(Number(event.target.value))}
+          className="h-10 rounded-lg border bg-card px-2 text-sm font-medium">
+          {[3,6,12].map(count=><option key={count} value={count}>{count} months</option>)}
+        </select>
+      </div>
+      <div className="mt-5 h-52 w-full min-w-0 sm:h-60" aria-hidden>
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+          <AreaChart data={series} margin={{top:8,right:12,left:0,bottom:2}}>
+            <defs><linearGradient id="admin-fees" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2563eb" stopOpacity={0.22}/>
+              <stop offset="100%" stopColor="#2563eb" stopOpacity={0.01}/>
+            </linearGradient></defs>
+            <CartesianGrid vertical={false} stroke="#e3e9f1" strokeDasharray="4 4" />
+            <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} fontSize={11} stroke="#58667d" minTickGap={8} />
+            <YAxis tickFormatter={value=>'₹'+chartTicks.format(value)} tickLine={false} axisLine={false} width={54} fontSize={11} stroke="#58667d"/>
+            <Tooltip contentStyle={{borderRadius:10,border:'1px solid #e2e8f0',fontSize:13}} formatter={(value:number)=>[money(value),'Collected']} />
+            <Area type="monotone" dataKey="received" stroke="#2563eb" strokeWidth={2.5}
+              fill="url(#admin-fees)" dot={{r:3,fill:'white',strokeWidth:2}} isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <ul className="sr-only">{series.map(row=><li key={row.label}>{row.label} {money(row.received)}</li>)}</ul>
+    </section>
+    <section className="admin-panel p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold">Students by program</h2>
+        <Link to={dashboard+'students'} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-accent" aria-label="Open student directory"><ArrowUpRight className="h-4 w-4"/></Link>
+      </div>
+      {summary.programs.length===0 && <p className="mt-4 text-sm text-muted-foreground">Program totals appear when you add students.</p>}
+      <ul className="mt-3 max-h-64 space-y-4 overflow-y-auto pr-1">
+        {summary.programs.map(({name,count},index)=>{
+          const share=count/summary.students*100;
+          const colors=['#2563eb','#0d9488','#8b5cf6','#e58a17','#e15977'];
+          return <li key={name}>
+            <div className="mb-2 flex justify-between gap-3 text-sm">
+              <span className="min-w-0 break-words font-medium">{name}</span>
+              <span className="shrink-0 font-semibold">{count} <span className="ml-1 text-xs font-normal text-muted-foreground">{Math.round(share)}%</span></span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full" style={{width:share+'%',backgroundColor:colors[index%colors.length]}}/></div>
+          </li>
+        })}
+      </ul>
+    </section>
+  </div>
+}
+
 export default function DashboardHome() {
-  const { data, isLoading } = useQuery({
-    queryKey: ['dashboard-analytics'],
-    queryFn: async () => {
-      const [
-        studentsRes,
-        feesRes,
-        blogsRes,
-        newsRes,
-        eventsRes,
-        galleryRes,
-        enrollRes,
-        announcementsRes,
-        recentEnrollRes,
-        recentFeesRes,
-        recentStudentsRes,
-      ] = await Promise.all([
-        supabase
-          .from('students')
-          .select('id, program, join_date, default_monthly_fee, fee_status'),
-        supabase
-          .from('fees')
-          .select(
-            'id, status, paid_amount, monthly_fee, month, year, student_id'
-          ),
-        supabase.from('blogs').select('id, created_at'),
-        supabase.from('news').select('id, created_at, status'),
-        supabase.from('events').select('id, date'),
-        supabase.from('gallery_images').select('id'),
-        supabase.from('enrollment_requests' as any).select('id, status') as any,
-        supabase.from('announcements').select('id, is_active'),
-        supabase
-          .from('enrollment_requests' as any)
-          .select('id, student_name, program, status, created_at')
-          .order('created_at', { ascending: false })
-          .limit(5) as any,
-        supabase
-          .from('fees')
-          .select(
-            'id, student_id, paid_amount, status, month, year, updated_at'
-          )
-          .eq('status', 'paid')
-          .order('updated_at', { ascending: false })
-          .limit(5),
-        supabase
-          .from('students')
-          .select('id, name, program, created_at')
-          .order('created_at', { ascending: false })
-          .limit(5),
-      ]);
-
-      const firstError = [
-        studentsRes,
-        feesRes,
-        blogsRes,
-        newsRes,
-        eventsRes,
-        galleryRes,
-        enrollRes,
-        announcementsRes,
-        recentEnrollRes,
-        recentFeesRes,
-        recentStudentsRes,
-      ].find((r) => r.error)?.error;
-      if (firstError) throw firstError;
-
-      return {
-        students: studentsRes.data || [],
-        fees: feesRes.data || [],
-        blogs: blogsRes.data || [],
-        news: newsRes.data || [],
-        events: eventsRes.data || [],
-        gallery: galleryRes.data || [],
-        enrollments: (enrollRes.data || []) as any[],
-        announcements: (announcementsRes.data || []) as any[],
-        recentEnrollments: (recentEnrollRes.data || []) as any[],
-        recentFees: (recentFeesRes.data || []) as any[],
-        recentStudents: (recentStudentsRes.data || []) as any[],
-      };
-    },
-    staleTime: 1000 * 15,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
-    refetchInterval: 60000,
+  const client=useQueryClient();
+  const counts=useAdminCounts();
+  const summary=useQuery({
+    queryKey:['dashboard-analytics','summary'],
+    queryFn:({signal})=>fetchSummary(signal),
+    select:summarize,staleTime:30_000, refetchInterval:120_000,
   });
-
-  const analytics = React.useMemo(() => {
-    if (!data) return null;
-    const now = new Date();
-    const totalStudents = data.students.length;
-    const paidFees = data.fees.filter((f) => f.status === 'paid');
-    const totalRevenue = paidFees.reduce(
-      (sum, f) => sum + (f.paid_amount || 0),
-      0
-    );
-    const unpaidCount = data.fees.filter((f) => f.status === 'unpaid').length;
-    const pendingEnrollments = data.enrollments.filter(
-      (e: any) => e.status === 'pending'
-    ).length;
-    const activeAnnouncements = data.announcements.filter(
-      (a: any) => a.is_active
-    ).length;
-    const currentMonthFees = data.fees.filter(
-      (f) => f.year === now.getFullYear() && f.month === now.getMonth() + 1
-    );
-    const collectedThisMonth = currentMonthFees.reduce(
-      (sum, f) => sum + (f.paid_amount || 0),
-      0
-    );
-    const totalDueThisMonth = currentMonthFees.reduce(
-      (sum, f) => sum + (f.monthly_fee || 0),
-      0
-    );
-    const collectionRate =
-      totalDueThisMonth > 0
-        ? Math.round((collectedThisMonth / totalDueThisMonth) * 100)
-        : 0;
-
-    const revenueChart: { month: string; revenue: number; students: number }[] =
-      [];
-    for (let i = 5; i >= 0; i--) {
-      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const monthKey = date.toLocaleDateString('en-US', { month: 'short' });
-      const revenue = data.fees
-        .filter(
-          (f) =>
-            f.year === date.getFullYear() &&
-            f.month === date.getMonth() + 1 &&
-            f.status === 'paid'
-        )
-        .reduce((sum, f) => sum + (f.paid_amount || 0), 0);
-      const studentCount = data.students.filter(
-        (s) =>
-          new Date(s.join_date) <=
-          new Date(date.getFullYear(), date.getMonth() + 1, 0)
-      ).length;
-      revenueChart.push({ month: monthKey, revenue, students: studentCount });
-    }
-
-    const programCounts: Record<string, number> = {};
-    data.students.forEach((s) => {
-      programCounts[s.program] = (programCounts[s.program] || 0) + 1;
-    });
-
-    return {
-      totalStudents,
-      totalRevenue,
-      paidCount: paidFees.length,
-      unpaidCount,
-      pendingEnrollments,
-      activeAnnouncements,
-      collectedThisMonth,
-      collectionRate,
-      totalBlogs: data.blogs.length,
-      totalNews: data.news.length,
-      totalEvents: data.events.length,
-      totalGallery: data.gallery.length,
-      revenueChart,
-      programs: Object.entries(programCounts)
-        .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => b.count - a.count),
-    };
-  }, [data]);
-
-  if (isLoading) return <DashboardSkeleton />;
-  if (!analytics) return null;
-
-  const stats = [
-    {
-      label: 'Total Students',
-      value: analytics.totalStudents,
-      icon: Users,
-      hint: `${analytics.pendingEnrollments} pending enrollments`,
-      tone: 'neutral' as const,
-    },
-    {
-      label: 'Total Revenue',
-      value: `₹${analytics.totalRevenue.toLocaleString()}`,
-      icon: DollarSign,
-      hint: `₹${analytics.collectedThisMonth.toLocaleString()} this month`,
-      tone: 'success' as const,
-    },
-    {
-      label: 'Collection Rate',
-      value: `${analytics.collectionRate}%`,
-      icon: TrendingUp,
-      hint: `${analytics.unpaidCount} unpaid records`,
-      tone: (analytics.collectionRate >= 80 ? 'success' : 'warning') as
-        'success' | 'warning',
-    },
-    {
-      label: 'Active Content',
-      value: analytics.totalBlogs + analytics.totalNews,
-      icon: Activity,
-      hint: `${analytics.totalBlogs} blogs · ${analytics.totalNews} news`,
-      tone: 'neutral' as const,
-    },
-  ];
-
-  const toneClasses = {
-    success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-    warning: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-    neutral: 'bg-muted text-muted-foreground',
+  const data=summary.data;
+  const refresh=async()=>{
+    await Promise.all([['dashboard-analytics'],['admin-notification-counts']].map(queryKey=>
+      client.invalidateQueries({queryKey},{throwOnError:true})
+    ));
   };
-
-  const quickActions = [
-    {
-      title: 'Enrollments',
-      icon: UserPlus,
-      path: '/admin/dashboard/enrollments',
-      desc: 'Review requests',
-    },
-    {
-      title: 'Add Student',
-      icon: Users,
-      path: '/admin/dashboard/students',
-      desc: 'Register student',
-    },
-    {
-      title: 'Record Fee',
-      icon: CreditCard,
-      path: '/admin/dashboard/fees',
-      desc: 'Payment entry',
-    },
-    {
-      title: 'Announce',
-      icon: MessageSquare,
-      path: '/admin/dashboard/announcements',
-      desc: 'Post notice',
-    },
-    {
-      title: 'New Event',
-      icon: CalendarPlus,
-      path: '/admin/dashboard/events',
-      desc: 'Schedule event',
-    },
-    {
-      title: 'Post News',
-      icon: Newspaper,
-      path: '/admin/dashboard/news',
-      desc: 'Publish update',
-    },
+  const cards=[
+    {label:'Total students', value:data?.students, icon:Users, tone:'bg-blue-50 text-blue-700',
+      hint:data && (data.programs.length+' program groups'),link:'students'},
+    {label:'Fees collected', value:data && money(data.current.received), icon:IndianRupee, tone:'bg-emerald-50 text-emerald-700',
+      hint:data && (money(data.total)+' all time'),link:'fees'},
+    {label:'Collection rate', value:data && (data.collectionRate===null?'—':data.collectionRate+'%'), icon:CirclePercent,tone:'bg-violet-50 text-violet-700',
+      hint:counts.data && (counts.data.unpaidFees+' unpaid records'),link:'fees?tab=stats'},
+    {label:'Applications',value:counts.data?.pendingEnrollments, icon:UserPlus,tone:'bg-amber-50 text-amber-700',
+      hint:'Awaiting review',link:'enrollments?status=pending'},
   ];
-
-  const contentItems = [
-    {
-      label: 'Blogs',
-      value: analytics.totalBlogs,
-      icon: BookOpen,
-      path: '/admin/dashboard/blogs',
-    },
-    {
-      label: 'Events',
-      value: analytics.totalEvents,
-      icon: Calendar,
-      path: '/admin/dashboard/events',
-    },
-    {
-      label: 'Gallery',
-      value: analytics.totalGallery,
-      icon: Image,
-      path: '/admin/dashboard/gallery',
-    },
-    {
-      label: 'News',
-      value: analytics.totalNews,
-      icon: Newspaper,
-      path: '/admin/dashboard/news',
-    },
-  ];
-
-  const todayLabel = new Date().toLocaleDateString('en-IN', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-  });
-
   return (
     <div className="admin-page">
-      {/* ── Hero Stats ── */}
-      <section className="admin-panel overflow-hidden">
-        <div className="p-4 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Welcome back
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                Overview of students, revenue, and content.
-              </p>
+      <AdminPageHeader title="Academy overview"
+        description={format(new Date(),'EEEE, d MMMM yyyy')}
+        actions={<>
+          <RefreshButton onRefresh={refresh} isLoading={summary.isFetching} showText={false} />
+          <Button asChild><Link to={dashboard+'students?action=create'}><Plus/>Add student</Link></Button>
+        </>} />
+      {(summary.isError || counts.isError) && <div className="admin-panel"><Retry message="Some totals couldn’t be refreshed." retry={()=>void refresh().catch(()=>{})} /></div>}
+      <div className="admin-overview-stats">
+        {cards.map(({label,value,icon:Icon,tone,hint,link})=>(
+          <Link key={label} to={dashboard+link} className="admin-panel group block p-3 transition-colors hover:bg-blue-50/50 sm:p-4 xl:p-5">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
+              <span className={'grid h-8 w-8 shrink-0 place-items-center rounded-lg '+tone}><Icon className="h-[18px] w-[18px]" /></span>
+              {label}
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-border/50 bg-muted/40 px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground sm:text-xs">
-              <Clock className="h-3.5 w-3.5 text-primary" />
-              {todayLabel}
+            <div className="mt-3 break-words text-[clamp(1.2rem,2.2vw,1.75rem)] font-bold leading-tight tracking-tight">
+              {value ?? (summary.isError || counts.isError ? '—' : <Skeleton className="h-8 w-20"/>)}
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4 sm:gap-3">
-            {stats.map((stat) => (
-              <article
-                key={stat.label}
-                className="rounded-xl border border-border/50 bg-card p-3 sm:p-4 transition-shadow hover:shadow-sm"
-              >
-                <div className="mb-2 flex items-center justify-between">
-                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <stat.icon className="h-3.5 w-3.5" />
-                  </div>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${toneClasses[stat.tone]}`}
-                  >
-                    {stat.label}
-                  </span>
-                </div>
-                <p className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">
-                  {stat.value}
-                </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground leading-tight">
-                  {stat.hint}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Quick Actions ── */}
-      <section>
-        <div className="mb-2.5 flex items-center gap-2">
-          <Zap className="h-4 w-4 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Quick Actions
-          </h3>
-        </div>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {quickActions.map((action) => (
-            <Link
-              key={action.title}
-              to={action.path}
-              className="group rounded-xl border border-border/50 bg-card p-3 sm:p-4 transition-all hover:border-primary/30 hover:shadow-sm"
-            >
-              <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
-                <action.icon className="h-4 w-4" />
-              </div>
-              <p className="text-xs font-semibold text-foreground leading-tight sm:text-sm">
-                {action.title}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5 hidden sm:block">
-                {action.desc}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Revenue + Programs ── */}
-      <section className="grid grid-cols-1 gap-3 xl:grid-cols-12 sm:gap-4">
-        <div className="admin-panel xl:col-span-8">
-          <div className="p-4 sm:p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">
-                  Revenue Overview
-                </h3>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  Last 6 months collection trend
-                </p>
-              </div>
-              <Link
-                to="/admin/dashboard/fees"
-                className="text-[11px] text-primary hover:text-primary/80 font-medium flex items-center gap-1 transition-colors"
-              >
-                View all <ArrowUpRight className="w-3 h-3" />
-              </Link>
-            </div>
-            <div className="h-48 sm:h-60">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={analytics.revenueChart}>
-                  <defs>
-                    <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="5%"
-                        stopColor="hsl(var(--primary))"
-                        stopOpacity={0.15}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor="hsl(var(--primary))"
-                        stopOpacity={0}
-                      />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="hsl(var(--border))"
-                    strokeOpacity={0.5}
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="month"
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={false}
-                    stroke="hsl(var(--muted-foreground))"
-                  />
-                  <YAxis
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`}
-                    stroke="hsl(var(--muted-foreground))"
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      fontSize: '12px',
-                      borderRadius: '10px',
-                      border: '1px solid hsl(var(--border))',
-                      background: 'hsl(var(--card))',
-                      boxShadow: '0 4px 12px -2px rgba(0,0,0,0.1)',
-                    }}
-                    formatter={(value: number) => [
-                      `₹${value.toLocaleString()}`,
-                      'Revenue',
-                    ]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="revenue"
-                    stroke="hsl(var(--primary))"
-                    fill="url(#revGrad)"
-                    strokeWidth={2}
-                    dot={false}
-                    activeDot={{ r: 4, strokeWidth: 2 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-3 xl:col-span-4 sm:space-y-4">
-          {/* Programs Distribution */}
-          <div className="admin-panel">
-            <div className="p-4 sm:p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-foreground">
-                  Programs
-                </h3>
-                <Link
-                  to="/admin/dashboard/students"
-                  className="text-[11px] text-primary hover:text-primary/80 font-medium flex items-center gap-1"
-                >
-                  Details <ArrowUpRight className="w-3 h-3" />
-                </Link>
-              </div>
-              <div className="space-y-3">
-                {analytics.programs.map((program) => {
-                  const maxCount = analytics.programs[0]?.count || 1;
-                  const pct = Math.round(
-                    (program.count / analytics.totalStudents) * 100
-                  );
-                  return (
-                    <div key={program.name} className="space-y-1">
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="font-medium text-foreground truncate">
-                          {program.name}
-                        </span>
-                        <span className="text-xs text-muted-foreground tabular-nums ml-2">
-                          {program.count}{' '}
-                          <span className="text-muted-foreground/50">
-                            ({pct}%)
-                          </span>
-                        </span>
-                      </div>
-                      <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
-                        <div
-                          className="bg-primary h-1.5 rounded-full transition-all duration-700 ease-out"
-                          style={{
-                            width: `${(program.count / maxCount) * 100}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-                {analytics.programs.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-6">
-                    No programs yet
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Live Snapshot */}
-          <div className="admin-panel">
-            <div className="p-4 sm:p-5">
-              <h3 className="text-sm font-semibold text-foreground mb-3">
-                Live Snapshot
-              </h3>
-              <div className="space-y-1.5">
-                {[
-                  {
-                    label: 'Pending enrollments',
-                    value: analytics.pendingEnrollments,
-                  },
-                  { label: 'Unpaid fee records', value: analytics.unpaidCount },
-                  {
-                    label: 'Active announcements',
-                    value: analytics.activeAnnouncements,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center justify-between rounded-lg bg-muted/30 px-3 py-2 text-sm"
-                  >
-                    <span className="text-muted-foreground text-xs">
-                      {item.label}
-                    </span>
-                    <span className="font-semibold text-foreground tabular-nums">
-                      {item.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Content Overview ── */}
-      <section>
-        <h3 className="text-sm font-semibold text-foreground mb-2.5">
-          Content Overview
-        </h3>
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-          {contentItems.map((item) => (
-            <Link
-              key={item.label}
-              to={item.path}
-              className="group flex items-center gap-3 rounded-xl border border-border/50 bg-card p-3 sm:p-4 transition-all hover:border-primary/30 hover:shadow-sm"
-            >
-              <div className="p-2 rounded-lg bg-muted group-hover:bg-primary/10 transition-colors">
-                <item.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-lg font-bold text-foreground tabular-nums">
-                  {item.value}
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  {item.label}
-                </p>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/20 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Recent Activity ── */}
-      <section className="admin-panel">
-        <div className="p-4 sm:p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Activity className="h-4 w-4 text-primary" />
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">
-                Recent Activity
-              </h3>
-              <p className="text-[11px] text-muted-foreground">
-                Latest actions across the academy
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-0.5">
-            {(() => {
-              if (!data) return null;
-              type ActivityItem = {
-                id: string;
-                type: 'enrollment' | 'fee' | 'student';
-                title: string;
-                detail: string;
-                time: string;
-              };
-              const items: ActivityItem[] = [];
-              data.recentEnrollments.forEach((e: any) =>
-                items.push({
-                  id: `e-${e.id}`,
-                  type: 'enrollment',
-                  title: `New enrollment: ${e.student_name}`,
-                  detail: `${e.program} · ${e.status}`,
-                  time: e.created_at,
-                })
-              );
-              data.recentFees.forEach((f: any) =>
-                items.push({
-                  id: `f-${f.id}`,
-                  type: 'fee',
-                  title: `Fee paid: ₹${(f.paid_amount || 0).toLocaleString()}`,
-                  detail: `${f.month}/${f.year}`,
-                  time: f.updated_at,
-                })
-              );
-              data.recentStudents.forEach((s: any) =>
-                items.push({
-                  id: `s-${s.id}`,
-                  type: 'student',
-                  title: `Registered: ${s.name}`,
-                  detail: s.program,
-                  time: s.created_at,
-                })
-              );
-              items.sort(
-                (a, b) =>
-                  new Date(b.time).getTime() - new Date(a.time).getTime()
-              );
-              const top = items.slice(0, 8);
-
-              if (top.length === 0)
-                return (
-                  <div className="text-center py-10">
-                    <Activity className="w-8 h-8 mx-auto text-muted-foreground/20 mb-2" />
-                    <p className="text-sm text-muted-foreground">
-                      No recent activity
-                    </p>
-                  </div>
-                );
-
-              const iconMap = {
-                enrollment: UserPlus,
-                fee: DollarSign,
-                student: Users,
-              };
-              const colorMap = {
-                enrollment: 'bg-amber-500/10 text-amber-600',
-                fee: 'bg-emerald-500/10 text-emerald-600',
-                student: 'bg-primary/10 text-primary',
-              };
-
-              return top.map((item) => {
-                const Icon = iconMap[item.type];
-                return (
-                  <div
-                    key={item.id}
-                    className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-muted/30"
-                  >
-                    <div
-                      className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg ${colorMap[item.type]}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs sm:text-sm font-medium text-foreground truncate">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {item.detail}
-                      </p>
-                    </div>
-                    <span className="text-[10px] text-muted-foreground/60 flex-shrink-0 tabular-nums">
-                      {formatDistanceToNow(new Date(item.time), {
-                        addSuffix: true,
-                      })}
-                    </span>
-                  </div>
-                );
-              });
-            })()}
-          </div>
-        </div>
-      </section>
+            <div className="mt-1 min-h-4 text-xs text-muted-foreground">{hint}</div>
+          </Link>))}
+      </div>
+      <nav aria-label="Quick actions" className="admin-overview-actions">
+        {shortcuts.map(({link, icon:Icon, label})=>(
+          <Link key={link} to={dashboard+link} className="flex min-h-11 items-center justify-center gap-2 rounded-lg border bg-white px-2 py-2 text-center text-[13px] font-medium hover:border-primary/30 hover:text-primary">
+            <Icon className="h-4 w-4 shrink-0 text-primary"/>{label}
+          </Link>
+        ))}
+      </nav>
+      {data ? <Charts summary={data}/> : summary.isLoading && <div className="admin-overview-grid" role="status" aria-label="Loading academy totals">
+        <Skeleton className="h-72 rounded-xl bg-slate-200"/><Skeleton className="h-72 rounded-xl bg-slate-200"/>
+      </div>}
+      <div className="admin-overview-grid items-start">
+        <Activity/>
+        <ContentCounts/>
+      </div>
     </div>
   );
 }

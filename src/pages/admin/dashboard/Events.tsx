@@ -16,7 +16,7 @@ import EventCard, {
 } from '@/components/admin/EventCard';
 import AdminEventFormModal from '@/components/admin/AdminEventFormModal';
 import EventDeleteDialog from '@/components/admin/EventDeleteDialog';
-import Spinner from '@/components/ui/spinner';
+import { AdminRecordsSkeleton } from '@/components/admin/AdminRecords';
 import { openManualWhatsAppBroadcast } from '@/utils/studentCommunication';
 import AnnouncementDeliveryLogs from '@/components/admin/AnnouncementDeliveryLogs';
 import { useAdminView } from '@/hooks/useAdminView';
@@ -196,10 +196,7 @@ export default function Events() {
         </div>
       )}
       {isLoading ? (
-        <div className="flex justify-center py-12" role="status">
-          <Spinner />
-          <span className="sr-only">Loading events</span>
-        </div>
+        <AdminRecordsSkeleton view={viewMode} label="events" />
       ) : !filtered.length ? (
         !error && (
           <div className="admin-panel space-y-3 px-4 py-12 text-center">

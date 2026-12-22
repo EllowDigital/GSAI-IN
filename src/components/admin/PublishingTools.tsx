@@ -1,17 +1,15 @@
 import React from 'react';
 import {
   Download,
-  LayoutGrid,
-  List,
   Search,
   X,
   RefreshCw,
   TriangleAlert,
   SearchX,
-  Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AdminRecordsSkeleton, AdminViewToggle } from './AdminRecords';
 
 type View = 'cards' | 'table';
 
@@ -23,7 +21,7 @@ interface PublishingToolsProps {
   total: number;
   noun: string;
   onReset?: () => void;
-  layout?: { view: View; onChange: (view: View) => void; onExport: () => void };
+  layout?: { view: View; onChange: (view: View) => void; onExport?: () => void };
   children?: React.ReactNode;
   summary?: React.ReactNode;
 }
@@ -56,38 +54,16 @@ export function PublishingTools({
         </div>
         {children}
         {layout && (
-          <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto">
-            <Button
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {layout.onExport && <Button
               variant="outline"
               className="px-3"
               disabled={!count}
               onClick={layout.onExport}
             >
               <Download /> Export CSV
-            </Button>
-            <div
-              role="group"
-              aria-label="Display format"
-              className="inline-flex rounded-lg border bg-muted/60 p-0.5"
-            >
-              {(['cards', 'table'] as const).map((view) => {
-                const label = view === 'cards' ? 'Card view' : 'Table view';
-                return (
-                  <Button
-                    key={view}
-                    size="icon"
-                    variant="ghost"
-                    className="h-9 w-10 rounded-md aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm"
-                    aria-label={label}
-                    title={label}
-                    aria-pressed={layout.view === view}
-                    onClick={() => layout.onChange(view)}
-                  >
-                    {view === 'cards' ? <LayoutGrid /> : <List />}
-                  </Button>
-                );
-              })}
-            </div>
+            </Button>}
+            <AdminViewToggle view={layout.view} onChange={layout.onChange} />
           </div>
         )}
       </div>
@@ -111,6 +87,7 @@ export function PublishingTools({
 }
 
 export function PublishingStatus({
+  view = 'cards',
   loading,
   error,
   retry,
@@ -118,6 +95,7 @@ export function PublishingStatus({
   filtered,
   noun,
 }: {
+  view?: View;
   loading: boolean;
   error: unknown;
   retry: () => void;
@@ -125,18 +103,14 @@ export function PublishingStatus({
   filtered: boolean;
   noun: string;
 }) {
-  if (!loading && !error && !empty) return null;
+  if (loading) return <AdminRecordsSkeleton view={view} label={noun} />;
+  if (!error && !empty) return null;
   return (
     <div
       role="status"
       className="admin-panel flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-muted-foreground"
     >
-      {loading ? (
-        <>
-          <Loader2 className="h-6 w-6 animate-spin text-primary" /> Loading{' '}
-          {noun}…
-        </>
-      ) : error ? (
+      {error ? (
         <>
           <TriangleAlert className="h-6 w-6 text-amber-600" /> Couldn’t refresh{' '}
           {noun}.

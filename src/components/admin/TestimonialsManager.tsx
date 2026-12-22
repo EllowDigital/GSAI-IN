@@ -21,6 +21,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { AdminPageHeader } from './AdminPageHeader';
+import { AdminRecord, AdminRecords } from './AdminRecords';
+import { useAdminView } from '@/hooks/useAdminView';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel,
+  AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
+  AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { PublishingStatus, PublishingTools } from './PublishingTools';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +36,8 @@ import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
 export default function TestimonialsManager() {
   const queryClient = useQueryClient();
+  const [view, setView] = useAdminView('testimonials');
+  const [deleteTarget, setDeleteTarget] = useState<{id:string; student_name:string} | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState('');
   const [program, setProgram] = useState('');
@@ -61,11 +70,12 @@ export default function TestimonialsManager() {
     refetch,
   } = useQuery({
     queryKey: ['admin-program-testimonials'],
-    queryFn: async () => {
+    queryFn: async ({signal}) => {
       const { data, error } = await supabase
         .from('program_testimonials')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('id, program_slug, student_name, review, rating, is_published')
+        .order('created_at', { ascending: false })
+        .abortSignal(signal);
       if (error) throw error;
       return data ?? [];
     },
@@ -144,6 +154,7 @@ export default function TestimonialsManager() {
       if (error) throw error;
     },
     onSuccess: () => {
+      setDeleteTarget(null);
       toast({ title: 'Deleted', description: 'Testimonial removed.' });
       invalidateTestimonials();
     },
@@ -174,11 +185,6 @@ export default function TestimonialsManager() {
     }
 
     addMutation.mutate();
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this testimonial?')) return;
-    deleteMutation.mutate(id);
   };
 
   const publishedCount = testimonials.filter(
@@ -216,6 +222,7 @@ export default function TestimonialsManager() {
         }
       />
       <PublishingTools
+        layout={{view, onChange:setView}}
         search={query}
         onSearch={setQuery}
         placeholder="Search students or reviews"
@@ -283,7 +290,7 @@ export default function TestimonialsManager() {
             }}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="review-program"
                   className="block text-sm font-medium mb-1"
@@ -395,6 +402,7 @@ export default function TestimonialsManager() {
         </DialogContent>
       </Dialog>
       <PublishingStatus
+        view={view}
         loading={loading}
         error={error}
         retry={() => refetch()}
@@ -403,14 +411,14 @@ export default function TestimonialsManager() {
         noun="reviews"
       />
       {matching.length > 0 && (
-        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))]">
+        <AdminRecords view={view} label="Testimonials" columns={['Student', 'Review', 'Actions']}>
           {matching.map((t) => (
-            <article
+            <AdminRecord
               key={t.id}
-              className="admin-panel flex flex-col gap-3 p-4 [overflow-wrap:anywhere] sm:p-5"
-            >
+              view={view}
+              heading={
               <header className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-[1_1_7rem]">
                   <h2 className="font-semibold">{t.student_name}</h2>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {programs.find((p) => p.slug === t.program_slug)?.title ??
@@ -433,6 +441,8 @@ export default function TestimonialsManager() {
                   </Badge>
                 )}
               </header>
+              }
+              detail={<div className="space-y-2">
               <div className="flex items-center gap-1">
                 <span className="sr-only">{t.rating} out of 5 stars</span>
                 {[1, 2, 3, 4, 5].map((s) => (
@@ -450,11 +460,12 @@ export default function TestimonialsManager() {
               <blockquote className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
                 “{t.review}”
               </blockquote>
-              <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
+              </div>}
+              actions={<div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="outline"
                   className="flex-1 px-3"
-                  disabled={togglePublishMutation.isPending}
+                  disabled={togglePublishMutation.isPending || deleteMutation.isPending}
                   onClick={() =>
                     togglePublishMutation.mutate({
                       id: t.id,
@@ -477,16 +488,39 @@ export default function TestimonialsManager() {
                   size="icon"
                   className="text-red-700 hover:bg-red-50 hover:text-red-800"
                   aria-label={'Delete review from ' + t.student_name}
-                  onClick={() => handleDelete(t.id)}
-                  disabled={deleteMutation.isPending}
+                  onClick={() => setDeleteTarget(t)}
+                  disabled={deleteMutation.isPending || togglePublishMutation.isPending}
                 >
                   <Trash2 />
                 </Button>
-              </div>
-            </article>
+              </div>}
+            />
           ))}
-        </div>
+        </AdminRecords>
       )}
+      <AlertDialog open={!!deleteTarget} onOpenChange={open=>{ if (!open && !deleteMutation.isPending) setDeleteTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete testimonial?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The review from {deleteTarget?.student_name} will be permanently removed.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending || !deleteTarget}
+              onClick={event => {
+                event.preventDefault();
+                if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+              }}
+            >
+              {deleteMutation.isPending ? 'Deleting…' : 'Delete review'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

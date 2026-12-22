@@ -206,6 +206,7 @@ export default function NewsManager() {
         </select>
       </PublishingTools>
       <PublishingStatus
+        view={viewMode}
         loading={isLoading}
         error={error}
         retry={() => refetch()}

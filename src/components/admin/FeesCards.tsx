@@ -1,25 +1,29 @@
-import React from 'react';
+import type {Tables} from '@/services/supabase/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Edit, Plus, History, IndianRupee, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
-import { getFeeStatus, getStatusTextAndColor } from '@/utils/feeStatusUtils';
+import { getStatusTextAndColor } from '@/utils/feeStatusUtils';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import FeeReminderButton from './FeeReminderButton';
 
-interface FeesCardsProps {
-  rows: {
-    student: any;
-    fee: any | null;
-    reminderEmail?: string | null;
-    programName: string;
-    rowKey: string;
-    expectedMonthlyFee: number;
-  }[];
-  onEditFee: (args: { student: any; fee?: any; programName: string }) => void;
-  onShowHistory: (student: any) => void;
-  onDeleteFee?: (args: { fee: any; student: any; programName: string }) => void;
+export type FeeStudent = Pick<Tables<'students'>, 'name'|'id'|'program'|'profile_image_url'|'parent_name'|'parent_contact'|'parent_email'|'discount_percent'|'default_monthly_fee'>;
+
+export type FeeRow = {
+  student: FeeStudent;
+  fee: Tables<'fees'> | null;
+  reminderEmail?: string | null;
+  programName: string;
+  rowKey: string;
+  expectedMonthlyFee: number;
+};
+
+export interface FeesCardsProps {
+  rows: FeeRow[];
+  onEditFee: (args: Pick<FeeRow,'student'|'fee'|'programName'>) => void;
+  onShowHistory: (student: FeeStudent) => void;
+  onDeleteFee?: (args: Pick<FeeRow,'student'|'fee'|'programName'>) => void;
   bulkMode?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (rowKey: string) => void;
@@ -52,7 +56,7 @@ export default function FeesCards({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+    <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
       {rows.map(
         ({
           student,
@@ -62,7 +66,7 @@ export default function FeesCards({
           rowKey,
           expectedMonthlyFee,
         }) => {
-          const status = fee ? getFeeStatus(fee) : 'unpaid';
+          const status = fee?.status || 'unpaid';
           const [statusText, statusClass] = getStatusTextAndColor(status);
           const isSelected = selectedIds.has(rowKey);
 
@@ -70,13 +74,13 @@ export default function FeesCards({
             <Card
               key={rowKey}
               className={clsx(
-                'group rounded-xl sm:rounded-2xl bg-card border transition-all duration-300 overflow-hidden',
+                'admin-panel overflow-hidden transition-colors',
                 bulkMode && isSelected
                   ? 'border-primary ring-2 ring-primary/20 shadow-lg'
-                  : 'border-border/50 hover:border-primary/30 hover:shadow-lg',
-                bulkMode && 'cursor-pointer'
+                  : 'border-border hover:border-primary/30',
+                bulkMode && status !== 'paid' && 'cursor-pointer'
               )}
-              onClick={() => bulkMode && onToggleSelect?.(rowKey)}
+              onClick={() => bulkMode && status !== 'paid' && onToggleSelect?.(rowKey)}
             >
               {/* Status indicator bar */}
               <div
@@ -90,16 +94,18 @@ export default function FeesCards({
 
               <CardContent className="p-3 sm:p-4 flex flex-col gap-3">
                 {/* Header */}
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2">
                   {bulkMode && (
                     <Checkbox
                       checked={isSelected}
+                      aria-label={'Select '+student.name+' · '+programName}
+                      disabled={status==='paid'}
                       onCheckedChange={() => onToggleSelect?.(rowKey)}
                       className="mt-1 flex-shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     />
                   )}
-                  <Avatar className="h-10 w-10 sm:h-12 sm:w-12 ring-2 ring-offset-2 ring-primary/10 flex-shrink-0">
+                  <Avatar className="h-9 w-9 sm:h-10 sm:w-10 ring-2 ring-offset-2 ring-primary/10 flex-shrink-0">
                     {student.profile_image_url ? (
                       <AvatarImage
                         src={student.profile_image_url}
@@ -130,15 +136,12 @@ export default function FeesCards({
                 </div>
 
                 {/* Fee Details */}
-                <div className="grid grid-cols-2 gap-2 p-2 sm:p-3 bg-muted/30 rounded-lg text-xs sm:text-sm">
+                <div className="grid grid-cols-2 gap-2 p-2 sm:p-3 [overflow-wrap:anywhere] bg-muted/30 rounded-lg text-xs sm:text-sm">
                   <div className="flex flex-col">
                     <span className="text-muted-foreground text-[10px] sm:text-xs">
                       Month
                     </span>
-                    <span className="font-medium text-foreground">
-                      {fee
-                        ? `${String(fee.month).padStart(2, '0')}/${fee.year}`
-                        : '-'}
+                    <span className="font-medium text-foreground">{String(filterMonth).padStart(2,'0')}/{filterYear}
                     </span>
                   </div>
                   <div className="flex flex-col text-right">
@@ -180,7 +183,7 @@ export default function FeesCards({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 w-full min-w-0 sm:h-9 text-xs rounded-lg"
+                      className="h-10 w-full min-w-0 px-2 text-sm rounded-lg"
                       onClick={() => onShowHistory(student)}
                     >
                       <History className="w-3.5 h-3.5 mr-1.5" />
@@ -204,7 +207,7 @@ export default function FeesCards({
                       variant={fee ? 'secondary' : 'default'}
                       size="sm"
                       onClick={() => onEditFee({ student, fee, programName })}
-                      className="h-8 w-full min-w-0 sm:h-9 text-xs rounded-lg"
+                      className="h-10 w-full min-w-0 px-2 text-sm rounded-lg"
                     >
                       {fee ? (
                         <>
@@ -220,12 +223,12 @@ export default function FeesCards({
                     </Button>
                     {fee ? (
                       <Button
-                        variant="destructive"
+                        variant="outline"
                         size="sm"
                         onClick={() =>
                           onDeleteFee?.({ fee, student, programName })
                         }
-                        className="h-8 w-full min-w-0 sm:h-9 text-xs rounded-lg"
+                        className="h-10 w-full min-w-0 rounded-lg px-2 text-sm text-red-700 hover:bg-red-50 hover:text-red-800"
                       >
                         <Trash2 className="w-3.5 h-3.5 mr-1.5" />
                         Delete

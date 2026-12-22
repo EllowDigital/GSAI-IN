@@ -200,13 +200,13 @@ Ghatak Sports Academy`;
         variant="outline"
         size="sm"
         onClick={handleOpenDialog}
-        className="h-8 w-full min-w-0 gap-1.5 rounded-lg px-2 text-xs sm:h-9"
+        className="h-10 w-full min-w-0 gap-1.5 rounded-lg px-2 text-sm"
       >
         <Mail className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">Remind</span>
       </Button>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={value=>{if(!sending)setDialogOpen(value)}}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -280,18 +280,18 @@ Ghatak Sports Academy`;
               </p>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="gap-2 sm:flex-wrap sm:space-x-0">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setDialogOpen(false)}
+                disabled={sending} onClick={() => setDialogOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="button"
                 variant="secondary"
-                onClick={handleWhatsAppClick}
+                disabled={sending} onClick={handleWhatsAppClick}
               >
                 <Phone className="w-4 h-4 mr-2" /> WhatsApp
               </Button>

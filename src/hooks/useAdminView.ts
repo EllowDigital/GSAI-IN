@@ -2,6 +2,9 @@ import { usePersistentState } from './usePersistentState';
 
 type Section =
   | 'students'
+  | 'portal'
+  | 'progression'
+  | 'disciplines'
   | 'fees'
   | 'events'
   | 'competitions'
