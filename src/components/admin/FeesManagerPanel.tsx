@@ -1,987 +1,282 @@
-import React, { useState, useEffect, lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
+import type { Tables } from '@/services/supabase/types';
+import { CheckSquare, Download, LayoutGrid, List, Users, Zap, Loader2 } from 'lucide-react';
 import FeeSummaryCard from './FeeSummaryCard';
 import FeesTable from './FeesTable';
-import FeeEditModal from './FeeEditModal';
-import FeeHistoryDrawer from './FeeHistoryDrawer';
 import FeesFilterBar from './FeesFilterBar';
 import { exportFeesToCsv } from '@/utils/exportToCsv';
-const FeeAnalyticsChart = lazy(() => import('./FeeAnalyticsChart'));
-import { useIsMobile } from '@/hooks/useMobile';
-import FeesCards from './FeesCards';
+import FeesCards, {type FeeRow, type FeeStudent} from './FeesCards';
 import FeesGroupedCards from './FeesGroupedCards';
 import RefreshButton from './RefreshButton';
 import { toast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
+import { AlertDialog,AlertDialogContent,AlertDialogTitle,AlertDialogHeader,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel } from '@/components/ui/alert-dialog';
 import { useProgramFees } from './FeeSettingsCard';
 import { useAdminView } from '@/hooks/useAdminView';
-import {
-  STUDENTS_QUERY_KEY,
-  STUDENTS_SHARED_SELECT,
-} from '@/constants/studentsQuery';
-import {
-  Grid,
-  List,
-  Users,
-  DollarSign,
-  CalendarDays,
-  Filter,
-  CheckSquare,
-  X,
-  Zap,
-  Loader2,
-} from 'lucide-react';
 import { FeeCardsGridSkeleton, FeeTableSkeleton } from './AdminSkeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
-import {
-  normalizeProgramName,
-  parseProgramNames,
-  programKey,
-} from '@/utils/studentPrograms';
+import {buildFeeRows, newFeeRecord, selectedUnpaid, readFeePages, type ReminderContact} from './FeeRecords';
 
-type FeesManagerPanelSection = 'all' | 'records' | 'stats';
+const FeeAnalyticsChart = lazy(() => import('./FeeAnalyticsChart'));
+const FeeEditModal = lazy(() => import('./FeeEditModal'));
+const FeeHistoryDrawer = lazy(() => import('./FeeHistoryDrawer'));
 
-type FeesManagerPanelProps = {
-  section?: FeesManagerPanelSection;
-  enableAnalytics?: boolean;
-};
+type Action =
+  | {kind:'delete'; row:Pick<FeeRow,'student'|'programName'|'fee'>}
+  | {kind:'generate'; rows:FeeRow[]}
+  | {kind:'paid'; rows:FeeRow[]};
 
-export default function FeesManagerPanel({
-  section = 'all',
-  enableAnalytics = true,
-}: FeesManagerPanelProps) {
-  const now = new Date();
-  const [filterMonth, setFilterMonth] = useState(now.getMonth() + 1);
-  const [filterYear, setFilterYear] = useState(now.getFullYear());
-  const [filterStatus, setFilterStatus] = useState('');
-  const [filterName, setFilterName] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editStudent, setEditStudent] = useState<any | null>(null);
-  const [editFee, setEditFee] = useState<any | null>(null);
-  const [editProgramName, setEditProgramName] = useState<string>('General');
-  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
-  const [historyStudent, setHistoryStudent] = useState<any | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [viewMode, setViewMode] = useAdminView('fees');
-  const [selectedRowKeys, setSelectedRowKeys] = useState<Set<string>>(
-    new Set()
-  );
-  const [bulkMode, setBulkMode] = useState(false);
-  const queryClient = useQueryClient();
-  const isMobile = useIsMobile();
-  const { data: programFees } = useProgramFees();
+const layouts=[
+  {id:'cards',label:'Card view',icon:LayoutGrid},
+  {id:'table',label:'Table view',icon:List},
+  {id:'grouped',label:'Group by student',icon:Users}
+] as const;
 
-  const getFriendlySupabaseMessage = (error: unknown, fallback: string) => {
-    const friendly = mapSupabaseErrorToFriendly(error);
-    if (friendly?.message) return friendly.message;
-    if (error instanceof Error && error.message) return error.message;
-    return fallback;
+function useFeeData(month:number,year:number,withContacts:boolean) {
+  // Fee views don't need identity numbers or other student directory fields.
+  const students = useQuery({
+    queryKey:['students','fee-list'],
+    queryFn:({signal})=>readFeePages((from,to)=>supabase.from('students')
+      .select('id,name,program,profile_image_url,parent_contact,parent_name,parent_email,default_monthly_fee,discount_percent')
+      .order('name').order('id').range(from,to).abortSignal(signal)),
+    staleTime:60_000,
+  });
+  const contacts=useQuery({
+    queryKey:['enrollment-request-emails'],
+    queryFn:({signal})=>readFeePages<ReminderContact>((from,to)=>supabase.from('enrollment_requests')
+      .select('linked_student_id,student_email,parent_email')
+      .not('linked_student_id','is',null)
+      .order('created_at',{ascending:false}).order('id',{ascending:false})
+      .range(from,to).abortSignal(signal).overrideTypes<ReminderContact[],{merge:false}>()),
+    enabled:withContacts,
+    staleTime:60_000,
+  });
+  const fees=useQuery({
+    queryKey:['fees',month,year],
+    queryFn:({signal})=>readFeePages((from,to)=>supabase.from('fees').select('*')
+      .eq('month',month).eq('year',year).order('id',{ascending:false})
+      .range(from,to).abortSignal(signal)),
+    staleTime:30_000,
+  });
+  const programs=useQuery({
+    queryKey:['all-student-programs','fee-list'],
+    queryFn:({signal})=>readFeePages((from,to)=>supabase.from('student_programs')
+      .select('student_id,program_name')
+      .order('is_primary',{ascending:false}).order('id').range(from,to).abortSignal(signal)),
+    staleTime:300_000,
+  });
+  const overrides=useQuery({
+    queryKey:['student-program-fee-overrides'],
+    queryFn:({signal})=>readFeePages((from,to)=>supabase.from('student_program_fee_overrides')
+      .select('student_id,program_name,monthly_fee')
+      .order('id').range(from,to).abortSignal(signal)),
+    staleTime:300_000,
+  });
+  const rates = useProgramFees();
+  const rows=useMemo(()=>buildFeeRows(students.data ?? [],programs.data ?? [],fees.data ?? [],overrides.data ?? [],rates.data ?? {},contacts.data ?? []),
+    [students.data,programs.data,fees.data,overrides.data,rates.data,contacts.data]);
+  const required=[fees,students,programs,overrides,rates];
+  return {
+    rows,fees:fees.data ?? [],
+    error:required.some(query=>query.isError),
+    loading:required.some(query=>query.isPending),
+    refreshing:required.some(query=>query.isFetching),
+    refresh:async()=>{
+      const queries=withContacts ? [...required,contacts]:required;
+      await Promise.all(queries.map(query=>query.refetch({throwOnError:true})));
+    },
   };
+}
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('public:fees:fees-manager')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'fees' },
-        () => queryClient.invalidateQueries({ queryKey: ['fees'] })
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
-
-  // Fetch students
-  const { data: students, isLoading: loadingStudents } = useQuery({
-    queryKey: STUDENTS_QUERY_KEY,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('students')
-        .select(STUDENTS_SHARED_SELECT);
-      if (error) throw error;
-      return data || [];
-    },
+export default function FeesManagerPanel({section}:{section:'records'|'stats'}) {
+  const records=section==='records';
+  const [params,setParams]=useSearchParams();
+  const status=params.get('status');
+  const filterStatus=records && ['paid','partial','unpaid'].includes(status) ? status:'';
+  const [filterMonth, setFilterMonth] = useState(()=>new Date().getMonth()+1);
+  const [filterYear, setFilterYear] = useState(()=>new Date().getFullYear());
+  const [filterName,setFilterName] = useState('');
+  const [editing,setEditing]=useState<Pick<FeeRow,'student'|'programName'|'fee'>|null>(null);
+  const [historyStudent,setHistoryStudent]=useState<FeeStudent|null>(null);
+  const [viewMode,setViewMode]=useAdminView('fees');
+  const [bulkMode,setBulkMode]=useState(false);
+  const [selection,setSelection]=useState(new Set<string>());
+  const [action,setAction]=useState<Action|null>(null);
+  const client=useQueryClient();
+  const {rows:allRows,fees,error,loading,refreshing,refresh}=useFeeData(filterMonth,filterYear,records && viewMode!=='table');
+  const period=new Date(filterYear,filterMonth-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const rows=useMemo(()=>{
+    const name=filterName.trim().toLowerCase();
+    return allRows.filter(row=>(!name || row.student.name.toLowerCase().includes(name)) &&
+      (!filterStatus || (row.fee?.status || 'unpaid')===filterStatus));
+  },[filterName,filterStatus,allRows]);
+  const selected=useMemo(()=>selectedUnpaid(rows,selection,filterMonth,filterYear),[rows,selection,filterMonth,filterYear]);
+  const missing=useMemo(()=>allRows.filter(row=>!row.fee),[allRows]);
+  const filtered=Boolean(filterName.trim() || filterStatus);
+  const clearSelection=()=>setSelection(new Set());
+  const setFilterStatus=(value:string)=>{
+    clearSelection();
+    const next = new URLSearchParams(params);
+    if(value) next.set('status',value); else next.delete('status');
+    setParams(next,{replace:true});
+  };
+  const clearFilters=()=>{setFilterStatus('');setFilterName('')};
+  const toggleSelection=(key:string)=>setSelection(prev=>{
+    const next=new Set(prev);
+    if(next.has(key))next.delete(key); else next.add(key);
+    return next;
   });
 
-  const { data: enrollmentEmails = [] } = useQuery({
-    queryKey: ['enrollment-request-emails'],
-    queryFn: async () => {
-      const { data, error } = (await supabase
-        .from('enrollment_requests' as any)
-        .select('linked_student_id, student_email, parent_email, created_at')
-        .not('linked_student_id', 'is', null)
-        .order('created_at', { ascending: false })) as any;
-
-      if (error) throw error;
-      return (data || []) as Array<{
-        linked_student_id: string;
-        student_email: string | null;
-        parent_email: string | null;
-        created_at: string;
-      }>;
-    },
-    staleTime: 60_000,
-  });
-
-  // Fetch fees for filtered month/year
-  const { data: fees, isLoading: loadingFees } = useQuery({
-    queryKey: ['fees', filterMonth, filterYear],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('fees')
-        .select('*')
-        .eq('month', filterMonth)
-        .eq('year', filterYear);
-      if (error) throw error;
-      return data || [];
-    },
-  });
-
-  const { data: allStudentPrograms = [] } = useQuery({
-    queryKey: ['all-student-programs'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('student_programs')
-        .select('student_id, program_name, is_primary')
-        .order('is_primary', { ascending: false });
-      if (error) throw error;
-      return data || [];
-    },
-    staleTime: 1000 * 60 * 5,
-  });
-
-  const studentProgramsByStudentId = useMemo(() => {
-    const map = new Map<string, string[]>();
-    const junctionByStudent = new Map<string, string[]>();
-
-    allStudentPrograms.forEach((programRow: any) => {
-      const studentId = String(programRow.student_id || '');
-      if (!studentId) return;
-      const normalizedName = normalizeProgramName(programRow.program_name);
-      if (!normalizedName) return;
-      const existing = junctionByStudent.get(studentId) || [];
-      existing.push(normalizedName);
-      junctionByStudent.set(studentId, existing);
-    });
-
-    (students || []).forEach((student) => {
-      const normalizedProgramMap = new Map<string, string>();
-
-      (junctionByStudent.get(student.id) || []).forEach((name) => {
-        const key = programKey(name);
-        if (!key || normalizedProgramMap.has(key)) return;
-        normalizedProgramMap.set(key, normalizeProgramName(name));
-      });
-
-      parseProgramNames(student.program).forEach((name) => {
-        const key = programKey(name);
-        if (!key || normalizedProgramMap.has(key)) return;
-        normalizedProgramMap.set(key, normalizeProgramName(name));
-      });
-
-      const programList = Array.from(normalizedProgramMap.values());
-      map.set(student.id, programList.length > 0 ? programList : ['General']);
-    });
-
-    return map;
-  }, [allStudentPrograms, students]);
-
-  const { data: feeOverrides = [] } = useQuery({
-    queryKey: ['student-program-fee-overrides'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('student_program_fee_overrides')
-        .select('student_id, program_name, monthly_fee');
-      if (error) throw error;
-      return data || [];
-    },
-    staleTime: 1000 * 60 * 5,
-  });
-
-  const feeOverrideMap = useMemo(() => {
-    const map = new Map<string, number>();
-    feeOverrides.forEach((override: any) => {
-      const key = `${override.student_id}::${programKey(override.program_name)}`;
-      map.set(key, Number(override.monthly_fee || 0));
-    });
-    return map;
-  }, [feeOverrides]);
-
-  const feeByRowKey = useMemo(() => {
-    const map = new Map<string, any>();
-    (fees || []).forEach((feeRow: any) => {
-      const key = `${feeRow.student_id}::${programKey(feeRow.program_name || 'General')}`;
-      if (!map.has(key)) {
-        map.set(key, feeRow);
+  const mutation=useMutation({
+    mutationFn:async (task:Action)=>{
+      if(task.kind==='delete') {
+        const {error}=await supabase.from('fees').delete()
+          .eq('id',task.row.fee.id).eq('student_id',task.row.student.id)
+          .eq('month',filterMonth).eq('year',filterYear).select('id').single();
+        if(error)throw error;
+        return;
       }
-    });
-    return map;
-  }, [fees]);
-
-  // All fees for history drawer
-  const { data: allFees } = useQuery({
-    queryKey: ['fees', 'all'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('fees').select('*');
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: historyDrawerOpen,
-  });
-
-  // Bulk mark as paid mutation
-  const bulkMarkPaidMutation = useMutation({
-    mutationFn: async (rowKeys: string[]) => {
-      const updates = rowKeys.map(async (rowKey) => {
-        const [studentId, programName] = rowKey.split('::');
-        const student = students?.find((s) => s.id === studentId);
-        const existingFee = fees?.find(
-          (f) =>
-            f.student_id === studentId &&
-            programKey(f.program_name) === programKey(programName)
-        );
-
-        const overrideFee = feeOverrideMap.get(
-          `${studentId}::${programKey(programName)}`
-        );
-        const programFee =
-          overrideFee ??
-          programFees?.[normalizeProgramName(programName)] ??
-          student?.default_monthly_fee ??
-          2000;
-        const discountPercent = student?.discount_percent ?? 0;
-        const monthlyFee =
-          discountPercent > 0
-            ? Math.round(programFee * (1 - discountPercent / 100))
-            : programFee;
-
-        if (existingFee) {
-          // Update existing fee
-          const { error } = await supabase
-            .from('fees')
-            .update({ status: 'paid', paid_amount: monthlyFee, balance_due: 0 })
-            .eq('id', existingFee.id);
-          if (error) throw error;
-        } else {
-          // Create new fee record
-          const { error } = await supabase.from('fees').insert({
-            student_id: studentId,
-            program_name: normalizeProgramName(programName),
-            month: filterMonth,
-            year: filterYear,
-            monthly_fee: monthlyFee,
-            paid_amount: monthlyFee,
-            balance_due: 0,
-            status: 'paid',
-          });
-          if (error) throw error;
+      const newRecords=task.rows.filter(row=>!row.fee)
+        .map(row=>newFeeRecord(row, filterMonth,filterYear,task.kind==='paid'));
+      if(task.kind==='paid'){
+        // Preserve receipt links, notes and the original billed amount. Check the
+        // selected period and previous amounts before updating a changed record.
+        const existing=task.rows.flatMap(row=>row.fee?[row.fee]:[]);
+        const markPaid=async (fee:Tables<'fees'>)=>{
+          const {error}=await supabase.from('fees')
+            .update({status:'paid',paid_amount:fee.monthly_fee,balance_due:0,updated_at:new Date().toISOString()})
+            .eq('id',fee.id).eq('student_id',fee.student_id)
+            .eq('month',filterMonth).eq('year',filterYear)
+            .eq('paid_amount',fee.paid_amount).eq('monthly_fee',fee.monthly_fee)
+            .select('id').single();
+          if(error)throw error;
+        };
+        for(let i=0;i<existing.length;i+=6) {
+          const results=await Promise.allSettled(existing.slice(i,i+6).map(markPaid));
+          const failed=results.find(result=>result.status==='rejected');
+          if(failed?.status==='rejected')throw failed.reason;
         }
-      });
-
-      await Promise.all(updates);
+      }
+      if(newRecords.length) {
+        const {error}=await supabase.from('fees').insert(newRecords);
+        if(error)throw error;
+      }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['fees'] });
-      setSelectedRowKeys(new Set());
+    onSuccess:(_,task)=>{
+      toast({title:task.kind==='delete'?'Fee record deleted':task.kind==='paid'?task.rows.length+' marked as paid':task.rows.length+' fee records created'});
+    },
+    onError:(reason,task)=>{
+      toast({title:task.kind==='paid'?'Some payments may have changed. Review the refreshed records.':'Could not update fees',
+        description:mapSupabaseErrorToFriendly(reason)?.message || 'Review the records and try again.',variant:'error'});
+    },
+    onSettled:()=>{
+      setAction(null);
+      clearSelection();
       setBulkMode(false);
-      toast({
-        title: 'Success',
-        description: 'Selected students marked as paid',
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: getFriendlySupabaseMessage(
-          error,
-          'Failed to mark selected students as paid'
-        ),
-        variant: 'error',
-      });
-    },
+      void client.invalidateQueries({queryKey:['fees']});
+      void client.invalidateQueries({queryKey:['admin-notification-counts']});
+    }
   });
 
-  // Batch fee generation mutation
-  const batchGenerateMutation = useMutation({
-    mutationFn: async () => {
-      if (!students || students.length === 0) {
-        throw new Error('No students found');
-      }
+  if(error) return <div className="admin-panel flex flex-wrap items-center gap-3 p-5 text-sm" role="alert">
+    Couldn’t load fee records. <RefreshButton isLoading={refreshing} onRefresh={refresh}/>
+  </div>;
 
-      const existingFeeKeys = new Set(
-        (fees || []).map(
-          (feeRow) =>
-            `${feeRow.student_id}::${programKey(feeRow.program_name || 'General')}`
-        )
-      );
-
-      const records: Array<Record<string, unknown>> = [];
-
-      students.forEach((student) => {
-        const studentPrograms = studentProgramsByStudentId.get(student.id) || [
-          'General',
-        ];
-
-        studentPrograms.forEach((programName) => {
-          const normalizedProgram = normalizeProgramName(programName);
-          const rowKey = `${student.id}::${programKey(normalizedProgram)}`;
-          if (existingFeeKeys.has(rowKey)) return;
-
-          const overrideFee = feeOverrideMap.get(rowKey);
-          const configuredProgramFee =
-            overrideFee ??
-            programFees?.[normalizedProgram] ??
-            student.default_monthly_fee ??
-            2000;
-
-          const discountPercent = student.discount_percent ?? 0;
-          const effectiveFee =
-            discountPercent > 0
-              ? Math.round(configuredProgramFee * (1 - discountPercent / 100))
-              : configuredProgramFee;
-
-          records.push({
-            student_id: student.id,
-            program_name: normalizedProgram,
-            month: filterMonth,
-            year: filterYear,
-            monthly_fee: effectiveFee,
-            paid_amount: 0,
-            balance_due: effectiveFee,
-            status: 'unpaid',
-          });
-        });
-      });
-
-      if (records.length === 0) {
-        throw new Error(
-          'All student-program fee records already exist for this month'
-        );
-      }
-
-      const { error } = await supabase.from('fees').insert(records as never);
-      if (error) throw error;
-
-      return records.length;
-    },
-    onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey: ['fees'] });
-      toast({
-        title: 'Batch Generated',
-        description: `Created ${count} student-program fee records`,
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: getFriendlySupabaseMessage(
-          error,
-          'Failed to generate fee records'
-        ),
-        variant: 'error',
-      });
-    },
-  });
-
-  const deleteFeeMutation = useMutation({
-    mutationFn: async (feeId: string) => {
-      const { error } = await supabase.from('fees').delete().eq('id', feeId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['fees'] });
-      toast({
-        title: 'Deleted',
-        description: 'Fee record deleted successfully.',
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: getFriendlySupabaseMessage(error, 'Failed to delete fee'),
-        variant: 'error',
-      });
-    },
-  });
-
-  // Compose filtered rows
-  const emailByStudentId = new Map<string, string>();
-  for (const row of enrollmentEmails) {
-    const studentId = (row.linked_student_id || '').toString();
-    const email = ((row.student_email || row.parent_email || '') as string)
-      .toString()
-      .trim();
-    if (!studentId || !email || emailByStudentId.has(studentId)) continue;
-    emailByStudentId.set(studentId, email);
+  if(!records) {
+    const paid=rows.filter(row=>row.fee?.status==='paid').length;
+    const due=rows.reduce((sum,row)=>sum+(row.fee?.balance_due ?? row.expectedMonthlyFee),0);
+    return <div className="space-y-4">
+      <section className="admin-panel space-y-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">{period}</h2>
+          <RefreshButton isLoading={refreshing} onRefresh={async()=>{
+            await Promise.all([refresh(),client.invalidateQueries({ queryKey:['fees','analytics'] },{throwOnError:true})]);
+          }} />
+        </div>
+        {loading?<Skeleton className="h-20" />:<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[['Student programs',rows.length],['Paid',paid],['Pending',rows.length-paid],['Total due','₹'+due.toLocaleString('en-IN')]].map(([label,value])=>
+          <div key={label} className="min-w-0 rounded-lg bg-muted/70 p-3 [overflow-wrap:anywhere]">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="mt-1 text-lg font-semibold">{value}</p>
+          </div>)}
+        </div>}
+        <FeeSummaryCard fees={fees} loading={loading} />
+      </section>
+      <Suspense fallback={<Skeleton className="h-80"/>}><FeeAnalyticsChart /></Suspense>
+    </div>;
   }
 
-  const rows = Array.isArray(students)
-    ? students
-        .flatMap((student) => {
-          const programList = studentProgramsByStudentId.get(student.id) || [
-            'General',
-          ];
-
-          return programList.map((programName) => {
-            const normalizedProgram = normalizeProgramName(programName);
-            const fee =
-              feeByRowKey.get(
-                `${student.id}::${programKey(normalizedProgram)}`
-              ) || null;
-            const reminderEmail = emailByStudentId.get(student.id) || null;
-
-            const overrideFee = feeOverrideMap.get(
-              `${student.id}::${programKey(normalizedProgram)}`
-            );
-            const configuredFee =
-              overrideFee ??
-              programFees?.[normalizedProgram] ??
-              student.default_monthly_fee ??
-              2000;
-            const discountPercent = student.discount_percent ?? 0;
-            const expectedMonthlyFee =
-              discountPercent > 0
-                ? Math.round(configuredFee * (1 - discountPercent / 100))
-                : configuredFee;
-
-            const rowKey = `${student.id}::${programKey(normalizedProgram)}`;
-
-            return {
-              student,
-              fee,
-              reminderEmail,
-              programName: normalizedProgram,
-              rowKey,
-              expectedMonthlyFee,
-            };
-          });
-        })
-        .filter((row) => {
-          if (
-            filterName &&
-            !row.student.name.toLowerCase().includes(filterName.toLowerCase())
-          )
-            return false;
-          if (filterStatus) {
-            const status = row.fee
-              ? (row.fee.status || 'unpaid').toLowerCase()
-              : 'unpaid';
-            return status === filterStatus.toLowerCase();
-          }
-          return true;
-        })
-        .reduce((acc: any[], row: any) => {
-          if (acc.some((existingRow) => existingRow.rowKey === row.rowKey)) {
-            return acc;
-          }
-          acc.push(row);
-          return acc;
-        }, [])
-    : [];
-
-  const isLoading = loadingStudents || loadingFees || isRefreshing;
-  const hasActiveFilters = Boolean(filterName.trim() || filterStatus);
-  const shouldShowGenerateCta = (fees?.length ?? 0) === 0 && !hasActiveFilters;
-
-  const feeSnapshot = useMemo(() => {
-    const paid = rows.filter((r) => r.fee?.status === 'paid').length;
-    const unpaid = rows.filter((r) => !r.fee || r.fee.status !== 'paid').length;
-    const totalDue = rows.reduce((sum, r) => {
-      if (r.fee) {
-        return sum + Number(r.fee.balance_due || 0);
-      }
-      return sum + Number(r.expectedMonthlyFee || 0);
-    }, 0);
-
-    return {
-      paid,
-      unpaid,
-      totalDue,
-      total: rows.length,
-    };
-  }, [rows]);
-
-  // Selection handlers
-  const toggleSelection = (rowKey: string) => {
-    setSelectedRowKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(rowKey)) {
-        next.delete(rowKey);
-      } else {
-        next.add(rowKey);
-      }
-      return next;
-    });
-  };
-
-  const selectAllUnpaid = () => {
-    const unpaidIds = rows
-      .filter((r) => !r.fee || r.fee.status !== 'paid')
-      .map((r) => r.rowKey);
-    setSelectedRowKeys(new Set(unpaidIds));
-  };
-
-  const clearSelection = () => {
-    setSelectedRowKeys(new Set());
-    setBulkMode(false);
-  };
-
-  const handleBulkMarkPaid = () => {
-    if (selectedRowKeys.size === 0) return;
-    bulkMarkPaidMutation.mutate(Array.from(selectedRowKeys));
-  };
-
-  // Handlers
-  const handleEditFee = ({
-    student,
-    fee,
-    programName,
-  }: {
-    student: any;
-    fee?: any;
-    programName: string;
-  }) => {
-    setEditStudent(student);
-    setEditProgramName(programName || 'General');
-    setEditFee(
-      fee ? { ...fee, program_name: fee.program_name || programName } : null
-    );
-    setModalOpen(true);
-  };
-
-  const handleShowHistory = (student: any) => {
-    setHistoryStudent(student);
-    setHistoryDrawerOpen(true);
-  };
-
-  const handleDeleteFee = ({
-    fee,
-    student,
-    programName,
-  }: {
-    fee: any;
-    student: any;
-    programName: string;
-  }) => {
-    if (!fee?.id) return;
-
-    const confirmed = window.confirm(
-      `Delete fee record for ${student?.name || 'student'} (${programName})? This cannot be undone.`
-    );
-    if (!confirmed) return;
-
-    deleteFeeMutation.mutate(fee.id);
-  };
-
-  const handleModalClose = () => {
-    setModalOpen(false);
-    setEditProgramName('General');
-    setTimeout(() => {
-      queryClient.invalidateQueries({ queryKey: ['fees'] });
-    }, 100);
-  };
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await queryClient.invalidateQueries({ queryKey: ['fees'] });
-      await queryClient.invalidateQueries({ queryKey: STUDENTS_QUERY_KEY });
-      await queryClient.refetchQueries({ queryKey: ['fees'] });
-      await queryClient.refetchQueries({ queryKey: STUDENTS_QUERY_KEY });
-      toast({ title: 'Success', description: 'Fees refreshed successfully' });
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: 'Failed to refresh fees',
-        variant: 'error',
-      });
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
-  const renderContent = () => {
-    if (isLoading) {
-      return viewMode === 'table' ? (
-        <FeeTableSkeleton />
-      ) : (
-        <FeeCardsGridSkeleton />
-      );
-    }
-
-    if (viewMode === 'table') {
-      return (
-        <div className="rounded-xl shadow-sm overflow-x-auto bg-card animate-fade-in border border-border/50">
-          <FeesTable
-            rows={rows}
-            isLoading={false}
-            onEditFee={handleEditFee}
-            onShowHistory={handleShowHistory}
-            onDeleteFee={handleDeleteFee}
-          />
+  const Results=viewMode==='cards'?FeesCards:viewMode==='table'?FeesTable:FeesGroupedCards;
+  return <div className="space-y-4">
+    <section className="admin-panel space-y-3 p-3 sm:p-4" aria-label="Fee controls">
+      <FeesFilterBar filterMonth={filterMonth} filterYear={filterYear} filterStatus={filterStatus} filterName={filterName}
+        setFilterMonth={month=>{clearSelection();setFilterMonth(month)}}
+        setFilterYear={year=>{clearSelection();setFilterYear(year)}}
+        setFilterStatus={setFilterStatus} setFilterName={name=>{clearSelection();setFilterName(name)}} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Fee layout" className="inline-flex rounded-lg border bg-muted/60 p-0.5">
+            {layouts.map(({id,label,icon:Icon})=>
+              <Button size="icon" variant="ghost" key={id} className="h-9 w-10 rounded-md aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm"
+                aria-label={label} title={label} aria-pressed={viewMode===id} onClick={()=>setViewMode(id)}><Icon/></Button>)}
+          </div>
+          <Button aria-pressed={bulkMode} variant={bulkMode?'secondary':'outline'} className="px-2.5" onClick={()=>{clearSelection();setBulkMode(!bulkMode)}}><CheckSquare/>{bulkMode?'Done':'Select'}</Button>
         </div>
-      );
-    }
-
-    if (viewMode === 'grouped') {
-      return (
-        <FeesGroupedCards
-          rows={rows}
-          onEditFee={handleEditFee}
-          onShowHistory={handleShowHistory}
-          onDeleteFee={handleDeleteFee}
-          filterMonth={filterMonth}
-          filterYear={filterYear}
-        />
-      );
-    }
-
-    return (
-      <FeesCards
-        rows={rows}
-        onEditFee={handleEditFee}
-        onShowHistory={handleShowHistory}
-        onDeleteFee={handleDeleteFee}
-        bulkMode={bulkMode}
-        selectedIds={selectedRowKeys}
-        onToggleSelect={toggleSelection}
-        filterMonth={filterMonth}
-        filterYear={filterYear}
-      />
-    );
-  };
-
-  const showStatsSections = section === 'all' || section === 'stats';
-  const showRecordsSection = section === 'all' || section === 'records';
-  const showTopHeader = section !== 'stats';
-
-  return (
-    <div className="admin-page space-y-4 sm:space-y-5">
-      {/* Header */}
-      {showTopHeader && (
-        <div className="admin-panel rounded-xl sm:rounded-2xl overflow-hidden">
-          <div className="admin-panel-header bg-gradient-to-r from-primary/10 via-background to-background">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="space-y-2">
-                <h2 className="text-lg sm:text-xl md:text-2xl font-bold flex items-center gap-2 text-foreground">
-                  <DollarSign className="w-5 h-5 text-primary" />
-                  <span>Fees Management</span>
-                </h2>
-                <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-                  Manage student fees, track payments, and monitor financial
-                  records.
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] text-muted-foreground">
-                    <CalendarDays className="w-3.5 h-3.5" />
-                    {String(filterMonth).padStart(2, '0')}/{filterYear}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] text-muted-foreground">
-                    <Filter className="w-3.5 h-3.5" />
-                    {hasActiveFilters ? 'Filtered' : 'No filters'}
-                  </span>
-                  <span className="inline-flex items-center rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] text-muted-foreground">
-                    {rows.length} visible row{rows.length !== 1 ? 's' : ''}
-                  </span>
-                </div>
-              </div>
-              <div className="flex gap-2 mt-1 lg:mt-0">
-                <RefreshButton
-                  onRefresh={handleRefresh}
-                  isLoading={isLoading}
-                  className="flex-shrink-0 h-9"
-                />
-              </div>
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <RefreshButton onRefresh={refresh} isLoading={refreshing} showText={false}/>
+          <Button variant="outline" className="px-3" disabled={!rows.length || loading} onClick={()=>exportFeesToCsv(rows,filterMonth,filterYear)}><Download/>Export CSV</Button>
+          <Button disabled={loading || refreshing || !missing.length || mutation.isPending} onClick={()=>setAction({kind:'generate',rows:missing})}>
+            <Zap/>Generate fees
+          </Button>
         </div>
-      )}
-
-      {showStatsSections && (
-        <>
-          {/* Stats Card */}
-          <div className="admin-panel rounded-xl sm:rounded-2xl overflow-hidden">
-            <div className="admin-panel-body space-y-3 sm:space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-foreground sm:text-base">
-                  Snapshot
-                </h3>
-                <div className="flex items-center gap-2">
-                  <p className="text-xs text-muted-foreground rounded-full border border-border/70 px-2 py-1 bg-background/70">
-                    Month {filterMonth}/{filterYear}
-                  </p>
-                  <RefreshButton
-                    onRefresh={handleRefresh}
-                    isLoading={isLoading}
-                    className="h-8 px-3"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <div className="rounded-lg border border-border/70 bg-card/80 px-3 py-2 shadow-sm">
-                  <p className="text-[11px] text-muted-foreground">Students</p>
-                  <p className="text-base sm:text-lg font-semibold text-foreground tabular-nums">
-                    {feeSnapshot.total}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-green-200/70 bg-green-50/50 px-3 py-2 shadow-sm">
-                  <p className="text-[11px] text-muted-foreground">Paid</p>
-                  <p className="text-base sm:text-lg font-semibold text-foreground tabular-nums">
-                    {feeSnapshot.paid}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-amber-200/70 bg-amber-50/50 px-3 py-2 shadow-sm">
-                  <p className="text-[11px] text-muted-foreground">Pending</p>
-                  <p className="text-base sm:text-lg font-semibold text-foreground tabular-nums">
-                    {feeSnapshot.unpaid}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 shadow-sm">
-                  <p className="text-[11px] text-muted-foreground">Total Due</p>
-                  <p className="text-base sm:text-lg font-semibold text-foreground tabular-nums">
-                    ₹{feeSnapshot.totalDue.toLocaleString()}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Insights Card */}
-          <div className="admin-panel rounded-xl sm:rounded-2xl overflow-hidden">
-            <div className="admin-panel-body space-y-4 sm:space-y-6">
-              {enableAnalytics ? (
-                <Suspense
-                  fallback={
-                    <div className="h-[320px] flex items-center justify-center">
-                      <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
-                    </div>
-                  }
-                >
-                  <FeeAnalyticsChart />
-                </Suspense>
-              ) : (
-                <div className="h-[320px] rounded-xl border border-border/60 bg-muted/20 flex items-center justify-center text-sm text-muted-foreground">
-                  Open the Stats tab to load analytics.
-                </div>
-              )}
-
-              <FeeSummaryCard fees={fees || []} loading={loadingFees} />
-            </div>
-          </div>
-        </>
-      )}
-      {showRecordsSection && (
-        <div className="admin-panel rounded-xl sm:rounded-2xl overflow-hidden">
-          <div className="admin-panel-body space-y-4 sm:space-y-6">
-            {/* Filters and Controls */}
-            <div className="flex flex-col xl:flex-row xl:items-end gap-4 xl:gap-6">
-              <div className="flex-1 min-w-0">
-                <FeesFilterBar
-                  filterMonth={filterMonth}
-                  filterYear={filterYear}
-                  filterStatus={filterStatus}
-                  filterName={filterName}
-                  setFilterMonth={setFilterMonth}
-                  setFilterYear={setFilterYear}
-                  setFilterStatus={setFilterStatus}
-                  setFilterName={setFilterName}
-                />
-              </div>
-
-              {/* View Controls */}
-              <div className="w-full xl:w-auto flex flex-wrap items-center gap-2 sm:gap-3 rounded-xl border border-border/70 bg-muted/20 p-2.5">
-                {/* Bulk Mode Toggle */}
-                <Button
-                  variant={bulkMode ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => {
-                    setBulkMode(!bulkMode);
-                    if (bulkMode) clearSelection();
-                  }}
-                  className="h-9"
-                >
-                  <CheckSquare className="w-4 h-4 sm:mr-1.5" />
-                  <span>Bulk</span>
-                </Button>
-
-                {/* View Mode Toggle */}
-                <div className="admin-toggle border-border/70 bg-card">
-                  <Button
-                    variant={viewMode === 'cards' ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => setViewMode('cards')}
-                    className="rounded-full px-2.5 h-8 gap-1"
-                  >
-                    <Grid className="w-4 h-4" />
-                    <span className="hidden sm:inline text-xs">Cards</span>
-                  </Button>
-                  <Button
-                    variant={viewMode === 'table' ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => setViewMode('table')}
-                    className="rounded-full px-2.5 h-8 gap-1"
-                  >
-                    <List className="w-4 h-4" />
-                    <span className="hidden sm:inline text-xs">Table</span>
-                  </Button>
-                  <Button
-                    variant={viewMode === 'grouped' ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => setViewMode('grouped')}
-                    className="rounded-full px-2.5 h-8 gap-1"
-                  >
-                    <Users className="w-4 h-4" />
-                    <span className="hidden sm:inline text-xs">Grouped</span>
-                  </Button>
-                </div>
-
-                <Button
-                  onClick={() => exportFeesToCsv(rows, filterMonth, filterYear)}
-                  disabled={!Array.isArray(rows) || rows.length === 0}
-                  variant="outline"
-                  size="sm"
-                  className="h-9 flex-1 sm:flex-none"
-                >
-                  Export CSV
-                </Button>
-
-                <Button
-                  onClick={() => batchGenerateMutation.mutate()}
-                  disabled={batchGenerateMutation.isPending}
-                  variant="outline"
-                  size="sm"
-                  className="h-9 gap-1.5 flex-1 sm:flex-none"
-                >
-                  {batchGenerateMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Zap className="w-4 h-4" />
-                  )}
-                  <span className="hidden sm:inline">Generate All</span>
-                </Button>
-              </div>
-            </div>
-
-            {/* Bulk Actions Bar */}
-            {bulkMode && (
-              <Card className="p-3 sm:p-4 bg-primary/5 border-primary/20">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-sm font-medium text-foreground">
-                      {selectedRowKeys.size} selected
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={selectAllUnpaid}
-                      className="h-8 text-xs"
-                    >
-                      Select All Unpaid
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearSelection}
-                      className="h-8 text-xs"
-                    >
-                      <X className="w-3 h-3 mr-1" />
-                      Clear
-                    </Button>
-                  </div>
-                  <Button
-                    onClick={handleBulkMarkPaid}
-                    disabled={
-                      selectedRowKeys.size === 0 ||
-                      bulkMarkPaidMutation.isPending
-                    }
-                    size="sm"
-                    className="bg-green-600 hover:bg-green-700 h-9"
-                  >
-                    {bulkMarkPaidMutation.isPending
-                      ? 'Processing...'
-                      : `Mark ${selectedRowKeys.size} as Paid`}
-                  </Button>
-                </div>
-              </Card>
-            )}
-
-            {/* Content */}
-            <div className="w-full space-y-4">
-              {isLoading ? (
-                viewMode === 'table' ? (
-                  <FeeTableSkeleton />
-                ) : (
-                  <FeeCardsGridSkeleton />
-                )
-              ) : rows.length === 0 ? (
-                <div className="text-center py-8 sm:py-12 space-y-4">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-muted rounded-full flex items-center justify-center">
-                    <DollarSign className="w-8 h-8 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-semibold text-foreground">
-                    No fee records found
-                  </h3>
-                  <p className="text-sm sm:text-base text-muted-foreground">
-                    {hasActiveFilters
-                      ? 'Try adjusting or clearing your filters to see matching fee records.'
-                      : 'No fee records exist for this month yet. Generate fee records to get started.'}
-                  </p>
-                  {shouldShowGenerateCta ? (
-                    <Button
-                      onClick={() => batchGenerateMutation.mutate()}
-                      disabled={batchGenerateMutation.isPending}
-                      size="sm"
-                      className="gap-1.5"
-                    >
-                      <Zap className="w-4 h-4" />
-                      Generate Fee Records
-                    </Button>
-                  ) : hasActiveFilters ? (
-                    <Button
-                      onClick={() => {
-                        setFilterName('');
-                        setFilterStatus('');
-                      }}
-                      variant="outline"
-                      size="sm"
-                    >
-                      Clear Filters
-                    </Button>
-                  ) : null}
-                </div>
-              ) : (
-                renderContent()
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modals/Drawers */}
-      {modalOpen && (
-        <FeeEditModal
-          open={modalOpen}
-          onClose={handleModalClose}
-          student={editStudent}
-          fee={editFee}
-          month={filterMonth}
-          year={filterYear}
-          programName={editFee?.program_name || editProgramName}
-        />
-      )}
-      {historyDrawerOpen && (
-        <FeeHistoryDrawer
-          open={historyDrawerOpen}
-          onClose={() => setHistoryDrawerOpen(false)}
-          student={historyStudent}
-          allFees={allFees}
-        />
-      )}
-    </div>
-  );
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 border-t pt-3 text-xs text-muted-foreground sm:text-sm">
+        <span role="status">{loading?'Loading…':rows.length+' of '+allRows.length+' records'} · {period}</span>
+        {filtered && <button className="min-h-9 font-medium text-primary hover:underline" onClick={clearFilters}>Clear filters</button>}
+      </div>
+    </section>
+    {bulkMode && <div className="admin-panel flex flex-wrap items-center gap-2 p-3 text-sm">
+      <span>{selected.length} selected</span>
+      <Button size="sm" variant="outline" disabled={loading} onClick={()=>setSelection(new Set(rows.filter(row=>row.fee?.status!=='paid').map(row=>row.rowKey)))}>Select all unpaid</Button>
+      <Button size="sm" variant="ghost" onClick={clearSelection}>Clear</Button>
+      <Button className="sm:ml-auto" disabled={loading || refreshing || !selected.length || mutation.isPending} onClick={()=>setAction({kind:'paid',rows:selected})}>Mark as paid</Button>
+    </div>}
+    {loading ? viewMode==='table'?<FeeTableSkeleton/>:<FeeCardsGridSkeleton/> :
+      rows.length===0 ? <div className="admin-panel space-y-3 p-8 text-center text-sm text-muted-foreground">
+        <p>{filtered?'No students match these filters.':'No students available for this period.'}</p>
+        {filtered && <Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
+      </div> :
+      <Results rows={rows} onEditFee={setEditing} onShowHistory={setHistoryStudent}
+        onDeleteFee={row=>setAction({kind:'delete',row})} bulkMode={bulkMode}
+        selectedIds={selection} onToggleSelect={toggleSelection} filterMonth={filterMonth} filterYear={filterYear}/>}
+    <Suspense fallback={<div role="status" className="p-3 text-sm">Opening payment details…</div>}>
+      {editing && <FeeEditModal open onClose={()=>setEditing(null)} student={editing.student}
+        fee={editing.fee} month={filterMonth} year={filterYear} programName={editing.programName} />}
+      {historyStudent && <FeeHistoryDrawer open student={historyStudent} onClose={()=>setHistoryStudent(null)}/>}
+    </Suspense>
+    <AlertDialog open={!!action} onOpenChange={open=>{if(!open&&!mutation.isPending)setAction(null)}}>
+      {action && <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{action.kind==='delete'?'Delete fee record?':action.kind==='paid'?'Mark selected records as paid?':'Generate missing fees?'}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {action.kind==='delete' ?
+              'Permanently delete the '+period+' fee for '+action.row.student.name+' ('+action.row.programName+')? This cannot be undone.':
+              action.kind==='paid' ? 'Record full payment for '+action.rows.length+' selected student programs in '+period+'.':
+              'Create '+action.rows.length+' missing records across all student programs for '+period+', including those outside the current filters. Existing records will stay unchanged.'}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="gap-2">
+          <AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel>
+          <Button variant={action.kind==='delete'?'destructive':'default'} disabled={mutation.isPending}
+            onClick={()=>mutation.mutate(action)}>{mutation.isPending && <Loader2 className="animate-spin"/>}
+            {action.kind==='delete'?'Delete record':action.kind==='paid'?'Mark as paid':'Generate fees'}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>}
+    </AlertDialog>
+  </div>
 }
