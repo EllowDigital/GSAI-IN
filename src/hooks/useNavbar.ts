@@ -14,22 +14,10 @@ export function useNavbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    if (mobileOpen) {
-      // Prevent body scroll when mobile menu is open
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [mobileOpen]);
-
   // Close mobile menu when screen size changes to desktop
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768 && mobileOpen) {
+      if (window.innerWidth >= 1280 && mobileOpen) {
         setMobileOpen(false);
       }
     };

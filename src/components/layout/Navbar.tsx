@@ -24,9 +24,9 @@ export default function Navbar() {
     >
       <div className="nav-shell w-full flex justify-center">
         <div
-          className={`pointer-events-auto rounded-full border transition-all duration-500 ease-out ${containerClasses} w-[94%] md:w-auto md:min-w-[500px]`}
+          className={`pointer-events-auto rounded-2xl xl:rounded-full border transition-all duration-500 ease-out ${containerClasses} w-full md:max-xl:max-w-2xl xl:w-auto xl:min-w-[500px] max-xl:!bg-ink/95 max-xl:!border-ink-line`}
         >
-          <div className="flex flex-col rounded-full">
+          <div className="flex flex-col rounded-2xl xl:rounded-full">
             <DesktopNavbar />
             <MobileNavbar
               mobileOpen={mobileOpen}
