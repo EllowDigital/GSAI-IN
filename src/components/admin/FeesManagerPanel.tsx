@@ -591,6 +591,7 @@ export default function FeesManagerPanel({
           <FeeHistoryDrawer
             open
             student={historyStudent}
+            allFees={fees}
             onClose={() => setHistoryStudent(null)}
           />
         )}
