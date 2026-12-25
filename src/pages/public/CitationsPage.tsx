@@ -373,7 +373,6 @@ export default function CitationsPage() {
           </p>
         </div>
       </div>
-
     </div>
   );
 }

@@ -9,11 +9,20 @@ export default function PublicLayout() {
 
   return (
     <div className="public-site min-h-dvh bg-ink-deep font-body text-bone">
-      <a href="#public-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-ember focus:px-5 focus:py-3 focus:text-ember-foreground">
+      <a
+        href="#public-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-ember focus:px-5 focus:py-3 focus:text-ember-foreground"
+      >
         Skip to content
       </a>
       <Navbar />
-      <main id="public-content" tabIndex={-1} className={isHome ? 'public-content public-content-home' : 'public-content'}>
+      <main
+        id="public-content"
+        tabIndex={-1}
+        className={
+          isHome ? 'public-content public-content-home' : 'public-content'
+        }
+      >
         <Outlet />
       </main>
       <FooterSection />

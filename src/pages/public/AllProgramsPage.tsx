@@ -269,8 +269,7 @@ export default function AllProgramsPage() {
             onClear={() => setCompareList([])}
           />
         </AnimatePresence>
-
-        </div>
+      </div>
     </>
   );
 }

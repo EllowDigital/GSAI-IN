@@ -98,7 +98,6 @@ export default function LocationLucknow() {
         ]}
       />
 
-
       <div className="mx-auto max-w-5xl px-4 py-16 sm:py-20 font-body text-bone">
         <section className="rounded-3xl border border-bone/10 bg-bone/5 p-8 sm:p-12 shadow-xl">
           <p className="text-xs uppercase tracking-widest text-ember">
@@ -128,7 +127,6 @@ export default function LocationLucknow() {
           </div>
         </section>
       </div>
-
     </div>
   );
 }

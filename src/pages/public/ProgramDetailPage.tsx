@@ -85,7 +85,6 @@ export default function ProgramDetail() {
         ]}
       />
 
-
       <div className="bg-ink-deep min-h-dvh pt-20 font-body text-bone">
         {/* Hero Banner */}
         <section className="relative overflow-hidden py-16 md:py-24 lg:py-32">
@@ -338,8 +337,7 @@ export default function ProgramDetail() {
             </div>
           </div>
         </section>
-
-        </div>
+      </div>
     </>
   );
 }

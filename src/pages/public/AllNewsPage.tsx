@@ -94,7 +94,6 @@ const AllNewsPage: React.FC = () => {
         ]}
       />
 
-
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
@@ -265,7 +264,6 @@ const AllNewsPage: React.FC = () => {
           </div>
         </section>
       </div>
-
 
       <NewsModal
         news={selectedNews}

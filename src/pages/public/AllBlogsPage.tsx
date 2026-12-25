@@ -100,7 +100,6 @@ const AllBlogsPage: React.FC = () => {
         ]}
       />
 
-
       <div className="min-h-dvh bg-ink-deep font-body text-bone">
         {/* Header Section */}
         <section className="relative pt-28 pb-8 lg:pt-32 lg:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
@@ -273,7 +272,6 @@ const AllBlogsPage: React.FC = () => {
           </div>
         </section>
       </div>
-
 
       <BlogPostModal
         post={selectedBlog}

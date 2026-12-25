@@ -104,7 +104,6 @@ const AllEventsPage: React.FC = () => {
         ]}
       />
 
-
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
@@ -286,7 +285,6 @@ const AllEventsPage: React.FC = () => {
           </div>
         </section>
       </div>
-
 
       <EventModal
         event={selectedEvent}

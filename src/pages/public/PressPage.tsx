@@ -326,7 +326,6 @@ export default function PressPage() {
           </section>
         </div>
       </div>
-
     </div>
   );
 }

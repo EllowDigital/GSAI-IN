@@ -22,7 +22,7 @@ export default function PublicPageIntro({
           : 'public-page-intro public-page-container pb-8 pt-9 font-body text-bone sm:pb-12 sm:pt-14'
       }
     >
-      {(
+      {
         <nav
           aria-label="Breadcrumb"
           className="mb-8 flex items-center gap-2 text-xs text-bone/45"
@@ -33,7 +33,7 @@ export default function PublicPageIntro({
           <ChevronRight className="h-3 w-3" />
           <span aria-current="page">{eyebrow}</span>
         </nav>
-      )}
+      }
       <div className="grid gap-6 border-b border-ink-line/50 pb-8 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-12">
         <div>
           <p className="gs-eyebrow mb-5">{eyebrow}</p>

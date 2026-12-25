@@ -163,7 +163,6 @@ export default function AllGalleryPage() {
         ]}
       />
 
-
       <div className="min-h-dvh bg-ink-deep text-bone">
         {/* Header Section */}
         <section className="pt-28 md:pt-32 pb-8 md:pb-10 px-4 md:px-6 lg:px-8 relative overflow-hidden">
@@ -664,7 +663,6 @@ export default function AllGalleryPage() {
           )}
         </AnimatePresence>
       </div>
-
     </>
   );
 }
