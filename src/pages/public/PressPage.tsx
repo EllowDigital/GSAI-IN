@@ -12,8 +12,6 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Seo from '@/components/seo/Seo';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Button } from '@/components/ui/button';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
@@ -149,7 +147,7 @@ const reviewSchema = {
 
 export default function PressPage() {
   return (
-    <div className="min-h-dvh bg-ink-deep text-bone font-montserrat">
+    <div className="min-h-dvh bg-ink-deep text-bone font-body">
       <Seo
         title="Press Kit & Testimonials | Ghatak Sports Academy India"
         description="Download official press assets, founder bio, championship photos and read verified testimonials from students, parents and corporate clients of GSAI Lucknow."
@@ -161,9 +159,8 @@ export default function PressPage() {
         ]}
         structuredData={[reviewSchema]}
       />
-      <Navbar />
 
-      <main className="relative pt-28 pb-20 font-body text-bone">
+      <div className="relative pt-28 pb-20 font-body text-bone">
         <div className="absolute inset-0 pointer-events-none opacity-30">
           <div className="absolute top-10 right-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
           <div className="absolute bottom-10 left-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
@@ -284,7 +281,7 @@ export default function PressPage() {
                     {Array.from({ length: t.rating }).map((_, idx) => (
                       <Star
                         key={idx}
-                        className="w-4 h-4 text-ember fill-yellow-500"
+                        className="w-4 h-4 text-ember fill-ember"
                       />
                     ))}
                   </div>
@@ -328,9 +325,8 @@ export default function PressPage() {
             </div>
           </section>
         </div>
-      </main>
+      </div>
 
-      <FooterSection />
     </div>
   );
 }

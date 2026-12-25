@@ -18,11 +18,11 @@ export default function PublicPageIntro({
     <header
       className={
         embedded
-          ? 'mb-8 font-body text-bone sm:mb-12'
-          : 'mx-auto max-w-7xl px-4 pb-8 pt-9 font-body text-bone sm:px-6 sm:pb-12 sm:pt-14'
+          ? 'public-page-intro mb-8 font-body text-bone sm:mb-12'
+          : 'public-page-intro public-page-container pb-8 pt-9 font-body text-bone sm:pb-12 sm:pt-14'
       }
     >
-      {!embedded && (
+      {(
         <nav
           aria-label="Breadcrumb"
           className="mb-8 flex items-center gap-2 text-xs text-bone/45"

@@ -1,11 +1,8 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Seo } from '@/components/seo/Seo';
 
-const FounderSection = lazy(() => import('@/components/home/FounderSection'));
 const TestimonialSection = lazy(
   () => import('@/components/home/TestimonialSection')
 );
@@ -45,8 +42,7 @@ export default function CoachesPage() {
           'GSAI coaches',
         ]}
       />
-      <Navbar />
-      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+      <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           eyebrow="Our instructors"
           title="Guidance that builds"
@@ -86,11 +82,9 @@ export default function CoachesPage() {
           </div>
         </section>
         <Suspense fallback={null}>
-          <FounderSection />
           <TestimonialSection />
         </Suspense>
-      </main>
-      <FooterSection />
+      </div>
     </>
   );
 }

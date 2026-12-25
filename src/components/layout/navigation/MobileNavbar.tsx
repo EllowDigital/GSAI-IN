@@ -54,6 +54,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
             <span className="flex-1"><span className="block text-sm font-semibold">Find your program</span><span className="mt-0.5 block text-xs text-bone/60">Personalised guidance with AI</span></span>
             <ArrowUpRight className="h-4 w-4 text-ember" aria-hidden="true" />
           </Link>
+          <Link to="/members" onClick={closeMenu} className="mb-5 flex min-h-12 items-center justify-between rounded-lg border border-ink-line bg-ink-elevated/60 px-4 text-sm font-medium transition-colors hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember">Meet our members <ArrowUpRight className="h-4 w-4 text-ember" aria-hidden="true" /></Link>
           <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/50">Explore GSAI</p>
           <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-2">
             {navLinks.map((link) => {

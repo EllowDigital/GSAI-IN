@@ -1,5 +1,11 @@
 # Roadmap
 
+## Public layout and academy members
+- Unify all public routes under one Charcoal & Ember layout and consistent introductions.
+- Move the founder profile off the homepage to `/members` and add discovery links.
+- Verify public pages on desktop and phone, including detail and error views.
+- Additional member profiles await the owner’s names, roles, biographies and photographs.
+
 ## Completed website refresh
 - Refreshed the opening section with visible text, existing academy video, playback controls and photo fallback.
 - Updated public page introductions, program browsing, admissions, gallery and updates using Charcoal & Ember; preserved navbar and business logic.

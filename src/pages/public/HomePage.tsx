@@ -7,16 +7,13 @@ import {
   type ReactNode,
 } from 'react';
 import Seo from '@/components/seo/Seo';
-import Navbar from '@/components/layout/Navbar';
 
 import HeroSection from '@/components/home/HeroSection';
 import AboutSection from '@/components/home/AboutSection';
-import FooterSection from '@/components/layout/FooterSection';
 import FloatingEnrollButton from '@/components/common/FloatingEnrollButton';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 import { faqs as faqData } from '@/components/home/faqData';
 
-const FounderSection = lazy(() => import('@/components/home/FounderSection'));
 const ProgramsSection = lazy(() => import('@/components/home/ProgramsSection'));
 const AchievementSection = lazy(
   () => import('@/components/home/AchievementSection')
@@ -574,7 +571,7 @@ const programStructuredData = {
 
 export default function Index() {
   return (
-    <div className="bg-background w-full min-h-screen flex flex-col font-sans antialiased">
+    <div className="bg-ink w-full flex flex-col font-body antialiased">
       {/* Advanced SEO with comprehensive optimization */}
       <Seo
         title="Ghatak Sports Academy — Karate, MMA & Boxing in Lucknow"
@@ -678,15 +675,11 @@ export default function Index() {
       </Seo>
 
       {/* Navbar */}
-      <Navbar />
 
       {/* Main Content with improved semantic structure */}
-      <main className="flex-1 flex flex-col gap-0" role="main">
+      <div className="flex-1 flex flex-col gap-0">
         <HeroSection />
         <AboutSection />
-        <DeferredSection id="founder" minHeight={280}>
-          <FounderSection />
-        </DeferredSection>
         <DeferredSection id="programs" minHeight={280}>
           <ProgramsSection />
         </DeferredSection>
@@ -732,10 +725,9 @@ export default function Index() {
         <DeferredSection id="affiliations" minHeight={260}>
           <RecognitionAffiliationsSection />
         </DeferredSection>
-      </main>
+      </div>
 
       {/* Footer */}
-      <FooterSection />
       <FloatingEnrollButton />
     </div>
   );

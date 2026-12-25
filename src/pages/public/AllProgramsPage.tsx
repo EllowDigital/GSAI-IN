@@ -11,8 +11,6 @@ import {
   ArrowLeftRight,
 } from 'lucide-react';
 import { programs } from '@/constants/programsData';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import ProgramCompareDrawer from '@/components/home/ProgramCompareDrawer';
 import Seo from '@/components/seo/Seo';
 import {
@@ -84,8 +82,7 @@ export default function AllProgramsPage() {
         ]}
         structuredData={[buildFaqStructuredData(programsFaqs)]}
       />
-      <Navbar />
-      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+      <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           eyebrow="Training programs"
           title="Find your discipline."
@@ -273,8 +270,7 @@ export default function AllProgramsPage() {
           />
         </AnimatePresence>
 
-        <FooterSection />
-      </main>
+        </div>
     </>
   );
 }

@@ -1,8 +1,6 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Seo } from '@/components/seo/Seo';
 import { Dumbbell, ShieldCheck, Users, MapPin } from 'lucide-react';
 
@@ -44,8 +42,7 @@ export default function FacilitiesPage() {
           'training centre Indira Nagar',
         ]}
       />
-      <Navbar />
-      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+      <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           eyebrow="Our facilities"
           title="Train with focus."
@@ -79,8 +76,7 @@ export default function FacilitiesPage() {
         <Suspense fallback={null}>
           <LocationSection />
         </Suspense>
-      </main>
-      <FooterSection />
+      </div>
     </>
   );
 }

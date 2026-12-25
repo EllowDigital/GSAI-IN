@@ -10,8 +10,6 @@ import {
   User,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Seo } from '@/components/seo/Seo';
 import { BlogPostModal } from '@/components/modals/BlogPostModal';
 import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
@@ -102,9 +100,8 @@ const AllBlogsPage: React.FC = () => {
         ]}
       />
 
-      <Navbar />
 
-      <main className="min-h-dvh bg-ink-deep font-body text-bone">
+      <div className="min-h-dvh bg-ink-deep font-body text-bone">
         {/* Header Section */}
         <section className="relative pt-28 pb-8 lg:pt-32 lg:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
@@ -185,7 +182,7 @@ const AllBlogsPage: React.FC = () => {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-900 to-ink-deep flex items-center justify-center border-b border-bone/5">
+                        <div className="w-full h-full bg-gradient-to-br from-ink-elevated to-ink-deep flex items-center justify-center border-b border-bone/5">
                           <BookOpenText className="w-16 h-16 text-bone/10 group-hover:text-ember/20 transition-colors" />
                         </div>
                       )}
@@ -275,9 +272,8 @@ const AllBlogsPage: React.FC = () => {
             </motion.div>
           </div>
         </section>
-      </main>
+      </div>
 
-      <FooterSection />
 
       <BlogPostModal
         post={selectedBlog}

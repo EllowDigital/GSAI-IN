@@ -10,8 +10,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Seo } from '@/components/seo/Seo';
 import { EventModal } from '@/components/modals/EventModal';
 import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
@@ -106,9 +104,8 @@ const AllEventsPage: React.FC = () => {
         ]}
       />
 
-      <Navbar />
 
-      <main className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
+      <div className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
@@ -288,9 +285,8 @@ const AllEventsPage: React.FC = () => {
             )}
           </div>
         </section>
-      </main>
+      </div>
 
-      <FooterSection />
 
       <EventModal
         event={selectedEvent}

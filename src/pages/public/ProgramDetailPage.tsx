@@ -11,8 +11,6 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { programs } from '@/constants/programsData';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
 import ProgramEnquiryForm from '@/components/home/ProgramEnquiryForm';
 import ProgramTestimonials from '@/components/home/ProgramTestimonials';
@@ -87,9 +85,8 @@ export default function ProgramDetail() {
         ]}
       />
 
-      <Navbar />
 
-      <main className="bg-ink-deep min-h-dvh pt-20 font-body text-bone">
+      <div className="bg-ink-deep min-h-dvh pt-20 font-body text-bone">
         {/* Hero Banner */}
         <section className="relative overflow-hidden py-16 md:py-24 lg:py-32">
           <div className="absolute inset-0 opacity-20 pointer-events-none">
@@ -342,8 +339,7 @@ export default function ProgramDetail() {
           </div>
         </section>
 
-        <FooterSection />
-      </main>
+        </div>
     </>
   );
 }

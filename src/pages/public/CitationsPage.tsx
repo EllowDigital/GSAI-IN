@@ -11,8 +11,6 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Seo from '@/components/seo/Seo';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Button } from '@/components/ui/button';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
@@ -193,7 +191,7 @@ const napStructured = {
 
 export default function CitationsPage() {
   return (
-    <div className="min-h-dvh bg-ink-deep text-bone font-montserrat">
+    <div className="min-h-dvh bg-ink-deep text-bone font-body">
       <Seo
         title="Verified Citations & Listings | Ghatak Sports Academy India"
         description="Official directory listings and verified business citations for Ghatak Sports Academy India in Lucknow. Consistent NAP details for local SEO."
@@ -205,9 +203,8 @@ export default function CitationsPage() {
         ]}
         structuredData={[napStructured]}
       />
-      <Navbar />
 
-      <main className="relative pt-28 pb-20 font-body text-bone">
+      <div className="relative pt-28 pb-20 font-body text-bone">
         <div className="absolute inset-0 pointer-events-none opacity-30">
           <div className="absolute top-10 left-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
           <div className="absolute bottom-10 right-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
@@ -375,9 +372,8 @@ export default function CitationsPage() {
             so we can keep our NAP details consistent across the web.
           </p>
         </div>
-      </main>
+      </div>
 
-      <FooterSection />
     </div>
   );
 }

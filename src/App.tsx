@@ -25,6 +25,7 @@ import EnhancedErrorBoundary from '@/components/feedback/EnhancedErrorBoundary';
 import PageTracker from '@/components/layout/PageTracker';
 import RouteTitleManager from '@/components/layout/RouteTitleManager';
 import ScrollToTop from '@/components/layout/ScrollToTop';
+import PublicLayout from '@/components/public/PublicLayout';
 import {
   getPortalPwaScope,
   isPortalLoginPath,
@@ -63,6 +64,7 @@ const CitationsPage = lazy(() => import('@/pages/public/CitationsPage'));
 const PressPage = lazy(() => import('@/pages/public/PressPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
 const CoachesPage = lazy(() => import('@/pages/public/CoachesPage'));
+const MembersPage = lazy(() => import('@/pages/public/MembersPage'));
 const FacilitiesPage = lazy(() => import('@/pages/public/FacilitiesPage'));
 const AchievementsPage = lazy(() => import('@/pages/public/AchievementsPage'));
 const FaqPage = lazy(() => import('@/pages/public/FaqPage'));
@@ -362,7 +364,6 @@ const App = () => {
 
                 <Suspense fallback={<Preloader />}>
                   <Routes>
-                    <Route path="/" element={<HomePageWrapper />} />
 
                     {/* --- ADMIN ROUTES --- */}
                     <Route path="/admin/*" element={<AdminArea />} />
@@ -370,6 +371,8 @@ const App = () => {
                     {/* --- STUDENT PORTAL --- */}
                     <Route path="/student/*" element={<StudentPortal />} />
 
+                    <Route element={<PublicLayout />}>
+                    <Route path="/" element={<HomePageWrapper />} />
                     {/* CUSTOM ROUTES */}
                     <Route path="/privacy" element={<PrivacyPage />} />
                     <Route path="/terms" element={<TermsPage />} />
@@ -398,6 +401,7 @@ const App = () => {
                     {/* Dedicated section pages (mirror homepage anchors) */}
                     <Route path="/about" element={<AboutPage />} />
                     <Route path="/coaches" element={<CoachesPage />} />
+                    <Route path="/members" element={<MembersPage />} />
                     <Route path="/facilities" element={<FacilitiesPage />} />
                     <Route
                       path="/achievements"
@@ -431,6 +435,7 @@ const App = () => {
                     <Route path="/press" element={<PressPage />} />
 
                     <Route path="*" element={<NotFound />} />
+                    </Route>
                   </Routes>
                 </Suspense>
               </>

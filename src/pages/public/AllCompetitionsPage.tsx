@@ -13,8 +13,6 @@ import {
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import Seo from '@/components/seo/Seo';
 import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
 import { supabase } from '@/services/supabase/client';
@@ -176,9 +174,8 @@ const AllCompetitionsPage: React.FC = () => {
         ]}
       />
 
-      <Navbar />
 
-      <main className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
+      <div className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
         {/* Decorative Background */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
@@ -301,7 +298,7 @@ const AllCompetitionsPage: React.FC = () => {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                 >
-                  <span className="w-1.5 h-8 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full" />
+                  <span className="w-1.5 h-8 bg-gradient-to-b from-bone/60 to-ink-line rounded-full" />
                   Past Competitions
                 </motion.h2>
                 <motion.div
@@ -340,9 +337,8 @@ const AllCompetitionsPage: React.FC = () => {
             )}
           </div>
         </section>
-      </main>
+      </div>
 
-      <FooterSection />
     </>
   );
 };

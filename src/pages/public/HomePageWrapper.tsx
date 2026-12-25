@@ -187,7 +187,7 @@ const HomePageWrapper: React.FC = () => {
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-white font-bold text-xl tracking-widest uppercase"
+            className="text-bone font-bold text-xl tracking-widest uppercase"
           >
             Loading
           </motion.h2>
@@ -200,11 +200,11 @@ const HomePageWrapper: React.FC = () => {
     <div className="dark bg-black min-h-screen">
       {showSuccessBanner && (
         <div className="fixed top-4 left-0 right-0 z-[9999] px-4">
-          <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-xl border border-yellow-500/20 bg-[#0a0a0a]/95 p-4 shadow-lg shadow-yellow-500/10 backdrop-blur-md">
-            <div className="flex items-center gap-3 text-sm sm:text-base text-white">
+          <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-xl border border-ember/20 bg-ink-deep/95 p-4 shadow-lg shadow-ember/10 backdrop-blur-md">
+            <div className="flex items-center gap-3 text-sm sm:text-base text-bone">
               <div className="p-2 bg-yellow-500/10 rounded-full">
                 <svg
-                  className="w-5 h-5 text-yellow-500"
+                  className="w-5 h-5 text-ember"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -214,8 +214,8 @@ const HomePageWrapper: React.FC = () => {
                 </svg>
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-white">Message sent</span>
-                <span className="text-gray-400 text-xs sm:text-sm">
+                <span className="font-bold text-bone">Message sent</span>
+                <span className="text-bone/60 text-xs sm:text-sm">
                   Thanks — we'll get back to you soon.
                 </span>
               </div>
@@ -223,7 +223,7 @@ const HomePageWrapper: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowSuccessBanner(false)}
-                className="rounded-full p-2 text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="rounded-full p-2 text-bone/60 hover:bg-bone/10 hover:text-bone transition-colors"
                 aria-label="Dismiss success banner"
               >
                 ✕
