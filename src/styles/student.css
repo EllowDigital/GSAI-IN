@@ -1,0 +1,64 @@
+body:has(.student-workspace, .student-entry) {
+  --primary: 174 84% 27%;
+  --primary-foreground: 0 0% 100%;
+  --background: 0 0% 100%;
+  --card: 0 0% 100%;
+  --foreground: 222 47% 11%;
+  --card-foreground: var(--foreground);
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 22% 37%;
+  --accent: 166 76% 94%;
+  --accent-foreground: 175 78% 21%;
+  --secondary: 214 32% 94%;
+  --secondary-foreground: var(--foreground);
+  --border: 214 32% 90%;
+  --input: 214 25% 80%;
+  --ring: 174 84% 27%;
+  color-scheme: light;
+  font-family: Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+html:has(.student-workspace, .student-entry),
+body:has(.student-workspace, .student-entry) * {
+  scrollbar-color: #94a3b8 transparent;
+}
+.student-workspace {
+  overflow-wrap: anywhere;
+}
+.student-workspace [role='tabpanel'] {
+  min-width: 0;
+  outline-offset: 4px;
+}
+.student-workspace [role='tabpanel'] :where(div, section, article) {
+  min-width: 0;
+}
+.student-workspace [role='tabpanel'] [role='tablist'] {
+  overflow-x: auto;
+  justify-content: flex-start;
+  max-width: 100%;
+}
+.student-workspace :is(button, a):focus-visible,
+.student-entry :is(button, a):focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+body:has(.student-workspace) [role='dialog'] {
+  width: min(calc(100vw - 1.5rem), 32rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  border-radius: 1rem;
+}
+@media (max-width: 640px) {
+  body:has(.student-workspace, .student-entry) input {
+    font-size: 1rem;
+  }
+  .student-workspace [role='tabpanel'] :is(button, a[role='button']) {
+    min-height: 2.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.student-workspace, .student-entry) * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
