@@ -25,21 +25,32 @@ export default function HeroSection() {
     const player = video.current;
     const image = poster.current;
     if (!player || !image || failed) return;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const auto = !connection?.saveData && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    const auto =
+      !connection?.saveData &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let visible = typeof IntersectionObserver === 'undefined';
     const syncPlayback = () => {
       if (!visible || document.hidden) {
         player.pause();
-      } else if (auto && image.complete && !userPaused.current && player.paused) {
+      } else if (
+        auto &&
+        image.complete &&
+        !userPaused.current &&
+        player.paused
+      ) {
         // A blocked autoplay still leaves the Play button available.
         void player.play().catch(() => {});
       }
-    }
-    const observer = visible ? null : new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncPlayback();
-    });
+    };
+    const observer = visible
+      ? null
+      : new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          syncPlayback();
+        });
     observer?.observe(player);
     image.addEventListener('load', syncPlayback);
     image.addEventListener('error', syncPlayback);

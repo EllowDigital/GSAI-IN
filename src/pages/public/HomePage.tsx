@@ -14,7 +14,9 @@ import FloatingEnrollButton from '@/components/common/FloatingEnrollButton';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 import { faqs as faqData } from '@/components/home/faqData';
 
-const CorporateSection = lazy(() => import('@/components/home/CorporateSection'));
+const CorporateSection = lazy(
+  () => import('@/components/home/CorporateSection')
+);
 const ProgramsSection = lazy(() => import('@/components/home/ProgramsSection'));
 const AchievementSection = lazy(
   () => import('@/components/home/AchievementSection')

@@ -12,9 +12,14 @@ const HomePageWrapper: React.FC = () => {
 
   // The auth subscription includes INITIAL_SESSION. Public content can paint immediately.
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (['INITIAL_SESSION', 'SIGNED_IN', 'TOKEN_REFRESHED'].includes(event)
-        && session?.user.email?.toLowerCase() === ACADEMY_CONTACT_EMAIL.toLowerCase()) {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (
+        ['INITIAL_SESSION', 'SIGNED_IN', 'TOKEN_REFRESHED'].includes(event) &&
+        session?.user.email?.toLowerCase() ===
+          ACADEMY_CONTACT_EMAIL.toLowerCase()
+      ) {
         navigate('/admin/dashboard', { replace: true });
       }
     });
@@ -22,16 +27,21 @@ const HomePageWrapper: React.FC = () => {
   }, [navigate]);
 
   useEffect(() => {
-    const target = hash.slice(1) || (pathname === '/corporate' ? 'corporate' : '');
+    const target =
+      hash.slice(1) || (pathname === '/corporate' ? 'corporate' : '');
     if (!target) return;
     // Scroll straight to the placeholder so intermediate sections stay deferred.
     const frame = requestAnimationFrame(() => {
-      const section = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'))
-        .find(element => element.dataset.section === target) ?? document.getElementById(target);
-      if (section) window.scrollTo({
-        top: section.getBoundingClientRect().top + window.scrollY - 80,
-        behavior: 'instant',
-      });
+      const section =
+        Array.from(
+          document.querySelectorAll<HTMLElement>('[data-section]')
+        ).find((element) => element.dataset.section === target) ??
+        document.getElementById(target);
+      if (section)
+        window.scrollTo({
+          top: section.getBoundingClientRect().top + window.scrollY - 80,
+          behavior: 'instant',
+        });
     });
     return () => cancelAnimationFrame(frame);
   }, [pathname, hash]);
