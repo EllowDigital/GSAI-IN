@@ -23,7 +23,7 @@ function upsertEnrollment(
   });
 }
 
-export const useRealtime = () => {
+export const useRealtime = (isAdmin: boolean, can: (permission: string) => boolean) => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -45,6 +45,7 @@ export const useRealtime = () => {
 
     const invalidateDashboard = () => {
       scheduleInvalidate(['dashboard-stats']);
+      scheduleInvalidate(['admin-notification-counts']);
       scheduleInvalidate(['dashboard-analytics']);
     };
 
@@ -52,7 +53,23 @@ export const useRealtime = () => {
       keys.forEach((key) => scheduleInvalidate(key));
     };
 
-    const channels = [
+    const publishing = [
+      ['blogs', 'blogs', [['blogs']]],
+      ['news', 'news', [['news']]],
+      ['gallery', 'gallery_images', [['gallery-images'], ['gallery_images']]],
+      ['testimonials', 'program_testimonials', [['admin-program-testimonials']]],
+    ] as const;
+    const channels = publishing
+      .filter(([section]) => can(section + '.read'))
+      .map(([section, table, keys]) =>
+        supabase.channel('rt-' + section)
+          .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
+            keys.forEach((key) => scheduleInvalidate([...key]));
+            if (isAdmin) invalidateDashboard();
+          }).subscribe()
+      );
+
+    if (isAdmin) channels.push(
       supabase
         .channel('rt-students')
         .on(
@@ -85,42 +102,6 @@ export const useRealtime = () => {
           { event: '*', schema: 'public', table: 'events' },
           () => {
             scheduleInvalidate(['events']);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
-
-      supabase
-        .channel('rt-blogs')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'blogs' },
-          () => {
-            scheduleInvalidate(['blogs']);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
-
-      supabase
-        .channel('rt-news')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'news' },
-          () => {
-            scheduleInvalidate(['news']);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
-
-      supabase
-        .channel('rt-gallery')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'gallery_images' },
-          () => {
-            invalidateMany([['gallery-images'], ['gallery_images']]);
             invalidateDashboard();
           }
         )
@@ -233,11 +214,11 @@ export const useRealtime = () => {
           }
         )
         .subscribe(),
-    ];
+    );
 
     return () => {
       invalidateTimers.forEach((timer) => clearTimeout(timer));
       channels.forEach((ch) => supabase.removeChannel(ch));
     };
-  }, [queryClient]);
+  }, [queryClient, isAdmin, can]);
 };

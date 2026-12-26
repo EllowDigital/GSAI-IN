@@ -38,7 +38,7 @@ export function AppSidebar({ collapsed = false, onNavigate }: SidebarProps) {
         />
         {!collapsed && (
           <span className="text-lg font-bold tracking-tight text-white">
-            GSAI <span className="font-medium text-slate-300">Admin</span>
+            GSAI <span className="font-medium text-slate-300">{isAdmin ? 'Admin' : 'CMS'}</span>
           </span>
         )}
       </Link>
@@ -121,11 +121,11 @@ export function AppSidebar({ collapsed = false, onNavigate }: SidebarProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-white">
-                  {isAdmin ? 'Administrator' : 'Manager'}
+                  {isAdmin ? 'Administrator' : 'Student editor'}
                 </p>
                 <p
                   className="truncate text-xs text-slate-400"
-                  title={userEmail}
+                  title={userEmail?.replace(/@student\.gsai\.app$/, '')}
                 >
                   {userEmail}
                 </p>

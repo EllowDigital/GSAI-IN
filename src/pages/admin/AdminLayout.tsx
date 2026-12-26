@@ -56,9 +56,10 @@ function AdminWorkspace() {
     (item) => item.url === pathname.replace(/\/$/, '')
   );
   const pageTitle = current?.title ?? 'Page not found';
-  useRealtime();
+  useRealtime(isAdmin, can);
 
   useEffect(() => {
+    setSidebarOpen(false);
     document.title = pageTitle + ' | GSAI Admin';
     main.current?.scrollTo(0, 0);
     if (main.current?.contains(document.activeElement))

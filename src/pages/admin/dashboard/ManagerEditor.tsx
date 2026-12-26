@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/sonner';
 import {
+  permissionGroups,
   deleteRole,
   saveRole,
   setUserAccess,
@@ -229,7 +230,16 @@ export function ManagerEditor({
             <>
               {user ? (
                 <fieldset className="min-w-0">
-                  <legend className="mb-2 font-semibold">Assigned roles</legend>
+                  <legend className="mb-2 font-semibold">Student CMS access</legend>
+                  <div className="mb-4 rounded-xl bg-muted/60 p-3 text-sm">
+                    <p>Only website content can be assigned. Fees, enrollments, student records and admin settings stay restricted.</p>
+                    <Button type="button" size="sm" variant="outline" className="mt-3 whitespace-normal h-auto min-h-10" onClick={()=>{
+                      setRoleIds([]);
+                      setPermissions(permissionGroups.flatMap(({module})=>['read','create','update'].map(action=>module+'.'+action)));
+                    }}>Use editor preset</Button>
+                    <p className="mt-1 text-xs text-muted-foreground">Replaces selections with read, create and update for all four sections. Delete stays off.</p>
+                  </div>
+                  <h3 className="mb-2 font-semibold">Assigned roles</h3>
                   {roles.length ? (
                     <div className="grid gap-2 sm:grid-cols-2">
                       {roles.map((item) => (

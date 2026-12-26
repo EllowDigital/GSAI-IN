@@ -168,7 +168,7 @@ export default function Managers() {
     <div className="admin-page">
       <AdminPageHeader
         title="Managers & roles"
-        description="Give people access to specific CMS sections and actions."
+        description="Search for a student portal account to grant or revoke website access."
         actions={
           <Button
             onClick={createRole}
@@ -203,7 +203,7 @@ export default function Managers() {
               <div className="relative min-w-0 flex-1">
                 <Input
                   aria-label="Search by email, name or student login ID"
-                  placeholder="Name, ID or email"
+                  placeholder="Student name, login ID or email" maxLength={254}
                   className="pr-10"
                   autoComplete="off"
                   value={search}
@@ -248,7 +248,7 @@ export default function Managers() {
               ? 'Enter at least two characters to search.'
               : term
                 ? 'Search results for “' + term + '”'
-                : 'Showing current managers. Search for an existing account to grant access.'}
+                : 'Showing current managers. Students sign in at /admin/login with their portal ID and password.'}
           </p>
           {status ??
             (users.length ? (

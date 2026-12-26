@@ -67,7 +67,7 @@ export async function fetchAccess(signal: AbortSignal) {
   if (
     !data ||
     typeof data.is_admin !== 'boolean' ||
-    !Array.isArray(data.permissions)
+    !Array.isArray(data.permissions) || !data.permissions.every((item) => typeof item === "string")
   )
     throw new Error('Invalid CMS access response');
   return data;

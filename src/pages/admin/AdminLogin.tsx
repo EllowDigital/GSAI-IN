@@ -58,7 +58,7 @@ export default function AdminLogin() {
       setError(
         status === 429
           ? 'Too many attempts. Wait a few minutes before trying again.'
-          : status === 400
+          : status === 400 || status === 401 || status === 422
             ? 'Check your email or student ID and password.'
             : 'Unable to sign in. Check your connection and try again.'
       );
@@ -68,7 +68,7 @@ export default function AdminLogin() {
   }
   return (
     <main className="admin-login grid min-h-dvh place-items-center bg-slate-100 px-4 py-8 text-foreground">
-      <section className="w-full max-w-[27rem] rounded-2xl border bg-white p-5 shadow-sm sm:p-9">
+      <section className="w-full max-w-[27rem] rounded-2xl border bg-white p-5 shadow-xl shadow-slate-900/10 sm:p-9">
         <div className="mb-8 flex items-center gap-3">
           <img
             src="/assets/images/logo.webp"
@@ -78,7 +78,7 @@ export default function AdminLogin() {
           />
           <div>
             <p className="text-base font-bold">Ghatak Sports Academy</p>
-            <p className="text-sm text-muted-foreground">Administration</p>
+            <p className="text-sm text-muted-foreground">Administration &amp; CMS</p>
           </div>
         </div>
         {isLoading ? (
@@ -109,6 +109,7 @@ export default function AdminLogin() {
             <h1 className="text-2xl font-bold tracking-tight">
               Sign in to your workspace
             </h1>
+            <p className="text-sm text-muted-foreground">Administrators can use their email. Student editors can use their portal ID and password.</p>
             <label className="block text-sm font-medium">
               Email or student login ID
               <Input
@@ -137,7 +138,7 @@ export default function AdminLogin() {
                   type="button"
                   className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground"
                   aria-label={show ? 'Hide password' : 'Show password'}
-                  onClick={() => setShow(!show)}
+                  aria-pressed={show} onClick={() => setShow(!show)}
                 >
                   {show ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>

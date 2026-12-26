@@ -89,7 +89,7 @@ function BlogEditor({ mode, blog, onClose }: Props) {
               .single()
           : await supabase
               .from('blogs')
-              .insert(isAdmin ? { ...payload, created_by: 'admin' } : payload);
+              .insert({ ...payload, ...(isAdmin ? { created_by: 'admin' } : {}) });
       if (error) throw error;
     },
     onSuccess: () => {
