@@ -14,6 +14,7 @@ import FloatingEnrollButton from '@/components/common/FloatingEnrollButton';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 import { faqs as faqData } from '@/components/home/faqData';
 
+const CorporateSection = lazy(() => import('@/components/home/CorporateSection'));
 const ProgramsSection = lazy(() => import('@/components/home/ProgramsSection'));
 const AchievementSection = lazy(
   () => import('@/components/home/AchievementSection')
@@ -674,8 +675,6 @@ export default function Index() {
         <meta name="google-site-verification" content="7c06ba0fd23ccdce" />
       </Seo>
 
-      {/* Navbar */}
-
       {/* Main Content with improved semantic structure */}
       <div className="flex-1 flex flex-col gap-0">
         <HeroSection />
@@ -686,10 +685,10 @@ export default function Index() {
         <DeferredSection id="achievements" minHeight={260}>
           <AchievementSection />
         </DeferredSection>
-        <DeferredSection id="competitions" minHeight={260}>
+        <DeferredSection id="results" minHeight={260}>
           <CompetitionResultsSection />
         </DeferredSection>
-        <DeferredSection id="upcoming-competitions" minHeight={260}>
+        <DeferredSection id="competitions" minHeight={260}>
           <UpcomingCompetitionsSection />
         </DeferredSection>
         <DeferredSection id="gallery" minHeight={320}>
@@ -719,15 +718,17 @@ export default function Index() {
         <DeferredSection id="location" minHeight={280}>
           <LocationSection />
         </DeferredSection>
+        <DeferredSection id="corporate" minHeight={320}>
+          <CorporateSection />
+        </DeferredSection>
         <DeferredSection id="contact" minHeight={320}>
           <ContactSection />
         </DeferredSection>
-        <DeferredSection id="affiliations" minHeight={260}>
+        <DeferredSection id="recognitions" minHeight={260}>
           <RecognitionAffiliationsSection />
         </DeferredSection>
       </div>
 
-      {/* Footer */}
       <FloatingEnrollButton />
     </div>
   );

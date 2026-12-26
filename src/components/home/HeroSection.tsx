@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -16,20 +16,55 @@ import { programs } from '@/constants/programsData';
 export default function HeroSection() {
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [failed, setFailed] = useState(false);
-  const togglePlayback = async () => {
-    if (!video.current) return;
-    if (paused) {
-      try {
-        await video.current.play();
-        setPaused(false);
-      } catch {
-        setFailed(true);
+  const userPaused = useRef(false);
+  const poster = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const player = video.current;
+    const image = poster.current;
+    if (!player || !image || failed) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const auto = !connection?.saveData && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visible = typeof IntersectionObserver === 'undefined';
+    const syncPlayback = () => {
+      if (!visible || document.hidden) {
+        player.pause();
+      } else if (auto && image.complete && !userPaused.current && player.paused) {
+        // A blocked autoplay still leaves the Play button available.
+        void player.play().catch(() => {});
       }
+    }
+    const observer = visible ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    });
+    observer?.observe(player);
+    image.addEventListener('load', syncPlayback);
+    image.addEventListener('error', syncPlayback);
+    document.addEventListener('visibilitychange', syncPlayback);
+    if (visible) syncPlayback();
+    return () => {
+      observer?.disconnect();
+      image.removeEventListener('load', syncPlayback);
+      image.removeEventListener('error', syncPlayback);
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
+  }, [failed]);
+
+  const togglePlayback = async () => {
+    const player = video.current;
+    if (!player) return;
+    userPaused.current = !player.paused;
+    if (userPaused.current) {
+      player.pause();
     } else {
-      video.current.pause();
-      setPaused(true);
+      try {
+        await player.play();
+      } catch {
+        setPaused(true);
+      }
     }
   };
   return (
@@ -84,7 +119,8 @@ export default function HeroSection() {
             <img
               src="/assets/hero/slider0.webp"
               alt="Martial artists training at Ghatak Sports Academy"
-              fetchPriority="high"
+              ref={poster}
+              {...{ fetchpriority: 'high' }}
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -93,14 +129,14 @@ export default function HeroSection() {
                 ref={video}
                 src="/assets/hero/intro.mp4"
                 poster="/assets/hero/slider0.webp"
-                autoPlay
                 muted={muted}
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
+                onPause={() => setPaused(true)}
                 onError={() => setFailed(true)}
                 onPlay={() => setPaused(false)}
-                className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             )}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-deep via-ink-deep/10 to-transparent" />

@@ -13,7 +13,6 @@ import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { initializeSupabaseOptimization } from '@/utils/supabaseOptimization';
 import { performanceMonitor } from '@/utils/performance';
 import { initializeAuthTelemetry } from '@/utils/authTelemetry';
 
@@ -104,7 +103,6 @@ const queryClient = new QueryClient({
 });
 
 const App = () => {
-  const [loading, setLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -175,51 +173,11 @@ const App = () => {
   );
 
   useEffect(() => {
-    const scheduleIdleTask = (task: () => void) => {
-      if (typeof window === 'undefined') {
-        task();
-        return () => {};
-      }
+    initializeAuthTelemetry();
+    return () => performanceMonitor.disconnect();
+  }, []);
 
-      if ('requestIdleCallback' in window) {
-        const idleId = (
-          window as Window & {
-            requestIdleCallback: (callback: IdleRequestCallback) => number;
-          }
-        ).requestIdleCallback(() => task());
-        return () => {
-          if ('cancelIdleCallback' in window) {
-            (
-              window as Window & {
-                cancelIdleCallback: (id: number) => void;
-              }
-            ).cancelIdleCallback(idleId);
-          }
-        };
-      }
-
-      const timeoutId = (
-        window as unknown as { setTimeout: typeof setTimeout }
-      ).setTimeout(task, 120);
-      return () =>
-        (
-          window as unknown as { clearTimeout: typeof clearTimeout }
-        ).clearTimeout(timeoutId);
-    };
-
-    const cancelIdleInit = scheduleIdleTask(() => {
-      try {
-        initializeSupabaseOptimization();
-        initializeAuthTelemetry();
-      } catch (error) {
-        console.error('Failed to initialize Supabase optimization:', error);
-      }
-    });
-
-    const loadingFrame = window.requestAnimationFrame(() => {
-      setLoading(false);
-    });
-
+  useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
@@ -259,8 +217,6 @@ const App = () => {
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
-      window.cancelAnimationFrame(loadingFrame);
-      cancelIdleInit();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener(
@@ -268,7 +224,6 @@ const App = () => {
         handleBeforeInstallPrompt
       );
       window.removeEventListener('appinstalled', handleAppInstalled);
-      performanceMonitor.disconnect();
     };
   }, [dismissedInstallToast, isPWAInstalled]);
 
@@ -346,11 +301,7 @@ const App = () => {
             <Toaster />
             <Sonner />
             <EnvCheckBanner />
-            {loading && <Preloader />}
-
-            {!loading && (
-              <>
-                {!isOnline && <OfflineBanner />}
+            {!isOnline && <OfflineBanner />}
                 {shouldShowInstallToast && (
                   <PWAInstallToast
                     onInstall={handleInstallClick}
@@ -442,8 +393,6 @@ const App = () => {
                     </Route>
                   </Routes>
                 </Suspense>
-              </>
-            )}
           </TooltipProvider>
         </QueryClientProvider>
       </HelmetProvider>

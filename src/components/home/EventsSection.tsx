@@ -10,7 +10,7 @@ import type { EventRow } from '@/hooks/useEventsQuery';
 
 export default function EventsSection() {
   const navigate = useNavigate();
-  const { data: events, isLoading, error, isFetching } = useEventsQuery();
+  const { data: events, isLoading, error, refetch } = useEventsQuery();
   const eventList = events ?? [];
   const [selectedEvent, setSelectedEvent] = React.useState<EventRow | null>(
     null
@@ -84,7 +84,7 @@ export default function EventsSection() {
         />
 
         {/* States */}
-        {(isLoading || isFetching) && (
+        {isLoading && (
           <div
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
             role="status"
@@ -115,7 +115,7 @@ export default function EventsSection() {
               {error.message}
             </p>
             <button
-              onClick={() => window.location.reload()}
+              onClick={() => void refetch()}
               className="gs-btn justify-center gap-2"
             >
               Try Again
