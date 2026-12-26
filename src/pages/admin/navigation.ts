@@ -237,7 +237,7 @@ export const adminShortcuts = [
   },
 ];
 
-const cmsSections = new Set(['blogs', 'gallery', 'news', 'testimonials']);
+export const cmsSections = new Set(['blogs', 'gallery', 'news', 'testimonials']);
 
 export function allowedNavigation(
   isAdmin: boolean,
@@ -247,11 +247,12 @@ export function allowedNavigation(
     (page) =>
       isAdmin || (cmsSections.has(page.segment) && can(page.segment + '.read'))
   );
+  const destination = <T extends {url:string}>(item:T) => isAdmin ? item : {...item, url: item.url.replace('/admin/', '/cms/')};
   const links = new Set(pages.map((page) => page.url));
   const groups = adminGroups
     .map(({ group, items }) => ({
       group,
-      items: items.filter((page) => links.has(page.url)),
+      items: items.filter((page) => links.has(page.url)).map(destination),
     }))
     .filter((group) => group.items.length);
   const create = createActions.filter((action) => {
@@ -259,10 +260,10 @@ export function allowedNavigation(
     return links.has(url) && (isAdmin || can(url.split('/').pop() + '.create'));
   });
   return {
-    pages,
+    pages:pages.map(destination),
     groups,
-    create,
+    create:create.map(destination),
     shortcuts: isAdmin ? adminShortcuts : [],
-    home: pages[0]?.url,
+    home: pages[0] ? destination(pages[0]).url : undefined,
   };
 }

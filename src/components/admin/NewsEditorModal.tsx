@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
 import {
   Dialog,
   DialogContent,
@@ -38,7 +37,7 @@ export default function NewsEditorModal(props: Props) {
 }
 
 function NewsEditor({ onOpenChange, editingNews }: Props) {
-  const { requireAccess } = usePublishingAccess('news');
+  const {supabase, requireAccess } = usePublishingAccess('news');
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const {

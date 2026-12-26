@@ -14,6 +14,8 @@ import { toast } from '@/hooks/useToast';
 
 type AdminAuthContextType = {
   session: Session | null;
+  client: typeof supabase;
+  isEditorPortal: boolean;
   userEmail: string | null;
   isAdmin: boolean;
   isLoading: boolean;
@@ -27,21 +29,23 @@ type AdminAuthContextType = {
 
 const AdminAuthContext = createContext<AdminAuthContextType | null>(null);
 
-export function AdminAuthProvider({ children }: { children: ReactNode }) {
+export function AdminAuthProvider({ children, editorClient }: { children: ReactNode; editorClient?: typeof supabase }) {
+  const client = editorClient ?? supabase;
+  const isEditorPortal = !!editorClient;
   // INITIAL_SESSION and subsequent account changes use the same verification path.
   const [session, setSession] = useState<Session | null | undefined>();
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, next) => {
+    } = client.auth.onAuthStateChange((_event, next) => {
       setSession(next);
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [client]);
   const access = useQuery({
-    queryKey: ['cms-access', session?.user.id],
+    queryKey: ['cms-access', isEditorPortal, session?.user.id],
     enabled: !!session,
-    queryFn: ({ signal }) => fetchAccess(signal),
+    queryFn: ({ signal }) => fetchAccess(signal,editorClient),
     gcTime: 0,
     staleTime: 15_000,
     refetchInterval: 60_000,
@@ -51,11 +55,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     networkMode: 'always',
   });
   const verified = session && !access.isError ? access.data : undefined;
-  const isAdmin = verified?.is_admin === true;
+  const isAdmin = !isEditorPortal && verified?.is_admin === true;
   const can = useCallback(
     (permission: string) =>
-      isAdmin || !!verified?.permissions.includes(permission),
-    [isAdmin, verified]
+      isAdmin || (isEditorPortal && !!verified?.permissions.includes(permission)),
+    [isAdmin, isEditorPortal, verified]
   );
   const accessKey = JSON.stringify([
     session?.user.id,
@@ -65,8 +69,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   async function signIn(login: string, password: string) {
     const id = login.trim().toLowerCase();
-    const email = id.includes('@') ? id : id + '@student.gsai.app';
-    const { error } = await supabase.auth.signInWithPassword({
+    const email = isEditorPortal && !id.includes('@') ? id + '@student.gsai.app' : id;
+    const { error } = await client.auth.signInWithPassword({
       email,
       password,
     });
@@ -74,7 +78,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }
   async function signOut() {
     try {
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) throw error;
     } catch {
       toast.error('Sign out failed', 'Check your connection and try again.');
@@ -83,7 +87,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   return (
     <AdminAuthContext.Provider
       value={{
-        session: session ?? null,
+        client, isEditorPortal, session: session ?? null,
         userEmail: session?.user.email ?? null,
         isAdmin,
         isLoading: session === undefined || (!!session && access.isPending),

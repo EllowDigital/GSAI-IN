@@ -153,7 +153,7 @@ export default function Settings() {
             <ShieldCheck className="size-5 text-primary" /> Student CMS access
           </h2>
           <p className="text-sm text-muted-foreground">
-            Let students manage website content with their portal login. Fees,
+            Give selected students access to a separate website editor portal. Fees,
             enrollment and student administration stay private.
           </p>
           <Link

@@ -45,7 +45,7 @@ export default function GalleryPreviewDialog({
   onClose,
 }: Props) {
   const client = useQueryClient();
-  const { canUpdate, requireAccess } = usePublishingAccess('gallery');
+  const {supabase, canUpdate, requireAccess } = usePublishingAccess('gallery');
   const [showEditor, setShowEditor] = useState(edit);
   const editing = showEditor && canUpdate;
   const [caption, setCaption] = useState(image.caption ?? '');
@@ -58,7 +58,7 @@ export default function GalleryPreviewDialog({
   const mutation = useMutation({
     mutationFn: async () => {
       requireAccess('update');
-      return saveGalleryCaption(image, caption);
+      return saveGalleryCaption(supabase, image, caption);
     },
     onSuccess: async (saved) => {
       await updateGalleryCache(client, (rows) =>

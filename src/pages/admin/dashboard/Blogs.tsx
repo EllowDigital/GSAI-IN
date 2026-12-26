@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
@@ -21,8 +20,7 @@ import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
 export default function Blogs() {
-  const { canRead, canCreate, canUpdate, canDelete, requireAccess } =
-    usePublishingAccess('blogs');
+  const {supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } = usePublishingAccess('blogs');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
   const [searchQuery, setSearchQuery] = useState('');

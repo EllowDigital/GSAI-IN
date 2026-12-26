@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
+import type { supabase as academyClient } from '@/services/supabase/client';
 import { toast } from '@/hooks/useToast';
 
 type EnrollmentRow = {
@@ -25,7 +25,7 @@ function upsertEnrollment(
 
 export const useRealtime = (
   isAdmin: boolean,
-  can: (permission: string) => boolean
+  can: (permission: string) => boolean, supabase: typeof academyClient
 ) => {
   const queryClient = useQueryClient();
 
@@ -234,5 +234,5 @@ export const useRealtime = (
       invalidateTimers.forEach((timer) => clearTimeout(timer));
       channels.forEach((ch) => supabase.removeChannel(ch));
     };
-  }, [queryClient, isAdmin, can]);
+  }, [queryClient, isAdmin, can, supabase]);
 };

@@ -41,6 +41,7 @@ type CmsDatabase = Database & {
   public: {
     Functions: {
       cms_my_access: Rpc<Access>;
+      cms_open_workspace: Rpc<Access>;
       cms_list_roles: Rpc<Role[]>;
       cms_find_users: Rpc<CmsUser[], { p_search: string }>;
       cms_save_role: Rpc<
@@ -61,8 +62,9 @@ type CmsDatabase = Database & {
 // Use the same session as the rest of the CMS, including during token refresh.
 const cms = supabase as unknown as SupabaseClient<CmsDatabase>;
 
-export async function fetchAccess(signal: AbortSignal) {
-  const { data, error } = await cms.rpc('cms_my_access').abortSignal(signal);
+export async function fetchAccess(signal: AbortSignal, editorClient?: typeof supabase) {
+  const api = editorClient ? (editorClient as unknown as SupabaseClient<CmsDatabase>) : cms;
+  const { data, error } = await api.rpc(editorClient ? 'cms_open_workspace' : 'cms_my_access').abortSignal(signal);
   if (error) throw error;
   if (
     !data ||

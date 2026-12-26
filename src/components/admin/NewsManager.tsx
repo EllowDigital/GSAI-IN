@@ -19,12 +19,10 @@ import RefreshButton from './RefreshButton';
 import { toast } from '@/hooks/useToast';
 import { usePublishingAccess } from './usePublishingAccess';
 import { handleSupabaseError } from '@/utils/errorHandling';
-import { supabase } from '@/services/supabase/client';
 import { useAdminView } from '@/hooks/useAdminView';
 
 export default function NewsManager() {
-  const { canRead, canCreate, canUpdate, canDelete, requireAccess } =
-    usePublishingAccess('news');
+  const {supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } = usePublishingAccess('news');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsRow | null>(null);
   const [deleteNewsId, setDeleteNewsId] = useState<string | null>(null);

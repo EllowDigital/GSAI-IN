@@ -13,7 +13,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/useToast';
 import BlogImageUploader from './BlogImageUploader';
-import { supabase } from '@/services/supabase/client';
 import { Tables } from '@/services/supabase/types';
 import {
   dateInputTimestamp,
@@ -47,7 +46,7 @@ export default function BlogEditorModal(props: Props) {
 }
 
 function BlogEditor({ mode, blog, onClose }: Props) {
-  const { requireAccess, isAdmin } = usePublishingAccess('blogs');
+  const {supabase, requireAccess, isAdmin } = usePublishingAccess('blogs');
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const {

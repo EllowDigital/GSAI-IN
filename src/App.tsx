@@ -71,6 +71,7 @@ const FaqPage = lazy(() => import('@/pages/public/FaqPage'));
 const ContactPage = lazy(() => import('@/pages/public/ContactPage'));
 const StudentPortal = lazy(() => import('./pages/student/StudentPortal'));
 
+const CmsPortal = lazy(() => import('./pages/admin/CmsPortal'));
 const AdminArea = lazy(() => import('./pages/admin/AdminArea'));
 
 // Enhanced QueryClient with better error handling and performance
@@ -366,6 +367,7 @@ const App = () => {
                   <Routes>
                     {/* --- ADMIN ROUTES --- */}
                     <Route path="/admin/*" element={<AdminArea />} />
+                    <Route path="/cms/*" element={<CmsPortal />} />
 
                     {/* --- STUDENT PORTAL --- */}
                     <Route path="/student/*" element={<StudentPortal />} />

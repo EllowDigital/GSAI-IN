@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -48,8 +47,7 @@ const galleryGrid =
   'grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]';
 
 export default function Gallery() {
-  const { canRead, canCreate, canUpdate, canDelete, requireAccess } =
-    usePublishingAccess('gallery');
+  const {supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } = usePublishingAccess('gallery');
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
   const openUpload = () => {
     if (canCreate) setUploadDrawerOpen(true);
@@ -84,7 +82,7 @@ export default function Gallery() {
     queryKey: galleryKey,
     enabled: canRead,
     refetchOnWindowFocus: true,
-    queryFn: ({ signal }) => fetchGalleryImages(signal),
+    queryFn: ({ signal }) => fetchGalleryImages(supabase, signal),
     staleTime: 60_000,
   });
 

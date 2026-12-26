@@ -1,17 +1,20 @@
--- Run as the database owner on a fixture with an admin and a non-manager
--- student. No account identifiers, student details or changes leave this test.
+-- Run as the database owner on a fixture with an admin and a student with
+-- an active authentication session. No account identifiers, student details or changes leave this test.
 begin;
 do $$
 declare
   a uuid;
   s uuid;
+  sid uuid;
 begin
   select user_id into strict a from public.user_roles where role='admin' limit 1;
-  select spa.auth_user_id into strict s from public.student_portal_accounts spa
+  select spa.auth_user_id, sess.id into strict s,sid from public.student_portal_accounts spa
     join auth.users u on u.id=spa.auth_user_id
-    where not exists (select from cms_private.assignments x where x.user_id=u.id)
+    join auth.sessions sess on sess.user_id=u.id
+    where not exists (select from cms_private.editor_sessions c where c.session_id=sess.id)
       and not exists (select from public.user_roles r where r.user_id=u.id and r.role<>'student')
     limit 1;
+  perform set_config('test.sid',sid::text,true);
   perform set_config('test.admin', a::text, true);
   perform set_config('test.student', s::text, true);
 end $$;
@@ -40,7 +43,14 @@ begin
   exception when check_violation then null;
   end;
   perform set_config('request.jwt.claim.sub',s::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',s,'session_id',current_setting('test.sid'))::text,true);
   assert public.cms_my_access()->>'is_admin'='false';
+  assert public.cms_my_access()->'permissions'='[]'::jsonb;
+  assert exists(select from public.student_portal_accounts where auth_user_id=s);
+  assert jsonb_array_length(public.cms_open_workspace()->'permissions')=7;
+  assert not exists(select from public.student_portal_accounts);
+  assert not exists(select from public.students);
+  assert not exists(select from public.fees);
   assert jsonb_array_length(public.cms_my_access()->'permissions')=7;
   assert not public.is_academy_admin();
   assert not exists(select from public.enrollment_requests);
@@ -87,6 +97,7 @@ begin
   perform public.cms_set_user_access(s,'{}','{}');
   perform set_config('request.jwt.claim.sub',s::text,true);
   assert public.cms_my_access()->'permissions'='[]'::jsonb;
+  assert public.cms_open_workspace()->'permissions'='[]'::jsonb;
 end $$;
 select 'CMS authorization checks passed' as result;
 rollback;

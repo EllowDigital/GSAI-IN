@@ -10,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { supabase } from '@/services/supabase/client';
 import { toast } from '@/hooks/useToast';
 import { usePublishingAccess } from '@/components/admin/usePublishingAccess';
 import {
@@ -34,7 +33,7 @@ type Props = {
 };
 
 export default function GalleryUploadDrawer({ open, onClose }: Props) {
-  const { canCreate } = usePublishingAccess('gallery');
+  const {supabase, canCreate } = usePublishingAccess('gallery');
   const [selection, setSelection] = useState<{
     file: File;
     url: string;

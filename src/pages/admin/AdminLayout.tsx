@@ -50,20 +50,20 @@ function AdminWorkspace() {
   const { toast } = useToast();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
-  const { isAdmin, can } = useAdminAuth();
+  const { isAdmin, can, client } = useAdminAuth();
   const { pages, create } = allowedNavigation(isAdmin, can);
   const current = pages.find(
     (item) => item.url === pathname.replace(/\/$/, '')
   );
   const pageTitle = current?.title ?? 'Page not found';
-  useRealtime(isAdmin, can);
+  useRealtime(isAdmin, can, client);
 
   useEffect(() => {
-    document.title = pageTitle + ' | GSAI Admin';
+    document.title = pageTitle + (isAdmin ? ' | GSAI Admin' : ' | GSAI CMS');
     main.current?.scrollTo(0, 0);
     if (main.current?.contains(document.activeElement))
       main.current.focus({ preventScroll: true });
-  }, [pathname, pageTitle]);
+  }, [pathname, pageTitle, isAdmin]);
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1024px)');
@@ -266,13 +266,13 @@ function WorkspaceCache() {
 }
 
 export default function AdminLayout() {
-  const { isAdmin, can, isLoading, accessKey } = useAdminAuth();
+  const { isAdmin, can, isLoading, accessKey, isEditorPortal } = useAdminAuth();
   const { pathname, search } = useLocation();
   if (isLoading) return <AdminLoading label="Checking access" />;
   const { pages, home } = allowedNavigation(isAdmin, can);
   if (!home)
     return (
-      <Navigate to="/admin/login" replace state={{ from: pathname + search }} />
+      <Navigate to={isEditorPortal ? "/cms/login" : "/admin/login"} replace state={{ from: pathname + search }} />
     );
   const page = pages.find((page) => page.url === pathname.replace(/\/+$/, ''));
   // Authorize before mounting the outlet, including for pasted deep links.

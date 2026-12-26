@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
 import { useToast } from '@/hooks/useToast';
 import { programs } from '@/constants/programsData';
 import { usePublishingAccess } from './usePublishingAccess';
@@ -55,8 +54,7 @@ const blankReview = {
 };
 
 export default function TestimonialsManager() {
-  const { canRead, canCreate, canUpdate, canDelete, requireAccess } =
-    usePublishingAccess('testimonials');
+  const {supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } = usePublishingAccess('testimonials');
   const hasActions = canUpdate || canDelete;
   const queryClient = useQueryClient();
   const [view, setView] = useAdminView('testimonials');
