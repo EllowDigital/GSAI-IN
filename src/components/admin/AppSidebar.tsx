@@ -38,7 +38,10 @@ export function AppSidebar({ collapsed = false, onNavigate }: SidebarProps) {
         />
         {!collapsed && (
           <span className="text-lg font-bold tracking-tight text-white">
-            GSAI <span className="font-medium text-slate-300">{isAdmin ? 'Admin' : 'CMS'}</span>
+            GSAI{' '}
+            <span className="font-medium text-slate-300">
+              {isAdmin ? 'Admin' : 'CMS'}
+            </span>
           </span>
         )}
       </Link>

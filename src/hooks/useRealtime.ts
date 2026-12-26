@@ -23,7 +23,10 @@ function upsertEnrollment(
   });
 }
 
-export const useRealtime = (isAdmin: boolean, can: (permission: string) => boolean) => {
+export const useRealtime = (
+  isAdmin: boolean,
+  can: (permission: string) => boolean
+) => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -57,164 +60,175 @@ export const useRealtime = (isAdmin: boolean, can: (permission: string) => boole
       ['blogs', 'blogs', [['blogs']]],
       ['news', 'news', [['news']]],
       ['gallery', 'gallery_images', [['gallery-images'], ['gallery_images']]],
-      ['testimonials', 'program_testimonials', [['admin-program-testimonials']]],
+      [
+        'testimonials',
+        'program_testimonials',
+        [['admin-program-testimonials']],
+      ],
     ] as const;
     const channels = publishing
       .filter(([section]) => can(section + '.read'))
       .map(([section, table, keys]) =>
-        supabase.channel('rt-' + section)
-          .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
-            keys.forEach((key) => scheduleInvalidate([...key]));
-            if (isAdmin) invalidateDashboard();
-          }).subscribe()
+        supabase
+          .channel('rt-' + section)
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table },
+            () => {
+              keys.forEach((key) => scheduleInvalidate([...key]));
+              if (isAdmin) invalidateDashboard();
+            }
+          )
+          .subscribe()
       );
 
-    if (isAdmin) channels.push(
-      supabase
-        .channel('rt-students')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'students' },
-          () => {
-            scheduleInvalidate(['students']);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
-
-      supabase
-        .channel('rt-fees')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'fees' },
-          () => {
-            scheduleInvalidate(['fees']);
-            scheduleInvalidate(['admin-notification-counts']);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
-
-      supabase
-        .channel('rt-events')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'events' },
-          () => {
-            scheduleInvalidate(['events']);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
-
-      supabase
-        .channel('rt-enrollment-requests')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'enrollment_requests' },
-          (payload) => {
-            if (payload.eventType === 'INSERT' && payload.new) {
-              const newRow = payload.new as EnrollmentRow;
-              queryClient.setQueryData(
-                ['enrollment-requests'],
-                (current: EnrollmentRow[] | undefined) =>
-                  upsertEnrollment(current, newRow)
-              );
-
-              const now = Date.now();
-              if (now - lastEnrollmentInsertToastAt > 15000) {
-                toast.info(
-                  'New enrollment received',
-                  'A new form was submitted.'
-                );
-                lastEnrollmentInsertToastAt = now;
-              }
+    if (isAdmin)
+      channels.push(
+        supabase
+          .channel('rt-students')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'students' },
+            () => {
+              scheduleInvalidate(['students']);
+              invalidateDashboard();
             }
+          )
+          .subscribe(),
 
-            scheduleInvalidate(['enrollment-requests']);
-            scheduleInvalidate(['admin-notification-counts']);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
+        supabase
+          .channel('rt-fees')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'fees' },
+            () => {
+              scheduleInvalidate(['fees']);
+              scheduleInvalidate(['admin-notification-counts']);
+              invalidateDashboard();
+            }
+          )
+          .subscribe(),
 
-      // Progression-related tables
-      supabase
-        .channel('rt-student-programs')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'student_programs' },
-          () => {
-            invalidateMany([
-              ['student-programs'],
-              ['all-student-programs'],
-              ['student-programs-all'],
-              ['students'],
-            ]);
-          }
-        )
-        .subscribe(),
+        supabase
+          .channel('rt-events')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'events' },
+            () => {
+              scheduleInvalidate(['events']);
+              invalidateDashboard();
+            }
+          )
+          .subscribe(),
 
-      supabase
-        .channel('rt-promotion-history')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'promotion_history' },
-          () => {
-            scheduleInvalidate(['promotion-history']);
-          }
-        )
-        .subscribe(),
+        supabase
+          .channel('rt-enrollment-requests')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'enrollment_requests' },
+            (payload) => {
+              if (payload.eventType === 'INSERT' && payload.new) {
+                const newRow = payload.new as EnrollmentRow;
+                queryClient.setQueryData(
+                  ['enrollment-requests'],
+                  (current: EnrollmentRow[] | undefined) =>
+                    upsertEnrollment(current, newRow)
+                );
 
-      supabase
-        .channel('rt-student-progress')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'student_progress' },
-          () => {
-            scheduleInvalidate(['student-progress']);
-          }
-        )
-        .subscribe(),
+                const now = Date.now();
+                if (now - lastEnrollmentInsertToastAt > 15000) {
+                  toast.info(
+                    'New enrollment received',
+                    'A new form was submitted.'
+                  );
+                  lastEnrollmentInsertToastAt = now;
+                }
+              }
 
-      supabase
-        .channel('rt-discipline-progress')
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'student_discipline_progress',
-          },
-          () => {
-            scheduleInvalidate(['discipline-progress-admin']);
-          }
-        )
-        .subscribe(),
+              scheduleInvalidate(['enrollment-requests']);
+              scheduleInvalidate(['admin-notification-counts']);
+              invalidateDashboard();
+            }
+          )
+          .subscribe(),
 
-      supabase
-        .channel('rt-announcements')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'announcements' },
-          () => {
-            invalidateMany([['announcements'], ['admin-announcements']]);
-            invalidateDashboard();
-          }
-        )
-        .subscribe(),
+        // Progression-related tables
+        supabase
+          .channel('rt-student-programs')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'student_programs' },
+            () => {
+              invalidateMany([
+                ['student-programs'],
+                ['all-student-programs'],
+                ['student-programs-all'],
+                ['students'],
+              ]);
+            }
+          )
+          .subscribe(),
 
-      supabase
-        .channel('rt-belt-levels')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'belt_levels' },
-          () => {
-            scheduleInvalidate(['belt-levels']);
-          }
-        )
-        .subscribe(),
-    );
+        supabase
+          .channel('rt-promotion-history')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'promotion_history' },
+            () => {
+              scheduleInvalidate(['promotion-history']);
+            }
+          )
+          .subscribe(),
+
+        supabase
+          .channel('rt-student-progress')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'student_progress' },
+            () => {
+              scheduleInvalidate(['student-progress']);
+            }
+          )
+          .subscribe(),
+
+        supabase
+          .channel('rt-discipline-progress')
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'student_discipline_progress',
+            },
+            () => {
+              scheduleInvalidate(['discipline-progress-admin']);
+            }
+          )
+          .subscribe(),
+
+        supabase
+          .channel('rt-announcements')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'announcements' },
+            () => {
+              invalidateMany([['announcements'], ['admin-announcements']]);
+              invalidateDashboard();
+            }
+          )
+          .subscribe(),
+
+        supabase
+          .channel('rt-belt-levels')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'belt_levels' },
+            () => {
+              scheduleInvalidate(['belt-levels']);
+            }
+          )
+          .subscribe()
+      );
 
     return () => {
       invalidateTimers.forEach((timer) => clearTimeout(timer));

@@ -230,14 +230,36 @@ export function ManagerEditor({
             <>
               {user ? (
                 <fieldset className="min-w-0">
-                  <legend className="mb-2 font-semibold">Student CMS access</legend>
+                  <legend className="mb-2 font-semibold">
+                    Student CMS access
+                  </legend>
                   <div className="mb-4 rounded-xl bg-muted/60 p-3 text-sm">
-                    <p>Only website content can be assigned. Fees, enrollments, student records and admin settings stay restricted.</p>
-                    <Button type="button" size="sm" variant="outline" className="mt-3 whitespace-normal h-auto min-h-10" onClick={()=>{
-                      setRoleIds([]);
-                      setPermissions(permissionGroups.flatMap(({module})=>['read','create','update'].map(action=>module+'.'+action)));
-                    }}>Use editor preset</Button>
-                    <p className="mt-1 text-xs text-muted-foreground">Replaces selections with read, create and update for all four sections. Delete stays off.</p>
+                    <p>
+                      Only website content can be assigned. Fees, enrollments,
+                      student records and admin settings stay restricted.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="mt-3 whitespace-normal h-auto min-h-10"
+                      onClick={() => {
+                        setRoleIds([]);
+                        setPermissions(
+                          permissionGroups.flatMap(({ module }) =>
+                            ['read', 'create', 'update'].map(
+                              (action) => module + '.' + action
+                            )
+                          )
+                        );
+                      }}
+                    >
+                      Use editor preset
+                    </Button>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Replaces selections with read, create and update for all
+                      four sections. Delete stays off.
+                    </p>
                   </div>
                   <h3 className="mb-2 font-semibold">Assigned roles</h3>
                   {roles.length ? (
@@ -334,7 +356,7 @@ export function ManagerEditor({
           <div className="flex flex-wrap items-center justify-end gap-2">
             {!confirming && (
               <span
-                className="mr-auto text-xs font-medium text-muted-foreground"
+                className="mr-auto basis-full text-xs font-medium text-muted-foreground sm:basis-auto"
                 aria-live="polite"
               >
                 {effective.size} effective{' '}

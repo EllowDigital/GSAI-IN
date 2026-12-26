@@ -244,7 +244,8 @@ export function allowedNavigation(
   can: (permission: string) => boolean
 ) {
   const pages = adminPages.filter(
-    (page) => isAdmin || (cmsSections.has(page.segment) && can(page.segment + '.read'))
+    (page) =>
+      isAdmin || (cmsSections.has(page.segment) && can(page.segment + '.read'))
   );
   const links = new Set(pages.map((page) => page.url));
   const groups = adminGroups

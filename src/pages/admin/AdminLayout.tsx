@@ -59,7 +59,6 @@ function AdminWorkspace() {
   useRealtime(isAdmin, can);
 
   useEffect(() => {
-    setSidebarOpen(false);
     document.title = pageTitle + ' | GSAI Admin';
     main.current?.scrollTo(0, 0);
     if (main.current?.contains(document.activeElement))
@@ -190,7 +189,7 @@ function AdminWorkspace() {
               <Search className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">
                 Search
-                <span className="hidden xl:inline"> pages and actions</span>…
+                <span className="hidden xl:inline"> pages and actions</span>
               </span>
               <kbd className="ml-3 hidden rounded border bg-white px-1.5 py-0.5 font-sans text-[11px] sm:inline">
                 {/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}

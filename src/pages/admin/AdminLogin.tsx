@@ -78,7 +78,9 @@ export default function AdminLogin() {
           />
           <div>
             <p className="text-base font-bold">Ghatak Sports Academy</p>
-            <p className="text-sm text-muted-foreground">Administration &amp; CMS</p>
+            <p className="text-sm text-muted-foreground">
+              Administration &amp; CMS
+            </p>
           </div>
         </div>
         {isLoading ? (
@@ -109,7 +111,10 @@ export default function AdminLogin() {
             <h1 className="text-2xl font-bold tracking-tight">
               Sign in to your workspace
             </h1>
-            <p className="text-sm text-muted-foreground">Administrators can use their email. Student editors can use their portal ID and password.</p>
+            <p className="text-sm text-muted-foreground">
+              Administrators can use their email. Student editors can use their
+              portal ID and password.
+            </p>
             <label className="block text-sm font-medium">
               Email or student login ID
               <Input
@@ -138,7 +143,8 @@ export default function AdminLogin() {
                   type="button"
                   className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground"
                   aria-label={show ? 'Hide password' : 'Show password'}
-                  aria-pressed={show} onClick={() => setShow(!show)}
+                  aria-pressed={show}
+                  onClick={() => setShow(!show)}
                 >
                   {show ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
