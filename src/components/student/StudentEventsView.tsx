@@ -64,9 +64,7 @@ export default function StudentEventsView() {
       {event.image_url && (
         <img
           src={event.image_url}
-          alt=<Link className="hover:underline" to={`/event/${event.id}`}>
-            {event.title}
-          </Link>
+          alt={event.title}
           className="w-full h-32 object-cover"
           loading="lazy"
         />
@@ -74,7 +72,9 @@ export default function StudentEventsView() {
       <CardContent className="p-4 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold text-foreground text-sm">
-            {event.title}
+            <Link className="hover:underline" to={`/event/${event.id}`}>
+              {event.title}
+            </Link>
           </h3>
           {event.tag && (
             <Badge variant="secondary" className="text-xs shrink-0">
