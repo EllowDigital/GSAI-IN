@@ -20,7 +20,8 @@ import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
 export default function Blogs() {
-  const {supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } = usePublishingAccess('blogs');
+  const { supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } =
+    usePublishingAccess('blogs');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
   const [searchQuery, setSearchQuery] = useState('');

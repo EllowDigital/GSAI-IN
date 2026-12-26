@@ -28,7 +28,7 @@ export function ArticleImageUploader({
   url?: string | null;
   bucket: 'blog-images' | 'news-images';
 }) {
-  const {supabase, canCreate, canUpdate } = usePublishingAccess(
+  const { supabase, canCreate, canUpdate } = usePublishingAccess(
     bucket === 'news-images' ? 'news' : 'blogs'
   );
   const input = useRef<HTMLInputElement>(null);

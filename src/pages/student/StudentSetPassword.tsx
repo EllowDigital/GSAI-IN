@@ -27,7 +27,6 @@ import Seo from '@/components/seo/Seo';
 const SESSION_CHECK_TIMEOUT_MS = 10000;
 const PASSWORD_UPDATE_TIMEOUT_MS = 15000;
 
-
 export default function StudentSetPassword() {
   const navigate = useNavigate();
   const { session, isLoading: authLoading } = useStudentAuth();
@@ -112,8 +111,6 @@ export default function StudentSetPassword() {
         typeof performance !== 'undefined' ? performance.now() : Date.now();
       const totalMs = Math.round(redirectStartMs - submitStartMs);
       console.info('[student-set-password] submit-to-redirect-ms', totalMs);
-
-
 
       toast.success('Password updated successfully. Redirecting...');
       navigate('/student/dashboard', { replace: true });

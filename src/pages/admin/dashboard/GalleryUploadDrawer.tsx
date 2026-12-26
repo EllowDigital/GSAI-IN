@@ -33,7 +33,7 @@ type Props = {
 };
 
 export default function GalleryUploadDrawer({ open, onClose }: Props) {
-  const {supabase, canCreate } = usePublishingAccess('gallery');
+  const { supabase, canCreate } = usePublishingAccess('gallery');
   const [selection, setSelection] = useState<{
     file: File;
     url: string;

@@ -62,7 +62,10 @@ export async function ensurePushSubscription() {
 export async function syncPushSubscriptionWithBackend(
   portalScope: PushPortalScope
 ) {
-  const client = portalScope === 'student' ? (await import('@/services/supabase/studentClient')).studentSupabase : supabase;
+  const client =
+    portalScope === 'student'
+      ? (await import('@/services/supabase/studentClient')).studentSupabase
+      : supabase;
   const subscription = await ensurePushSubscription();
   const {
     data: { session },

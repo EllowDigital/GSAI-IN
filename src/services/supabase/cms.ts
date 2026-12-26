@@ -62,9 +62,16 @@ type CmsDatabase = Database & {
 // Use the same session as the rest of the CMS, including during token refresh.
 const cms = supabase as unknown as SupabaseClient<CmsDatabase>;
 
-export async function fetchAccess(signal: AbortSignal, editorClient?: typeof supabase) {
-  const api = editorClient ? (editorClient as unknown as SupabaseClient<CmsDatabase>) : cms;
-  const { data, error } = await api.rpc(editorClient ? 'cms_open_workspace' : 'cms_my_access').abortSignal(signal);
+export async function fetchAccess(
+  signal: AbortSignal,
+  editorClient?: typeof supabase
+) {
+  const api = editorClient
+    ? (editorClient as unknown as SupabaseClient<CmsDatabase>)
+    : cms;
+  const { data, error } = await api
+    .rpc(editorClient ? 'cms_open_workspace' : 'cms_my_access')
+    .abortSignal(signal);
   if (error) throw error;
   if (
     !data ||

@@ -18,7 +18,8 @@ export default function AdminLogin() {
     signIn,
     signOut,
     session,
-    isAdmin, isEditorPortal,
+    isAdmin,
+    isEditorPortal,
     isLoading,
     can,
     accessError,
@@ -30,7 +31,9 @@ export default function AdminLogin() {
   const [online, setOnline] = useState(navigator.onLine);
   const { state } = useLocation();
   useEffect(() => {
-    document.title = isEditorPortal ? 'Sign in | GSAI CMS' : 'Sign in | GSAI Admin';
+    document.title = isEditorPortal
+      ? 'Sign in | GSAI CMS'
+      : 'Sign in | GSAI Admin';
     const update = () => setOnline(navigator.onLine);
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
@@ -59,7 +62,9 @@ export default function AdminLogin() {
         status === 429
           ? 'Too many attempts. Wait a few minutes before trying again.'
           : status === 400 || status === 401 || status === 422
-            ? isEditorPortal ? 'Check your student ID and password.' : 'Check your email and password.'
+            ? isEditorPortal
+              ? 'Check your student ID and password.'
+              : 'Check your email and password.'
             : 'Unable to sign in. Check your connection and try again.'
       );
     } finally {
@@ -92,15 +97,26 @@ export default function AdminLogin() {
           <div className="space-y-4">
             <ShieldCheck className="h-7 w-7 text-primary" />
             <h1 className="text-xl font-bold">
-              {accessError ? 'Access check failed' : isEditorPortal ? 'No CMS access' : 'Administrator access required'}
+              {accessError
+                ? 'Access check failed'
+                : isEditorPortal
+                  ? 'No CMS access'
+                  : 'Administrator access required'}
             </h1>
             <p role="alert" className="text-sm text-muted-foreground">
               {accessError
                 ? 'Check your connection and try again.'
-                : isEditorPortal ? 'Only assigned editors can open the website CMS. Ask an administrator to check your permissions.' : 'Sign in with an administrator account. Website editors have a separate sign-in.'}
+                : isEditorPortal
+                  ? 'Only assigned editors can open the website CMS. Ask an administrator to check your permissions.'
+                  : 'Sign in with an administrator account. Website editors have a separate sign-in.'}
             </p>
             <div className="flex flex-wrap gap-2">
-              {!isEditorPortal && !accessError && <Button asChild><Link to="/cms/login">Editor sign-in</Link></Button>}<Button onClick={retryAccess}>Check again</Button>
+              {!isEditorPortal && !accessError && (
+                <Button asChild>
+                  <Link to="/cms/login">Editor sign-in</Link>
+                </Button>
+              )}
+              <Button onClick={retryAccess}>Check again</Button>
               <Button variant="outline" onClick={() => void signOut()}>
                 Sign out
               </Button>
@@ -112,12 +128,15 @@ export default function AdminLogin() {
               {isEditorPortal ? 'Editor sign-in' : 'Administrator sign-in'}
             </h1>
             <p className="text-sm text-muted-foreground">
-              {isEditorPortal ? 'Use your assigned student ID and password to manage website content.' : 'Use your academy administrator email and password.'}
+              {isEditorPortal
+                ? 'Use your assigned student ID and password to manage website content.'
+                : 'Use your academy administrator email and password.'}
             </p>
             <label className="block text-sm font-medium">
               {isEditorPortal ? 'Student login ID' : 'Administrator email'}
               <Input
-                name="login" type={isEditorPortal ? "text" : "email"}
+                name="login"
+                type={isEditorPortal ? 'text' : 'email'}
                 required
                 autoComplete="username"
                 autoCapitalize="none"

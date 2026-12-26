@@ -8,14 +8,18 @@ import { Calendar, MapPin } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
 
 export default function StudentEventsView() {
-  const { data: events = [], isLoading,isError,refetch } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['student-events'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('events')
         .select('id,date,end_date,image_url,title,tag,location,description')
-        .order('date', { ascending: false })
-        ;
+        .order('date', { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -28,7 +32,15 @@ export default function StudentEventsView() {
     placeholderData: (previousData) => previousData,
   });
 
-  if(isError)return <p role="alert">Unable to load events. <button className="underline" onClick={()=>void refetch()}>Retry</button></p>;
+  if (isError)
+    return (
+      <p role="alert">
+        Unable to load events.{' '}
+        <button className="underline" onClick={() => void refetch()}>
+          Retry
+        </button>
+      </p>
+    );
   if (isLoading)
     return (
       <div className="flex justify-center py-8">
@@ -42,16 +54,19 @@ export default function StudentEventsView() {
       </p>
     );
 
-  const today=format(new Date(),'yyyy-MM-dd');
-  const active=(e:typeof events[number])=>(e.end_date||e.date).slice(0,10)>=today;
-  const upcoming=events.filter(active).reverse();
-  const past=events.filter(e=>!active(e));
-  const renderEvent = (event:typeof events[number]) => (
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const active = (e: (typeof events)[number]) =>
+    (e.end_date || e.date).slice(0, 10) >= today;
+  const upcoming = events.filter(active).reverse();
+  const past = events.filter((e) => !active(e));
+  const renderEvent = (event: (typeof events)[number]) => (
     <Card key={event.id} className="border border-border overflow-hidden">
       {event.image_url && (
         <img
           src={event.image_url}
-          alt=<Link className="hover:underline" to={`/event/${event.id}`}>{event.title}</Link>
+          alt=<Link className="hover:underline" to={`/event/${event.id}`}>
+            {event.title}
+          </Link>
           className="w-full h-32 object-cover"
           loading="lazy"
         />
@@ -96,15 +111,22 @@ export default function StudentEventsView() {
           <h3 className="text-sm font-semibold text-foreground">
             Upcoming Events
           </h3>
-          <div className="grid gap-4 sm:grid-cols-2">{upcoming.map(renderEvent)}</div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {upcoming.map(renderEvent)}
+          </div>
         </div>
       )}
       {past.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-muted-foreground">
-            Past Events <Link className="ml-2 text-teal-700 hover:underline" to="/events">View all</Link>
+            Past Events{' '}
+            <Link className="ml-2 text-teal-700 hover:underline" to="/events">
+              View all
+            </Link>
           </h3>
-          <div className="grid gap-4 sm:grid-cols-2">{past.slice(0,8).map(renderEvent)}</div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {past.slice(0, 8).map(renderEvent)}
+          </div>
         </div>
       )}
     </div>

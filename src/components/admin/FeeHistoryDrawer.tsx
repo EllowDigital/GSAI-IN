@@ -190,7 +190,10 @@ export default function FeeHistoryDrawer({
                       </TableCell>
                       <TableCell>
                         {fee.receipt_url ? (
-                          <FeeReceiptLink client={supabase} receipt={fee.receipt_url}/>
+                          <FeeReceiptLink
+                            client={supabase}
+                            receipt={fee.receipt_url}
+                          />
                         ) : (
                           <span className="text-muted-foreground text-xs">
                             —

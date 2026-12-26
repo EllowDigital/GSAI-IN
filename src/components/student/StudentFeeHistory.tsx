@@ -5,12 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { studentSupabase as supabase } from '@/services/supabase/studentClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import {
-  IndianRupee,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-} from 'lucide-react';
+import { IndianRupee, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
 
 const STATUS_CONFIG: Record<
@@ -52,7 +47,11 @@ const MONTH_NAMES = [
 export default function StudentFeeHistory() {
   const { profile } = useStudentAuth();
 
-  const { data: fees = [], isLoading, isError } = useQuery({
+  const {
+    data: fees = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['student-fees', profile?.studentId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -81,7 +80,10 @@ export default function StudentFeeHistory() {
       </div>
     );
 
-  if(isError) return <p role="alert">Could not load fee records. Refresh to try again.</p>;
+  if (isError)
+    return (
+      <p role="alert">Could not load fee records. Refresh to try again.</p>
+    );
   if (fees.length === 0) {
     return (
       <p className="text-center text-sm text-muted-foreground py-8">
@@ -165,7 +167,7 @@ export default function StudentFeeHistory() {
                   {config.label}
                 </Badge>
                 {fee.receipt_url && (
-                  <FeeReceiptLink client={supabase} receipt={fee.receipt_url}/>
+                  <FeeReceiptLink client={supabase} receipt={fee.receipt_url} />
                 )}
               </div>
             </CardContent>

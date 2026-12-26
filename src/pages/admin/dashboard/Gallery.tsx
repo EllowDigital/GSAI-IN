@@ -47,7 +47,8 @@ const galleryGrid =
   'grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]';
 
 export default function Gallery() {
-  const {supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } = usePublishingAccess('gallery');
+  const { supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } =
+    usePublishingAccess('gallery');
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
   const openUpload = () => {
     if (canCreate) setUploadDrawerOpen(true);

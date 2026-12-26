@@ -28,8 +28,10 @@ describe('CMS navigation', () => {
     ]);
     expect(nav.shortcuts).toEqual([]);
     expect(nav.create).toHaveLength(4);
-    expect(nav.create.every(a=>a.url.startsWith('/cms/dashboard/'))).toBe(true);
-    expect(nav.groups.flatMap(g=>g.items)).toEqual(nav.pages);
+    expect(nav.create.every((a) => a.url.startsWith('/cms/dashboard/'))).toBe(
+      true
+    );
+    expect(nav.groups.flatMap((g) => g.items)).toEqual(nav.pages);
   });
   it('requires read permission for routes and create permission for shortcuts', () => {
     const nav = allowedNavigation(false, (p) =>
@@ -75,7 +77,12 @@ describe('workspace sign-in', () => {
     vi.unstubAllGlobals();
   });
 
-  async function login(id: string, isAdmin: boolean, permissions: string[], editor = !isAdmin) {
+  async function login(
+    id: string,
+    isAdmin: boolean,
+    permissions: string[],
+    editor = !isAdmin
+  ) {
     access.mockResolvedValue({ is_admin: isAdmin, permissions });
     await act(async () =>
       root.render(
@@ -88,7 +95,17 @@ describe('workspace sign-in', () => {
               },
             ]}
           >
-            <AdminAuthProvider editorClient={editor ? ({auth} as unknown as import('@supabase/supabase-js').SupabaseClient<import('@/services/supabase/types').Database>) : undefined}>
+            <AdminAuthProvider
+              editorClient={
+                editor
+                  ? ({
+                      auth,
+                    } as unknown as import('@supabase/supabase-js').SupabaseClient<
+                      import('@/services/supabase/types').Database
+                    >)
+                  : undefined
+              }
+            >
               <Routes>
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="*" element={<Destination />} />
@@ -124,8 +141,8 @@ describe('workspace sign-in', () => {
     });
     expect(container.textContent).toBe('/cms/dashboard/news');
   });
-  it('rejects an editor session at the admin sign-in',async()=>{
-    await login('editor@example.org',false,['news.read'],false);
+  it('rejects an editor session at the admin sign-in', async () => {
+    await login('editor@example.org', false, ['news.read'], false);
     expect(container.textContent).toContain('Administrator access required');
   });
   it('keeps unassigned students out of the workspace', async () => {

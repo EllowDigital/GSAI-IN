@@ -9,7 +9,10 @@ export const captionLimit = 100;
 
 // The filters and CSV export operate on the whole gallery. Fetch metadata in
 // stable batches so the server's row limit doesn't hide older photos.
-export async function fetchGalleryImages(supabase: typeof academyClient, signal: AbortSignal) {
+export async function fetchGalleryImages(
+  supabase: typeof academyClient,
+  signal: AbortSignal
+) {
   const images: GalleryImage[] = [];
   const batchSize = 1000;
   while (true) {
@@ -32,7 +35,11 @@ export function normalizeCaption(value: string) {
   return value.trim() || null;
 }
 
-export async function saveGalleryCaption(supabase: typeof academyClient, image: GalleryImage, value: string) {
+export async function saveGalleryCaption(
+  supabase: typeof academyClient,
+  image: GalleryImage,
+  value: string
+) {
   const caption = normalizeCaption(value);
   if (caption && caption.length > captionLimit) {
     throw new Error('Shorten the caption to ' + captionLimit + ' characters.');

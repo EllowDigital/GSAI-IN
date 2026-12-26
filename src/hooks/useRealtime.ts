@@ -25,7 +25,8 @@ function upsertEnrollment(
 
 export const useRealtime = (
   isAdmin: boolean,
-  can: (permission: string) => boolean, supabase: typeof academyClient
+  can: (permission: string) => boolean,
+  supabase: typeof academyClient
 ) => {
   const queryClient = useQueryClient();
 

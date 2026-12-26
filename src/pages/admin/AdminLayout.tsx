@@ -272,7 +272,11 @@ export default function AdminLayout() {
   const { pages, home } = allowedNavigation(isAdmin, can);
   if (!home)
     return (
-      <Navigate to={isEditorPortal ? "/cms/login" : "/admin/login"} replace state={{ from: pathname + search }} />
+      <Navigate
+        to={isEditorPortal ? '/cms/login' : '/admin/login'}
+        replace
+        state={{ from: pathname + search }}
+      />
     );
   const page = pages.find((page) => page.url === pathname.replace(/\/+$/, ''));
   // Authorize before mounting the outlet, including for pasted deep links.

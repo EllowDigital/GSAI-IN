@@ -47,7 +47,7 @@ export const downloadCertificateFile = async ({
   certificateUrl,
   fileName,
 }: {
-  client?:typeof supabase;
+  client?: typeof supabase;
   certificateUrl: string;
   fileName: string;
 }) => {

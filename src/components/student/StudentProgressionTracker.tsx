@@ -67,7 +67,11 @@ export default function StudentProgressionTracker() {
   });
 
   // Fetch ALL belt-based progress records for this student
-  const { data: allProgress = [], isLoading: progressLoading,isError:progressFailed } = useQuery({
+  const {
+    data: allProgress = [],
+    isLoading: progressLoading,
+    isError: progressFailed,
+  } = useQuery({
     queryKey: ['student-all-progress', profile?.studentId],
     queryFn: async () => {
       const { data, error } = (await supabase
@@ -91,7 +95,11 @@ export default function StudentProgressionTracker() {
   });
 
   // Fetch ALL level-based progress
-  const { data: levelProgress = [], isLoading: levelLoading,isError:levelFailed } = useQuery({
+  const {
+    data: levelProgress = [],
+    isLoading: levelLoading,
+    isError: levelFailed,
+  } = useQuery({
     queryKey: ['student-level-progress', profile?.studentId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -115,7 +123,11 @@ export default function StudentProgressionTracker() {
   });
 
   // Fetch promotion history
-  const { data: promotions = [], isLoading: promoLoading,isError:promoFailed } = useQuery({
+  const {
+    data: promotions = [],
+    isLoading: promoLoading,
+    isError: promoFailed,
+  } = useQuery({
     queryKey: ['student-promotions', profile?.studentId],
     queryFn: async () => {
       const { data, error } = (await supabase
@@ -142,7 +154,8 @@ export default function StudentProgressionTracker() {
 
   const isLoading = progressLoading || levelLoading || promoLoading;
 
-  if(progressFailed || levelFailed || promoFailed) return <p role="alert">Could not load progress. Refresh to try again.</p>;
+  if (progressFailed || levelFailed || promoFailed)
+    return <p role="alert">Could not load progress. Refresh to try again.</p>;
   if (isLoading)
     return (
       <div className="flex justify-center py-8">
