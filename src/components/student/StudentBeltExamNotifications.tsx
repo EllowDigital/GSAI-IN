@@ -25,7 +25,7 @@ export default function StudentBeltExamNotifications({
 }) {
   const queryClient = useQueryClient();
 
-  const { data: notifications = [], isLoading } = useQuery({
+  const { data: notifications = [], isLoading, isError } = useQuery({
     queryKey: ['belt-exam-notifications', studentId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -40,8 +40,9 @@ export default function StudentBeltExamNotifications({
     enabled: !!studentId,
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 20,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchInterval:120000,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
@@ -81,6 +82,7 @@ export default function StudentBeltExamNotifications({
     },
   });
 
+  if(isError)return <p role="alert">Exam notices could not be loaded. Refresh to try again.</p>;
   if (isLoading)
     return (
       <div className="flex justify-center py-4">

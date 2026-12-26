@@ -53,7 +53,7 @@ const MONTH_NAMES = [
 export default function StudentFeeHistory() {
   const { profile } = useStudentAuth();
 
-  const { data: fees = [], isLoading } = useQuery({
+  const { data: fees = [], isLoading, isError } = useQuery({
     queryKey: ['student-fees', profile?.studentId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -68,8 +68,8 @@ export default function StudentFeeHistory() {
     enabled: !!profile?.studentId,
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
@@ -82,6 +82,7 @@ export default function StudentFeeHistory() {
       </div>
     );
 
+  if(isError) return <p role="alert">Could not load fee records. Refresh to try again.</p>;
   if (fees.length === 0) {
     return (
       <p className="text-center text-sm text-muted-foreground py-8">

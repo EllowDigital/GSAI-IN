@@ -72,7 +72,7 @@ export default function StudentProfileCard() {
 
   // Fetch all enrolled programs
   const { data: enrolledPrograms = [] } = useQuery({
-    queryKey: ['student-all-programs', profile?.studentId],
+    queryKey: ['student-enrolled-programs', profile?.studentId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('student_programs')
@@ -108,18 +108,18 @@ export default function StudentProfileCard() {
       toast.error('Image must be under 5MB');
       return;
     }
-    if (!file.type.startsWith('image/')) {
-      toast.error('Only image files allowed');
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      toast.error('Choose a JPEG, PNG or WebP image.');
       return;
     }
 
     setUploading(true);
     try {
-      const ext = file.name.split('.').pop();
+      const ext = file.type==='image/jpeg'?'jpg':file.type.split('/')[1];
       const path = `${profile.studentId}/${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from('student-avatars')
-        .upload(path, file, { upsert: true });
+        .upload(path, file, { upsert: false });
       if (upErr) throw upErr;
       const { data: urlData } = supabase.storage
         .from('student-avatars')
@@ -127,7 +127,7 @@ export default function StudentProfileCard() {
       const { error: updateErr } = await supabase
         .from('students')
         .update({ profile_image_url: urlData.publicUrl })
-        .eq('id', profile.studentId);
+        .eq('id', profile.studentId).select('id').single();
       if (updateErr) throw updateErr;
       queryClient.invalidateQueries({ queryKey: ['student-profile'] });
       toast.success('Profile photo updated!');
@@ -156,7 +156,6 @@ export default function StudentProfileCard() {
       return;
     }
     if (
-      editForm.parent_contact &&
       !/^[6-9]\d{9}$/.test(editForm.parent_contact)
     ) {
       toast.error('Phone must be 10 digits starting with 6-9');
@@ -172,10 +171,10 @@ export default function StudentProfileCard() {
           parent_name: editForm.parent_name.trim(),
           parent_contact: editForm.parent_contact.trim(),
         })
-        .eq('id', profile.studentId);
+        .eq('id', profile.studentId).select('id').single();
       if (error) throw error;
       queryClient.invalidateQueries({ queryKey: ['student-profile'] });
-      toast.success('Profile updated!');
+      void queryClient.invalidateQueries({queryKey:['student-account']});toast.success('Profile updated!');
       setEditOpen(false);
     } catch (err: any) {
       const friendlyError = mapSupabaseErrorToFriendly(err);
@@ -191,7 +190,7 @@ export default function StudentProfileCard() {
         <Spinner size={20} />
       </div>
     );
-  if (!student) return null;
+  if (!student) return <p role="alert">Could not load your profile. Refresh to try again.</p>;
 
   const beltColor = currentBelt?.belt_levels?.color?.toLowerCase() || 'white';
   const beltStyle = BELT_COLORS[beltColor] || BELT_COLORS.white;
@@ -259,7 +258,7 @@ export default function StudentProfileCard() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={handleAvatarUpload}
               />
