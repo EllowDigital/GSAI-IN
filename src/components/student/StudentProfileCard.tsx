@@ -246,8 +246,8 @@ export default function StudentProfileCard() {
               </Avatar>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                disabled={uploading} aria-label="Change profile photo"
+                className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border-2 border-white bg-teal-700 hover:bg-teal-800"
               >
                 {uploading ? (
                   <Spinner size={16} />

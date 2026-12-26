@@ -1,3 +1,4 @@
+import FeeReceiptLink from '@/components/FeeReceiptLink';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -189,14 +190,7 @@ export default function FeeHistoryDrawer({
                       </TableCell>
                       <TableCell>
                         {fee.receipt_url ? (
-                          <a
-                            href={fee.receipt_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary underline text-xs hover:text-primary/80"
-                          >
-                            View
-                          </a>
+                          <FeeReceiptLink client={supabase} receipt={fee.receipt_url}/>
                         ) : (
                           <span className="text-muted-foreground text-xs">
                             —

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/useToast';
-import { Trophy, Download, Calendar, MapPin, UserCheck, Award, Clock, Swords } from 'lucide-react';
+import { Trophy, User, Download, Calendar, MapPin, UserCheck, Award, Clock, Swords } from 'lucide-react';
 import { format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SmartImage } from '@/components/ui/smart-image';

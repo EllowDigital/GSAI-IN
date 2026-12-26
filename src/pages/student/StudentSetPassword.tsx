@@ -26,7 +26,7 @@ import Seo from '@/components/seo/Seo';
 
 const SESSION_CHECK_TIMEOUT_MS = 10000;
 const PASSWORD_UPDATE_TIMEOUT_MS = 15000;
-const PASSWORD_REDIRECT_METRIC_KEY = 'gsai-student-password-redirect-start-ms';
+
 
 export default function StudentSetPassword() {
   const navigate = useNavigate();
@@ -113,12 +113,7 @@ export default function StudentSetPassword() {
       const totalMs = Math.round(redirectStartMs - submitStartMs);
       console.info('[student-set-password] submit-to-redirect-ms', totalMs);
 
-      if (typeof window !== 'undefined') {
-        window.sessionStorage.setItem(
-          PASSWORD_REDIRECT_METRIC_KEY,
-          String(Date.now())
-        );
-      }
+
 
       toast.success('Password updated successfully. Redirecting...');
       navigate('/student/dashboard', { replace: true });

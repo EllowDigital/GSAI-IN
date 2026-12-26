@@ -62,17 +62,18 @@ export async function ensurePushSubscription() {
 export async function syncPushSubscriptionWithBackend(
   portalScope: PushPortalScope
 ) {
+  const client = portalScope === 'student' ? (await import('@/services/supabase/studentClient')).studentSupabase : supabase;
   const subscription = await ensurePushSubscription();
   const {
     data: { session },
-  } = await supabase.auth.getSession();
+  } = await client.auth.getSession();
 
   // Allow browser-level subscription even before login; sync later after auth exists.
   if (!session?.access_token) {
     return { synced: false, reason: 'no_session', subscription };
   }
 
-  const { error } = await supabase.functions.invoke('save-push-subscription', {
+  const { error } = await client.functions.invoke('save-push-subscription', {
     body: {
       portal_scope: portalScope,
       subscription: subscription.toJSON(),
