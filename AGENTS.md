@@ -6,3 +6,5 @@
 - Keep the finder catalog aligned with `src/constants/programsData.ts` through its parity test, so AI recommends only the programs shown on the website.
 
 - Keep shared editorial public-page introductions in `src/components/public`, using the existing Charcoal & Ember tokens so standalone public pages share one visual hierarchy.
+
+- Nest public routes under `PublicLayout` with one navbar, main landmark and footer; keep admin and student portals outside it to isolate their designs.

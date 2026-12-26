@@ -1,5 +1,6 @@
 import React from 'react';
-import { LayoutGrid, List, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import { AdminViewToggle } from './AdminRecords';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -53,33 +54,7 @@ export function ScheduleToolbar({
           />
         </div>
         {children}
-        <div
-          className="flex rounded-lg border bg-muted/50 p-0.5"
-          role="group"
-          aria-label="Layout"
-        >
-          {(['cards', 'table'] as const).map((mode) => {
-            const Icon = mode === 'cards' ? LayoutGrid : List;
-            const label = mode === 'cards' ? 'Card view' : 'Table view';
-            return (
-              <Button
-                key={mode}
-                variant="ghost"
-                size="icon"
-                className={cn(
-                  'h-9 w-10 text-muted-foreground',
-                  mode === view && 'bg-card text-primary shadow-sm'
-                )}
-                onClick={() => onViewChange(mode)}
-                aria-label={label}
-                title={label}
-                aria-pressed={mode === view}
-              >
-                <Icon />
-              </Button>
-            );
-          })}
-        </div>
+        <AdminViewToggle view={view} onChange={onViewChange} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div

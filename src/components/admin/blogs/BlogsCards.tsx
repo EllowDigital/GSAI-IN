@@ -2,14 +2,12 @@ import React from 'react';
 import { ArticleActions } from '../PublishingTools';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { Tables } from '@/services/supabase/types';
-
-type Blog = Tables<'blogs'>;
+import type { Blog } from '../BlogEditorModal';
 
 interface BlogsCardsProps {
   blogs: Blog[];
-  onEdit: (blog: Blog) => void;
-  onDelete: (id: string) => void;
+  onEdit?: (blog: Blog) => void;
+  onDelete?: (id: string) => void;
   isDeleting: (id: string) => boolean;
   formatDate: (date: string | null) => string;
 }
@@ -55,8 +53,8 @@ export default function BlogsCards({
               </dl>
               <ArticleActions
                 title={blog.title}
-                onEdit={() => onEdit(blog)}
-                onDelete={() => onDelete(blog.id)}
+                onEdit={onEdit && (() => onEdit(blog))}
+                onDelete={onDelete && (() => onDelete(blog.id))}
                 deleting={isDeleting(blog.id)}
               />
             </div>

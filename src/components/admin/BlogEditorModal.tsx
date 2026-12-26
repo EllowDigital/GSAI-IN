@@ -13,7 +13,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/useToast';
 import BlogImageUploader from './BlogImageUploader';
-import { supabase } from '@/services/supabase/client';
 import { Tables } from '@/services/supabase/types';
 import {
   dateInputTimestamp,
@@ -21,8 +20,9 @@ import {
   isCalendarDate,
 } from '@/utils/adminDates';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
+import { usePublishingAccess } from './usePublishingAccess';
 
-type Blog = Tables<'blogs'>;
+export type Blog = Omit<Tables<'blogs'>, 'created_by'>;
 
 type BlogForm = {
   title: string;
@@ -46,6 +46,7 @@ export default function BlogEditorModal(props: Props) {
 }
 
 function BlogEditor({ mode, blog, onClose }: Props) {
+  const {supabase, requireAccess, isAdmin } = usePublishingAccess('blogs');
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const {
@@ -67,6 +68,7 @@ function BlogEditor({ mode, blog, onClose }: Props) {
   const imageUrl = useWatch({ control, name: 'image_url' });
   const save = useMutation({
     mutationFn: async (values: BlogForm) => {
+      requireAccess(mode === 'edit' ? 'update' : 'create');
       const payload = {
         ...values,
         published_at: dateInputTimestamp(
@@ -84,9 +86,10 @@ function BlogEditor({ mode, blog, onClose }: Props) {
               .eq('id', blog.id)
               .select('id')
               .single()
-          : await supabase
-              .from('blogs')
-              .insert({ ...payload, created_by: 'admin' });
+          : await supabase.from('blogs').insert({
+              ...payload,
+              ...(isAdmin ? { created_by: 'admin' } : {}),
+            });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -208,6 +211,7 @@ function BlogEditor({ mode, blog, onClose }: Props) {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <p className="text-sm font-medium">Cover image</p>
               <BlogImageUploader
+                action={mode === 'edit' ? 'update' : 'create'}
                 url={imageUrl || ''}
                 disabled={save.isPending}
                 onUploadingChange={setUploading}

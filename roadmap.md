@@ -1,9 +1,15 @@
 # Roadmap
 
-## Current website refresh
-- Refresh the opening section with always-visible text, academy media and clear next steps.
-- Modernise every public page, including gallery, news and events; preserve navbar, academy video and business logic.
-- Verify desktop and phone layouts, navigation and media controls.
+## Public layout and academy members
+- Unify all public routes under one Charcoal & Ember layout and consistent introductions.
+- Move the founder profile off the homepage to `/members` and add discovery links.
+- Verify public pages on desktop and phone, including detail and error views.
+- Additional member profiles await the owner’s names, roles, biographies and photographs.
+
+## Completed website refresh
+- Refreshed the opening section with visible text, existing academy video, playback controls and photo fallback.
+- Updated public page introductions, program browsing, admissions, gallery and updates using Charcoal & Ember; preserved navbar and business logic.
+- Verified 20 public page paths at desktop and phone sizes, program search/comparison and video playback controls; 15 tests passed.
 
 ## AI program finder
 - Added age, interests and experience form with AI Gateway recommendations and enrolment links.

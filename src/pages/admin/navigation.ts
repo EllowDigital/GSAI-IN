@@ -21,6 +21,8 @@ import {
   GraduationCap,
   History,
   Settings2,
+  ShieldCheck,
+  Settings,
   CalendarCheck,
   CircleDollarSign,
 } from 'lucide-react';
@@ -128,6 +130,20 @@ export const adminPages = [
     group: 'Website',
     ...page(() => import('./dashboard/About')),
   },
+  {
+    segment: 'managers',
+    title: 'Managers & roles',
+    icon: ShieldCheck,
+    group: 'System',
+    ...page(() => import('./dashboard/Managers')),
+  },
+  {
+    segment: 'settings',
+    title: 'Settings',
+    icon: Settings,
+    group: 'System',
+    ...page(() => import('./dashboard/Settings')),
+  },
 ].map((item) => ({
   ...item,
   url: item.segment ? '/admin/dashboard/' + item.segment : '/admin/dashboard',
@@ -220,3 +236,34 @@ export const adminShortcuts = [
     url: '/admin/dashboard/progression?tab=calendar',
   },
 ];
+
+export const cmsSections = new Set(['blogs', 'gallery', 'news', 'testimonials']);
+
+export function allowedNavigation(
+  isAdmin: boolean,
+  can: (permission: string) => boolean
+) {
+  const pages = adminPages.filter(
+    (page) =>
+      isAdmin || (cmsSections.has(page.segment) && can(page.segment + '.read'))
+  );
+  const destination = <T extends {url:string}>(item:T) => isAdmin ? item : {...item, url: item.url.replace('/admin/', '/cms/')};
+  const links = new Set(pages.map((page) => page.url));
+  const groups = adminGroups
+    .map(({ group, items }) => ({
+      group,
+      items: items.filter((page) => links.has(page.url)).map(destination),
+    }))
+    .filter((group) => group.items.length);
+  const create = createActions.filter((action) => {
+    const url = action.url.split('?')[0];
+    return links.has(url) && (isAdmin || can(url.split('/').pop() + '.create'));
+  });
+  return {
+    pages:pages.map(destination),
+    groups,
+    create:create.map(destination),
+    shortcuts: isAdmin ? adminShortcuts : [],
+    home: pages[0] ? destination(pages[0]).url : undefined,
+  };
+}

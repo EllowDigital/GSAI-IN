@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
+import type { supabase as academyClient } from '@/services/supabase/client';
 import type { Tables } from '@/services/supabase/types';
 
 export const galleryKey = ['gallery_images'] as const;
@@ -7,27 +7,9 @@ export const galleryFields = 'id, image_url, caption, tag, created_at';
 export type GalleryImage = Omit<Tables<'gallery_images'>, 'created_by'>;
 export const captionLimit = 100;
 
-// Use the accepted MIME type for storage paths, never a user-provided suffix.
-export const imageExtensions = new Map([
-  ['image/jpeg', 'jpg'],
-  ['image/png', 'png'],
-  ['image/webp', 'webp'],
-  ['image/avif', 'avif'],
-  ['image/gif', 'gif'],
-]);
-
-export function galleryFileError(file: Pick<File, 'type' | 'size'>) {
-  if (!imageExtensions.has(file.type))
-    return 'Choose a JPG, PNG, WebP, AVIF or GIF image.';
-  if (!file.size) return 'This file is empty. Choose a different image.';
-  if (file.size > 8 * 1024 * 1024)
-    return 'Choose an image no larger than 8 MB.';
-  return null;
-}
-
 // The filters and CSV export operate on the whole gallery. Fetch metadata in
 // stable batches so the server's row limit doesn't hide older photos.
-export async function fetchGalleryImages(signal: AbortSignal) {
+export async function fetchGalleryImages(supabase: typeof academyClient, signal: AbortSignal) {
   const images: GalleryImage[] = [];
   const batchSize = 1000;
   while (true) {
@@ -50,7 +32,7 @@ export function normalizeCaption(value: string) {
   return value.trim() || null;
 }
 
-export async function saveGalleryCaption(image: GalleryImage, value: string) {
+export async function saveGalleryCaption(supabase: typeof academyClient, image: GalleryImage, value: string) {
   const caption = normalizeCaption(value);
   if (caption && caption.length > captionLimit) {
     throw new Error('Shorten the caption to ' + captionLimit + ' characters.');

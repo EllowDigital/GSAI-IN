@@ -1,7 +1,5 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { lazy, Suspense } from 'react';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Seo } from '@/components/seo/Seo';
 import FaqSection from '@/components/home/FaqSection';
 import { faqs as homeFaqs } from '@/components/home/faqData';
@@ -35,8 +33,7 @@ export default function FaqPage() {
         ]}
         structuredData={[faqJsonLd]}
       />
-      <Navbar />
-      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+      <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           eyebrow="Questions & answers"
           title="Every journey starts"
@@ -47,8 +44,7 @@ export default function FaqPage() {
         <Suspense fallback={null}>
           <ProgramsAdmissionsFaqSection />
         </Suspense>
-      </main>
-      <FooterSection />
+      </div>
     </>
   );
 }

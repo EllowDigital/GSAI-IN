@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from '@/hooks/useToast';
 import Spinner from '@/components/ui/spinner';
+import { AdminRecordsSkeleton } from '@/components/admin/AdminRecords';
 import {
   Plus,
   Pencil,
@@ -544,10 +545,7 @@ export default function Competitions() {
         </div>
       )}
       {isLoading ? (
-        <div className="flex justify-center py-12" role="status">
-          <Spinner />
-          <span className="sr-only">Loading competitions</span>
-        </div>
+        <AdminRecordsSkeleton view={viewMode} label="competitions" />
       ) : !filtered.length ? (
         !error && (
           <div className="admin-panel space-y-3 px-4 py-12 text-center">

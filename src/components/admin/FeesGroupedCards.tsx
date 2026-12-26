@@ -1,29 +1,12 @@
-import React from 'react';
+import type { FeeRow, FeeStudent, FeesCardsProps } from './FeesCards';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Edit, History, Plus, Trash2 } from 'lucide-react';
-import { getFeeStatus, getStatusTextAndColor } from '@/utils/feeStatusUtils';
+import { getStatusTextAndColor } from '@/utils/feeStatusUtils';
 import FeeReminderButton from './FeeReminderButton';
-
-type FeeRow = {
-  student: any;
-  fee: any | null;
-  reminderEmail?: string | null;
-  programName: string;
-  rowKey: string;
-  expectedMonthlyFee: number;
-};
-
-interface FeesGroupedCardsProps {
-  rows: FeeRow[];
-  onEditFee: (args: { student: any; fee?: any; programName: string }) => void;
-  onShowHistory: (student: any) => void;
-  onDeleteFee: (args: { fee: any; student: any; programName: string }) => void;
-  filterMonth: number;
-  filterYear: number;
-}
 
 export default function FeesGroupedCards({
   rows,
@@ -32,7 +15,10 @@ export default function FeesGroupedCards({
   onDeleteFee,
   filterMonth,
   filterYear,
-}: FeesGroupedCardsProps) {
+  bulkMode,
+  selectedIds,
+  onToggleSelect,
+}: FeesCardsProps) {
   const grouped = rows.reduce(
     (acc, row) => {
       const studentId = row.student.id;
@@ -48,7 +34,7 @@ export default function FeesGroupedCards({
     },
     {} as Record<
       string,
-      { student: any; reminderEmail?: string | null; rows: FeeRow[] }
+      { student: FeeStudent; reminderEmail?: string | null; rows: FeeRow[] }
     >
   );
 
@@ -65,10 +51,7 @@ export default function FeesGroupedCards({
   return (
     <div className="space-y-4">
       {groups.map((group) => (
-        <Card
-          key={group.student.id}
-          className="border border-border/70 bg-gradient-to-br from-card to-muted/20"
-        >
+        <Card key={group.student.id} className="admin-panel">
           <CardContent className="p-3 sm:p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -95,7 +78,7 @@ export default function FeesGroupedCards({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 w-full sm:w-auto"
+                className="h-10 w-full sm:w-auto"
                 onClick={() => onShowHistory(group.student)}
               >
                 <History className="w-3.5 h-3.5 mr-1.5" />
@@ -105,7 +88,7 @@ export default function FeesGroupedCards({
 
             <div className="space-y-2">
               {group.rows.map((row) => {
-                const status = row.fee ? getFeeStatus(row.fee) : 'unpaid';
+                const status = row.fee?.status || 'unpaid';
                 const [statusText, statusClass] = getStatusTextAndColor(status);
                 const monthYear = row.fee
                   ? `${String(row.fee.month).padStart(2, '0')}/${row.fee.year}`
@@ -117,7 +100,20 @@ export default function FeesGroupedCards({
                     className="rounded-lg border border-border/70 p-3 bg-background/70"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
+                      {bulkMode && (
+                        <Checkbox
+                          checked={selectedIds?.has(row.rowKey)}
+                          aria-label={
+                            'Select ' +
+                            row.student.name +
+                            ' · ' +
+                            row.programName
+                          }
+                          disabled={status === 'paid'}
+                          onCheckedChange={() => onToggleSelect?.(row.rowKey)}
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold truncate">
                           {row.programName}
                         </p>
@@ -130,7 +126,7 @@ export default function FeesGroupedCards({
                       </Badge>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
+                    <div className="grid grid-cols-3 gap-2 mt-2 text-xs [overflow-wrap:anywhere]">
                       <div>
                         <p className="text-muted-foreground">Fee</p>
                         <p className="font-medium">
@@ -157,71 +153,73 @@ export default function FeesGroupedCards({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
-                      {status !== 'paid' ? (
-                        <FeeReminderButton
-                          studentName={row.student.name}
-                          parentName={row.student.parent_name || 'Parent'}
-                          parentContact={row.student.parent_contact || ''}
-                          studentEmail={row.reminderEmail || ''}
-                          parentEmail={row.student.parent_email || ''}
-                          amount={
-                            row.fee
-                              ? row.fee.balance_due
-                              : row.expectedMonthlyFee
-                          }
-                          month={row.fee ? row.fee.month : filterMonth}
-                          year={row.fee ? row.fee.year : filterYear}
-                        />
-                      ) : (
-                        <div className="hidden sm:block" />
-                      )}
-
-                      <Button
-                        size="sm"
-                        variant={row.fee ? 'secondary' : 'default'}
-                        className="h-8"
-                        onClick={() =>
-                          onEditFee({
-                            student: row.student,
-                            fee: row.fee || undefined,
-                            programName: row.programName,
-                          })
-                        }
-                      >
-                        {row.fee ? (
-                          <>
-                            <Edit className="w-3.5 h-3.5 mr-1" />
-                            Edit
-                          </>
+                    {!bulkMode && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
+                        {status !== 'paid' ? (
+                          <FeeReminderButton
+                            studentName={row.student.name}
+                            parentName={row.student.parent_name || 'Parent'}
+                            parentContact={row.student.parent_contact || ''}
+                            studentEmail={row.reminderEmail || ''}
+                            parentEmail={row.student.parent_email || ''}
+                            amount={
+                              row.fee
+                                ? row.fee.balance_due
+                                : row.expectedMonthlyFee
+                            }
+                            month={row.fee ? row.fee.month : filterMonth}
+                            year={row.fee ? row.fee.year : filterYear}
+                          />
                         ) : (
-                          <>
-                            <Plus className="w-3.5 h-3.5 mr-1" />
-                            Add
-                          </>
+                          <div className="hidden sm:block" />
                         )}
-                      </Button>
 
-                      {row.fee ? (
                         <Button
                           size="sm"
-                          variant="destructive"
-                          className="h-8"
+                          variant={row.fee ? 'secondary' : 'default'}
+                          className="h-10"
                           onClick={() =>
-                            onDeleteFee({
-                              fee: row.fee,
+                            onEditFee({
                               student: row.student,
+                              fee: row.fee || undefined,
                               programName: row.programName,
                             })
                           }
                         >
-                          <Trash2 className="w-3.5 h-3.5 mr-1" />
-                          Delete
+                          {row.fee ? (
+                            <>
+                              <Edit className="w-3.5 h-3.5 mr-1" />
+                              Edit
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-3.5 h-3.5 mr-1" />
+                              Add
+                            </>
+                          )}
                         </Button>
-                      ) : (
-                        <div className="hidden sm:block" />
-                      )}
-                    </div>
+
+                        {row.fee ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-10 text-red-700 hover:bg-red-50 hover:text-red-800"
+                            onClick={() =>
+                              onDeleteFee?.({
+                                fee: row.fee,
+                                student: row.student,
+                                programName: row.programName,
+                              })
+                            }
+                          >
+                            <Trash2 className="w-3.5 h-3.5 mr-1" />
+                            Delete
+                          </Button>
+                        ) : (
+                          <div className="hidden sm:block" />
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

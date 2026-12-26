@@ -31,8 +31,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Seo } from '@/components/seo/Seo';
 import { optimizeSupabaseImageUrl } from '@/utils/supabaseImage';
 
@@ -164,8 +162,6 @@ export default function AllGalleryPage() {
           'community',
         ]}
       />
-
-      <Navbar />
 
       <div className="min-h-dvh bg-ink-deep text-bone">
         {/* Header Section */}
@@ -667,8 +663,6 @@ export default function AllGalleryPage() {
           )}
         </AnimatePresence>
       </div>
-
-      <FooterSection />
     </>
   );
 }

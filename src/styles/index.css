@@ -600,6 +600,42 @@
 
 /* ── Charcoal & Ember section kit (public site) ───────────────────────── */
 @layer components {
+  .public-content {
+    @apply min-h-dvh bg-ink-deep font-body text-bone outline-none;
+    padding-top: 6rem;
+  }
+
+  .public-content-home {
+    padding-top: 0;
+  }
+
+  .public-page-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .public-content:not(.public-content-home) h1 {
+    @apply font-display font-normal uppercase;
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .public-content:not(.public-content-home) h2,
+  .public-content:not(.public-content-home) h3 {
+    @apply font-display font-normal;
+    letter-spacing: 0.025em;
+  }
+
+  .public-content:not(.public-content-home) article {
+    @apply rounded-md border-ink-line/50 bg-ink-elevated/60;
+  }
+
+  .public-content:not(.public-content-home) .container {
+    max-width: 80rem;
+  }
+
   .gs-section {
     @apply relative overflow-hidden bg-ink font-body text-bone;
   }

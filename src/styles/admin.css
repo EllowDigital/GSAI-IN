@@ -19,6 +19,16 @@ body:has(.admin-shell, .admin-login) {
   font-family: Inter, system-ui, sans-serif;
 }
 
+html:has(.admin-shell),
+body:has(.admin-shell) {
+  overflow: hidden;
+}
+body:has(.admin-shell, .admin-login) :where(*) {
+  scrollbar-color: #a6b3c7 transparent;
+}
+.admin-shell .admin-navigation > div {
+  scrollbar-color: #3a4a65 transparent;
+}
 .admin-shell {
   background: #f5f7fb;
 }
@@ -27,11 +37,6 @@ body:has(.admin-shell, .admin-login) {
   background-color: #101d36;
   padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
-}
-
-.admin-navigation > div {
-  scrollbar-width: thin;
-  scrollbar-color: #3a4a65 transparent;
 }
 
 .admin-navigation a:focus-visible,
@@ -263,4 +268,85 @@ body:has(.admin-shell) [role='dialog'] > button.absolute:last-child {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Size dashboard columns against the workspace left after navigation. */
+.admin-overview-grid,
+.admin-overview-stats,
+.admin-overview-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.75rem, 1.5cqi, 1.25rem);
+}
+.admin-overview-actions {
+  gap: 0.625rem;
+}
+.admin-overview-stats > a {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.admin-overview-stats > a > :first-child {
+  flex: 1;
+}
+.admin-overview-stats > a:hover {
+  border-color: hsl(var(--primary) / 0.35);
+}
+@container (min-width: 20rem) {
+  .admin-overview-stats,
+  .admin-overview-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-overview-actions > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 47rem) {
+  .admin-overview-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
+  }
+  .admin-overview-actions {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .admin-overview-actions > :last-child {
+    grid-column: auto;
+  }
+}
+@container (min-width: 53rem) {
+  .admin-overview-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width: 35rem) {
+  .admin-page-heading {
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .admin-page-actions {
+    flex: 1 1 100%;
+  }
+  .admin-page-actions > :only-child:not([aria-label]) {
+    flex-grow: 1;
+  }
+  .admin-toolbar > form {
+    max-width: 100%;
+  }
+}
+.admin-login {
+  background: linear-gradient(165deg, #101d36 0 34%, #eff3f9 34% 100%);
+}
+body:has(.admin-shell, .admin-login) {
+  --background: 0 0% 100%;
+  --card: 0 0% 100%;
+  --popover: 0 0% 100%;
+  --primary-foreground: 0 0% 100%;
+  --destructive-foreground: 0 0% 100%;
+  --secondary: 215 33% 94%;
+  --secondary-foreground: var(--foreground);
+  color-scheme: light;
+}
+.admin-shell :is(button, a, input, select, textarea):focus-visible,
+.admin-login :is(button, a, input):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

@@ -1,8 +1,166 @@
-<svg width="320" height="280" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
-  <rect width="320" height="280" rx="32" fill="#ECFCCB"/>
-  <path d="M60 60l100-28 100 28v78c0 64-45 106-100 122-55-16-100-58-100-122V60z" fill="#FFF" stroke="#4D7C0F" stroke-width="5"/>
-  <path d="M115 110l45-17 45 17v35c0 36-27 59-45 66-18-7-45-30-45-66v-35z" fill="#DCFCE7"/>
-  <circle cx="160" cy="150" r="26" fill="#4D7C0F"/>
-  <path d="M160 132c8 0 15 7 15 15 0 11-14 25-15 25s-15-14-15-25c0-8 7-15 15-15z" fill="#A3E635"/>
-  <text x="32" y="48" fill="#365314" font-size="18" font-family="'Segoe UI',sans-serif" font-weight="600">GSAI SECURITY</text>
+<svg width="320" height="280" viewBox="0 0 320 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gsai-sec-bg" x1="0" y1="0" x2="320" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDFFF9" />
+      <stop offset="52%" stop-color="#F2FDE0" />
+      <stop offset="100%" stop-color="#E1F8BE" />
+    </linearGradient>
+
+    <linearGradient id="gsai-sec-border" x1="0" y1="0" x2="320" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#D9F99D" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#BEF264" stop-opacity="0.65" />
+    </linearGradient>
+
+    <radialGradient id="gsai-sec-glow-tr" cx="265" cy="64" r="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BEF264" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#E1F8BE" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="gsai-sec-glow-center" cx="160" cy="152" r="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#84CC16" stop-opacity="0.20" />
+      <stop offset="100%" stop-color="#F2FDE0" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="gsai-sec-shield-inner" x1="114" y1="88" x2="206" y2="213" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#84CC16" />
+      <stop offset="48%" stop-color="#4D7C0F" />
+      <stop offset="100%" stop-color="#365314" />
+    </linearGradient>
+
+    <linearGradient id="gsai-sec-disc" x1="144" y1="128" x2="176" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F7FEE7" />
+    </linearGradient>
+
+    <linearGradient id="gsai-sec-check" x1="150" y1="137" x2="171" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#65A30D" />
+      <stop offset="100%" stop-color="#3F6212" />
+    </linearGradient>
+
+    <linearGradient id="gsai-sec-lock" x1="79.5" y1="127.5" x2="98.5" y2="141.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#84CC16" />
+      <stop offset="100%" stop-color="#4D7C0F" />
+    </linearGradient>
+
+    <pattern id="gsai-sec-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#84CC16" fill-opacity="0.45" />
+    </pattern>
+
+    <filter id="gsai-sec-pill-shadow" x="-15%" y="-50%" width="130%" height="220%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#365314" flood-opacity="0.08" />
+    </filter>
+
+    <filter id="gsai-sec-shield-shadow" x="-35%" y="-25%" width="170%" height="175%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#365314" flood-opacity="0.14" />
+    </filter>
+
+    <filter id="gsai-sec-badge-shadow" x="-45%" y="-45%" width="190%" height="200%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1A2E05" flood-opacity="0.22" />
+    </filter>
+
+    <filter id="gsai-sec-chip-shadow" x="-60%" y="-50%" width="220%" height="230%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#365314" flood-opacity="0.14" />
+    </filter>
+
+    <clipPath id="gsai-sec-card-clip">
+      <rect width="320" height="280" rx="28" />
+    </clipPath>
+
+    <clipPath id="gsai-sec-inner-clip">
+      <path d="M155 90.2Q160 88.2 165 90.2L200 103.5Q206 105.8 206 112.5L206 141.5C206 175.5 184 199.5 163.5 211.2Q160 213.2 156.5 211.2C136 199.5 114 175.5 114 141.5L114 112.5Q114 105.8 120 103.5Z" />
+    </clipPath>
+  </defs>
+
+  
+  <rect width="320" height="280" rx="28" fill="url(#gsai-sec-bg)" />
+
+  
+  <g clip-path="url(#gsai-sec-card-clip)">
+    <circle cx="265" cy="64" r="138" fill="url(#gsai-sec-glow-tr)" />
+    <circle cx="160" cy="152" r="92" fill="url(#gsai-sec-glow-center)" />
+    <rect x="198" y="62" width="98" height="94" fill="url(#gsai-sec-dots)" opacity="0.52" />
+  </g>
+
+  
+  <rect x="0.75" y="0.75" width="318.5" height="278.5" rx="27.25" stroke="url(#gsai-sec-border)" stroke-width="1.5" />
+
+  
+  <g filter="url(#gsai-sec-pill-shadow)">
+    <rect x="24" y="22" width="160" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.92" stroke="#D9F99D" stroke-width="1" />
+  </g>
+  <circle cx="40" cy="37" r="7.5" fill="#65A30D" fill-opacity="0.18" />
+  <circle cx="40" cy="37" r="3.6" fill="#4D7C0F" />
+  <text x="54" y="41" fill="#365314" font-size="11" font-family="Inter, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-weight="700" letter-spacing="0.09em">GSAI SECURITY</text>
+
+  <rect x="218" y="25" width="78" height="24" rx="12" fill="#ECFCCB" fill-opacity="0.92" stroke="#D9F99D" stroke-width="1" />
+  <text x="257" y="40.5" text-anchor="middle" fill="#3F6212" font-size="9" font-family="Inter, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-weight="700" letter-spacing="0.08em">VERIFIED</text>
+
+  
+  <ellipse cx="160" cy="246" rx="76" ry="7" fill="#1A2E05" fill-opacity="0.10" />
+
+  
+  <circle cx="160" cy="152" r="78" stroke="#84CC16" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="4 6" />
+  <circle cx="160" cy="152" r="63" stroke="#65A30D" stroke-opacity="0.11" stroke-width="1" />
+
+  
+  <path d="M238 88.5L240 94L245.5 96L240 98L238 103.5L236 98L230.5 96L236 94Z" fill="#84CC16" fill-opacity="0.72" />
+  <circle cx="258" cy="134" r="4" stroke="#A3E635" stroke-width="1.8" opacity="0.8" />
+  <circle cx="260" cy="178" r="3" fill="#A3E635" opacity="0.65" />
+  <path d="M78 172L79.6 176.4L84 178L79.6 179.6L78 184L76.4 179.6L72 178L76.4 176.4Z" fill="#65A30D" fill-opacity="0.45" />
+  <circle cx="84" cy="86" r="2.8" fill="#A3E635" opacity="0.75" />
+  <circle cx="90" cy="206" r="2.8" fill="#84CC16" opacity="0.45" />
+
+  
+  <g filter="url(#gsai-sec-shield-shadow)">
+    <path d="M154 78.2Q160 75.8 166 78.2L209 94.5Q217 97.5 217 106L217 142C217 183 190 212 164 225.5Q160 227.6 156 225.5C130 212 103 183 103 142L103 106Q103 97.5 111 94.5Z" fill="#FFFFFF" stroke="#D9F99D" stroke-width="1.4" />
+  </g>
+
+  
+  <g clip-path="url(#gsai-sec-inner-clip)">
+    <path d="M155 90.2Q160 88.2 165 90.2L200 103.5Q206 105.8 206 112.5L206 141.5C206 175.5 184 199.5 163.5 211.2Q160 213.2 156.5 211.2C136 199.5 114 175.5 114 141.5L114 112.5Q114 105.8 120 103.5Z" fill="url(#gsai-sec-shield-inner)" />
+    <ellipse cx="160" cy="112" rx="44" ry="30" fill="#BEF264" fill-opacity="0.22" />
+    <path d="M110 92L166 84L142 216L108 216Z" fill="#FFFFFF" fill-opacity="0.06" />
+    <rect x="160" y="84" width="52" height="136" fill="#1A2E05" fill-opacity="0.14" />
+
+    
+    <circle cx="160" cy="144" r="31" stroke="#ECFCCB" stroke-opacity="0.26" stroke-width="1" stroke-dasharray="3 3" />
+
+    
+    <rect x="142" y="177" width="36" height="4.5" rx="2.25" fill="#FFFFFF" fill-opacity="0.34" />
+    <rect x="142" y="177" width="21" height="4.5" rx="2.25" fill="#BEF264" fill-opacity="0.92" />
+    <rect x="149" y="186" width="22" height="3.5" rx="1.75" fill="#ECFCCB" fill-opacity="0.45" />
+  </g>
+
+  
+  <path d="M155 90.2Q160 88.2 165 90.2L200 103.5Q206 105.8 206 112.5L206 141.5C206 175.5 184 199.5 163.5 211.2Q160 213.2 156.5 211.2C136 199.5 114 175.5 114 141.5L114 112.5Q114 105.8 120 103.5Z" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2" />
+
+  
+  <circle cx="160" cy="144" r="27" fill="#FFFFFF" fill-opacity="0.14" />
+  <g filter="url(#gsai-sec-badge-shadow)">
+    <circle cx="160" cy="144" r="22" fill="url(#gsai-sec-disc)" stroke="#FFFFFF" stroke-width="1.5" />
+  </g>
+  <circle cx="160" cy="144" r="18.2" stroke="#D9F99D" stroke-width="1" />
+  <path d="M150.5 144.8L157 151.3L170.5 137.3" stroke="url(#gsai-sec-check)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <g filter="url(#gsai-sec-chip-shadow)">
+    <rect x="68" y="108" width="42" height="42" rx="13" fill="#FFFFFF" stroke="#ECFCCB" stroke-width="1.2" />
+  </g>
+  <path d="M83 128V123.5C83 120.186 85.686 117.5 89 117.5C92.314 117.5 95 120.186 95 123.5V128" stroke="#4D7C0F" stroke-width="2.3" stroke-linecap="round" />
+  <rect x="79.5" y="127.5" width="19" height="14" rx="3.8" fill="url(#gsai-sec-lock)" />
+  <circle cx="89" cy="133.2" r="1.8" fill="#FFFFFF" />
+  <path d="M89 134.6V137.4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" />
+  <circle cx="106" cy="112" r="4.6" fill="#65A30D" stroke="#FFFFFF" stroke-width="2" />
+
+  
+  <g filter="url(#gsai-sec-chip-shadow)">
+    <rect x="202" y="180" width="42" height="42" rx="13" fill="#FFFFFF" stroke="#ECFCCB" stroke-width="1.2" />
+  </g>
+  <circle cx="223" cy="201" r="13.5" fill="#F7FEE7" />
+  <path d="M214.2 201C214.2 196.14 218.14 192.2 223 192.2C227.86 192.2 231.8 196.14 231.8 201" stroke="#65A30D" stroke-width="1.75" stroke-linecap="round" />
+  <path d="M214.7 204.2C215.1 205.5 215.7 206.7 216.4 207.7" stroke="#84CC16" stroke-width="1.75" stroke-linecap="round" />
+  <path d="M231.3 204.2C230.9 205.5 230.3 206.7 229.6 207.7" stroke="#84CC16" stroke-width="1.75" stroke-linecap="round" />
+  <path d="M217.6 205.8V201C217.6 198.018 220.018 195.6 223 195.6C225.982 195.6 228.4 198.018 228.4 201C228.4 203.8 227.6 206.6 226.1 208.8" stroke="#4D7C0F" stroke-width="1.75" stroke-linecap="round" />
+  <path d="M221 208.8C220.8 206.8 220.9 203.5 220.9 201C220.9 199.84 221.84 198.9 223 198.9C224.16 198.9 225.1 199.84 225.1 201C225.1 203.8 224.4 206.8 223.2 209.4" stroke="#365314" stroke-width="1.75" stroke-linecap="round" />
 </svg>

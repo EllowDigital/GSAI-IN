@@ -70,11 +70,7 @@ export default function FeesManager() {
           <FeeHistoryLogPanel />
         </TabsContent>
         <TabsContent value="settings">
-          <section className="admin-panel">
-            <div className="admin-panel-body">
-              <FeeSettingsCard />
-            </div>
-          </section>
+          <FeeSettingsCard />
         </TabsContent>
       </Tabs>
     </div>

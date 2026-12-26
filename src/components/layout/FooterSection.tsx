@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Youtube,
   Mail,
@@ -16,12 +17,13 @@ import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
 const quickLinks = [
   { name: 'Home', href: '/' },
-  { name: 'Programs', href: '#programs' },
-  { name: 'Gallery', href: '#gallery' },
-  { name: 'Contact', href: '#contact' },
-  { name: 'Location', href: '#location' },
+  { name: 'Programs', href: '/programs' },
+  { name: 'Members', href: '/members' },
+  { name: 'Gallery', href: '/gallery' },
+  { name: 'Contact', href: '/contact' },
+  { name: 'Location', href: '/locations/lucknow' },
   { name: 'Student Portal', href: '/student' },
-  { name: 'FAQ', href: '#faq' },
+  { name: 'FAQ', href: '/faq' },
 ];
 
 const legalLinks = [
@@ -196,13 +198,13 @@ export default function FooterSection() {
               <ul className="space-y-3">
                 {quickLinks.map((link) => (
                   <li key={link.name}>
-                    <a
-                      href={link.href}
+                    <Link
+                      to={link.href}
                       className="group text-bone/60 hover:text-ember transition-colors duration-300 text-sm flex items-center gap-2"
                     >
                       <ArrowRight className="w-3 h-3 text-bone/60 group-hover:text-ember transition-colors" />
                       <span>{link.name}</span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

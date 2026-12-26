@@ -1,11 +1,8 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { lazy, Suspense } from 'react';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import { Seo } from '@/components/seo/Seo';
 import AboutSection from '@/components/home/AboutSection';
 
-const FounderSection = lazy(() => import('@/components/home/FounderSection'));
 const RecognitionAffiliationsSection = lazy(
   () => import('@/components/home/RecognitionAffiliationsSection')
 );
@@ -24,8 +21,7 @@ export default function AboutPage() {
           'self defense academy India',
         ]}
       />
-      <Navbar />
-      <main className="min-h-dvh bg-ink-deep pt-24 font-body text-bone">
+      <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           eyebrow="Our academy"
           title="Built on purpose."
@@ -34,11 +30,9 @@ export default function AboutPage() {
         />
         <AboutSection />
         <Suspense fallback={null}>
-          <FounderSection />
           <RecognitionAffiliationsSection />
         </Suspense>
-      </main>
-      <FooterSection />
+      </div>
     </>
   );
 }

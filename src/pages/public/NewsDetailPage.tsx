@@ -338,11 +338,11 @@ export default function NewsDetail() {
                   dangerouslySetInnerHTML={{ __html: sanitizedNewsContent }}
                 />
 
-                <div className="mt-10 p-8 bg-gradient-to-br from-blue-900/20 to-cyan-900/20 rounded-2xl border border-blue-500/20">
-                  <h3 className="text-xl font-bold text-blue-400 mb-4">
+                <div className="mt-10 p-8 bg-gradient-to-br from-ember/10 to-ink-elevated/60 rounded-2xl border border-ink-line/50">
+                  <h3 className="text-xl font-bold text-ember mb-4">
                     Stay Connected with Ghatak Sports Academy India
                   </h3>
-                  <p className="text-blue-200/80 leading-relaxed">
+                  <p className="text-bone/75 leading-relaxed">
                     Follow our latest news and announcements to stay updated
                     with all the exciting developments at Ghatak Sports Academy
                     India. From tournament results to new program launches, we

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -367,7 +368,20 @@ export default function StudentPortalManager() {
                         </Badge>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="h-10 gap-1.5"
+                      >
+                        <Link
+                          to="/admin/dashboard/managers"
+                          state={{ loginId: account.login_id }}
+                        >
+                          <ShieldCheck className="size-4" /> CMS access
+                        </Link>
+                      </Button>
                       <Button
                         variant="outline"
                         size="sm"

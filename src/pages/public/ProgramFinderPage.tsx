@@ -9,8 +9,6 @@ import {
   Target,
   ChevronRight,
 } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
-import FooterSection from '@/components/layout/FooterSection';
 import Seo from '@/components/seo/Seo';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import {
@@ -107,8 +105,7 @@ export default function ProgramFinderPage() {
         description="Get personalised AI program guidance at Ghatak Sports Academy. Share your age, goals and experience to find a suitable starting point."
         canonical="/program-finder"
       />
-      <Navbar />
-      <main className="min-h-dvh bg-ink-deep px-4 pb-20 pt-28 font-body text-bone sm:px-6">
+      <div className="min-h-dvh bg-ink-deep px-4 pb-20 pt-28 font-body text-bone sm:px-6">
         <div className="mx-auto max-w-6xl">
           <Link to="/programs" className="gs-link text-sm">
             Programs <ChevronRight className="h-3 w-3" /> Program finder
@@ -420,8 +417,7 @@ export default function ProgramFinderPage() {
             </section>
           </div>
         </div>
-      </main>
-      <FooterSection />
+      </div>
     </>
   );
 }

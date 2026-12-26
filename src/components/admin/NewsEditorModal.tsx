@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
 import {
   Dialog,
   DialogContent,
@@ -17,8 +16,9 @@ import NewsImageUploader from './NewsImageUploader';
 import { Tables } from '@/services/supabase/types';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
+import { usePublishingAccess } from './usePublishingAccess';
 
-type NewsRow = Tables<'news'>;
+export type NewsRow = Omit<Tables<'news'>, 'created_by'>;
 type NewsEditorForm = Pick<
   NewsRow,
   'title' | 'short_description' | 'date' | 'status' | 'image_url'
@@ -37,6 +37,7 @@ export default function NewsEditorModal(props: Props) {
 }
 
 function NewsEditor({ onOpenChange, editingNews }: Props) {
+  const {supabase, requireAccess } = usePublishingAccess('news');
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const {
@@ -58,6 +59,7 @@ function NewsEditor({ onOpenChange, editingNews }: Props) {
 
   const mutation = useMutation({
     mutationFn: async (data: NewsEditorForm) => {
+      requireAccess(editingNews ? 'update' : 'create');
       const { error } = editingNews
         ? await supabase
             .from('news')
@@ -180,6 +182,7 @@ function NewsEditor({ onOpenChange, editingNews }: Props) {
             <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <p className="text-sm font-medium">Cover image</p>
               <NewsImageUploader
+                action={editingNews ? 'update' : 'create'}
                 imageUrl={imageUrl}
                 onUploadingChange={setUploading}
                 disabled={mutation.isPending}

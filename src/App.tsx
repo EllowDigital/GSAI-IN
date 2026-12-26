@@ -25,6 +25,7 @@ import EnhancedErrorBoundary from '@/components/feedback/EnhancedErrorBoundary';
 import PageTracker from '@/components/layout/PageTracker';
 import RouteTitleManager from '@/components/layout/RouteTitleManager';
 import ScrollToTop from '@/components/layout/ScrollToTop';
+import PublicLayout from '@/components/public/PublicLayout';
 import {
   getPortalPwaScope,
   isPortalLoginPath,
@@ -63,12 +64,14 @@ const CitationsPage = lazy(() => import('@/pages/public/CitationsPage'));
 const PressPage = lazy(() => import('@/pages/public/PressPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
 const CoachesPage = lazy(() => import('@/pages/public/CoachesPage'));
+const MembersPage = lazy(() => import('@/pages/public/MembersPage'));
 const FacilitiesPage = lazy(() => import('@/pages/public/FacilitiesPage'));
 const AchievementsPage = lazy(() => import('@/pages/public/AchievementsPage'));
 const FaqPage = lazy(() => import('@/pages/public/FaqPage'));
 const ContactPage = lazy(() => import('@/pages/public/ContactPage'));
 const StudentPortal = lazy(() => import('./pages/student/StudentPortal'));
 
+const CmsPortal = lazy(() => import('./pages/admin/CmsPortal'));
 const AdminArea = lazy(() => import('./pages/admin/AdminArea'));
 
 // Enhanced QueryClient with better error handling and performance
@@ -362,75 +365,81 @@ const App = () => {
 
                 <Suspense fallback={<Preloader />}>
                   <Routes>
-                    <Route path="/" element={<HomePageWrapper />} />
-
                     {/* --- ADMIN ROUTES --- */}
                     <Route path="/admin/*" element={<AdminArea />} />
+                    <Route path="/cms/*" element={<CmsPortal />} />
 
                     {/* --- STUDENT PORTAL --- */}
                     <Route path="/student/*" element={<StudentPortal />} />
 
-                    {/* CUSTOM ROUTES */}
-                    <Route path="/privacy" element={<PrivacyPage />} />
-                    <Route path="/terms" element={<TermsPage />} />
-                    <Route path="/blog/:id" element={<BlogPost />} />
-                    <Route path="/event/:id" element={<EventDetail />} />
-                    <Route path="/news/:id" element={<NewsDetail />} />
+                    <Route element={<PublicLayout />}>
+                      <Route path="/" element={<HomePageWrapper />} />
+                      {/* CUSTOM ROUTES */}
+                      <Route path="/privacy" element={<PrivacyPage />} />
+                      <Route path="/terms" element={<TermsPage />} />
+                      <Route path="/blog/:id" element={<BlogPost />} />
+                      <Route path="/event/:id" element={<EventDetail />} />
+                      <Route path="/news/:id" element={<NewsDetail />} />
 
-                    {/* VIEW ALL PAGES */}
-                    <Route
-                      path="/event"
-                      element={<Navigate to="/events" replace />}
-                    />
-                    <Route
-                      path="/event/"
-                      element={<Navigate to="/events" replace />}
-                    />
-                    <Route path="/events" element={<AllEventsPage />} />
-                    <Route path="/news" element={<AllNewsPage />} />
-                    <Route path="/blogs" element={<AllBlogsPage />} />
-                    <Route path="/gallery" element={<AllGalleryPage />} />
-                    <Route
-                      path="/competitions"
-                      element={<AllCompetitionsPage />}
-                    />
+                      {/* VIEW ALL PAGES */}
+                      <Route
+                        path="/event"
+                        element={<Navigate to="/events" replace />}
+                      />
+                      <Route
+                        path="/event/"
+                        element={<Navigate to="/events" replace />}
+                      />
+                      <Route path="/events" element={<AllEventsPage />} />
+                      <Route path="/news" element={<AllNewsPage />} />
+                      <Route path="/blogs" element={<AllBlogsPage />} />
+                      <Route path="/gallery" element={<AllGalleryPage />} />
+                      <Route
+                        path="/competitions"
+                        element={<AllCompetitionsPage />}
+                      />
 
-                    {/* Dedicated section pages (mirror homepage anchors) */}
-                    <Route path="/about" element={<AboutPage />} />
-                    <Route path="/coaches" element={<CoachesPage />} />
-                    <Route path="/facilities" element={<FacilitiesPage />} />
-                    <Route
-                      path="/achievements"
-                      element={<AchievementsPage />}
-                    />
-                    <Route path="/faq" element={<FaqPage />} />
-                    <Route path="/contact" element={<ContactPage />} />
-                    <Route path="/corporate" element={<HomePageWrapper />} />
+                      {/* Dedicated section pages (mirror homepage anchors) */}
+                      <Route path="/about" element={<AboutPage />} />
+                      <Route path="/coaches" element={<CoachesPage />} />
+                      <Route path="/members" element={<MembersPage />} />
+                      <Route path="/facilities" element={<FacilitiesPage />} />
+                      <Route
+                        path="/achievements"
+                        element={<AchievementsPage />}
+                      />
+                      <Route path="/faq" element={<FaqPage />} />
+                      <Route path="/contact" element={<ContactPage />} />
+                      <Route path="/corporate" element={<HomePageWrapper />} />
 
-                    {/* Legacy static path aliases */}
-                    <Route
-                      path="/pages/privacy.html"
-                      element={<Navigate to="/privacy" replace />}
-                    />
-                    <Route
-                      path="/pages/terms.html"
-                      element={<Navigate to="/terms" replace />}
-                    />
-                    <Route
-                      path="/locations/lucknow"
-                      element={<LocationLucknow />}
-                    />
-                    <Route path="/programs" element={<AllProgramsPage />} />
-                    <Route path="/programs/:slug" element={<ProgramDetail />} />
-                    <Route path="/enroll" element={<EnrollPage />} />
-                    <Route
-                      path="/program-finder"
-                      element={<ProgramFinderPage />}
-                    />
-                    <Route path="/citations" element={<CitationsPage />} />
-                    <Route path="/press" element={<PressPage />} />
+                      {/* Legacy static path aliases */}
+                      <Route
+                        path="/pages/privacy.html"
+                        element={<Navigate to="/privacy" replace />}
+                      />
+                      <Route
+                        path="/pages/terms.html"
+                        element={<Navigate to="/terms" replace />}
+                      />
+                      <Route
+                        path="/locations/lucknow"
+                        element={<LocationLucknow />}
+                      />
+                      <Route path="/programs" element={<AllProgramsPage />} />
+                      <Route
+                        path="/programs/:slug"
+                        element={<ProgramDetail />}
+                      />
+                      <Route path="/enroll" element={<EnrollPage />} />
+                      <Route
+                        path="/program-finder"
+                        element={<ProgramFinderPage />}
+                      />
+                      <Route path="/citations" element={<CitationsPage />} />
+                      <Route path="/press" element={<PressPage />} />
 
-                    <Route path="*" element={<NotFound />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Route>
                   </Routes>
                 </Suspense>
               </>

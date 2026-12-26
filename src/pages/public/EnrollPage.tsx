@@ -38,7 +38,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/services/supabase/client';
 import Seo from '@/components/seo/Seo';
 import { toast } from '@/hooks/useToast';
-import Navbar from '@/components/layout/Navbar';
 import { useDisciplines } from '@/hooks/useDisciplines';
 import { cn } from '@/lib/utils';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
@@ -457,7 +456,6 @@ export default function EnrollPage() {
 
   return (
     <div className="min-h-dvh bg-ink-deep selection:bg-ember/30">
-      <Navbar />
       <Seo
         title="Enroll Online — Martial Arts & Boxing Admission in Lucknow | GSAI"
         description="Apply online for admission at Ghatak Sports Academy India, Lucknow. Karate, Taekwondo, Boxing, MMA, BJJ, Kickboxing & Self-Defense classes for kids, teens & adults."
@@ -469,7 +467,7 @@ export default function EnrollPage() {
         ]}
       />
 
-      <main className="relative pt-32 pb-20 px-4 font-body text-bone">
+      <div className="public-page-container relative pb-20 pt-9 sm:pt-14 font-body text-bone">
         <div className="max-w-6xl mx-auto">
           <AnimatePresence mode="wait">
             {!isSubmitted ? (
@@ -881,8 +879,8 @@ export default function EnrollPage() {
                 className="flex items-center justify-center min-h-[60vh]"
               >
                 <div className="max-w-md w-full text-center space-y-8 p-12 rounded-xl bg-ink/50 border border-bone/10 backdrop-blur-3xl shadow-2xl">
-                  <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto border border-green-500/20">
-                    <CheckCircle2 className="w-10 h-10 text-green-500" />
+                  <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto border border-ember/20">
+                    <CheckCircle2 className="w-10 h-10 text-ember" />
                   </div>
                   <h2 className="text-3xl font-black text-bone">
                     Application Logged
@@ -919,7 +917,7 @@ export default function EnrollPage() {
             </Link>
           </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

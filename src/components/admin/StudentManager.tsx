@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, LayoutGrid, Table2, Users, Search } from 'lucide-react';
+import { Plus, Users, Search } from 'lucide-react';
+import { AdminViewToggle } from './AdminRecords';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useStudents } from '@/hooks/useStudents';
@@ -167,26 +168,7 @@ export default function StudentManager() {
               </Button>
             )}
           </div>
-          <div
-            className="admin-toggle rounded-lg"
-            role="group"
-            aria-label="Student layout"
-          >
-            {(['cards', 'table'] as const).map((mode) => (
-              <Button
-                key={mode}
-                size="icon"
-                className="h-9 w-10"
-                variant={viewMode === mode ? 'default' : 'ghost'}
-                aria-label={mode === 'cards' ? 'Card view' : 'Table view'}
-                aria-pressed={viewMode === mode}
-                title={mode === 'cards' ? 'Card view' : 'Table view'}
-                onClick={() => setViewMode(mode)}
-              >
-                {mode === 'cards' ? <LayoutGrid /> : <Table2 />}
-              </Button>
-            ))}
-          </div>
+          <AdminViewToggle view={viewMode} onChange={setViewMode} />
         </div>
       </section>
       {!loading && visibleStudents.length === 0 ? (

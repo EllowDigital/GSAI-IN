@@ -9,11 +9,8 @@ import {
   CommandSeparator,
 } from '@/components/ui/command';
 import { RefreshCw, Globe } from 'lucide-react';
-import {
-  adminPages,
-  adminShortcuts,
-  createActions,
-} from '@/pages/admin/navigation';
+import { allowedNavigation } from '@/pages/admin/navigation';
+import { useAdminAuth } from '@/pages/admin/AdminAuthProvider';
 
 export type AdminCommandPaletteProps = {
   open: boolean;
@@ -21,18 +18,19 @@ export type AdminCommandPaletteProps = {
   onRefresh: () => void;
 };
 
-const groups = [
-  { heading: 'Pages', items: adminPages },
-  { heading: 'Create', items: createActions },
-  { heading: 'Shortcuts', items: adminShortcuts },
-];
-
 export default function AdminCommandPalette({
   open,
   onOpenChange,
   onRefresh,
 }: AdminCommandPaletteProps) {
   const navigate = useNavigate();
+  const { isAdmin, can } = useAdminAuth();
+  const { pages, create, shortcuts } = allowedNavigation(isAdmin, can);
+  const groups = [
+    { heading: 'Pages', items: pages },
+    { heading: 'Create', items: create },
+    { heading: 'Shortcuts', items: shortcuts },
+  ].filter((group) => group.items.length);
   const run = (action: () => void) => {
     onOpenChange(false);
     action();
@@ -45,7 +43,7 @@ export default function AdminCommandPalette({
         className="pr-9"
       />
       <CommandList className="max-h-[min(60dvh,28rem)] overscroll-contain">
-        <CommandEmpty>No matches. Try “fees” or “add student”.</CommandEmpty>
+        <CommandEmpty>No matching pages or actions.</CommandEmpty>
         {groups.map(({ heading, items }) => (
           <CommandGroup key={heading} heading={heading}>
             {items.map(({ url, title, icon: Icon }) => (

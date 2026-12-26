@@ -117,7 +117,7 @@ const privacySections = [
 ];
 
 const PrivacyPage: React.FC = () => (
-  <div className="min-h-dvh bg-ink-deep text-bone font-montserrat relative overflow-hidden">
+  <div className="min-h-dvh bg-ink-deep text-bone font-body relative overflow-hidden">
     <Seo
       title="Privacy Policy | Ghatak Sports Academy India"
       description="Read the official privacy policy of Ghatak Sports Academy India, including data collection, usage, cookies, and your rights."

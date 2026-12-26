@@ -1599,6 +1599,10 @@ export type Database = {
       };
     };
     Functions: {
+      admin_dashboard_summary: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       clean_duplicate_active_enrollment_aadhar: {
         Args: {
           p_aadhar_number: string;
@@ -1611,6 +1615,9 @@ export type Database = {
         Args: { p_inactive_days?: number; p_max_fail_count?: number };
         Returns: number;
       };
+      clear_cms_logs: { Args: Record<PropertyKey, never>; Returns: number };
+      clear_delivery_logs: { Args: { p_scope: string }; Returns: number };
+      cms_log_counts: { Args: Record<PropertyKey, never>; Returns: Json };
       decrypt_sensitive_data: {
         Args: { encrypted_data: string };
         Returns: string;

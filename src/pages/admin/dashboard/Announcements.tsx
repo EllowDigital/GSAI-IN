@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminRecord, AdminRecords } from '@/components/admin/AdminRecords';
+import { useAdminView } from '@/hooks/useAdminView';
 import {
   PublishingTools,
   PublishingStatus,
@@ -81,6 +83,7 @@ function getFriendlySupabaseMessage(error: unknown, fallback: string): string {
 
 export default function AnnouncementsManager() {
   const queryClient = useQueryClient();
+  const [view, setView] = useAdminView('announcements');
   const [editingAnn, setEditingAnn] = useState<Announcement | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [pushScope, setPushScope] = useState<'admin' | 'student'>('student');
@@ -108,11 +111,12 @@ export default function AnnouncementsManager() {
     refetch,
   } = useQuery({
     queryKey: ['admin-announcements'],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { data, error } = await supabase
         .from('announcements')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .abortSignal(signal);
       if (error) throw error;
       return data as Announcement[];
     },
@@ -150,6 +154,7 @@ export default function AnnouncementsManager() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-announcements'] });
+      queryClient.invalidateQueries({ queryKey: ['student-announcements'] });
       if (!editingAnn) resetFilters();
       setModalOpen(false);
       setEditingAnn(null);
@@ -173,6 +178,7 @@ export default function AnnouncementsManager() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-announcements'] });
+      queryClient.invalidateQueries({ queryKey: ['student-announcements'] });
       toast.success('Announcement deleted');
     },
     onError: (e) =>
@@ -331,6 +337,7 @@ export default function AnnouncementsManager() {
         </TabsList>
         <TabsContent value="notices" className="space-y-4">
           <PublishingTools
+            layout={{ view, onChange: setView }}
             search={query}
             onSearch={setQuery}
             placeholder="Search notices or priority"
@@ -359,6 +366,7 @@ export default function AnnouncementsManager() {
             </select>
           </PublishingTools>
           <PublishingStatus
+            view={view}
             loading={isLoading}
             error={error}
             retry={() => refetch()}
@@ -367,106 +375,118 @@ export default function AnnouncementsManager() {
             noun="announcements"
           />
           {matching.length > 0 && (
-            <div className="admin-panel divide-y">
+            <AdminRecords
+              view={view}
+              label="Announcements"
+              columns={['Notice', 'Message', 'Actions']}
+            >
               {matching.map((ann) => (
-                <article
+                <AdminRecord
                   key={ann.id}
-                  className="flex flex-col gap-4 p-4 md:flex-row md:items-center sm:p-5"
-                >
-                  <div className="min-w-0 flex-1 space-y-2 [overflow-wrap:anywhere]">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-semibold">{ann.title}</h2>
-                      <Badge
-                        variant="outline"
-                        className={'capitalize ' + priorityColor(ann.priority)}
-                      >
-                        {ann.priority}
-                      </Badge>
-                      {!ann.is_active && (
-                        <Badge variant="secondary">Inactive</Badge>
-                      )}
-                      {expired(ann) && (
-                        <Badge variant="secondary">Expired</Badge>
-                      )}
+                  view={view}
+                  heading={
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-semibold">{ann.title}</h2>
+                        <Badge
+                          variant="outline"
+                          className={
+                            'capitalize ' + priorityColor(ann.priority)
+                          }
+                        >
+                          {ann.priority}
+                        </Badge>
+                        {!ann.is_active && (
+                          <Badge variant="secondary">Inactive</Badge>
+                        )}
+                        {expired(ann) && (
+                          <Badge variant="secondary">Expired</Badge>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                        <span>
+                          Created{' '}
+                          {format(new Date(ann.created_at), 'd MMM yyyy')}
+                        </span>
+                        {ann.expires_at && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" />
+                            {expired(ann) ? 'Expired' : 'Expires'}{' '}
+                            {format(new Date(ann.expires_at), 'd MMM yyyy')}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <p className="line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                  }
+                  detail={
+                    <p className="line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
                       {ann.content}
                     </p>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-                      <span>
-                        Created {format(new Date(ann.created_at), 'd MMM yyyy')}
-                      </span>
-                      {ann.expires_at && (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" />
-                          {expired(ann) ? 'Expired' : 'Expires'}{' '}
-                          {format(new Date(ann.expires_at), 'd MMM yyyy')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <Button
-                      variant="outline"
-                      className="px-3 max-sm:flex-1"
-                      onClick={() => {
-                        setEditingAnn(ann);
-                        setModalOpen(true);
-                      }}
-                    >
-                      <Pencil />
-                      Edit
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="px-3 max-sm:flex-1"
-                      onClick={() => setPushTarget(ann)}
-                      disabled={sendPushMutation.isPending}
-                    >
-                      <BellRing />
-                      Push
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label={'Delete ' + ann.title}
-                          className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>
-                            Delete announcement?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            “{ann.title}” will be permanently removed.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            className="bg-destructive text-destructive-foreground"
-                            onClick={() => deleteMutation.mutate(ann.id)}
-                            disabled={deleteMutation.isPending}
+                  }
+                  actions={
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="outline"
+                        className="flex-1 px-2"
+                        onClick={() => {
+                          setEditingAnn(ann);
+                          setModalOpen(true);
+                        }}
+                      >
+                        <Pencil />
+                        Edit
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="flex-1 px-2"
+                        onClick={() => setPushTarget(ann)}
+                        disabled={sendPushMutation.isPending}
+                      >
+                        <BellRing />
+                        Push
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label={'Delete ' + ann.title}
+                            className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10"
                           >
-                            {deleteMutation.isPending ? (
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                              <CheckCircle2 className="mr-2 h-4 w-4" />
-                            )}
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                </article>
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              Delete announcement?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              “{ann.title}” will be permanently removed.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground"
+                              onClick={() => deleteMutation.mutate(ann.id)}
+                              disabled={deleteMutation.isPending}
+                            >
+                              {deleteMutation.isPending ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="mr-2 h-4 w-4" />
+                              )}
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  }
+                />
               ))}
-            </div>
+            </AdminRecords>
           )}
         </TabsContent>
         <TabsContent value="history">
