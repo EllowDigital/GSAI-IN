@@ -349,7 +349,11 @@ export default function DashboardHome() {
   const data = summary.data;
   const refresh = async () => {
     await Promise.all(
-      [['dashboard-analytics'], ['admin-notification-counts']].map((queryKey) =>
+      [
+        ['dashboard-analytics'],
+        ['admin-notification-counts'],
+        ['academy-settings', 'cms_chart_months'],
+      ].map((queryKey) =>
         client.invalidateQueries({ queryKey }, { throwOnError: true })
       )
     );
@@ -372,21 +376,25 @@ export default function DashboardHome() {
       link: 'fees',
     },
     {
-      label: 'Monthly collection rate',
+      label: 'Collection rate',
       value:
         data &&
         (data.collectionRate === null ? '—' : data.collectionRate + '%'),
       icon: CirclePercent,
       tone: 'bg-violet-50 text-violet-700',
-      hint: counts.data && counts.data.unpaidFees + ' unpaid records',
+      hint:
+        data &&
+        (data.current.due > 0
+          ? money(data.current.due) + ' billed this month'
+          : 'Nothing billed this month'),
       link: 'fees?tab=stats',
     },
     {
-      label: 'Applications',
+      label: 'Pending applications',
       value: counts.data?.pendingEnrollments,
       icon: UserPlus,
       tone: 'bg-amber-50 text-amber-700',
-      hint: 'Awaiting review',
+      hint: 'Review enrollments',
       link: 'enrollments?status=pending',
     },
   ];
@@ -394,7 +402,16 @@ export default function DashboardHome() {
     <div className="admin-page">
       <AdminPageHeader
         title="Academy overview"
-        description={format(new Date(), 'EEEE, d MMMM yyyy')}
+        description={
+          <span>
+            {format(new Date(), 'EEEE, d MMMM yyyy')}
+            {summary.dataUpdatedAt > 0 && (
+              <span className="ml-2 inline-block text-xs">
+                Updated {format(summary.dataUpdatedAt, 'h:mm a')}
+              </span>
+            )}
+          </span>
+        }
         actions={
           <>
             <RefreshButton
@@ -455,7 +472,7 @@ export default function DashboardHome() {
           <Link
             key={link}
             to={dashboard + link}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-lg border bg-white px-2 py-2 text-center text-[13px] font-medium hover:border-primary/30 hover:text-primary"
+            className="flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border bg-white px-2 py-2 text-center text-[13px] font-medium hover:border-primary/30 hover:text-primary"
           >
             <Icon className="h-4 w-4 shrink-0 text-primary" />
             {label}

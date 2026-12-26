@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { programs } from '@/constants/programsData';
+import ProgramIcon from '@/components/icons/ProgramIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,17 +10,7 @@ import { Settings, Save, Loader2, IndianRupee, Edit2, X } from 'lucide-react';
 import { toast } from '@/hooks/useToast';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
-const PROGRAMS = [
-  { value: 'Karate', label: '🥋 Karate' },
-  { value: 'Taekwondo', label: '🦵 Taekwondo' },
-  { value: 'Boxing', label: '🥊 Boxing' },
-  { value: 'Kickboxing', label: '🥋 Kickboxing' },
-  { value: 'Grappling', label: '🤼 Grappling' },
-  { value: 'MMA', label: '🥋 MMA' },
-  { value: 'Kalaripayattu', label: '🕉️ Kalaripayattu' },
-  { value: 'Self-Defense', label: '🛡️ Self-Defense' },
-  { value: 'Fat Loss', label: '🏋️ Fat Loss' },
-];
+const PROGRAMS = programs.map(({ title, slug }) => ({ value: title, slug }));
 
 type ProgramFees = Record<string, number>;
 
@@ -35,7 +27,9 @@ export function useProgramFees() {
       const fees: ProgramFees = {};
       (data || []).forEach((row) => {
         const program = row.key.replace('program_fee_', '');
-        fees[program] = Number(row.value) || 2000;
+        const amount = Number(row.value);
+        if (row.value?.trim() && Number.isFinite(amount) && amount >= 0)
+          fees[program] = amount;
       });
       return fees;
     },
@@ -46,7 +40,7 @@ export default function FeeSettingsCard() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [feeValues, setFeeValues] = useState<ProgramFees>({});
+  const [feeValues, setFeeValues] = useState<Record<string, string>>({});
 
   const getFriendlySupabaseMessage = (error: unknown, fallback: string) => {
     const friendly = mapSupabaseErrorToFriendly(error);
@@ -56,7 +50,7 @@ export default function FeeSettingsCard() {
   };
 
   // Fetch global default fee
-  const { data: globalSetting } = useQuery({
+  const defaults = useQuery({
     queryKey: ['academy-settings', 'default_monthly_fee'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -70,30 +64,38 @@ export default function FeeSettingsCard() {
   });
 
   // Fetch per-program fees
-  const { data: programFees } = useProgramFees();
-
-  const globalFee = Number(globalSetting?.value || 2000);
-
-  useEffect(() => {
-    if (editing) {
-      const initial: ProgramFees = {};
-      PROGRAMS.forEach((p) => {
-        initial[p.value] = programFees?.[p.value] ?? globalFee;
-      });
-      const frame = window.requestAnimationFrame(() => {
-        setFeeValues(initial);
-      });
-      return () => window.cancelAnimationFrame(frame);
-    }
-  }, [editing, programFees, globalFee]);
+  const rates = useProgramFees();
+  const programFees = rates.data;
+  const globalFee = Number(defaults.data?.value || 2000);
+  const startEditing = () => {
+    setFeeValues(
+      Object.fromEntries(
+        PROGRAMS.map(({ value }) => [
+          value,
+          String(programFees?.[value] ?? globalFee),
+        ])
+      )
+    );
+    setEditing(true);
+  };
+  const invalid = PROGRAMS.some(({ value }) => {
+    const amount = Number(feeValues[value]);
+    return (
+      !feeValues[value]?.trim() ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      amount > 2147483647
+    );
+  });
 
   const handleSave = async () => {
+    if (invalid || saving) return;
     setSaving(true);
     try {
       const now = new Date().toISOString();
       const upserts = PROGRAMS.map((p) => ({
         key: `program_fee_${p.value}`,
-        value: String(feeValues[p.value] ?? globalFee),
+        value: String(Number(feeValues[p.value])),
         updated_at: now,
       }));
 
@@ -108,7 +110,7 @@ export default function FeeSettingsCard() {
         description: 'All program fees have been saved.',
       });
       setEditing(false);
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: 'Error',
         description: getFriendlySupabaseMessage(
@@ -122,11 +124,35 @@ export default function FeeSettingsCard() {
     }
   };
 
+  if (!editing && (defaults.isError || rates.isError))
+    return (
+      <div
+        className="admin-panel flex flex-wrap items-center justify-between gap-3 p-5 text-sm"
+        role="alert"
+      >
+        Couldn’t load program fees.
+        <Button
+          variant="outline"
+          onClick={() => {
+            void defaults.refetch();
+            void rates.refetch();
+          }}
+        >
+          Try again
+        </Button>
+      </div>
+    );
+  if (defaults.isPending || rates.isPending)
+    return (
+      <p className="admin-panel p-5 text-sm" role="status">
+        Loading program fees…
+      </p>
+    );
   if (!editing) {
     return (
       <Card className="border-border/50">
         <CardContent className="p-4 sm:p-5">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-primary/10">
                 <Settings className="w-4 h-4 text-primary" />
@@ -143,14 +169,14 @@ export default function FeeSettingsCard() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setEditing(true)}
+              onClick={startEditing}
               className="gap-1.5"
             >
               <Edit2 className="w-3.5 h-3.5" />
               Edit Fees
             </Button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+          <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
             {PROGRAMS.map((p) => {
               const fee = programFees?.[p.value] ?? globalFee;
               return (
@@ -158,7 +184,10 @@ export default function FeeSettingsCard() {
                   key={p.value}
                   className="flex items-center gap-2 p-2.5 rounded-lg bg-muted/50 border border-border/40"
                 >
-                  <span className="text-sm">{p.label.split(' ')[0]}</span>
+                  <ProgramIcon
+                    slug={p.slug}
+                    className="size-8 shrink-0 text-primary"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-muted-foreground truncate">
                       {p.value}
@@ -179,7 +208,7 @@ export default function FeeSettingsCard() {
   return (
     <Card className="border-primary/30 shadow-md">
       <CardContent className="p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
               <IndianRupee className="w-4 h-4 text-primary" />
@@ -196,6 +225,7 @@ export default function FeeSettingsCard() {
           <div className="flex gap-2">
             <Button
               variant="ghost"
+              aria-label="Cancel fee editing"
               size="sm"
               onClick={() => setEditing(false)}
               disabled={saving}
@@ -211,26 +241,32 @@ export default function FeeSettingsCard() {
               key={p.value}
               className="flex items-center gap-2 p-2 rounded-lg border border-border/50 bg-background"
             >
-              <span className="text-lg w-8 text-center">
-                {p.label.split(' ')[0]}
-              </span>
+              <ProgramIcon
+                slug={p.slug}
+                className="size-8 shrink-0 text-primary"
+              />
               <div className="flex-1 min-w-0">
-                <label className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor={p.slug}
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   {p.value}
                 </label>
                 <div className="flex items-center gap-1 mt-0.5">
                   <span className="text-xs text-muted-foreground">₹</span>
                   <Input
+                    id={p.slug}
                     type="number"
+                    disabled={saving}
+                    step={1}
+                    max={2147483647}
                     min={0}
-                    value={feeValues[p.value] ?? globalFee}
-                    onChange={(e) =>
-                      setFeeValues((prev) => ({
-                        ...prev,
-                        [p.value]: Number(e.target.value) || 0,
-                      }))
-                    }
-                    className="h-8 text-sm"
+                    value={feeValues[p.value] ?? ''}
+                    onChange={(e) => {
+                      const value = e.currentTarget.value;
+                      setFeeValues((prev) => ({ ...prev, [p.value]: value }));
+                    }}
+                    className="h-11 text-sm"
                   />
                 </div>
               </div>
@@ -238,7 +274,12 @@ export default function FeeSettingsCard() {
           ))}
         </div>
 
-        <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-border/50">
+        {invalid && (
+          <p role="alert" className="mt-3 text-sm text-destructive">
+            Enter a whole amount from 0 to 2,147,483,647 for each program.
+          </p>
+        )}
+        <div className="flex flex-wrap justify-end gap-2 mt-4 pt-3 border-t border-border/50">
           <Button
             variant="outline"
             size="sm"
@@ -250,7 +291,7 @@ export default function FeeSettingsCard() {
           <Button
             size="sm"
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || invalid}
             className="gap-1.5"
           >
             {saving ? (

@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -102,8 +103,10 @@ export default function Managers() {
   const [tab, setTab] = useState('users');
   const [view, setView] = useAdminView('managers');
   const [target, setTarget] = useState<ManagerTarget | null>(null);
-  const [search, setSearch] = useState('');
-  const [term, setTerm] = useState('');
+  const { state } = useLocation();
+  const initial = typeof state?.loginId === 'string' ? state.loginId : '';
+  const [search, setSearch] = useState<string>(initial);
+  const [term, setTerm] = useState<string>(initial);
   const queryClient = useQueryClient();
   const rolesQuery = useQuery({
     ...accessQuery,
@@ -203,7 +206,8 @@ export default function Managers() {
               <div className="relative min-w-0 flex-1">
                 <Input
                   aria-label="Search by email, name or student login ID"
-                  placeholder="Student name, login ID or email" maxLength={254}
+                  placeholder="Student name, login ID or email"
+                  maxLength={254}
                   className="pr-10"
                   autoComplete="off"
                   value={search}
