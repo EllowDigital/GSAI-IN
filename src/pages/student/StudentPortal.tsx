@@ -14,9 +14,9 @@ const StudentDashboard = lazy(() => import('./StudentDashboard'));
 
 // --- Loading Fallback ---
 const PageLoader = () => (
-  <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50/50 space-y-4">
-    <Loader2 className="h-8 w-8 animate-spin text-primary/60" />
-    <p className="text-sm font-medium text-muted-foreground animate-pulse">
+  <div role="status" aria-live="polite" className="min-h-screen flex flex-col items-center justify-center bg-slate-50/50 space-y-4">
+    <Loader2 className="h-8 w-8 motion-safe:animate-spin text-primary/60" />
+    <p className="text-sm font-medium text-muted-foreground motion-safe:animate-pulse">
       Loading...
     </p>
   </div>
@@ -37,7 +37,7 @@ export default function StudentPortal() {
           {/* Redirects */}
           {/* If the user is logged in, the StudentAuthProvider will intercept 
               this login redirect and securely send them to the dashboard. */}
-          <Route path="*" element={<Navigate to="." replace />} />
+          <Route path="*" element={<Navigate to="/student" replace />} />
         </Routes>
       </Suspense>
     </StudentAuthProvider>

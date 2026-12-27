@@ -1,11 +1,4 @@
-// ---------------------------------------------------------
-// GSAI-IN — Advanced Production Sitemap Generator
-// - Detailed Performance Logging
-// - Supabase Connection Health Check
-// - dynamic Image Fallbacks
-// - Silent Retries for Schema Mismatches
-// ---------------------------------------------------------
-
+import {pathToFileURL} from 'node:url';
 import dotenv from 'dotenv';
 import { readFileSync, readdirSync, writeFileSync } from 'fs';
 import { SitemapStream, streamToPromise } from 'sitemap';
@@ -265,91 +258,70 @@ const getProgramPageEntries = () => {
   }
 };
 
-// ---------------------- Smart Fetch (Silent Retry) --------
-const fetchCollection = async ({
-  table,
-  select = '*',
-  filters = [],
-  orderBy,
-}) => {
-  if (!supabase) return [];
 
-  const startFetch = performance.now();
-
-  const execute = async (columns) => {
-    if (!columns.length) return [];
-    let query = supabase.from(table).select(columns.join(', '));
-
-    filters.forEach(({ column, value, operator = 'eq' }) => {
-      query =
-        operator && typeof query[operator] === 'function'
-          ? query[operator](column, value)
-          : query.eq(column, value);
-    });
-
-    if (orderBy)
-      query = query.order(orderBy.column, {
-        ascending: orderBy.ascending ?? false,
-      });
-
-    try {
-      const { data, error } = await query;
-
-      if (error) {
-        // Logic: Recursively remove missing columns
-        const msg = error.message || '';
-        const match = msg.match(
-          /column\s+(?:[\w]+\.)?([\w]+)\s+does not exist/i
-        );
-
-        if (match) {
-          const missing = match[1];
-          Logger.warn(
-            `Table '${table}' missing column '${missing}'. Retrying...`
-          );
-          const reduced = columns.filter(
-            (c) => c !== missing && !c.includes(missing)
-          );
-          if (reduced.length !== columns.length) return execute(reduced);
-        }
-        Logger.error(`Fetch error on ${table}: ${msg}`);
-        return [];
-      }
-      return data || [];
-    } catch (err) {
-      Logger.error(`Unexpected error on ${table}: ${err.message}`);
-      return [];
-    }
-  };
-
-  // Normalized Select
-  let cols = Array.isArray(select)
-    ? select
-    : select
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-  const result = await execute(cols);
-  Logger.timer(`Fetched ${result.length} items from '${table}'`, startFetch);
-  return result;
-};
-
-// ---------------------- Generator -------------------------
-async function generateSitemap() {
-  const scriptStart = performance.now();
-  console.log('');
-  Logger.info(`Starting Sitemap Generation for: ${hostname}`);
-
-  // 1. Connect
-  const isConnected = await initSupabase();
-  if (!isConnected) {
-    Logger.warn(
-      'Supabase unavailable. Continuing with static and program pages only.'
-    );
+async function fetchCollection({table,select,filters=[],orderBy}){
+  const rows=[];
+  const size=500;
+  for(;;){
+    let read=supabase.from(table).select(select);
+    for(const {column,value,operator} of filters)read=read[operator](column,value);
+    const {data,error}=await read.order(orderBy.column,{ascending:false}).order('id',{ascending:false})
+      .range(rows.length,rows.length+size-1).abortSignal(AbortSignal.timeout(10000));
+    if(error)throw new Error('Could not load '+table+'.');
+    rows.push(...data);
+    if(data.length<size)return rows;
   }
+}
 
-  try {
+async function publicContent(){
+  if(!await initSupabase()) throw new Error('No public connection.');
+    return Promise.all([
+      fetchCollection({
+        table: 'blogs',
+        select: 'id, published_at, title, image_url',
+        filters: [
+          {
+            column: 'published_at',
+            operator: 'lte',
+            value: new Date().toISOString(),
+          },
+        ],
+        orderBy: { column: 'published_at', ascending: false },
+      }),
+      fetchCollection({
+        table: 'news',
+        select: 'id, date, status, title, image_url',
+        filters: [{ column: 'status', value: 'published', operator: 'ilike' }],
+        orderBy: { column: 'date', ascending: false },
+      }),
+      fetchCollection({
+        table: 'events',
+        select: 'id, from_date, date, end_date, title, image_url',
+        orderBy: { column: 'from_date', ascending: false },
+      }),
+    ]);
+
+
+}
+
+export async function generateSitemap(loadContent=publicContent){
+  const scriptStart=performance.now();
+  let content;
+  try{
+    content=await loadContent();
+  }catch(error){
+    // An unavailable API must not erase public detail pages from an existing sitemap.
+    let previous='';
+    try{previous=readFileSync('./public/sitemap.xml','utf8');}catch{ /* first build */ }
+    if(previous.includes('<loc>'+hostname+'/') && previous.includes('</urlset>')){
+      Logger.warn(error.message+' Keeping the last generated sitemap.');
+      return;
+    }
+    Logger.warn('Building static and programme routes only.');
+    content=[[],[],[]];
+  }
+  const [blogs,news,events]=content;
+  try{
     const sitemap = new SitemapStream({ hostname });
 
     const appStaticPages = getAppStaticRouteEntries();
@@ -376,33 +348,6 @@ async function generateSitemap() {
         img: defaultImageMeta,
       })
     );
-
-    // 3. Dynamic Content Fetch
-    const [blogs, news, events] = await Promise.all([
-      fetchCollection({
-        table: 'blogs',
-        select: 'id, published_at, title, image_url',
-        filters: [
-          {
-            column: 'published_at',
-            operator: 'lte',
-            value: new Date().toISOString(),
-          },
-        ],
-        orderBy: { column: 'published_at', ascending: false },
-      }),
-      fetchCollection({
-        table: 'news',
-        select: 'id, date, status, title, image_url',
-        filters: [{ column: 'status', value: 'published', operator: 'ilike' }],
-        orderBy: { column: 'date', ascending: false },
-      }),
-      fetchCollection({
-        table: 'events',
-        select: 'id, from_date, date, end_date, title, image_url',
-        orderBy: { column: 'from_date', ascending: false },
-      }),
-    ]);
 
     // 4. Write Streams
 
@@ -473,4 +418,4 @@ async function generateSitemap() {
     process.exit(1);
   }
 }
-generateSitemap();
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url)await generateSitemap();
