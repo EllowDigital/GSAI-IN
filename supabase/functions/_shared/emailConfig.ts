@@ -1,7 +1,8 @@
 export const ACADEMY_NAME = 'Ghatak Sports Academy India';
 
 // A missing mail setting must not prevent the account function from starting.
-export const ACADEMY_CONTACT_EMAIL = Deno.env.get('ACADEMY_CONTACT_EMAIL')?.trim() || '';
+export const ACADEMY_CONTACT_EMAIL =
+  Deno.env.get('ACADEMY_CONTACT_EMAIL')?.trim() || '';
 
 export const RESEND_DOMAIN_SENDERS = {
   automated: 'no-reply@ghataksportsacademy.com',

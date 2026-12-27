@@ -114,10 +114,11 @@ export async function clearCmsLogs() {
 }
 
 export async function notifyCmsAccess(
-  target: { userId: string } | { roleId: string }, changeId:string
+  target: { userId: string } | { roleId: string },
+  changeId: string
 ) {
   const { data, error } = await supabase.functions.invoke('send-email', {
-    body: { kind: 'cms', ...target,changeId },
+    body: { kind: 'cms', ...target, changeId },
     timeout: 45000,
   });
   if (error || !data) throw new Error('Cannot confirm access notification.');

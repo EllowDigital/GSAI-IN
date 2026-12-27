@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
         string,
       ],
     };
-    const {sent,failed}=await deliverAnnouncement(addresses,letter);
+    const { sent, failed } = await deliverAnnouncement(addresses, letter);
     const { error: logError } = await supabaseAdmin
       .from('announcement_delivery_logs')
       .insert({

@@ -192,7 +192,12 @@ export default function EnrollPage() {
   const [expandAllSections, setExpandAllSections] = useState(false);
 
   const [form, setForm] = useState<Partial<EnrollFormData>>({
-    studentName:'',parentName:'',age:'',gender:'',aadharNumber:'',program: searchParams.get('program') || '',
+    studentName: '',
+    parentName: '',
+    age: '',
+    gender: '',
+    aadharNumber: '',
+    program: searchParams.get('program') || '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitWarning, setSubmitWarning] = useState<string>('');

@@ -241,4 +241,35 @@ describe('academy mail', () => {
     });
     expect(JSON.stringify(db.log)).not.toContain(creds.code);
   });
+  it('sends private announcement batches of at most 100 with stable keys', async () => {
+    const { deliverAnnouncement } =
+      await import('../supabase/functions/_shared/mailer');
+    fetch.mockImplementation(async (_, request) =>
+      Response.json({
+        data: JSON.parse(request.body).map((_, i) => ({ id: 'provider-' + i })),
+      })
+    );
+    const list = Array.from(
+      { length: 101 },
+      (_, i) => 'user' + i + '@example.org'
+    );
+    const letter = { subject: 'Academy event', intro: 'Read the notice' };
+    expect(
+      await deliverAnnouncement([...list, ...list, null, 'bad'], letter)
+    ).toEqual({ sent: 101, failed: 0 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const [url, first] = fetch.mock.calls[0];
+    expect(url).toBe('https://api.resend.com/emails/batch');
+    const messages = JSON.parse(first.body);
+    expect(messages).toHaveLength(100);
+    for (const message of messages) {
+      expect(message.to).toHaveLength(1);
+      expect(message.bcc).toBeUndefined();
+    }
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toHaveLength(1);
+    await deliverAnnouncement(list.reverse(), letter);
+    expect(fetch.mock.calls[2][1].headers['Idempotency-Key']).toEqual(
+      first.headers['Idempotency-Key']
+    );
+  });
 });

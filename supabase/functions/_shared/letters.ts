@@ -152,7 +152,7 @@ export async function sendEnrollment(
       triggered_by: adminId,
       idempotency_key: crypto.randomUUID(),
       status: 'processing',
-      recipient_email: addresses.map(()=> '***@***').join(', '),
+      recipient_email: addresses.map(() => '***@***').join(', '),
       subject: letter.subject,
     })
     .select('id')
