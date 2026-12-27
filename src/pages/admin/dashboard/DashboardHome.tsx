@@ -41,7 +41,7 @@ import {
   fetchContentCounts,
   summarize,
   money,
-} from './dashboardData';
+} from '@/services/supabase/dashboard';
 
 const dashboard = '/admin/dashboard/';
 const chartTicks = new Intl.NumberFormat('en-IN', {

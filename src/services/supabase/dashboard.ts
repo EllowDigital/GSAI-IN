@@ -1,23 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, Tables } from '@/services/supabase/types';
-import { supabase } from '@/services/supabase/client';
+import {z} from 'zod';
+import {supabase} from './client';
 
-type MonthlyFee = Pick<
-  Tables<'fees'>,
-  'year' | 'month' | 'monthly_fee' | 'paid_amount'
->;
-type Program = { name: string | null; count: number };
-type Summary = { programs: Program[]; fees: MonthlyFee[] };
-type DashboardDatabase = Database & {
-  public: {
-    Functions: {
-      admin_dashboard_summary: {
-        Args: Record<string, never>;
-        Returns: Summary;
-      };
-    };
-  };
-};
+const dashboardSchema=z.object({
+  programs:z.array(z.object({name:z.string().nullable(),count:z.number()})),
+  fees:z.array(z.object({year:z.number(),month:z.number(),monthly_fee:z.number().nullable(),paid_amount:z.number().nullable()}))
+});
+type Summary=z.infer<typeof dashboardSchema>;
 
 async function readPages<T>(
   read: (
@@ -41,11 +29,10 @@ async function readPages<T>(
 }
 
 export async function fetchSummary(signal: AbortSignal): Promise<Summary> {
-  const client = supabase as unknown as SupabaseClient<DashboardDatabase>;
-  const { data, error } = await client
+  const { data, error } = await supabase
     .rpc('admin_dashboard_summary', {})
     .abortSignal(signal);
-  if (!error && data) return data;
+  if (!error && data) return dashboardSchema.parse(data);
   // Keep existing installations usable while the new database migration rolls out.
   if (error && !['PGRST202', '42883'].includes(error.code)) throw error;
   const [students, fees] = await Promise.all([
@@ -116,29 +103,9 @@ export function summarize({ programs, fees }: Summary, now = new Date()) {
 }
 
 export async function fetchContentCounts(signal: AbortSignal) {
-  const options = { count: 'exact', head: true } as const;
-  const [blogs, news, events, gallery, announcements] = await Promise.all([
-    supabase.from('blogs').select('id', options).abortSignal(signal),
-    supabase.from('news').select('id', options).abortSignal(signal),
-    supabase.from('events').select('id', options).abortSignal(signal),
-    supabase.from('gallery_images').select('id', options).abortSignal(signal),
-    supabase
-      .from('announcements')
-      .select('id', options)
-      .eq('is_active', true)
-      .abortSignal(signal),
-  ]);
-  const error = [blogs, news, events, gallery, announcements].find(
-    (row) => row.error
-  )?.error;
-  if (error) throw error;
-  return {
-    blogs: blogs.count,
-    news: news.count,
-    events: events.count,
-    gallery: gallery.count,
-    announcements: announcements.count,
-  };
+  const {data,error}=await supabase.rpc('admin_content_counts').abortSignal(signal).single();
+  if(error)throw error;
+  return data;
 }
 
 export const money = (amount: number) =>
