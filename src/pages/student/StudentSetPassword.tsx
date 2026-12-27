@@ -50,7 +50,7 @@ export default function StudentSetPassword() {
       return;
     }
 
-    if (!session.user?.user_metadata?.require_password_setup) {
+    if (!session.user?.app_metadata?.gsai_setup && !session.user?.user_metadata?.require_password_setup) {
       navigate('/student/dashboard', { replace: true });
     }
   }, [authLoading, session, navigate]);
@@ -94,6 +94,13 @@ export default function StudentSetPassword() {
         throw new Error('Session expired. Please sign in again.');
       }
 
+      if(sessionData.session.user.app_metadata?.gsai_setup){
+        const {error}=await supabase.functions.invoke('reset-student-password',{body:{action:'complete-setup',new_password:password},timeout:PASSWORD_UPDATE_TIMEOUT_MS});
+        if(error)throw new Error('Could not set the password. Check your connection and password requirements.');
+        const refreshed=await supabase.auth.refreshSession();
+        if(refreshed.error||refreshed.data.session?.user.app_metadata?.gsai_setup)
+          throw new Error('Sign in again with the new password.');
+      } else {
       const { error } = await withTimeout(
         supabase.auth.updateUser({
           password,
@@ -106,6 +113,7 @@ export default function StudentSetPassword() {
       );
 
       if (error) throw error;
+      }
 
       const redirectStartMs =
         typeof performance !== 'undefined' ? performance.now() : Date.now();

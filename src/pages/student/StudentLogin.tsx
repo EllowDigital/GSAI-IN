@@ -73,6 +73,8 @@ export default function StudentLogin() {
 
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const [code,setCode]=useState('');
+  const temporary=/^GSAI-STUDENT-\d{4}$/.test(password);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -87,7 +89,8 @@ export default function StudentLogin() {
     setSubmitting(true);
 
     try {
-      await signIn(loginId.trim(), password);
+      if(temporary&&!/^[a-f0-9]{24}$/i.test(code.trim()))throw new Error('Enter the first-login code from your approval email.');
+      await signIn(loginId.trim(), temporary ? password+'!'+code.trim().toLowerCase():password);
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : 'Login failed. Please try again.';
@@ -143,7 +146,7 @@ export default function StudentLogin() {
                   type="text"
                   value={loginId}
                   onChange={(e) => setLoginId(e.target.value)}
-                  placeholder="e.g. GSAI-5549"
+                  placeholder="Enter your student ID"
                   required
                   autoComplete="username"
                   autoFocus
@@ -190,6 +193,11 @@ export default function StudentLogin() {
                 </div>
               </div>
 
+              {temporary&&<div className="space-y-2">
+              <label htmlFor="activation" className="text-sm font-semibold">First-login code</label>
+              <Input id="activation" value={code} onChange={e=>setCode(e.target.value)} autoComplete="one-time-code" autoCapitalize="none" required maxLength={24} />
+              <p className="text-xs text-muted-foreground">Copy the code from your approval email. You only need it until you set your own password.</p>
+              </div>}
               {/* Error Message */}
               {error && (
                 <div
