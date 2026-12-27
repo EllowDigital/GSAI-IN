@@ -1,3 +1,4 @@
+import {copyToClipboard} from '@/utils/copyText';
 import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
 import {claimEnrollmentEmailEvent,deliverClaimedEmail,type EnrollmentActionEmailType} from '@/services/supabase/enrollmentEmail';
 import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
@@ -519,7 +520,7 @@ export default function EnrollmentRequestsManager() {
       const portalUrl = `${window.location.origin}/student/login`;
       const credentials=await createStudentAccount(createdStudentId,loginId);
       setCreatedCreds({
-        loginId: loginId.trim(),
+        loginId: credentials.loginId,
         defaultPassword: credentials.password,
         portalUrl,
       });
@@ -539,7 +540,7 @@ export default function EnrollmentRequestsManager() {
             parentName: approveReq.parent_name,
             studentName: approveReq.student_name,
             program: approveReq.program,
-            loginId: loginId.trim(),
+            loginId: credentials.loginId,
             portalUrl,
             defaultPassword: credentials.password,
             gender: approveReq.gender,
@@ -592,14 +593,7 @@ export default function EnrollmentRequestsManager() {
     setCreatedCreds(null);
   };
 
-  const copyToClipboard = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success('Copied!');
-    } catch {
-      toast.error('Copy failed. Please copy manually.');
-    }
-  };
+
 
   const handleRejectWithNotes = (req: EnrollmentRequest) => {
     if (!adminNotes.trim()) {
@@ -1461,8 +1455,7 @@ export default function EnrollmentRequestsManager() {
                       <code className="font-mono text-foreground break-all">
                         {createdCreds.loginId}
                       </code>
-                      <button
-                        onClick={() => copyToClipboard(createdCreds.loginId)}
+                      <button type="button" aria-label="Copy loginId" onClick={()=>copyToClipboard(createdCreds.loginId)}
                         className="text-muted-foreground hover:text-foreground"
                       >
                         <Copy className="w-3.5 h-3.5" />

@@ -36,10 +36,10 @@ export async function fetchRoles(): Promise<Role[]> {
   if (error) throw error;
   return roleSchema.array().parse(data);
 }
-export async function findUsers(search: string): Promise<CmsUser[]> {
+export async function findUsers(search: string,signal:AbortSignal): Promise<CmsUser[]> {
   const { data, error } = await supabase.rpc('cms_find_users', {
     p_search: search.trim(),
-  });
+  }).abortSignal(signal);
   if (error) throw error;
   return userSchema.array().parse(data);
 }

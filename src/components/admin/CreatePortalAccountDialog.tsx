@@ -1,3 +1,4 @@
+import {copyToClipboard} from '@/utils/copyText';
 import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
 import React, { useState, useEffect } from 'react';
 import {
@@ -41,7 +42,7 @@ export default function CreatePortalAccountDialog({
     password: string;
   } | null>(null);
 
-  // Auto-generate login ID and password when student changes
+  // Generate a fresh suggestion when the selected student changes
   useEffect(() => {
     if (student && open) {
       const autoLoginId = suggestLoginId();
@@ -52,7 +53,7 @@ export default function CreatePortalAccountDialog({
       });
       return () => window.cancelAnimationFrame(frame);
     }
-  }, [student, open]);
+  }, [student?.id, open]);
 
   const handleCreate = async () => {
     if (!student || isPending)return;
@@ -82,10 +83,7 @@ export default function CreatePortalAccountDialog({
     onOpenChange(val);
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success('Copied!');
-  };
+
 
   if (!student) return null;
 
@@ -111,11 +109,10 @@ export default function CreatePortalAccountDialog({
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Login ID:</span>
                   <div className="flex items-center gap-1.5">
-                    <code className="font-mono text-foreground">
+                    <code className="min-w-0 break-all font-mono text-foreground">
                       {createdCreds.loginId}
                     </code>
-                    <button
-                      onClick={() => copyToClipboard(createdCreds.loginId)}
+                    <button type="button" aria-label="Copy loginId" onClick={()=>copyToClipboard(createdCreds.loginId)}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <Copy className="w-3.5 h-3.5" />
@@ -125,11 +122,10 @@ export default function CreatePortalAccountDialog({
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Password:</span>
                   <div className="flex items-center gap-1.5">
-                    <code className="font-mono text-foreground">
+                    <code className="min-w-0 break-all font-mono text-foreground">
                       {createdCreds.password}
                     </code>
-                    <button
-                      onClick={() => copyToClipboard(createdCreds.password)}
+                    <button type="button" aria-label="Copy password" onClick={()=>copyToClipboard(createdCreds.password)}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <Copy className="w-3.5 h-3.5" />
@@ -157,17 +153,17 @@ export default function CreatePortalAccountDialog({
                 You can edit the suggested login ID. The student sets a new password at first login.</p>
             </div>
             <div>
-              <label className="text-sm font-medium">Login ID *</label>
+              <label htmlFor="create-portal-login" className="text-sm font-medium">Login ID *</label>
               <Input
-                value={loginId}
+                id="create-portal-login" value={loginId}
                 onChange={(e) => setLoginId(e.target.value.toUpperCase())}
                 placeholder="e.g. GSAI-5549"
                 className="mt-1 font-mono"
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Temporary password (optional)</label><Input type="password" autoComplete="new-password"
-                value={password}
+              <label htmlFor="create-portal-temporary" className="text-sm font-medium">Temporary password (optional)</label><Input type="password" autoComplete="new-password"
+                id="create-portal-temporary" value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Generate automatically"
                 className="mt-1 font-mono"

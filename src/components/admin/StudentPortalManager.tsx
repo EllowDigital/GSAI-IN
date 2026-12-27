@@ -1,3 +1,5 @@
+import {validateStrongPassword} from '@/utils/passwordPolicy';
+import {copyToClipboard} from '@/utils/copyText';
 import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
 import { Link } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
@@ -54,7 +56,7 @@ export default function StudentPortalManager() {
   } | null>(null);
 
   const [resetOpen, setResetOpen] = useState(false);
-  const [resetAccount, setResetAccount] = useState<any>(null);
+  const [resetAccount, setResetAccount] = useState<{auth_user_id:string;login_id:string;students:{name:string}} | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [resetSuccess, setResetSuccess] = useState(false);
 
@@ -73,7 +75,7 @@ export default function StudentPortalManager() {
           .order('created_at', { ascending: false }),
         REQUEST_TIMEOUT_MS,
         'Loading portal accounts timed out.'
-      )) as any;
+      )) ;
       if (error) throw error;
       return data || [];
     },
@@ -135,7 +137,7 @@ export default function StudentPortalManager() {
         supabase.from('student_portal_accounts').delete().eq('id', accountId),
         REQUEST_TIMEOUT_MS,
         'Deleting portal account timed out.'
-      )) as any;
+      )) ;
       if (error) throw error;
     },
     onSuccess: () => {
@@ -152,9 +154,8 @@ export default function StudentPortalManager() {
       if (!resetAccount || !newPassword.trim()) {
         throw new Error('Password is required');
       }
-      if (newPassword.length < 6) {
-        throw new Error('Password must be at least 6 characters');
-      }
+      const issue=validateStrongPassword(newPassword.trim());
+      if(issue)throw new Error(issue);
       const { data, error } = await withTimeout(
         supabase.functions.invoke('reset-student-password', {
           body: {
@@ -166,10 +167,10 @@ export default function StudentPortalManager() {
         'Resetting password timed out.'
       );
       if (error) throw error;
-      if ((data as any)?.error) throw new Error((data as any).error);
+      if ((data )?.error) throw new Error((data ).error);
     },
     onSuccess: () => {
-      setResetSuccess(true);
+      setNewPassword(newPassword.trim()); setResetSuccess(true);
       toast.success('Password reset successfully!');
     },
     onError: (error: Error) => toast.error(getErrorMessage(error)),
@@ -193,7 +194,7 @@ export default function StudentPortalManager() {
     setCreateOpen(val);
   };
 
-  const handleResetOpen = (account: any) => {
+  const handleResetOpen = (account) => {
     setResetAccount(account);
     setNewPassword('');
     setResetSuccess(false);
@@ -212,8 +213,8 @@ export default function StudentPortalManager() {
   const searchTerm = search.trim().toLowerCase();
   const filtered = useMemo(
     () =>
-      (accounts as any[]).filter(
-        (a: any) =>
+      (accounts ).filter(
+        (a) =>
           a.students?.name?.toLowerCase().includes(searchTerm) ||
           a.login_id?.toLowerCase().includes(searchTerm)
       ),
@@ -290,7 +291,7 @@ export default function StudentPortalManager() {
             </div>
           ) : (
             <div className="divide-y">
-              {filtered.map((account: any) => (
+              {filtered.map((account) => (
                 <Card
                   key={account.id}
                   className="rounded-none border-0 shadow-none transition-colors hover:bg-muted/20"
@@ -307,8 +308,7 @@ export default function StudentPortalManager() {
                         </span>
                         <button
                           onClick={() => {
-                            navigator.clipboard.writeText(account.login_id);
-                            toast.success('Copied!');
+                            void copyToClipboard(account.login_id);
                           }}
                           aria-label={`Copy login ID for ${account.students?.name}`}
                           className="inline-flex min-h-9 items-center gap-1 px-1 text-primary hover:underline"
@@ -393,8 +393,7 @@ export default function StudentPortalManager() {
                       </code>
                       <button
                         onClick={() => {
-                          navigator.clipboard.writeText(createdCreds.loginId);
-                          toast.success('Copied!');
+                          void copyToClipboard(createdCreds.loginId);
                         }}
                         aria-label="Copy value"
                         className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
@@ -411,8 +410,7 @@ export default function StudentPortalManager() {
                       </code>
                       <button
                         onClick={() => {
-                          navigator.clipboard.writeText(createdCreds.password);
-                          toast.success('Copied!');
+                          void copyToClipboard(createdCreds.password);
                         }}
                         aria-label="Copy value"
                         className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
@@ -533,8 +531,7 @@ export default function StudentPortalManager() {
                     </code>
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(newPassword);
-                        toast.success('Copied!');
+                        void copyToClipboard(newPassword);
                       }}
                       aria-label="Copy value"
                       className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
@@ -565,15 +562,14 @@ export default function StudentPortalManager() {
                   New password *
                 </label>
                 <Input
-                  type="text"
-                  id="new-portal-password"
+                  type="password" autoComplete="new-password" id="new-portal-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Min 6 characters"
+                  placeholder="At least 8 characters"
                   className="mt-1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  The student will use this new password to log in.
+                  Include upper and lowercase letters, a number and a symbol. The student must change it on first login.
                 </p>
               </div>
               <Button

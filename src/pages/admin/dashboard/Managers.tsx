@@ -120,7 +120,7 @@ export default function Managers() {
   const usersQuery = useQuery({
     ...accessQuery,
     queryKey: ['cms-managers', 'users', term],
-    queryFn: () => findUsers(term),
+    queryFn: ({signal}) => findUsers(term,signal),
     enabled: tab === 'users',
   });
   const roles = rolesQuery.data ?? [];
