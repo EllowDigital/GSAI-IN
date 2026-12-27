@@ -61,7 +61,7 @@ function StudentSession({
         if (!data?.students) throw new Error('Student account not linked');
         return {
           studentId: data.student_id,
-          loginId: data.login_id,
+          loginId: data.login_id.toUpperCase(),
           studentName: data.students.name,
           program: data.students.program,
         };

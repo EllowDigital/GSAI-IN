@@ -81,7 +81,10 @@ export default function StudentPortalManager() {
         'Loading portal accounts timed out.'
       );
       if (error) throw error;
-      return data || [];
+      return (data || []).map((account) => ({
+        ...account,
+        login_id: account.login_id.toUpperCase(),
+      }));
     },
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,

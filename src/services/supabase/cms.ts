@@ -22,7 +22,7 @@ const roleSchema = z.object({
 const userSchema = z.object({
   id: z.string(),
   email: z.string().nullable(),
-  login_id: z.string().nullable(),
+  login_id: z.string().toUpperCase().nullable(),
   name: z.string().nullable(),
   is_admin: z.boolean(),
   role_ids: z.array(z.string()),

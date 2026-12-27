@@ -109,12 +109,34 @@ export default function StudentSetPassword() {
           throw new Error(
             'Could not set the password. Check your connection and password requirements.'
           );
-        const refreshed = await supabase.auth.refreshSession();
+        // Admin password updates can revoke the old refresh token. Start a
+        // fresh student session if the previous session is no longer valid.
+        const refreshed = await supabase.auth
+          .refreshSession()
+          .catch(() => null);
         if (
-          refreshed.error ||
-          refreshed.data.session?.user.app_metadata?.gsai_setup
-        )
-          throw new Error('Sign in again with the new password.');
+          !refreshed?.data.session ||
+          refreshed.data.session.user.app_metadata?.gsai_setup
+        ) {
+          const email = sessionData.session.user.email;
+          const active =
+            email &&
+            (await supabase.auth
+              .signInWithPassword({ email, password })
+              .catch(() => null));
+          if (
+            !active ||
+            !active.data.session ||
+            active.data.session.user.app_metadata?.gsai_setup
+          ) {
+            await supabase.auth
+              .signOut({ scope: 'local' })
+              .catch(() => undefined);
+            toast.success('Password changed. Sign in with your new password.');
+            navigate('/student/login', { replace: true });
+            return;
+          }
+        }
       } else {
         const { error } = await withTimeout(
           supabase.auth.updateUser({

@@ -295,7 +295,10 @@ export default function EnrollmentRequestsManager() {
         const { error } = await supabase
           .from('enrollment_requests')
           .delete()
-          .eq('id', req.id);
+          .eq('id', req.id)
+          .neq('status', 'approved')
+          .select('id')
+          .single();
         if (error) throw error;
         return;
       }
@@ -363,6 +366,7 @@ export default function EnrollmentRequestsManager() {
   const handleStartApprove = (req: EnrollmentRequest) => {
     if (isActionLocked(req.id, 'approved')) return;
     setApproveReq(req);
+    if (viewReq?.id !== req.id) setAdminNotes(req.admin_notes || '');
     setApproveStep('confirm');
     setAadharNumber(req.aadhar_number || '');
     setJoinDate(dateInputValue());
@@ -377,12 +381,26 @@ export default function EnrollmentRequestsManager() {
       return;
     }
     if (!/^\d{12}$/.test(aadharNumber)) {
-      toast.error('Aadhar number must be exactly 12 digits');
+      toast.error('Aadhaar number must be exactly 12 digits');
       return;
     }
     setApproving(true);
     setActionLocked(approveReq.id, 'approved', true);
     try {
+      // An unsaved review note belongs only to the currently selected request.
+      if (adminNotes.trim() !== (approveReq.admin_notes ?? '').trim()) {
+        const { error } = await supabase
+          .from('enrollment_requests')
+          .update({ admin_notes: adminNotes.trim() || null })
+          .eq('id', approveReq.id)
+          .in('status', ['pending', 'contacted'])
+          .select('id')
+          .single();
+        if (error)
+          throw new Error(
+            'Could not save your review note. Refresh the enrollment and try again.'
+          );
+      }
       const login = await createStudentAccount({
         enrollment_id: approveReq.id,
         join_date: joinDate,
@@ -1211,12 +1229,18 @@ export default function EnrollmentRequestsManager() {
                       Boolean
                     )
                   )
-                ).join(' and ') || 'no registered address'}
+                ).join(' and ') ||
+                  'no registered address. Add a valid contact before approving'}
                 .
               </p>
               <Button
                 onClick={handleCreateStudent}
-                disabled={approving || !isCalendarDate(joinDate)}
+                disabled={
+                  approving ||
+                  !isCalendarDate(joinDate) ||
+                  aadharNumber.length !== 12 ||
+                  !(approveReq.parent_email || approveReq.student_email)
+                }
                 className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm"
               >
                 {approving ? <Spinner size={16} /> : 'Approve & create account'}
