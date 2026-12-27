@@ -1,12 +1,12 @@
 ﻿import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { deliver, mailKey, site } from '../_shared/mailer.ts';
+import { deliverAnnouncement, site } from '../_shared/mailer.ts';
 import { recipients } from '../_shared/academyRules.ts';
 import { RequestAuthError, requireAdminUser } from '../_shared/adminAuth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -110,8 +110,7 @@ Deno.serve(async (req) => {
     const page = payload.pageUrl?.startsWith(site + '/')
       ? payload.pageUrl
       : site + '/' + (type === 'competition' ? 'competitions' : 'events');
-    let sent = 0,
-      failed = 0;
+
     const totalRecipients = addresses.size;
     const letter = {
       subject:
@@ -129,17 +128,7 @@ Deno.serve(async (req) => {
         string,
       ],
     };
-    for (const email of addresses) {
-      const key = await mailKey(JSON.stringify([email, letter]));
-      const result = await deliver(
-        'updates',
-        [email],
-        letter,
-        'announcement/' + key
-      );
-      if (result.ok) sent++;
-      else failed++;
-    }
+    const {sent,failed}=await deliverAnnouncement(addresses,letter);
     const { error: logError } = await supabaseAdmin
       .from('announcement_delivery_logs')
       .insert({

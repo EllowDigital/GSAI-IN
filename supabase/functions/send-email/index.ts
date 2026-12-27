@@ -69,7 +69,7 @@ function isOriginAllowed(origin: string | null): boolean {
 function getCorsHeaders(origin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
     'Access-Control-Allow-Headers':
-      'authorization, x-client-info, apikey, content-type',
+      'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -225,6 +225,7 @@ Deno.serve(async (req) => {
         const key = await mailKey(
           JSON.stringify([
             member.user_id,
+            typeof body.changeId==='string'?body.changeId.slice(0,36):'',
             member.role_names,
             member.grants,
             addresses,
@@ -268,6 +269,8 @@ Deno.serve(async (req) => {
         typeof body.message === 'string' ? body.message.trim() : '';
       if (
         !address.length ||
+        typeof body.period!=='string'||!body.period.trim()||body.period.length>35||
+        typeof body.studentName!=='string'||!body.studentName.trim()||body.studentName.length>120||
         !message ||
         message.length > 3000 ||
         !Number.isFinite(body.amount) ||

@@ -93,10 +93,10 @@ export function ManagerEditor({
     selectedRoles.some((item) => !initialRoles.includes(item));
 
   async function confirmAccess(
-    target: { userId: string } | { roleId: string }
+    target: { userId: string } | { roleId: string }, changeId=crypto.randomUUID()
   ) {
     try {
-      const { sent, failed, missing } = await notifyCmsAccess(target);
+      const { sent, failed, missing } = await notifyCmsAccess(target,changeId);
       if (sent)
         toast.success(
           'CMS email accepted for ' +
@@ -114,7 +114,7 @@ export function ManagerEditor({
     toast.warning('Access saved. Some emails could not be confirmed.', {
       action: {
         label: 'Retry email',
-        onClick: () => void confirmAccess(target),
+        onClick: () => void confirmAccess(target,changeId),
       },
     });
   }
