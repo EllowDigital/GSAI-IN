@@ -28,7 +28,7 @@ export type AccessNotice = {
 };
 export type Credentials = { loginId: string; password: string; code: string };
 export const enrollmentFields =
-  'id,student_name,program,parent_name,parent_email,parent_phone,student_email,student_phone,age,gender,message,admin_notes,status';
+  'id,student_name,program,parent_name,parent_email,parent_phone,student_email,student_phone,age,gender,message,admin_notes,status,linked_student_id';
 export function contactRows(e: Enrollment): Letter['rows'] {
   return [
     ['Student', e.student_name],
@@ -152,7 +152,7 @@ export async function sendEnrollment(
       triggered_by: adminId,
       idempotency_key: crypto.randomUUID(),
       status: 'processing',
-      recipient_email: addresses.join(', '),
+      recipient_email: addresses.map(()=> '***@***').join(', '),
       subject: letter.subject,
     })
     .select('id')

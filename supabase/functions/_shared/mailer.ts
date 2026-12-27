@@ -93,6 +93,11 @@ export async function deliver(
   key: string
 ) {
   const [to, ...bcc] = recipients(...addresses);
+  return send(purpose,to?[{to,bcc}]:[],letter,key,false);
+}
+
+type Destination={to:string;bcc?:string[]};
+async function send(purpose:ResendSenderPurpose,targets:Destination[],letter:Letter,key:string,batch:boolean) {
   const secret = Deno.env.get('RESEND_API_KEY')?.trim();
   const finish = (status: number, id: string | null = null) => {
     // Never log names, addresses, credentials, HTML or raw provider errors.
@@ -102,19 +107,21 @@ export async function deliver(
     );
     return { ok, status, id };
   };
-  if (!to) return finish(422);
+  if (!targets.length) return finish(422);
   if (!secret || !recipients(ACADEMY_CONTACT_EMAIL).length) return finish(503);
-  const payload = JSON.stringify({
+  const content=renderLetter(letter);
+  const messages=targets.map(({to,bcc=[]})=>({
     from: ACADEMY_NAME + ' <' + getResendSenderAddress(purpose) + '>',
     to: [to],
     ...(bcc.length ? { bcc } : {}),
     reply_to: ACADEMY_CONTACT_EMAIL,
-    ...renderLetter(letter),
-  });
+    ...content,
+  }));
+  const payload=JSON.stringify(batch?messages:messages[0]);
   for (let attempt = 0; attempt < 3; attempt++) {
     let delay = 500 * 2 ** attempt;
     try {
-      const response = await fetch('https://api.resend.com/emails', {
+      const response = await fetch('https://api.resend.com/emails'+(batch?'/batch':''), {
         method: 'POST',
         signal: AbortSignal.timeout(6000),
         headers: {
@@ -125,11 +132,14 @@ export async function deliver(
         body: payload,
       });
       const data = await response.json().catch(() => null);
-      if (response.ok && typeof data?.id === 'string')
-        return finish(response.status, data.id);
+      if(response.ok) {
+       const ids = batch ? data?.data : [data];
+       if(!Array.isArray(ids)||ids.length!==targets.length||ids.some(item=>!item?.id))return finish(502);
+       return finish(response.status,ids.map(item=>item.id).join(','));
+      }
       if (
         attempt === 2 ||
-        (response.status < 500 && ![408, 429].includes(response.status))
+        (response.status < 500 && ![408, 429].includes(response.status) && data?.name!=='concurrent_idempotent_requests')
       )
         return finish(response.status);
       delay = Math.max(
@@ -142,4 +152,18 @@ export async function deliver(
     await new Promise((resolve) => setTimeout(resolve, delay));
   }
   return finish(0);
+}
+
+// Resend's batch endpoint accepts up to 100 independent, private messages.
+// Keep each payload and key stable over retries. Never put a class in To/CC.
+export async function deliverAnnouncement(addresses:Iterable<string>,letter:Letter){
+ const list=recipients(...addresses).sort();
+ let sent=0;
+ for(let i=0;i<list.length;i+=100){
+   const group=list.slice(i,i+100);
+   const key='announcement/'+await mailKey(JSON.stringify([group,letter]));
+   const result=await send('updates',group.map(to=>({to})),letter,key,true);
+   if(result.ok)sent+=group.length;
+ }
+ return {sent,failed:list.length-sent};
 }
