@@ -1,4 +1,4 @@
-import {useNoticeTime} from '@/hooks/useNoticeTime';
+import { useNoticeTime } from '@/hooks/useNoticeTime';
 import { useStudentAuth } from '@/pages/student/StudentAuthContext';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -66,7 +66,7 @@ export default function StudentAnnouncements() {
         .from('announcements')
         .select('id,title,content,created_at,priority,expires_at')
         .eq('is_active', true)
-        .or('expires_at.is.null,expires_at.gt.'+new Date().toISOString())
+        .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
@@ -81,8 +81,10 @@ export default function StudentAnnouncements() {
     placeholderData: (previousData) => previousData,
   });
 
-  const now=useNoticeTime(announcements);
-  const active=announcements.filter(row=>!row.expires_at||Date.parse(row.expires_at)>now);
+  const now = useNoticeTime(announcements);
+  const active = announcements.filter(
+    (row) => !row.expires_at || Date.parse(row.expires_at) > now
+  );
   const handleDismiss = (id: string) => {
     const next = new Set(dismissedIds);
     next.add(id);

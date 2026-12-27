@@ -64,22 +64,25 @@ function SectionSkeleton() {
 }
 
 // A single observer covers all deferred sections. Drop each target as it loads.
-const pendingSections=new Map<Element,()=>void>();
-let observer:IntersectionObserver|undefined;
-function watchSection(target:Element,show:()=>void) {
-  observer??=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      if(entry.isIntersecting) pendingSections.get(entry.target)?.();
-    }
-  },{rootMargin:'650px 0px'});
-  pendingSections.set(target,show);
+const pendingSections = new Map<Element, () => void>();
+let observer: IntersectionObserver | undefined;
+function watchSection(target: Element, show: () => void) {
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) pendingSections.get(entry.target)?.();
+      }
+    },
+    { rootMargin: '650px 0px' }
+  );
+  pendingSections.set(target, show);
   observer.observe(target);
-  return ()=>{
+  return () => {
     observer?.unobserve(target);
     pendingSections.delete(target);
-    if(!pendingSections.size){
+    if (!pendingSections.size) {
       observer?.disconnect();
-      observer=undefined;
+      observer = undefined;
     }
   };
 }
@@ -103,7 +106,7 @@ function DeferredSection({
     const target = hostRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') return;
 
-    return watchSection(target,()=>setShouldRender(true));
+    return watchSection(target, () => setShouldRender(true));
   }, [shouldRender]);
 
   return (
@@ -111,13 +114,15 @@ function DeferredSection({
       ref={hostRef}
       data-section={id}
       style={{
-        minHeight: shouldRender ? undefined : Math.max(350,minHeight),
+        minHeight: shouldRender ? undefined : Math.max(350, minHeight),
         scrollMarginTop: 'calc(var(--nav-height) + 1.5rem)',
       }}
       className="w-full"
       data-deferred-section="true"
     >
-      {shouldRender && <Suspense fallback={<SectionSkeleton />}>{children}</Suspense>}
+      {shouldRender && (
+        <Suspense fallback={<SectionSkeleton />}>{children}</Suspense>
+      )}
     </div>
   );
 }

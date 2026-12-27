@@ -104,20 +104,30 @@ function useStudentUpdates(studentId?: string) {
       );
     }
     // When realtime is unavailable, refresh only stale, visible dashboard queries.
-    let connected=false;
-    let disposed=false;
-    const catchUp=()=>{
-      if(!disposed && navigator.onLine && !document.hidden) void client.refetchQueries({
-        type:'active',stale:true,predicate:q=>q.queryKey[0]!=='device-notifications'&&q.queryKey[0]!=='belt-exam-notifications'
-      },{cancelRefetch:false});
+    let connected = false;
+    let disposed = false;
+    const catchUp = () => {
+      if (!disposed && navigator.onLine && !document.hidden)
+        void client.refetchQueries(
+          {
+            type: 'active',
+            stale: true,
+            predicate: (q) =>
+              q.queryKey[0] !== 'device-notifications' &&
+              q.queryKey[0] !== 'belt-exam-notifications',
+          },
+          { cancelRefetch: false }
+        );
     };
-    channel.subscribe(status=>{
-       connected=status==='SUBSCRIBED';
-       if(connected)catchUp();
+    channel.subscribe((status) => {
+      connected = status === 'SUBSCRIBED';
+      if (connected) catchUp();
     });
-    const fallback=setInterval(()=>{if(!connected) catchUp()},120000);
+    const fallback = setInterval(() => {
+      if (!connected) catchUp();
+    }, 120000);
     return () => {
-      disposed=true;
+      disposed = true;
       clearInterval(fallback);
       clearTimeout(timer);
       void studentSupabase.removeChannel(channel);
