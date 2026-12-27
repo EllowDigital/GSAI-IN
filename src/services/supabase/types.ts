@@ -1599,9 +1599,26 @@ export type Database = {
       }
     }
     Functions: {
+      admin_content_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          announcements: number
+          blogs: number
+          events: number
+          gallery: number
+          news: number
+        }[]
+      }
       admin_dashboard_summary: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      admin_queue_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          pending_enrollments: number
+          unpaid_fees: number
+        }[]
       }
       clean_duplicate_active_enrollment_aadhar: {
         Args: {
