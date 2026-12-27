@@ -34,8 +34,6 @@ export function InstallProvider({ children }: { children: ReactNode }) {
     prompt: InstallPrompt;
   } | null>(null);
   useEffect(() => {
-    setInstalled(standalone());
-    setOffer(null);
     const capture = (event: Event) => {
       if (scope !== getPortalPwaScope(location.pathname)) return;
       event.preventDefault();

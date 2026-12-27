@@ -50,7 +50,7 @@ export function PublishingTools({
           <Input
             type="search"
             aria-label={placeholder}
-            placeholder="Search content"
+            placeholder={placeholder}
             className="h-10 rounded-lg pl-9"
             value={search}
             onChange={(e) => onSearch(e.target.value)}

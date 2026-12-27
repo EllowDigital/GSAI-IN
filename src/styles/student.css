@@ -62,3 +62,21 @@ body:has(.student-workspace) [role='dialog'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+.student-workspace > header { padding-top:env(safe-area-inset-top); }
+.student-workspace > footer { padding-bottom:max(1.5rem,env(safe-area-inset-bottom)); }
+.student-workspace #student-sections {scroll-margin-top: env(safe-area-inset-top);}
+@media (min-height: 650px){
+ .student-workspace .student-tabs {
+    position:sticky;
+    top:env(safe-area-inset-top);
+    z-index:10;
+    box-shadow:0 2px 8px rgb(15 23 42 / .08);
+ }
+ .student-workspace [role='tabpanel'] :is(input,button,a,textarea) {
+    scroll-margin-top:calc(8.5rem + env(safe-area-inset-top));
+ }
+}
+@media (max-width: 380px){
+ .student-workspace .student-tabs [role=tab]{ white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
+}

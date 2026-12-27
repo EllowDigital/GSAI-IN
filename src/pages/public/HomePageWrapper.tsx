@@ -48,7 +48,6 @@ const HomePageWrapper: React.FC = () => {
 
   useEffect(() => {
     if (!success) return;
-    setShowSuccessBanner(true);
     const params = new URLSearchParams(search);
     params.delete('success');
     navigate({ pathname, search: params.toString(), hash }, { replace: true });

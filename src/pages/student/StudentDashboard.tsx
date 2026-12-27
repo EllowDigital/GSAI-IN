@@ -1,3 +1,4 @@
+import {QueryActivity} from '@/components/common/QueryActivity';
 import {
   useDeviceNotifications,
   DevicePreferences,
@@ -131,7 +132,7 @@ export default function StudentDashboard() {
     setBusy(true);
     try {
       await client.invalidateQueries(
-        { refetchType: 'active' },
+        { refetchType: 'active',predicate:q=>q.queryKey[0]!=='device-notifications' },
         { throwOnError: true }
       );
       toast.success('Dashboard refreshed');
@@ -145,13 +146,15 @@ export default function StudentDashboard() {
   return (
     <div className="student-workspace min-h-dvh bg-slate-50 text-slate-950">
       <Seo
-        title="Student portal | GSAI"
+        title={(tabs.find(([key])=>key===active)?.[1] ?? 'Updates') + ' | Student portal | GSAI'}
         description="Your academy updates, events and training history."
         canonical="/student/dashboard"
         noIndex
         noFollow
       />
-      <header className="border-b bg-white">
+      <a href="#student-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4">Skip to student content</a>
+      <header className="relative border-b bg-white">
+        <QueryActivity/>
         <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
           <img
             src="/assets/images/logo.webp"
@@ -187,7 +190,7 @@ export default function StudentDashboard() {
           </Button>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl space-y-5 px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
+      <main id="student-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-5 px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-900 p-5 text-white sm:p-7">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
@@ -214,7 +217,12 @@ export default function StudentDashboard() {
         </section>
         <Tabs
           value={active}
-          onValueChange={(tab) => setParams({ tab })}
+          onValueChange={(tab) => {
+             setParams({tab});
+             const sections=document.getElementById('student-sections');
+             if(sections && sections.getBoundingClientRect().top < 0) sections.scrollIntoView({block:'start',behavior:'instant'});
+          }}
+          id="student-sections"
           className="min-w-0 space-y-5"
         >
           <TabsList
