@@ -1,4 +1,4 @@
-import { useEffect,useState,lazy,Suspense } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
@@ -88,20 +88,14 @@ const queryClient = new QueryClient({
 });
 
 const App = () => {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const {pathname}=useLocation();
-  useEffect(()=>{syncManifestForPath(pathname)},[pathname]);
-  useEffect(()=>{
+  const { pathname } = useLocation();
+  useEffect(() => {
+    syncManifestForPath(pathname);
+  }, [pathname]);
+  useEffect(() => {
     initializeAuthTelemetry();
-    const update=()=>setIsOnline(navigator.onLine);
-    window.addEventListener('online',update);
-    window.addEventListener('offline',update);
-    return ()=>{
-      window.removeEventListener('online',update);
-      window.removeEventListener('offline',update);
-      performanceMonitor.disconnect();
-    };
-  },[]);
+    return () => performanceMonitor.disconnect();
+  }, []);
 
   return (
     <EnhancedErrorBoundary>
@@ -116,81 +110,84 @@ const App = () => {
             <Toaster />
             <Sonner />
             <EnvCheckBanner />
-            {!isOnline && <OfflineBanner />}
+            <OfflineBanner />
             <InstallProvider>
-            <Suspense fallback={<Preloader />}>
-              <Routes>
-                {/* --- ADMIN ROUTES --- */}
-                <Route path="/admin/*" element={<AdminArea />} />
-                <Route path="/cms/*" element={<CmsPortal />} />
+              <Suspense fallback={<Preloader />}>
+                <Routes>
+                  {/* --- ADMIN ROUTES --- */}
+                  <Route path="/admin/*" element={<AdminArea />} />
+                  <Route path="/cms/*" element={<CmsPortal />} />
 
-                {/* --- STUDENT PORTAL --- */}
-                <Route path="/student/*" element={<StudentPortal />} />
+                  {/* --- STUDENT PORTAL --- */}
+                  <Route path="/student/*" element={<StudentPortal />} />
 
-                <Route element={<PublicLayout />}>
-                  <Route path="/" element={<HomePageWrapper />} />
-                  {/* CUSTOM ROUTES */}
-                  <Route path="/privacy" element={<PrivacyPage />} />
-                  <Route path="/terms" element={<TermsPage />} />
-                  <Route path="/blog/:id" element={<BlogPost />} />
-                  <Route path="/event/:id" element={<EventDetail />} />
-                  <Route path="/news/:id" element={<NewsDetail />} />
+                  <Route element={<PublicLayout />}>
+                    <Route path="/" element={<HomePageWrapper />} />
+                    {/* CUSTOM ROUTES */}
+                    <Route path="/privacy" element={<PrivacyPage />} />
+                    <Route path="/terms" element={<TermsPage />} />
+                    <Route path="/blog/:id" element={<BlogPost />} />
+                    <Route path="/event/:id" element={<EventDetail />} />
+                    <Route path="/news/:id" element={<NewsDetail />} />
 
-                  {/* VIEW ALL PAGES */}
-                  <Route
-                    path="/event"
-                    element={<Navigate to="/events" replace />}
-                  />
-                  <Route
-                    path="/event/"
-                    element={<Navigate to="/events" replace />}
-                  />
-                  <Route path="/events" element={<AllEventsPage />} />
-                  <Route path="/news" element={<AllNewsPage />} />
-                  <Route path="/blogs" element={<AllBlogsPage />} />
-                  <Route path="/gallery" element={<AllGalleryPage />} />
-                  <Route
-                    path="/competitions"
-                    element={<AllCompetitionsPage />}
-                  />
+                    {/* VIEW ALL PAGES */}
+                    <Route
+                      path="/event"
+                      element={<Navigate to="/events" replace />}
+                    />
+                    <Route
+                      path="/event/"
+                      element={<Navigate to="/events" replace />}
+                    />
+                    <Route path="/events" element={<AllEventsPage />} />
+                    <Route path="/news" element={<AllNewsPage />} />
+                    <Route path="/blogs" element={<AllBlogsPage />} />
+                    <Route path="/gallery" element={<AllGalleryPage />} />
+                    <Route
+                      path="/competitions"
+                      element={<AllCompetitionsPage />}
+                    />
 
-                  {/* Dedicated section pages (mirror homepage anchors) */}
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/coaches" element={<CoachesPage />} />
-                  <Route path="/members" element={<MembersPage />} />
-                  <Route path="/facilities" element={<FacilitiesPage />} />
-                  <Route path="/achievements" element={<AchievementsPage />} />
-                  <Route path="/faq" element={<FaqPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/corporate" element={<HomePageWrapper />} />
+                    {/* Dedicated section pages (mirror homepage anchors) */}
+                    <Route path="/about" element={<AboutPage />} />
+                    <Route path="/coaches" element={<CoachesPage />} />
+                    <Route path="/members" element={<MembersPage />} />
+                    <Route path="/facilities" element={<FacilitiesPage />} />
+                    <Route
+                      path="/achievements"
+                      element={<AchievementsPage />}
+                    />
+                    <Route path="/faq" element={<FaqPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
+                    <Route path="/corporate" element={<HomePageWrapper />} />
 
-                  {/* Legacy static path aliases */}
-                  <Route
-                    path="/pages/privacy.html"
-                    element={<Navigate to="/privacy" replace />}
-                  />
-                  <Route
-                    path="/pages/terms.html"
-                    element={<Navigate to="/terms" replace />}
-                  />
-                  <Route
-                    path="/locations/lucknow"
-                    element={<LocationLucknow />}
-                  />
-                  <Route path="/programs" element={<AllProgramsPage />} />
-                  <Route path="/programs/:slug" element={<ProgramDetail />} />
-                  <Route path="/enroll" element={<EnrollPage />} />
-                  <Route
-                    path="/program-finder"
-                    element={<ProgramFinderPage />}
-                  />
-                  <Route path="/citations" element={<CitationsPage />} />
-                  <Route path="/press" element={<PressPage />} />
+                    {/* Legacy static path aliases */}
+                    <Route
+                      path="/pages/privacy.html"
+                      element={<Navigate to="/privacy" replace />}
+                    />
+                    <Route
+                      path="/pages/terms.html"
+                      element={<Navigate to="/terms" replace />}
+                    />
+                    <Route
+                      path="/locations/lucknow"
+                      element={<LocationLucknow />}
+                    />
+                    <Route path="/programs" element={<AllProgramsPage />} />
+                    <Route path="/programs/:slug" element={<ProgramDetail />} />
+                    <Route path="/enroll" element={<EnrollPage />} />
+                    <Route
+                      path="/program-finder"
+                      element={<ProgramFinderPage />}
+                    />
+                    <Route path="/citations" element={<CitationsPage />} />
+                    <Route path="/press" element={<PressPage />} />
 
-                  <Route path="*" element={<NotFound />} />
-                </Route>
-              </Routes>
-            </Suspense>
+                    <Route path="*" element={<NotFound />} />
+                  </Route>
+                </Routes>
+              </Suspense>
             </InstallProvider>
           </TooltipProvider>
         </QueryClientProvider>
@@ -200,4 +197,3 @@ const App = () => {
 };
 
 export default App;
-

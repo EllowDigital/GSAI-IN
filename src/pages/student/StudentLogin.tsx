@@ -233,7 +233,7 @@ export default function StudentLogin() {
               </div>
             </div>
 
-        <InstallApp />
+            <InstallApp />
             {/* Footer Links */}
             <div className="mt-8 text-center">
               <Link

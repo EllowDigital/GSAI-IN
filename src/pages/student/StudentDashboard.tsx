@@ -1,3 +1,7 @@
+import {
+  useDeviceNotifications,
+  DevicePreferences,
+} from '@/components/common/DevicePreferences';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
@@ -114,6 +118,7 @@ export default function StudentDashboard() {
   const active =
     tabs.find(([key]) => key === params.get('tab'))?.[0] ?? 'updates';
   useStudentUpdates(profile?.studentId);
+  useDeviceNotifications('student', !!profile);
   if (!profile) return <Navigate to="/student/login" replace />;
   const studentId = profile.studentId;
 
@@ -214,7 +219,7 @@ export default function StudentDashboard() {
         >
           <TabsList
             aria-label="Student sections"
-            className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl border bg-white p-1.5 shadow-sm md:grid-cols-6"
+            className="student-tabs grid h-auto w-full grid-cols-3 gap-1 rounded-2xl border bg-white p-1.5 shadow-sm md:grid-cols-6"
           >
             {tabs.map(([key, title, Icon]) => (
               <TabsTrigger
@@ -256,6 +261,7 @@ export default function StudentDashboard() {
             </TabsContent>
             <TabsContent value="profile" className="space-y-4">
               <Profile />
+              <DevicePreferences scope="student" />
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4">
                 <h2 className="font-semibold">Account security</h2>
                 <Password />

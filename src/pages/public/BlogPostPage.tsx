@@ -15,7 +15,10 @@ import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 export default function BlogPost() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const {data:post,isLoading:loading}=useQuery({...publicBlog(id ?? ''),enabled:!!id});
+  const { data: post, isLoading: loading } = useQuery({
+    ...publicBlog(id ?? ''),
+    enabled: !!id,
+  });
   const rawContent = post?.content || '';
 
   const enrichedContent = useMemo(

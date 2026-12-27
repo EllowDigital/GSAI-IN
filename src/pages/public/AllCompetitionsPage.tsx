@@ -39,16 +39,16 @@ const AllCompetitionsPage: React.FC = () => {
     data: competitions = [],
     isLoading,
     error,
-  } = usePublicList('competitions',async () => {
-      const { data, error } = await supabase
-        .from('competitions')
-        .select(
-          'id, name, date, end_date, location_text, description, image_url, status, max_participants'
-        )
-        .order('date', { ascending: false });
-      if (error) throw error;
-      return data || [];
-    });
+  } = usePublicList('competitions', async () => {
+    const { data, error } = await supabase
+      .from('competitions')
+      .select(
+        'id, name, date, end_date, location_text, description, image_url, status, max_participants'
+      )
+      .order('date', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  });
 
   const upcoming = competitions.filter(
     (c: any) => c.status === 'upcoming' || c.status === 'ongoing'

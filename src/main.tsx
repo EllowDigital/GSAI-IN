@@ -93,12 +93,16 @@ try {
 // The browser checks the service worker on registration. Preserve cached assets across reloads.
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {
-    void navigator.serviceWorker.register('/sw.js').catch(error => {
-      console.warn('SW registration failed:',error);
+    void navigator.serviceWorker.register('/sw.js').catch((error) => {
+      console.warn('SW registration failed:', error);
     });
   } else {
-    void navigator.serviceWorker.getRegistration('/').then(registration=>{
-      if(registration?.active?.scriptURL===location.origin+'/sw.js') return registration.unregister();
-    }).catch(()=>{});
+    void navigator.serviceWorker
+      .getRegistration('/')
+      .then((registration) => {
+        if (registration?.active?.scriptURL === location.origin + '/sw.js')
+          return registration.unregister();
+      })
+      .catch(() => {});
   }
 }

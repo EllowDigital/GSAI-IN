@@ -8,8 +8,10 @@ const MANIFEST_BY_SCOPE: Record<PortalPwaScope, string> = {
 };
 
 export function getPortalPwaScope(pathname: string): PortalPwaScope {
-  const section=pathname.split('/')[1];
-  return section==='student'||section==='admin'||section==='cms'?section:'public';
+  const section = pathname.split('/')[1];
+  return section === 'student' || section === 'admin' || section === 'cms'
+    ? section
+    : 'public';
 }
 
 export function getManifestHrefForPath(pathname: string): string {
@@ -37,4 +39,3 @@ export function syncManifestForPath(pathname: string) {
   link.href = href;
   document.head.appendChild(link);
 }
-

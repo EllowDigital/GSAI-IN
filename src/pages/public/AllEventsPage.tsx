@@ -34,11 +34,7 @@ const AllEventsPage: React.FC = () => {
   );
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const {
-    data: events = [],
-    isLoading,
-    error,
-  } = useEventsQuery();
+  const { data: events = [], isLoading, error } = useEventsQuery();
 
   const formatDateRange = (from?: string | null, to?: string | null) => {
     if (!from) return { start: '', end: null, single: true };

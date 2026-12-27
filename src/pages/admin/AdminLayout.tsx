@@ -1,3 +1,4 @@
+import { useDeviceNotifications } from '@/components/common/DevicePreferences';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import {
@@ -57,6 +58,7 @@ function AdminWorkspace() {
   );
   const pageTitle = current?.title ?? 'Page not found';
   useRealtime(isAdmin, can, client);
+  useDeviceNotifications('admin', isAdmin);
 
   useEffect(() => {
     document.title = pageTitle + (isAdmin ? ' | GSAI Admin' : ' | GSAI CMS');

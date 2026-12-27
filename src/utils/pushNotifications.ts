@@ -1,4 +1,5 @@
 import { supabase } from '@/services/supabase/client';
+import { withTimeout } from '@/utils/withTimeout';
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_WEB_PUSH_PUBLIC_KEY || '';
 
@@ -20,6 +21,8 @@ function urlBase64ToUint8Array(base64String: string) {
 export function canEnablePushNotifications() {
   return (
     typeof window !== 'undefined' &&
+    window.isSecureContext &&
+    import.meta.env.PROD &&
     'Notification' in window &&
     'serviceWorker' in navigator &&
     'PushManager' in window &&
@@ -49,7 +52,11 @@ export async function ensurePushSubscription() {
     throw new Error('Push notification permission is not granted.');
   }
 
-  const registration = await navigator.serviceWorker.ready;
+  const registration: ServiceWorkerRegistration = await withTimeout(
+    navigator.serviceWorker.ready,
+    10000,
+    'The app is still starting. Please try again.'
+  );
   const existing = await registration.pushManager.getSubscription();
   if (existing) return existing;
 
@@ -62,34 +69,40 @@ export async function ensurePushSubscription() {
 export async function syncPushSubscriptionWithBackend(
   portalScope: PushPortalScope
 ) {
+  const subscription = await ensurePushSubscription();
   const client =
     portalScope === 'student'
       ? (await import('@/services/supabase/studentClient')).studentSupabase
       : supabase;
-  const subscription = await ensurePushSubscription();
   const {
     data: { session },
   } = await client.auth.getSession();
 
-  // Allow browser-level subscription even before login; sync later after auth exists.
-  if (!session?.access_token) {
-    return { synced: false, reason: 'no_session', subscription };
-  }
-
-  const { error } = await client.functions.invoke('save-push-subscription', {
-    body: {
-      portal_scope: portalScope,
-      subscription: subscription.toJSON(),
-      user_agent: navigator.userAgent,
-      metadata: {
-        source: 'web_app',
-        path: window.location.pathname,
+  if (!session?.access_token)
+    throw new Error('Sign in again before enabling notifications.');
+  const { data, error } = await client.functions.invoke(
+    'save-push-subscription',
+    {
+      body: {
+        portal_scope: portalScope,
+        subscription: subscription.toJSON(),
+        user_agent: navigator.userAgent,
+        metadata: {
+          source: 'web_app',
+          path: window.location.pathname,
+        },
       },
-    },
-  });
+    }
+  );
 
-  if (error) {
-    throw new Error(error.message || 'Failed to sync push subscription.');
+  if (error || data?.success !== true) {
+    if (error?.context?.status === 409)
+      throw new Error(
+        'This browser is linked to another account. Use a separate browser profile.'
+      );
+    throw new Error(
+      'Could not register this device. Check your connection and try again.'
+    );
   }
 
   return { synced: true, subscription };

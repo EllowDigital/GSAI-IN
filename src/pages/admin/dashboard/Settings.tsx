@@ -1,3 +1,4 @@
+import { DevicePreferences } from '@/components/common/DevicePreferences';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -164,6 +165,7 @@ export default function Settings() {
           </Link>
         </section>
       </div>
+      <DevicePreferences scope="admin" />
       <FeeSettingsCard />
       <LogSettings />
     </div>

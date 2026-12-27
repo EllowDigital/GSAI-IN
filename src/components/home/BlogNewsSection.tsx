@@ -25,7 +25,10 @@ function getReadingTime(description: string | null): string {
   return `${readingTime} min read`;
 }
 
-type BlogDetail = Pick<import('@/services/supabase/types').Tables<'blogs'>, 'id'|'image_url'|'description'|'title'|'published_at'|'content'>;
+type BlogDetail = Pick<
+  import('@/services/supabase/types').Tables<'blogs'>,
+  'id' | 'image_url' | 'description' | 'title' | 'published_at' | 'content'
+>;
 
 const containerVariants: Variants = {
   hidden: {},
@@ -57,7 +60,12 @@ export default function BlogNewsSection() {
   );
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const { data: posts = [],isLoading: loading,error:blogError,refetch }=useBlogsQuery(6);
+  const {
+    data: posts = [],
+    isLoading: loading,
+    error: blogError,
+    refetch,
+  } = useBlogsQuery(6);
   const handleReadMore = async (postId: string) => {
     try {
       const blog = await queryClient.fetchQuery(publicBlog(postId));

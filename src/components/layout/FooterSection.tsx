@@ -370,7 +370,7 @@ export default function FooterSection() {
               </a>
             </div>
           </div>
-        <InstallApp />
+          <InstallApp />
         </motion.div>
       </div>
     </footer>

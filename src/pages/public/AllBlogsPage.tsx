@@ -46,8 +46,8 @@ const AllBlogsPage: React.FC = () => {
   const [selectedBlog, setSelectedBlog] = React.useState<Blog | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const queryClient=useQueryClient();
-  const {data: posts=[],isLoading:loading}=useBlogsQuery();
+  const queryClient = useQueryClient();
+  const { data: posts = [], isLoading: loading } = useBlogsQuery();
   const handleReadMore = async (postId: string) => {
     try {
       const blog = await queryClient.fetchQuery(publicBlog(postId));

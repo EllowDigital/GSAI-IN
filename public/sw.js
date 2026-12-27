@@ -14,7 +14,10 @@ self.addEventListener('activate', (event) => {
       await Promise.all(
         keys
           .filter(
-            (key) => key.startsWith(CACHE_PREFIX) && key !== RUNTIME_CACHE && key !== STATIC_CACHE
+            (key) =>
+              key.startsWith(CACHE_PREFIX) &&
+              key !== RUNTIME_CACHE &&
+              key !== STATIC_CACHE
           )
           .map((key) => caches.delete(key))
       );
@@ -57,7 +60,8 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
   const targetUrl =
-    event.notification?.data?.url && typeof event.notification.data.url === 'string'
+    event.notification?.data?.url &&
+    typeof event.notification.data.url === 'string'
       ? event.notification.data.url
       : '/';
 
@@ -71,8 +75,16 @@ self.addEventListener('notificationclick', (event) => {
       let absoluteTarget = self.location.origin + '/';
       try {
         const target = new URL(targetUrl, self.location.origin);
-        if (target.origin === self.location.origin && !target.username && !target.password && /^https?:$/.test(target.protocol)) absoluteTarget = target.href;
-      } catch { /* Invalid links open the academy homepage. */ }
+        if (
+          target.origin === self.location.origin &&
+          !target.username &&
+          !target.password &&
+          /^https?:$/.test(target.protocol)
+        )
+          absoluteTarget = target.href;
+      } catch {
+        /* Invalid links open the academy homepage. */
+      }
 
       for (const client of clientsList) {
         if (client.url === absoluteTarget && 'focus' in client) {
@@ -93,12 +105,19 @@ self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(request.url);
 
   if (request.method !== 'GET') return;
-  if (requestUrl.port === '8097' || requestUrl.hostname.endsWith('chrome-extension')) return;
+  if (
+    requestUrl.port === '8097' ||
+    requestUrl.hostname.endsWith('chrome-extension')
+  )
+    return;
 
   if (requestUrl.hostname === 'illustrations.shadcn.com') {
     const fileName = requestUrl.pathname.split('/').pop();
     if (fileName) {
-      const localUrl = new URL(`/assets/illustrations/${fileName}`, self.location.origin);
+      const localUrl = new URL(
+        `/assets/illustrations/${fileName}`,
+        self.location.origin
+      );
       event.respondWith(fetch(localUrl.href));
       return;
     }
@@ -107,39 +126,85 @@ self.addEventListener('fetch', (event) => {
   if (requestUrl.origin !== self.location.origin) return;
 
   const isDocument = request.mode === 'navigate';
-  const isStaticAsset = /\.(?:js|css|woff2?|ttf|png|jpg|jpeg|webp|svg|ico)$/i.test(requestUrl.pathname);
-  if (request.headers.has('authorization') || request.headers.has('range') ||
-      /^\/(?:rest|auth|functions|api|storage)\//.test(requestUrl.pathname)) return;
+  const isStaticAsset =
+    /\.(?:js|css|woff2?|ttf|png|jpg|jpeg|webp|svg|ico)$/i.test(
+      requestUrl.pathname
+    );
+  if (
+    request.headers.has('authorization') ||
+    request.headers.has('range') ||
+    /^\/(?:rest|auth|functions|api|storage)\//.test(requestUrl.pathname)
+  )
+    return;
 
   if (isDocument) {
     // Cache the public shell only. Portal, sign-in and callback URLs may contain private data.
-    const publicPage = !requestUrl.search && !/^\/(?:admin|student|cms)(?:\/|$)/.test(requestUrl.pathname);
+    const publicPage =
+      !requestUrl.search &&
+      !/^\/(?:admin|student|cms)(?:\/|$)/.test(requestUrl.pathname);
     const network = fetch(request);
-    if (publicPage) event.waitUntil(network.then(response => {
-      if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('text/html') ||
-          /no-store|private/.test(response.headers.get('cache-control') || '')) return;
-      const copy = response.clone();
-      return caches.open(RUNTIME_CACHE).then(cache => cache.put('/', copy));
-    }).catch(()=>{}));
-    event.respondWith(network.catch(async () => {
-      const cached = publicPage && await caches.match('/').catch(()=>null);
-      return cached || new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GSAI offline</title><main style="margin:12vh auto;padding:24px;max-width:28rem;font:1rem system-ui;color:#0f172a"><strong>Ghatak Sports Academy</strong><h1>You are offline</h1><p>Reconnect to access the academy and your account.</p><a href="">Try again</a></main></html>', {status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
-    }));
+    if (publicPage)
+      event.waitUntil(
+        network
+          .then((response) => {
+            if (
+              !response.ok ||
+              response.redirected ||
+              !response.headers.get('content-type')?.includes('text/html') ||
+              /no-store|private/.test(
+                response.headers.get('cache-control') || ''
+              )
+            )
+              return;
+            const copy = response.clone();
+            return caches
+              .open(RUNTIME_CACHE)
+              .then((cache) => cache.put('/', copy));
+          })
+          .catch(() => {})
+      );
+    event.respondWith(
+      network.catch(async () => {
+        const cached =
+          publicPage && (await caches.match('/').catch(() => null));
+        return (
+          cached ||
+          new Response(
+            '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GSAI offline</title><main style="margin:12vh auto;padding:24px;max-width:28rem;font:1rem system-ui;color:#0f172a"><strong>Ghatak Sports Academy</strong><h1>You are offline</h1><p>Reconnect to access the academy and your account.</p><a href="">Try again</a></main></html>',
+            {
+              status: 503,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            }
+          )
+        );
+      })
+    );
     return;
   }
 
   // Vite gives each build artifact a content hash. A cache hit needs no network revalidation.
-  if (isStaticAsset && /^\/assets\/[^/]+-[a-zA-Z0-9_-]{8,}\.(?:js|css|woff2?)$/.test(requestUrl.pathname) && !requestUrl.search) {
-    const lookup = caches.open(STATIC_CACHE).catch(()=>null);
-    const result = lookup.then(async cache => {
-      const cached = await cache?.match(request).catch(()=>null);
-      if (cached) return {response:cached};
+  if (
+    isStaticAsset &&
+    /^\/assets\/[^/]+-[a-zA-Z0-9_-]{8,}\.(?:js|css|woff2?)$/.test(
+      requestUrl.pathname
+    ) &&
+    !requestUrl.search
+  ) {
+    const lookup = caches.open(STATIC_CACHE).catch(() => null);
+    const result = lookup.then(async (cache) => {
+      const cached = await cache?.match(request).catch(() => null);
+      if (cached) return { response: cached };
       const response = await fetch(request);
-      if (!response.ok || response.redirected || response.headers.get('content-type')?.includes('text/html') ||
-          /no-store|private/.test(response.headers.get('cache-control') || '')) return {response};
-      return {response,save:cache?.put(request,response.clone())};
+      if (
+        !response.ok ||
+        response.redirected ||
+        response.headers.get('content-type')?.includes('text/html') ||
+        /no-store|private/.test(response.headers.get('cache-control') || '')
+      )
+        return { response };
+      return { response, save: cache?.put(request, response.clone()) };
     });
-    event.respondWith(result.then(({response})=>response));
-    event.waitUntil(result.then(({save})=>save).catch(()=>{}));
+    event.respondWith(result.then(({ response }) => response));
+    event.waitUntil(result.then(({ save }) => save).catch(() => {}));
   }
 });
