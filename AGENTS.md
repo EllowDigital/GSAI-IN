@@ -1,5 +1,7 @@
 # Project conventions
 
+- Always save changes, commit, and push to `dev` for GSAI-IN. Verify the current branch and push target before making changes. Never push or merge into `main` or deploy to production unless the user explicitly requests a production release.
+
 - Keep reusable programme SVG icons in `src/components/icons`, looked up by programme slug, so public programme views share the same artwork.
 
 - Keep AI program guidance in `supabase/functions/recommend-programs`, with fixed Gateway models and server-side validation; the public form sends only preferences, not arbitrary prompts.
