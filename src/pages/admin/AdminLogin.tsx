@@ -1,3 +1,4 @@
+import { InstallApp } from '@/components/common/InstallApp';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
@@ -191,6 +192,7 @@ export default function AdminLogin() {
             </Button>
           </form>
         )}
+        <InstallApp />
         <Link
           className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary"
           to="/"

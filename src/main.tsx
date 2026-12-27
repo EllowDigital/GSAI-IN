@@ -90,68 +90,15 @@ try {
   document.body.appendChild(errorContainer);
 }
 
-const isHardReload = (): boolean => {
-  if (typeof window === 'undefined' || typeof performance === 'undefined') {
-    return false;
-  }
-  const [entry] = performance.getEntriesByType(
-    'navigation'
-  ) as PerformanceNavigationTiming[];
-  return entry?.type === 'reload';
-};
-
-const clearRuntimeCachesOnHardReload = async () => {
-  if (!('caches' in window) || !isHardReload()) return;
-
-  try {
-    const keys = await caches.keys();
-    await Promise.all(
-      keys
-        .filter((key) => key.startsWith('gsai-'))
-        .map((key) => caches.delete(key))
-    );
-  } catch (error) {
-    console.warn('Unable to clear runtime caches on hard reload:', error);
-  }
-};
-
-// Register the service worker for PWA functionality with error handling
+// The browser checks the service worker on registration. Preserve cached assets across reloads.
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', async () => {
-    if (import.meta.env.DEV) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(
-        registrations.map((registration) => registration.unregister())
-      );
-      return;
-    }
-
-    await clearRuntimeCachesOnHardReload();
-
-    runWhenIdle(() => {
-      navigator.serviceWorker
-        .register('/sw.js')
-        .then(async (registration) => {
-          // Proactively check for updates to ensure latest deployed assets are used.
-          await registration.update();
-
-          // Tell active service worker to purge runtime caches after hard reload.
-          if (isHardReload() && navigator.serviceWorker.controller) {
-            navigator.serviceWorker.controller.postMessage({
-              type: 'PURGE_RUNTIME_CACHES',
-            });
-          }
-
-          if (
-            import.meta.env.DEV &&
-            import.meta.env.VITE_ENABLE_SW_DEBUG === 'true'
-          ) {
-            console.log('SW registered:', registration);
-          }
-        })
-        .catch((error) => {
-          console.warn('SW registration failed:', error);
-        });
+  if (import.meta.env.PROD) {
+    void navigator.serviceWorker.register('/sw.js').catch(error => {
+      console.warn('SW registration failed:',error);
     });
-  });
+  } else {
+    void navigator.serviceWorker.getRegistration('/').then(registration=>{
+      if(registration?.active?.scriptURL===location.origin+'/sw.js') return registration.unregister();
+    }).catch(()=>{});
+  }
 }

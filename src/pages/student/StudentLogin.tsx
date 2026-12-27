@@ -1,3 +1,4 @@
+import { InstallApp } from '@/components/common/InstallApp';
 import React, { useState } from 'react';
 import { useStudentAuth } from './StudentAuthContext';
 import { Button } from '@/components/ui/button';
@@ -232,6 +233,7 @@ export default function StudentLogin() {
               </div>
             </div>
 
+        <InstallApp />
             {/* Footer Links */}
             <div className="mt-8 text-center">
               <Link
