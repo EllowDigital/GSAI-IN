@@ -54,6 +54,7 @@ afterEach(() => {
 
 async function fixture(name, { denied = false, members = [member] } = {}) {
   const shared = {
+    ...(await import('../supabase/functions/_shared/cors')),
     ...(await import('../supabase/functions/_shared/mailer')),
     ...(await import('../supabase/functions/_shared/letters')),
     ...(await import('../supabase/functions/_shared/academyRules')),
@@ -132,14 +133,14 @@ async function fixture(name, { denied = false, members = [member] } = {}) {
     handler(
       new Request('https://example.invalid/', {
         method: 'POST',
-        headers: { 'x-test-key': key },
+        headers: { 'x-test-key': key,origin:'http://localhost:8080' },
         body: JSON.stringify(body),
       })
     );
   return { send, log, db };
 }
 const bodyAt = (i = 0) => JSON.parse(fetch.mock.calls[i][1].body);
-it('public receipt targets only academy inboxes and uses the saved application', async () => {
+it('restricts public submissions to configured academy inboxes', async () => {
   const api = await fixture('send-enrollment-received-email');
   expect((await api.send({ to: address })).status).toBe(400);
   expect(
@@ -152,6 +153,7 @@ it('public receipt targets only academy inboxes and uses the saved application',
   });
   expect(bodyAt().text).toContain(row.student_email);
   expect(bodyAt().text).not.toContain('fake');
+  expect(fetch).toHaveBeenCalledTimes(1);
 });
 it.each(['contacted', 'rejected'])(
   'uses both saved contacts on %s',
@@ -163,6 +165,7 @@ it.each(['contacted', 'rejected'])(
       action,
       to: address,
     });
+    if(action==='contacted')expect(bodyAt().text).toContain('प्रवेश आवेदन मिल गया है');
     expect(await res.json()).toMatchObject({ delivery: 'accepted' });
     expect(bodyAt()).toMatchObject({
       to: [row.student_email],
@@ -215,7 +218,7 @@ it('sends the edited fee message, period, amount and actual portal link', async 
   expect((await api.send({ ...payload, to: 'broken' })).status).toBe(400);
   expect((await api.send({ ...payload, to: row.parent_email })).ok).toBe(true);
   expect(bodyAt().text).toContain(payload.message);
-  expect(bodyAt().text).toContain('₹2,500');
+  expect(bodyAt().text).toContain('₹2,500');expect(bodyAt().text).toContain('बकाया राशि');
   expect(bodyAt().text).toContain('/student/dashboard?tab=fees');
 });
 it.each(['competition', 'event'])(
@@ -224,7 +227,8 @@ it.each(['competition', 'event'])(
     const api = await fixture('send-bulk-announcement');
     const res = await api.send({ type, title: 'Practice', date: '2027-01-04' });
     expect(await res.json()).toMatchObject({ sent: 2, total: 2, failed: 0 });
-    expect(bodyAt().map((m) => m.to[0])).toEqual([
+    expect(bodyAt()[0].html).toContain('अकादमी');
+  expect(bodyAt().map((m) => m.to[0])).toEqual([
       row.student_email,
       row.parent_email,
     ]);

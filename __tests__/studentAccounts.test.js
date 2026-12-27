@@ -2,7 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi,beforeEach,afterEach } from 'vitest';
+import {withCors} from '../supabase/functions/_shared/cors';
+import * as pins from '../supabase/functions/_shared/studentPin';
+beforeEach(()=>vi.stubGlobal('Deno',{env:{get:()=> 'server-test-secret'}}));
+afterEach(()=>vi.unstubAllGlobals());
 
 // Execute the actual Edge handler with an in-memory service client. No
 // credentials, outbound network requests or Auth accounts are needed.
@@ -40,10 +44,12 @@ function fixture(name, options = {}) {
       return {
         data:
           'GSAI-' +
-          p.p_join_date.slice(0, 4) +
+          p.p_join_date.slice(2, 4) +
           '-' +
-          String(++serial).padStart(4, '0'),
+          String(++serial).padStart(3, '0'),
       };
+    if(name==='issue_student_pin')return {data:options.issue??'issued'};
+    if(name==='consume_student_pin')return {data:options.valid?'linked':null};
     if (name === 'link_student_login')
       return options.failLink
         ? { error: { code: '23505' }, status: 409 }
@@ -52,6 +58,9 @@ function fixture(name, options = {}) {
           : { data: studentId };
     throw new Error('Unexpected RPC');
   });
+  const getUserById=vi.fn(async()=>({data:{user:{id:'linked',app_metadata:{gsai_pin:true,gsai_year:'2026',gsai_setup:!options.done}}}}));
+  const generateLink=vi.fn(async()=>({data:{user:(await getUserById()).data.user,properties:{hashed_token:'token'}}}));
+  const verifyOtp=vi.fn(async()=>({data:{session:{user:{id:options.mismatch?'other':'linked'},access_token:'access',refresh_token:'refresh'}}}));
   const client = {
     rpc,
     auth: {
@@ -60,7 +69,7 @@ function fixture(name, options = {}) {
           user: { id: 'self', app_metadata: { gsai_setup: options.setup } },
         },
       }),
-      admin: { createUser, updateUserById, deleteUser },
+      verifyOtp,admin: { createUser, updateUserById, deleteUser,getUserById,generateLink },
     },
     from(table) {
       return {
@@ -98,7 +107,7 @@ function fixture(name, options = {}) {
           return {
             data:
               table === 'student_portal_accounts' && options.linked
-                ? { student_id: studentId }
+                ? { student_id: studentId,login_id:'GSAI-26-001' }
                 : null,
           };
         },
@@ -137,6 +146,7 @@ function fixture(name, options = {}) {
       },
     },
     require: () => ({
+      withCors,...pins,freshPin:()=>({}),passwordChanged:()=>({}),deliver:async()=>({ok:true}),
       createClient: () => client,
       RequestAuthError,
       requireAdminUser,
@@ -159,7 +169,7 @@ function fixture(name, options = {}) {
         }),
       })
     );
-  return { send, rpc, sendEnrollment, createUser, deleteUser, updateUserById };
+  return { send, generateLink,verifyOtp,rpc, sendEnrollment, createUser, deleteUser, updateUserById };
 }
 describe('student account functions', () => {
   const create = 'create-student-account';
@@ -179,16 +189,20 @@ describe('student account functions', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
     const first = await res.json();
     const second = await (await api.send()).json();
-    expect(first.login_id).toBe('GSAI-2026-0001');
+    expect(first.login_id).toBe('GSAI-26-001');
     expect(first.default_password).toBe('GSAI-STUDENT-2026');
-    expect(first.activation_code).toHaveLength(24);
-    expect(first.activation_code).not.toEqual(second.activation_code);
+    expect(first.activation_code).toMatch(/^[1-9]\d{3}$/);
+    expect(second.activation_code).toHaveLength(4);
+    const stored=api.rpc.mock.calls[1][1];
+    expect(stored.p_digest).toMatch(/^[a-f0-9]{64}$/);
+    expect(stored.p_tag).toMatch(/^[a-f0-9]{64}$/);
+    expect(stored.p_digest).toEqual(await pins.proof(first.login_id,first.default_password,first.activation_code));
     expect(api.createUser).toHaveBeenCalledWith(
       expect.objectContaining({
-        email: 'gsai-2026-0001@student.gsai.app',
+        email: 'gsai-26-001@student.gsai.app',
         email_confirm: true,
-        password: first.default_password + '!' + first.activation_code,
-        app_metadata: { gsai_setup: true },
+        password: expect.not.stringContaining(first.default_password),
+        app_metadata: { gsai_setup: true,gsai_pin:true,gsai_year:'2026' },
         user_metadata: expect.objectContaining({
           require_password_setup: true,
         }),
@@ -199,7 +213,7 @@ describe('student account functions', () => {
     const api = fixture(create);
     const res = await (await api.send(approve)).json();
     expect(res).toMatchObject({
-      login_id: 'GSAI-2027-0001',
+      login_id: 'GSAI-27-001',
       default_password: 'GSAI-STUDENT-2027',
       delivery: 'accepted',
     });
@@ -250,7 +264,7 @@ describe('student account functions', () => {
     expect((await api.send({ action: 'complete-setup' })).ok).toBe(true);
     expect(api.updateUserById).toHaveBeenCalledWith(
       'self',
-      expect.objectContaining({ app_metadata: { gsai_setup: false } })
+      expect.objectContaining({ app_metadata: { gsai_setup: false,gsai_pin:false } })
     );
     expect(
       (
@@ -292,4 +306,35 @@ describe('student account functions', () => {
       })
     );
   });
+});
+
+const verify={action:'verify-pin',pin:'6842',login_id:'gsai-26-001',temporary_password:'GSAI-STUDENT-2026'};
+it('requires a successful atomic PIN claim and the same identity for the session',async()=>{
+  const api=fixture('reset-student-password',{forbidden:true});
+  expect((await api.send({...verify,pin:'abcd'})).status).toBe(400);
+  expect(api.rpc).not.toHaveBeenCalled();
+  expect((await api.send(verify)).status).toBe(400);
+  expect(api.generateLink).not.toHaveBeenCalled();
+  const valid=fixture('reset-student-password',{valid:true,forbidden:true});
+  const res=await valid.send(verify);
+  expect(await res.json()).toEqual({access_token:'access',refresh_token:'refresh'});
+  expect(res.headers.get('cache-control')).toBe('no-store');
+  expect(valid.verifyOtp).toHaveBeenCalledWith({type:'email',token_hash:'token'});
+  expect((await fixture('reset-student-password',{valid:true,mismatch:true}).send(verify)).status).toBe(400);
+});
+it('keeps PIN reissue admin only, pending only, and throttled',async()=>{
+  const body={action:'reissue-pin'};
+  for(const [options,status] of [[{forbidden:true},403],[{done:true},409],[{issue:'wait'},429],[{},200]]){
+    const api=fixture('reset-student-password',{linked:true,...options});
+    const response=await api.send(body);
+    expect(response.status).toBe(status);
+    if(status===200)expect((await response.json()).activation_code).toMatch(/^\d{4}$/);
+    expect(api.updateUserById).not.toHaveBeenCalled();
+  }
+});
+it('rejects predictable PINs and binds the proof to all three credentials',async()=>{
+ for(let i=0;i<300;i++) expect(pins.randomPin('2026')).not.toMatch(/^(1234|0000|2026|4321|1111)$/);
+ const digest=await pins.proof('GSAI-26-001','GSAI-STUDENT-2026','6842');
+ expect(await pins.proof('GSAI-26-002','GSAI-STUDENT-2026','6842')).not.toEqual(digest);
+ expect(await pins.proof('GSAI-26-001','GSAI-STUDENT-1926','6842')).not.toEqual(digest);
 });

@@ -1664,6 +1664,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      consume_student_pin: {
+        Args: { p_digest: string; p_login: string };
+        Returns: string;
+      };
       decrypt_sensitive_data: {
         Args: { encrypted_data: string };
         Returns: string;
@@ -1686,6 +1690,10 @@ export type Database = {
       is_progress_status_unchanged: {
         Args: { new_status: string; row_id: string };
         Returns: boolean;
+      };
+      issue_student_pin: {
+        Args: { p_auth: string; p_digest: string; p_tag: string };
+        Returns: string;
       };
       link_student_login: {
         Args: {

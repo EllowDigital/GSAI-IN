@@ -10,10 +10,22 @@ export async function createStudentAccount(
     | { student_id: string }
     | { enrollment_id: string; join_date: string; aadhaar: string }
 ): Promise<CreatedLogin> {
-  const { data, error } = await supabase.functions.invoke(
-    'create-student-account',
-    { body: input, timeout: 45000 }
-  );
+  return loginDetails('create-student-account', input);
+}
+export function reissueStudentPin(authId: string) {
+  return loginDetails('reset-student-password', {
+    action: 'reissue-pin',
+    auth_user_id: authId,
+  });
+}
+async function loginDetails(
+  endpoint: string,
+  input: object
+): Promise<CreatedLogin> {
+  const { data, error } = await supabase.functions.invoke(endpoint, {
+    body: input,
+    timeout: 45000,
+  });
   if (error) {
     const details =
       error.context instanceof Response
@@ -21,7 +33,7 @@ export async function createStudentAccount(
         : null;
     throw new Error(
       details?.error ||
-        'Could not confirm account creation. Refresh the roster before trying again.'
+        'Could not confirm the account action. Refresh the roster before trying again.'
     );
   }
   if (

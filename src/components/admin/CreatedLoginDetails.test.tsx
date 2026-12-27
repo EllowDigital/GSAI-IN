@@ -22,9 +22,9 @@ it.each([320, 768, 1440])(
     vi.stubGlobal('innerWidth', width);
     const root = createRoot(document.createElement('div'));
     const login = {
-      loginId: 'GSAI-2027-0001',
+      loginId: 'GSAI-27-001',
       password: 'GSAI-STUDENT-2027',
-      code: '0123456789abcdef01234567',
+      code: '6842',
       delivery: 'accepted' as const,
     };
     try {
@@ -56,7 +56,7 @@ it.each([320, 768, 1440])(
       expect(modal.textContent).toContain(login.password);
       await click('Hide Temporary password');
       expect(modal.textContent).not.toContain(login.password);
-      await click('Copy First-login code');
+      await click('Copy First-login PIN');
       expect(copyToClipboard).toHaveBeenCalledWith(login.code);
       expect(modal.textContent).not.toContain(login.code);
       await act(async () =>

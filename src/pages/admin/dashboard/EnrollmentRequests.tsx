@@ -91,6 +91,7 @@ interface EnrollmentRequest {
   created_at: string;
   reviewed_at: string | null;
   linked_student_id?: string | null;
+  students?: { student_portal_accounts?: { login_id: string } | null } | null;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
@@ -182,7 +183,7 @@ export default function EnrollmentRequestsManager() {
       const { data, error } = await supabase
         .from('enrollment_requests')
         .select(
-          'id,student_name,age,gender,parent_name,parent_email,parent_phone,program,aadhar_number,student_email,student_phone,message,status,admin_notes,created_at,reviewed_at,linked_student_id'
+          'id,student_name,age,gender,parent_name,parent_email,parent_phone,program,aadhar_number,student_email,student_phone,message,status,admin_notes,created_at,reviewed_at,linked_student_id,students!enrollment_requests_linked_student_id_fkey(student_portal_accounts(login_id))'
         )
         .order('created_at', { ascending: false })
         .abortSignal(signal);
@@ -488,6 +489,7 @@ export default function EnrollmentRequestsManager() {
       !keyword ||
       [
         r.student_name,
+        r.students?.student_portal_accounts?.login_id ?? '',
         r.parent_name,
         r.program,
         r.parent_phone,
@@ -695,6 +697,11 @@ export default function EnrollmentRequestsManager() {
                           <h3 className="text-sm font-semibold text-foreground sm:text-base">
                             {req.student_name}
                           </h3>
+                          {req.students?.student_portal_accounts?.login_id && (
+                            <Badge variant="outline" className="font-mono">
+                              {req.students.student_portal_accounts.login_id.toUpperCase()}
+                            </Badge>
+                          )}
                           <Badge
                             variant="outline"
                             className={`text-xs ${config.className}`}
@@ -887,6 +894,15 @@ export default function EnrollmentRequestsManager() {
                   <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
                     {[
                       { label: 'Student', value: viewReq.student_name },
+                      ...(viewReq.students?.student_portal_accounts?.login_id
+                        ? [
+                            {
+                              label: 'Student ID',
+                              value:
+                                viewReq.students.student_portal_accounts.login_id.toUpperCase(),
+                            },
+                          ]
+                        : []),
                       {
                         label: 'Age / Gender',
                         value: `${viewReq.age} yrs • ${viewReq.gender}`,

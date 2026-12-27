@@ -5,6 +5,7 @@ export async function sendFeeReminder(input: {
   studentName: string;
   period: string;
   message: string;
+  useDefaultMessage?: boolean;
 }) {
   const { data, error } = await supabase.functions.invoke('send-email', {
     body: { kind: 'fee', ...input },

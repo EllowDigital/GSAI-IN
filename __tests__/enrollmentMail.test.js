@@ -73,9 +73,9 @@ const env = {
   RESEND_API_KEY: 'test-only',
 };
 const creds = {
-  loginId: 'GSAI-2027-0001',
+  loginId: 'GSAI-27-001',
   password: 'GSAI-STUDENT-2027',
-  code: 'private-code',
+  code: '6842',
 };
 describe('academy mail', () => {
   beforeEach(() => {
@@ -92,7 +92,7 @@ describe('academy mail', () => {
     vi.restoreAllMocks();
   });
   it('renders escaped, compact, branded HTML and plain text for each stage', async () => {
-    const { welcome, submission, stageLetter, accessLetter } =
+    const { welcome, freshPin,passwordChanged,submission, stageLetter, accessLetter } =
       await import('../supabase/functions/_shared/letters');
     const { renderLetter } =
       await import('../supabase/functions/_shared/mailer');
@@ -112,14 +112,26 @@ describe('academy mail', () => {
       const { html, text } = renderLetter(letter);
       expect(html).toContain('Ghatak Sports Academy India');
       expect(html).toContain('alt="GSAI"');
-      expect(html).toContain('@media');
+      expect(html).toContain('@media');expect(text).toContain(letter.hi.subject);
+      expect(html).toContain('#97132a');
       expect(html).toContain('&lt;Test&gt;');
       expect(html).not.toContain('<Test>');
       expect(text).toContain(letter.subject);
       expect(text).toContain(letter.action[1]);
       expect(text).not.toMatch(/undefined|null|Not provided|234567890123/);
     }
+    for(const letter of [welcome(row,creds),freshPin(creds),passwordChanged(creds.loginId,false),passwordChanged(creds.loginId,true),access]){
+      const en=renderLetter({...letter,language:'en-IN'});
+      const hi=renderLetter({...letter,language:'hi-IN'});
+      expect(en.text).not.toMatch(/[\u0900-\u097f]/);
+      expect(hi.text).toContain(letter.hi.subject);
+      expect(hi.text).not.toContain(letter.subject);
+      expect(hi.html).toContain('lang="hi"');
+      expect(hi.html).toContain(letter.action[1]);
+    }
     const { text } = renderLetter(welcome(row, creds));
+    expect(text).toContain('15 मिनट');
+    expect(text).toContain('First-login PIN');
     for (const value of [
       ...Object.values(creds),
       ...Object.values(student),

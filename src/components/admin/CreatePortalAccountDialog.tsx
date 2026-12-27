@@ -102,8 +102,8 @@ export default function CreatePortalAccountDialog({
               <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
                 The admission year determines the Student ID and temporary
-                password. Registered contacts receive the first login code by
-                email.
+                password. Registered contacts receive the 15-minute first-login
+                PIN by email.
               </p>
             </div>
 

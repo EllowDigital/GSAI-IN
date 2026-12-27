@@ -105,7 +105,34 @@
       content="black-translucent" />
     <meta name="application-name" content="Ghatak Sports Academy™" />
     <meta name="msapplication-TileColor" content="#000000" />
+    <!-- The browser can offer installation before React or the route bundle loads. -->
+    <script>
+      window.gsaiInstall = { offers: new Map(), installed: new Set() };
+      window.addEventListener('beforeinstallprompt', function (event) {
+        if (typeof event.prompt !== 'function') return;
+        event.preventDefault();
+        const state = window.gsaiInstall;
+        const manifest = document.querySelector('link[rel="manifest"]')?.getAttribute('href');
+        state.installed.delete(manifest);
+        state.offers.set(manifest, event);
+        window.dispatchEvent(new Event('gsai-install-change'));
+      });
+      window.addEventListener('appinstalled', function () {
+        const state = window.gsaiInstall;
+        const manifest = state.pending || document.querySelector('link[rel="manifest"]')?.getAttribute('href');
+        state.installed.add(manifest);
+        state.offers.delete(manifest);
+        state.pending = null;
+        window.dispatchEvent(new Event('gsai-install-change'));
+      });
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      const portal = location.pathname.split('/')[1];
+      if (['admin', 'student', 'cms'].includes(portal)) {
+        document.querySelector('link[rel="manifest"]').setAttribute('href', '/manifest-' + portal + '.webmanifest');
+      }
+    </script>
 
     <!-- ============================== -->
     <!-- 🔗 Favicons & Icons -->

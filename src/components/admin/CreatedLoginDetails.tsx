@@ -103,12 +103,12 @@ export function CreatedLoginDetails({ login }: { login: CreatedLogin }) {
           value={login.password}
           privateValue
         />
-        <LoginDetail label="First-login code" value={login.code} privateValue />
+        <LoginDetail label="First-login PIN" value={login.code} privateValue />
       </dl>
       <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
         <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        These details are shown once. The student sets a new password at first
-        sign-in.
+        The PIN works once for 15 minutes. The student must set a new password.
+        If it expires, issue a fresh PIN in Portal accounts.
       </p>
     </div>
   );
