@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 import { supabase } from './client';
 
 export const permissionGroups = [
@@ -22,7 +22,7 @@ const roleSchema = z.object({
 const userSchema = z.object({
   id: z.string(),
   email: z.string().nullable(),
-  login_id: z.string().nullable(),
+  login_id: z.string().toUpperCase().nullable(),
   name: z.string().nullable(),
   is_admin: z.boolean(),
   role_ids: z.array(z.string()),
@@ -111,4 +111,16 @@ export async function clearCmsLogs() {
   if (error) throw error;
   if (typeof data !== 'number') throw new Error('Could not confirm removal.');
   return data;
+}
+
+export async function notifyCmsAccess(
+  target: { userId: string } | { roleId: string },
+  changeId: string
+) {
+  const { data, error } = await supabase.functions.invoke('send-email', {
+    body: { kind: 'cms', ...target, changeId },
+    timeout: 45000,
+  });
+  if (error || !data) throw new Error('Cannot confirm access notification.');
+  return data as { sent: number; failed: number; missing: number };
 }

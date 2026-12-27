@@ -655,7 +655,7 @@ export type Database = {
           message: string | null;
           parent_email: string | null;
           parent_name: string;
-          parent_phone: string;
+          parent_phone: string | null;
           program: string;
           rejected_email_sent: boolean;
           rejected_email_sent_at: string | null;
@@ -682,7 +682,7 @@ export type Database = {
           message?: string | null;
           parent_email?: string | null;
           parent_name: string;
-          parent_phone: string;
+          parent_phone?: string | null;
           program: string;
           rejected_email_sent?: boolean;
           rejected_email_sent_at?: string | null;
@@ -708,7 +708,7 @@ export type Database = {
           message?: string | null;
           parent_email?: string | null;
           parent_name?: string;
-          parent_phone?: string;
+          parent_phone?: string | null;
           program?: string;
           rejected_email_sent?: boolean;
           rejected_email_sent_at?: string | null;
@@ -1639,6 +1639,18 @@ export type Database = {
       cms_list_roles: { Args: Record<PropertyKey, never>; Returns: Json };
       cms_log_counts: { Args: Record<PropertyKey, never>; Returns: Json };
       cms_my_access: { Args: Record<PropertyKey, never>; Returns: Json };
+      cms_notice_recipients: {
+        Args: { p_role: string; p_user: string };
+        Returns: {
+          display_name: string;
+          grants: string[];
+          login_id: string;
+          parent_email: string;
+          role_names: string[];
+          student_email: string;
+          user_id: string;
+        }[];
+      };
       cms_open_workspace: { Args: Record<PropertyKey, never>; Returns: Json };
       cms_save_role: {
         Args: { p_id: string; p_name: string; p_permissions: string[] };
@@ -1675,12 +1687,25 @@ export type Database = {
         Args: { new_status: string; row_id: string };
         Returns: boolean;
       };
+      link_student_login: {
+        Args: {
+          p_aadhaar: string;
+          p_admin: string;
+          p_auth: string;
+          p_join_date: string;
+          p_login: string;
+          p_request: string;
+          p_student: string;
+        };
+        Returns: string;
+      };
       log_sensitive_data_access: {
         Args: { p_action?: string; p_record_id: string; p_table_name: string };
         Returns: undefined;
       };
       mask_aadhar: { Args: { aadhar_number: string }; Returns: string };
       mask_phone: { Args: { phone_number: string }; Returns: string };
+      reserve_student_login: { Args: { p_join_date: string }; Returns: string };
       validate_aadhar: { Args: { aadhar_text: string }; Returns: boolean };
       validate_phone: { Args: { phone_text: string }; Returns: boolean };
     };

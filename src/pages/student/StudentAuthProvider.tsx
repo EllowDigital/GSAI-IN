@@ -36,7 +36,10 @@ function StudentSession({
   );
   useEffect(() => () => client.clear(), [client]);
   const { pathname } = useLocation();
-  const setup = !!session?.user.user_metadata?.require_password_setup;
+  const setup = !!(
+    session?.user.app_metadata?.gsai_setup ||
+    session?.user.user_metadata?.require_password_setup
+  );
   const profile = useQuery(
     {
       queryKey: ['student-account', session?.user.id],
@@ -58,7 +61,7 @@ function StudentSession({
         if (!data?.students) throw new Error('Student account not linked');
         return {
           studentId: data.student_id,
-          loginId: data.login_id,
+          loginId: data.login_id.toUpperCase(),
           studentName: data.students.name,
           program: data.students.program,
         };

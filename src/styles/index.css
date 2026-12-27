@@ -692,3 +692,66 @@
     @apply inline-flex items-center rounded-sm border border-ink-line/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-bone/70 sm:text-xs;
   }
 }
+
+/* Centered Radix surfaces share one viewport budget. Keep side panels,
+   sheets and the gallery viewer independent of the centered layout. */
+[data-surface='modal'] {
+  --edge-x: max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge-y: max(0.75rem, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  width: calc(100% - 2 * var(--edge-x));
+  max-height: calc(100vh - 2 * var(--edge-y));
+  max-height: calc(100dvh - 2 * var(--edge-y));
+  grid-template-columns: minmax(0, 1fr);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scroll-padding-block: 1rem;
+  scrollbar-width: thin;
+  box-shadow:
+    0 24px 80px -20px rgb(2 6 23 / 35%),
+    0 4px 16px rgb(2 6 23 / 8%);
+}
+[data-surface='modal']:not(.overflow-hidden) {
+  overflow-y: auto;
+}
+[data-surface='modal'] > * {
+  min-width: 0;
+}
+[data-surface='modal'] > .modal-heading:not(.sr-only) {
+  padding-inline-end: 2.5rem;
+}
+[data-surface='modal'].p-0 > .modal-heading:not(.sr-only) {
+  padding-inline-end: 3.5rem;
+}
+[data-surface='modal'] [cmdk-input-wrapper] {
+  padding-right: 3.25rem;
+}
+[data-surface='modal'] [cmdk-list] {
+  max-height: min(19rem, calc(100dvh - 7rem));
+}
+[data-surface='modal'] :where(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+body:has([data-surface]) [data-radix-popper-content-wrapper] {
+  z-index: 110 !important;
+}
+@media (max-width: 639px) {
+  [data-surface='modal']
+    :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+    font-size: 1rem;
+  }
+  [data-surface='modal']
+    :is(
+      input:not([type='checkbox'], [type='radio']),
+      select,
+      button[role='combobox']
+    ) {
+    min-height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-surface] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

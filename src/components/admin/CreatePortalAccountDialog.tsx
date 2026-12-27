@@ -1,9 +1,9 @@
-import { copyToClipboard } from '@/utils/copyText';
 import {
   createStudentAccount,
-  suggestLoginId,
+  type CreatedLogin,
 } from '@/services/supabase/studentAccounts';
-import React, { useState, useEffect } from 'react';
+import { CreatedLoginDetails } from '@/components/admin/CreatedLoginDetails';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -12,11 +12,10 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { supabase } from '@/services/supabase/client';
+
 import { toast } from '@/hooks/useToast';
 import Spinner from '@/components/ui/spinner';
-import { Copy, CheckCircle, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 
@@ -36,34 +35,15 @@ export default function CreatePortalAccountDialog({
   student,
 }: Props) {
   const queryClient = useQueryClient();
-  const [loginId, setLoginId] = useState('');
-  const [password, setPassword] = useState('');
+
   const [isPending, setIsPending] = useState(false);
-  const [createdCreds, setCreatedCreds] = useState<{
-    loginId: string;
-    password: string;
-  } | null>(null);
-
-  // Generate a fresh suggestion when the selected student changes
-  useEffect(() => {
-    if (student && open) {
-      const autoLoginId = suggestLoginId();
-
-      const frame = window.requestAnimationFrame(() => {
-        setLoginId(autoLoginId);
-        setPassword('');
-      });
-      return () => window.cancelAnimationFrame(frame);
-    }
-  }, [student?.id, open]);
+  const [createdCreds, setCreatedCreds] = useState<CreatedLogin | null>(null);
 
   const handleCreate = async () => {
     if (!student || isPending) return;
     setIsPending(true);
     try {
-      setCreatedCreds(
-        await createStudentAccount(student.id, loginId, password)
-      );
+      setCreatedCreds(await createStudentAccount({ student_id: student.id }));
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['students-without-portal'] });
       queryClient.invalidateQueries({ queryKey: ['students-portal-status'] });
@@ -79,9 +59,8 @@ export default function CreatePortalAccountDialog({
   };
 
   const handleClose = (val: boolean) => {
+    if (isPending) return;
     if (!val) {
-      setLoginId('');
-      setPassword('');
       setCreatedCreds(null);
     }
     onOpenChange(val);
@@ -91,64 +70,28 @@ export default function CreatePortalAccountDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Create Portal Account</DialogTitle>
+          <DialogTitle>
+            {createdCreds ? 'Student account created' : 'Create portal account'}
+          </DialogTitle>
           <DialogDescription>
-            Create login credentials for <strong>{student.name}</strong> (
-            {student.program})
+            {createdCreds
+              ? 'The student can now sign in to the student portal.'
+              : 'Create login details for ' +
+                student.name +
+                ' in ' +
+                student.program +
+                '.'}
           </DialogDescription>
         </DialogHeader>
 
         {createdCreds ? (
           <div className="space-y-4">
-            <div className="rounded-lg bg-green-500/10 border border-green-500/20 p-4 space-y-3">
-              <div className="flex items-center gap-2 text-green-600">
-                <CheckCircle className="w-5 h-5" />
-                <span className="font-semibold text-sm">Account Created!</span>
-              </div>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Login ID:</span>
-                  <div className="flex items-center gap-1.5">
-                    <code className="min-w-0 break-all font-mono text-foreground">
-                      {createdCreds.loginId}
-                    </code>
-                    <button
-                      type="button"
-                      aria-label="Copy loginId"
-                      onClick={() => copyToClipboard(createdCreds.loginId)}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Password:</span>
-                  <div className="flex items-center gap-1.5">
-                    <code className="min-w-0 break-all font-mono text-foreground">
-                      {createdCreds.password}
-                    </code>
-                    <button
-                      type="button"
-                      aria-label="Copy password"
-                      onClick={() => copyToClipboard(createdCreds.password)}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Share these credentials with the student securely.
-              </p>
-            </div>
+            <CreatedLoginDetails login={createdCreds} />
             <Button
               onClick={() => handleClose(false)}
-              className="w-full"
-              variant="outline"
+              className="w-full min-h-11 rounded-xl"
             >
               Done
             </Button>
@@ -158,46 +101,12 @@ export default function CreatePortalAccountDialog({
             <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-start gap-2">
               <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
-                You can edit the suggested login ID. The student sets a new
-                password at first login.
+                The admission year determines the Student ID and temporary
+                password. Registered contacts receive the first login code by
+                email.
               </p>
             </div>
-            <div>
-              <label
-                htmlFor="create-portal-login"
-                className="text-sm font-medium"
-              >
-                Login ID *
-              </label>
-              <Input
-                id="create-portal-login"
-                value={loginId}
-                onChange={(e) => setLoginId(e.target.value.toUpperCase())}
-                placeholder="e.g. GSAI-5549"
-                className="mt-1 font-mono"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="create-portal-temporary"
-                className="text-sm font-medium"
-              >
-                Temporary password (optional)
-              </label>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                id="create-portal-temporary"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Generate automatically"
-                className="mt-1 font-mono"
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                Leave blank to generate a unique password, or enter at least 12
-                characters.
-              </p>
-            </div>
+
             <Button
               onClick={handleCreate}
               disabled={isPending}

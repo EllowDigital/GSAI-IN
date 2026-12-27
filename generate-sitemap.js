@@ -1,4 +1,4 @@
-import {pathToFileURL} from 'node:url';
+import { pathToFileURL } from 'node:url';
 import dotenv from 'dotenv';
 import { readFileSync, readdirSync, writeFileSync } from 'fs';
 import { SitemapStream, streamToPromise } from 'sitemap';
@@ -258,70 +258,78 @@ const getProgramPageEntries = () => {
   }
 };
 
-
-async function fetchCollection({table,select,filters=[],orderBy}){
-  const rows=[];
-  const size=500;
-  for(;;){
-    let read=supabase.from(table).select(select);
-    for(const {column,value,operator} of filters)read=read[operator](column,value);
-    const {data,error}=await read.order(orderBy.column,{ascending:false}).order('id',{ascending:false})
-      .range(rows.length,rows.length+size-1).abortSignal(AbortSignal.timeout(10000));
-    if(error)throw new Error('Could not load '+table+'.');
+async function fetchCollection({ table, select, filters = [], orderBy }) {
+  const rows = [];
+  const size = 500;
+  for (;;) {
+    let read = supabase.from(table).select(select);
+    for (const { column, value, operator } of filters)
+      read = read[operator](column, value);
+    const { data, error } = await read
+      .order(orderBy.column, { ascending: false })
+      .order('id', { ascending: false })
+      .range(rows.length, rows.length + size - 1)
+      .abortSignal(AbortSignal.timeout(10000));
+    if (error) throw new Error('Could not load ' + table + '.');
     rows.push(...data);
-    if(data.length<size)return rows;
+    if (data.length < size) return rows;
   }
 }
 
-async function publicContent(){
-  if(!await initSupabase()) throw new Error('No public connection.');
-    return Promise.all([
-      fetchCollection({
-        table: 'blogs',
-        select: 'id, published_at, title, image_url',
-        filters: [
-          {
-            column: 'published_at',
-            operator: 'lte',
-            value: new Date().toISOString(),
-          },
-        ],
-        orderBy: { column: 'published_at', ascending: false },
-      }),
-      fetchCollection({
-        table: 'news',
-        select: 'id, date, status, title, image_url',
-        filters: [{ column: 'status', value: 'published', operator: 'ilike' }],
-        orderBy: { column: 'date', ascending: false },
-      }),
-      fetchCollection({
-        table: 'events',
-        select: 'id, from_date, date, end_date, title, image_url',
-        orderBy: { column: 'from_date', ascending: false },
-      }),
-    ]);
-
-
+async function publicContent() {
+  if (!(await initSupabase())) throw new Error('No public connection.');
+  return Promise.all([
+    fetchCollection({
+      table: 'blogs',
+      select: 'id, published_at, title, image_url',
+      filters: [
+        {
+          column: 'published_at',
+          operator: 'lte',
+          value: new Date().toISOString(),
+        },
+      ],
+      orderBy: { column: 'published_at', ascending: false },
+    }),
+    fetchCollection({
+      table: 'news',
+      select: 'id, date, status, title, image_url',
+      filters: [{ column: 'status', value: 'published', operator: 'ilike' }],
+      orderBy: { column: 'date', ascending: false },
+    }),
+    fetchCollection({
+      table: 'events',
+      select: 'id, from_date, date, end_date, title, image_url',
+      orderBy: { column: 'from_date', ascending: false },
+    }),
+  ]);
 }
 
-export async function generateSitemap(loadContent=publicContent){
-  const scriptStart=performance.now();
+export async function generateSitemap(loadContent = publicContent) {
+  const scriptStart = performance.now();
   let content;
-  try{
-    content=await loadContent();
-  }catch(error){
+  try {
+    content = await loadContent();
+  } catch (error) {
     // An unavailable API must not erase public detail pages from an existing sitemap.
-    let previous='';
-    try{previous=readFileSync('./public/sitemap.xml','utf8');}catch{ /* first build */ }
-    if(previous.includes('<loc>'+hostname+'/') && previous.includes('</urlset>')){
-      Logger.warn(error.message+' Keeping the last generated sitemap.');
+    let previous = '';
+    try {
+      previous = readFileSync('./public/sitemap.xml', 'utf8');
+    } catch {
+      /* first build */
+    }
+    if (
+      previous.includes('<loc>' + hostname + '/') &&
+      previous.includes('</urlset>')
+    ) {
+      Logger.warn(error.message + ' Keeping the last generated sitemap.');
       return;
     }
     Logger.warn('Building static and programme routes only.');
-    content=[[],[],[]];
+    content = [[], [], []];
   }
-  const [blogs,news,events]=content;
-  try{
+  const [blogs, news, events] = content;
+  try {
     const sitemap = new SitemapStream({ hostname });
 
     const appStaticPages = getAppStaticRouteEntries();
@@ -418,4 +426,5 @@ export async function generateSitemap(loadContent=publicContent){
     process.exit(1);
   }
 }
-if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url)await generateSitemap();
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
+  await generateSitemap();

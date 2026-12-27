@@ -7,7 +7,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import StudentPortal from './StudentPortal';
 
 const api = vi.hoisted(() => ({
-  auth: { onAuthStateChange: vi.fn() },
+  auth: {
+    onAuthStateChange: vi.fn(),
+    signInWithPassword: vi.fn(),
+    getSession: vi.fn(),
+    refreshSession: vi.fn(),
+  },
+  functions: { invoke: vi.fn() },
   from: vi.fn(),
   channel: vi.fn(() => ({
     on() {
@@ -27,7 +33,11 @@ vi.mock('@/services/supabase/studentClient', () => ({ studentSupabase: api }));
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
-let changeAccount: (id: string | null, setup?: boolean) => void;
+let changeAccount: (
+  id: string | null,
+  setup?: boolean,
+  serverSetup?: boolean
+) => void;
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -36,12 +46,18 @@ beforeEach(() => {
   root = createRoot(container);
   let current: string | null = null;
   api.auth.onAuthStateChange.mockImplementation((callback) => {
-    changeAccount = (id, setup = false) => {
+    changeAccount = (id, setup = false, serverSetup = false) => {
       current = id;
       callback(
         id ? 'SIGNED_IN' : 'SIGNED_OUT',
         id
-          ? { user: { id, user_metadata: { require_password_setup: setup } } }
+          ? {
+              user: {
+                id,
+                app_metadata: { gsai_setup: serverSetup },
+                user_metadata: { require_password_setup: setup },
+              },
+            }
           : null
       );
     };
@@ -155,3 +171,71 @@ it('requires first-time password setup before loading private records', async ()
   await see('Welcome, New');
   expect(api.from).toHaveBeenCalledWith('student_portal_accounts');
 });
+
+it('combines the admission year password and private code, then requires server-side setup before loading a profile', async () => {
+  const fill = async (selector: string, value: string) => {
+    const input = container.querySelector<HTMLInputElement>(selector)!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value'
+      )!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+  const submit = async () =>
+    act(async () => {
+      container
+        .querySelector('form')!
+        .dispatchEvent(
+          new Event('submit', { bubbles: true, cancelable: true })
+        );
+    });
+  const email = 'gsai-2027-0001@student.gsai.app';
+  const code = '0123456789abcdef01234567';
+  api.auth.signInWithPassword.mockImplementationOnce(async () => {
+    changeAccount('New', false, true);
+    return { error: null };
+  });
+  api.auth.getSession.mockResolvedValueOnce({
+    data: { session: { user: { email, app_metadata: { gsai_setup: true } } } },
+  });
+  api.functions.invoke.mockResolvedValueOnce({
+    data: { success: true },
+    error: null,
+  });
+  api.auth.refreshSession.mockImplementationOnce(async () => {
+    changeAccount('New');
+    return {
+      data: {
+        session: { user: { email, app_metadata: { gsai_setup: false } } },
+      },
+    };
+  });
+  await openPortal();
+  await see('Student ID');
+  await fill('#loginId', 'GSAI-2027-0001');
+  await fill('#password', 'GSAI-STUDENT-2027');
+  await see('First-login code');
+  await submit();
+  expect(api.auth.signInWithPassword).not.toHaveBeenCalled();
+  await fill('#activation', code);
+  await submit();
+  expect(api.auth.signInWithPassword).toHaveBeenCalledWith({
+    email,
+    password: 'GSAI-STUDENT-2027!' + code,
+  });
+  await see('Confirm Password');
+  expect(api.from).not.toHaveBeenCalled();
+  await fill('#new-password', 'Test-Value-123!');
+  await fill('#confirm-password', 'Test-Value-123!');
+  await submit();
+  expect(api.functions.invoke).toHaveBeenCalledWith(
+    'reset-student-password',
+    expect.objectContaining({
+      body: { action: 'complete-setup', new_password: 'Test-Value-123!' },
+    })
+  );
+  await see('Welcome, New');
+  expect(adminQuery).not.toHaveBeenCalled();
+}, 15000);

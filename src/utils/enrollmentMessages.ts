@@ -5,7 +5,7 @@ export type EnrollmentMessageStage =
 
 export interface EnrollmentMessageData {
   parentName: string;
-  parentPhone: string;
+  parentPhone: string | null;
   studentName: string;
   age?: number | null;
   gender?: string | null;
@@ -40,7 +40,7 @@ const buildRegistrationDetails = (data: EnrollmentMessageData) =>
       ? `• Age / Gender: ${data.age} yrs / ${data.gender}`
       : null,
     `• Parent: ${data.parentName}`,
-    `• Parent Mobile: ${data.parentPhone}`,
+    data.parentPhone ? `• Parent Mobile: ${data.parentPhone}` : null,
     data.studentPhone ? `• Student Mobile: ${data.studentPhone}` : null,
     data.studentEmail ? `• Student Email: ${data.studentEmail}` : null,
   ]).join('\n');
@@ -164,7 +164,6 @@ export const buildEnrollmentPortalMessage = (
   data: EnrollmentMessageData & {
     loginId: string;
     portalUrl: string;
-    defaultPassword: string;
   }
 ) => {
   const relation = getStudentRelation(data.gender);
@@ -176,7 +175,7 @@ export const buildEnrollmentPortalMessage = (
       'Student Portal Login Details',
       `• Portal: ${data.portalUrl}`,
       `• Login ID: ${data.loginId}`,
-      `• Temporary password: ${data.defaultPassword}`,
+      'Check your approval email for the temporary password and first login code. If it has not arrived, contact the academy.',
     ].join('\n'),
     `For security reasons, please log in and change the temporary password immediately.`,
     buildAcademyContactDetails(),

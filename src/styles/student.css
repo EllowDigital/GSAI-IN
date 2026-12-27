@@ -42,12 +42,7 @@ body:has(.student-workspace, .student-entry) * {
   outline: 2px solid #0d9488;
   outline-offset: 2px;
 }
-body:has(.student-workspace) [role='dialog'] {
-  width: min(calc(100vw - 1.5rem), 32rem);
-  max-height: calc(100dvh - 1.5rem);
-  overflow-y: auto;
-  border-radius: 1rem;
-}
+
 @media (max-width: 640px) {
   body:has(.student-workspace, .student-entry) input {
     font-size: 1rem;

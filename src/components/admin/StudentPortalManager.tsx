@@ -2,8 +2,12 @@ import { validateStrongPassword } from '@/utils/passwordPolicy';
 import { copyToClipboard } from '@/utils/copyText';
 import {
   createStudentAccount,
-  suggestLoginId,
+  type CreatedLogin,
 } from '@/services/supabase/studentAccounts';
+import {
+  CreatedLoginDetails,
+  LoginDetail,
+} from '@/components/admin/CreatedLoginDetails';
 import { Link } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -50,13 +54,9 @@ export default function StudentPortalManager() {
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState('');
-  const [loginId, setLoginId] = useState('');
-  const [password, setPassword] = useState('');
+
   const [search, setSearch] = useState('');
-  const [createdCreds, setCreatedCreds] = useState<{
-    loginId: string;
-    password: string;
-  } | null>(null);
+  const [createdCreds, setCreatedCreds] = useState<CreatedLogin | null>(null);
 
   const [resetOpen, setResetOpen] = useState(false);
   const [resetAccount, setResetAccount] = useState<{
@@ -84,7 +84,10 @@ export default function StudentPortalManager() {
         'Loading portal accounts timed out.'
       );
       if (error) throw error;
-      return data || [];
+      return (data || []).map((account) => ({
+        ...account,
+        login_id: account.login_id.toUpperCase(),
+      }));
     },
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,
@@ -120,22 +123,9 @@ export default function StudentPortalManager() {
     placeholderData: (prev) => prev,
   });
 
-  const handleStudentSelect = (studentId: string) => {
-    setSelectedStudent(studentId);
-    const student = availableStudents.find((s) => s.id === studentId);
-    if (student) {
-      setLoginId(suggestLoginId());
-      setPassword('');
-    } else {
-      setLoginId('');
-      setPassword('');
-    }
-  };
-
   const createMutation = useMutation({
-    mutationFn: async () => {
-      return createStudentAccount(selectedStudent, loginId, password);
-    },
+    gcTime: 0,
+    mutationFn: () => createStudentAccount({ student_id: selectedStudent }),
     onSuccess: (creds) => {
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['students-without-portal'] });
@@ -194,17 +184,16 @@ export default function StudentPortalManager() {
 
   const handleCreateOpen = () => {
     setSelectedStudent('');
-    setLoginId('');
-    setPassword('');
+
     setCreatedCreds(null);
     setCreateOpen(true);
   };
 
   const handleCreateClose = (val: boolean) => {
+    if (createMutation.isPending) return;
     if (!val) {
       setSelectedStudent('');
-      setLoginId('');
-      setPassword('');
+      createMutation.reset();
       setCreatedCreds(null);
     }
     setCreateOpen(val);
@@ -389,67 +378,26 @@ export default function StudentPortalManager() {
       </section>
 
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:p-6">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Create Student Account</DialogTitle>
+            <DialogTitle>
+              {createdCreds
+                ? 'Student account created'
+                : 'Create portal account'}
+            </DialogTitle>
             <DialogDescription>
-              Create login credentials for a student.
+              {createdCreds
+                ? 'The student can now sign in to the student portal.'
+                : 'Select a student to create their sign-in details.'}
             </DialogDescription>
           </DialogHeader>
 
           {createdCreds ? (
             <div className="space-y-4">
-              <div className="rounded-lg bg-green-500/10 border border-green-500/20 p-4 space-y-3">
-                <div className="flex items-center gap-2 text-green-600">
-                  <CheckCircle className="w-5 h-5" />
-                  <span className="font-semibold text-sm">
-                    Account Created!
-                  </span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-muted-foreground">Login ID:</span>
-                    <div className="flex items-center gap-1.5">
-                      <code className="min-w-0 break-all font-mono text-foreground">
-                        {createdCreds.loginId}
-                      </code>
-                      <button
-                        onClick={() => {
-                          void copyToClipboard(createdCreds.loginId);
-                        }}
-                        aria-label="Copy value"
-                        className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-muted-foreground">Password:</span>
-                    <div className="flex items-center gap-1.5">
-                      <code className="min-w-0 break-all font-mono text-foreground">
-                        {createdCreds.password}
-                      </code>
-                      <button
-                        onClick={() => {
-                          void copyToClipboard(createdCreds.password);
-                        }}
-                        aria-label="Copy value"
-                        className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Share these credentials with the student securely.
-                </p>
-              </div>
+              <CreatedLoginDetails login={createdCreds} />
               <Button
                 onClick={() => handleCreateClose(false)}
-                className="w-full"
-                variant="outline"
+                className="w-full min-h-11 rounded-xl"
               >
                 Done
               </Button>
@@ -459,8 +407,9 @@ export default function StudentPortalManager() {
               <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-start gap-2">
                 <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-xs text-muted-foreground">
-                  A unique temporary password will be generated unless you enter
-                  one. The student sets a new password at first login.
+                  The admission year determines the Student ID and temporary
+                  password. Registered contacts receive the first login code by
+                  email.
                 </p>
               </div>
               <div>
@@ -470,7 +419,7 @@ export default function StudentPortalManager() {
                 <select
                   id="portal-student"
                   value={selectedStudent}
-                  onChange={(e) => handleStudentSelect(e.target.value)}
+                  onChange={(e) => setSelectedStudent(e.target.value)}
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm mt-1"
                 >
                   <option value="">Choose a student...</option>
@@ -481,42 +430,7 @@ export default function StudentPortalManager() {
                   ))}
                 </select>
               </div>
-              <div>
-                <label
-                  htmlFor="portal-login-id"
-                  className="text-sm font-medium"
-                >
-                  Login ID *
-                </label>
-                <Input
-                  id="portal-login-id"
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value.toUpperCase())}
-                  placeholder="e.g. GSAI-5549"
-                  className="mt-1 font-mono"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="portal-password"
-                  className="text-sm font-medium"
-                >
-                  Temporary password (optional)
-                </label>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  id="portal-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Generate automatically"
-                  className="mt-1 font-mono"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Leave blank to generate a unique password, or enter at least
-                  12 characters.
-                </p>
-              </div>
+
               <Button
                 onClick={() => createMutation.mutate()}
                 disabled={createMutation.isPending || !selectedStudent}
@@ -534,49 +448,35 @@ export default function StudentPortalManager() {
       </Dialog>
 
       <Dialog open={resetOpen} onOpenChange={handleResetClose}>
-        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:p-6">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Reset Password</DialogTitle>
+            <DialogTitle>
+              {resetSuccess ? 'Password updated' : 'Reset password'}
+            </DialogTitle>
             <DialogDescription>
-              Set a new password for{' '}
+              {resetSuccess
+                ? 'Temporary password for '
+                : 'Set a new password for '}
               <strong>{resetAccount?.students?.name}</strong> (
               {resetAccount?.login_id})
             </DialogDescription>
           </DialogHeader>
           {resetSuccess ? (
             <div className="space-y-4">
-              <div className="rounded-lg bg-green-500/10 border border-green-500/20 p-4 space-y-3">
-                <div className="flex items-center gap-2 text-green-600">
-                  <ShieldCheck className="w-5 h-5" />
-                  <span className="font-semibold text-sm">
-                    Password Updated!
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">New Password:</span>
-                  <div className="flex items-center gap-1.5">
-                    <code className="min-w-0 break-all font-mono text-foreground">
-                      {newPassword}
-                    </code>
-                    <button
-                      onClick={() => {
-                        void copyToClipboard(newPassword);
-                      }}
-                      aria-label="Copy value"
-                      className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Share the new password with the student securely.
-                </p>
-              </div>
+              <dl className="rounded-xl border bg-muted/30">
+                <LoginDetail
+                  label="New password"
+                  value={newPassword}
+                  privateValue
+                />
+              </dl>
+              <p className="text-sm text-muted-foreground">
+                Share this privately. The student will set a new password on the
+                next sign-in.
+              </p>
               <Button
                 onClick={() => handleResetClose(false)}
-                className="w-full"
-                variant="outline"
+                className="w-full min-h-11 rounded-xl"
               >
                 Done
               </Button>

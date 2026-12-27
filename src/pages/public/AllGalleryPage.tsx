@@ -1,12 +1,11 @@
+import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Images,
   X,
-  ChevronLeft,
-  ChevronRight,
   RefreshCw,
   AlertCircle,
   Search,
@@ -98,20 +97,6 @@ export default function AllGalleryPage() {
   const closeLightbox = () => {
     setSelectedImage(null);
   };
-
-  // Manage document body overflow when lightbox opens/closes to avoid modifying
-  // global state directly inside event handlers (satisfies eslint immutability rule)
-  React.useEffect(() => {
-    if (selectedImage) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [selectedImage]);
 
   const navigateImage = (direction: 'prev' | 'next') => {
     const newIndex =
@@ -557,111 +542,64 @@ export default function AllGalleryPage() {
         </section>
 
         {/* Lightbox Modal */}
-        <AnimatePresence>
-          {selectedImage && (
+        {selectedImage && (
+          <GalleryViewer
+            index={currentIndex}
+            total={filteredImages.length}
+            onClose={closeLightbox}
+            onNavigate={navigateImage}
+          >
+            {/* Image Container */}
             <motion.div
-              className="fixed inset-0 z-50 bg-ink-deep/95 backdrop-blur-xl flex items-center justify-center p-4"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeLightbox}
+              className="mx-auto min-w-0 max-w-6xl"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              onClick={(e) => e.stopPropagation()}
             >
-              {/* Close Button */}
-              <button
-                onClick={closeLightbox}
-                className="absolute top-4 right-4 md:top-8 md:right-8 z-60 p-2 md:p-3 bg-bone/5 hover:bg-ember/20 border border-bone/10 hover:border-ember/50 rounded-full transition-all duration-300 backdrop-blur-sm group"
-                aria-label="Close gallery"
-              >
-                <X className="w-5 h-5 md:w-6 md:h-6 lg:w-8 lg:h-8 text-bone/60 group-hover:text-ember transition-colors" />
-              </button>
+              <img
+                src={optimizeSupabaseImageUrl(selectedImage.image_url, {
+                  width: 2200,
+                  height: 1500,
+                  quality: 80,
+                  format: 'webp',
+                  resize: 'contain',
+                })}
+                alt={selectedImage.caption || 'Gallery image'}
+                className="mx-auto max-w-full max-h-[max(5rem,calc(100dvh-12rem))] object-contain rounded-xl md:rounded-2xl shadow-2xl shadow-ink-deep/50 border border-bone/10"
+                decoding="async"
+              />
 
-              {/* Navigation Buttons */}
-              {filteredImages.length > 1 && (
-                <>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigateImage('prev');
-                    }}
-                    className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-60 p-2 md:p-3 lg:p-4 bg-bone/5 hover:bg-ember/20 border border-bone/10 hover:border-ember/50 rounded-full transition-all duration-300 backdrop-blur-sm group"
-                    aria-label="Previous image"
-                  >
-                    <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 lg:w-8 lg:h-8 text-bone/60 group-hover:text-ember transition-colors" />
-                  </button>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigateImage('next');
-                    }}
-                    className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-60 p-2 md:p-3 lg:p-4 bg-bone/5 hover:bg-ember/20 border border-bone/10 hover:border-ember/50 rounded-full transition-all duration-300 backdrop-blur-sm group"
-                    aria-label="Next image"
-                  >
-                    <ChevronRight className="w-5 h-5 md:w-6 md:h-6 lg:w-8 lg:h-8 text-bone/60 group-hover:text-ember transition-colors" />
-                  </button>
-                </>
-              )}
-
-              {/* Image Container */}
-              <motion.div
-                className="relative max-w-6xl max-h-[85vh] mx-auto"
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <img
-                  src={optimizeSupabaseImageUrl(selectedImage.image_url, {
-                    width: 2200,
-                    height: 1500,
-                    quality: 80,
-                    format: 'webp',
-                    resize: 'contain',
-                  })}
-                  alt={selectedImage.caption || 'Gallery image'}
-                  className="max-w-full max-h-full object-contain rounded-xl md:rounded-2xl shadow-2xl shadow-ink-deep/50 border border-bone/10"
-                  decoding="async"
-                />
-
-                {/* Image Info Overlay */}
-                {(selectedImage.caption || selectedImage.tag) && (
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink-deep via-ink-deep/80 to-transparent p-6 md:p-8 lg:p-10 rounded-b-xl md:rounded-b-2xl backdrop-blur-sm">
-                    {selectedImage.caption && (
-                      <p className="text-bone text-sm md:text-lg lg:text-xl font-bold leading-relaxed mb-3">
-                        {selectedImage.caption}
-                      </p>
+              {/* Image Info Overlay */}
+              {(selectedImage.caption || selectedImage.tag) && (
+                <div className="mt-2 max-h-20 overflow-auto px-2 [overflow-wrap:anywhere]">
+                  {selectedImage.caption && (
+                    <p className="text-bone text-sm sm:text-base font-medium leading-relaxed mb-1">
+                      {selectedImage.caption}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 text-bone/75 text-xs md:text-sm">
+                    {selectedImage.tag && (
+                      <div className="flex items-center px-2 py-1 rounded-md bg-bone/10 border border-bone/10">
+                        <Tag className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
+                        {selectedImage.tag}
+                      </div>
                     )}
-                    <div className="flex items-center gap-4 text-bone/75 text-xs md:text-sm">
-                      {selectedImage.tag && (
-                        <div className="flex items-center px-2 py-1 rounded-md bg-bone/10 border border-bone/10">
-                          <Tag className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
-                          {selectedImage.tag}
-                        </div>
-                      )}
-                      {selectedImage.created_at && (
-                        <div className="flex items-center">
-                          <Calendar className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
-                          {new Date(
-                            selectedImage.created_at
-                          ).toLocaleDateString()}
-                        </div>
-                      )}
-                    </div>
+                    {selectedImage.created_at && (
+                      <div className="flex items-center">
+                        <Calendar className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
+                        {new Date(
+                          selectedImage.created_at
+                        ).toLocaleDateString()}
+                      </div>
+                    )}
                   </div>
-                )}
-              </motion.div>
-
-              {/* Image Counter */}
-              <div className="absolute bottom-4 md:bottom-6 lg:bottom-8 left-1/2 -translate-x-1/2 px-4 md:px-6 py-2 md:py-3 bg-ink-deep/50 backdrop-blur-md rounded-full border border-bone/10 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-ember animate-pulse" />
-                <span className="text-bone text-xs md:text-sm lg:text-base font-medium tracking-widest">
-                  {currentIndex + 1} / {filteredImages.length}
-                </span>
-              </div>
+                </div>
+              )}
             </motion.div>
-          )}
-        </AnimatePresence>
+          </GalleryViewer>
+        )}
       </div>
     </>
   );

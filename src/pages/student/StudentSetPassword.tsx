@@ -50,7 +50,10 @@ export default function StudentSetPassword() {
       return;
     }
 
-    if (!session.user?.user_metadata?.require_password_setup) {
+    if (
+      !session.user?.app_metadata?.gsai_setup &&
+      !session.user?.user_metadata?.require_password_setup
+    ) {
       navigate('/student/dashboard', { replace: true });
     }
   }, [authLoading, session, navigate]);
@@ -94,18 +97,60 @@ export default function StudentSetPassword() {
         throw new Error('Session expired. Please sign in again.');
       }
 
-      const { error } = await withTimeout(
-        supabase.auth.updateUser({
-          password,
-          data: {
-            require_password_setup: false,
-          },
-        }),
-        PASSWORD_UPDATE_TIMEOUT_MS,
-        'Password update timed out. Please check your connection and try again.'
-      );
+      if (sessionData.session.user.app_metadata?.gsai_setup) {
+        const { error } = await supabase.functions.invoke(
+          'reset-student-password',
+          {
+            body: { action: 'complete-setup', new_password: password },
+            timeout: PASSWORD_UPDATE_TIMEOUT_MS,
+          }
+        );
+        if (error)
+          throw new Error(
+            'Could not set the password. Check your connection and password requirements.'
+          );
+        // Admin password updates can revoke the old refresh token. Start a
+        // fresh student session if the previous session is no longer valid.
+        const refreshed = await supabase.auth
+          .refreshSession()
+          .catch(() => null);
+        if (
+          !refreshed?.data.session ||
+          refreshed.data.session.user.app_metadata?.gsai_setup
+        ) {
+          const email = sessionData.session.user.email;
+          const active =
+            email &&
+            (await supabase.auth
+              .signInWithPassword({ email, password })
+              .catch(() => null));
+          if (
+            !active ||
+            !active.data.session ||
+            active.data.session.user.app_metadata?.gsai_setup
+          ) {
+            await supabase.auth
+              .signOut({ scope: 'local' })
+              .catch(() => undefined);
+            toast.success('Password changed. Sign in with your new password.');
+            navigate('/student/login', { replace: true });
+            return;
+          }
+        }
+      } else {
+        const { error } = await withTimeout(
+          supabase.auth.updateUser({
+            password,
+            data: {
+              require_password_setup: false,
+            },
+          }),
+          PASSWORD_UPDATE_TIMEOUT_MS,
+          'Password update timed out. Please check your connection and try again.'
+        );
 
-      if (error) throw error;
+        if (error) throw error;
+      }
 
       const redirectStartMs =
         typeof performance !== 'undefined' ? performance.now() : Date.now();

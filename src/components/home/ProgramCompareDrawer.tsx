@@ -1,6 +1,7 @@
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   X,
   ArrowLeftRight,
@@ -84,111 +85,89 @@ export default function ProgramCompareDrawer({
       </motion.div>
 
       {/* Full comparison modal */}
-      <AnimatePresence>
-        {showFull && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-            onClick={() => setShowFull(false)}
+      <Dialog open={showFull} onOpenChange={setShowFull}>
+        <DialogContent
+          aria-describedby={undefined}
+          className="max-w-4xl grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden border-white/10 bg-ink p-0 text-bone"
+        >
+          <DialogTitle className="flex items-center gap-2 border-b border-white/10 py-4 pl-4 pr-14">
+            <ArrowLeftRight className="size-5 shrink-0 text-ember" />
+            Program comparison
+          </DialogTitle>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Compare programs"
+            className="min-h-0 overflow-auto overscroll-contain focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-ember"
           >
-            <motion.div
-              initial={{ y: 50, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 50, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-[#111] border border-white/10 rounded-t-2xl sm:rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
-            >
-              <div className="sticky top-0 bg-[#111] border-b border-white/10 px-6 py-4 flex items-center justify-between z-10">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  <ArrowLeftRight className="w-5 h-5 text-yellow-400" />
-                  Program Comparison
-                </h2>
-                <button
-                  onClick={() => setShowFull(false)}
-                  className="p-2 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-white/10">
-                      <th className="text-left text-gray-500 font-medium p-4 min-w-[120px]">
-                        Feature
-                      </th>
-                      {selectedPrograms.map((p) => (
-                        <th
-                          key={p.slug}
-                          className="text-center p-4 min-w-[180px]"
-                        >
-                          <ProgramIcon
-                            slug={p.slug}
-                            className="mx-auto mb-1 h-10 w-10 text-ember"
-                          />
-                          <span className="text-white font-bold">
-                            {p.title}
-                          </span>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <CompareRow
-                      label="Category"
-                      icon={null}
-                      values={selectedPrograms.map((p) => p.category)}
-                    />
-                    <CompareRow
-                      label="Level"
-                      icon={null}
-                      values={selectedPrograms.map((p) => p.level)}
-                    />
-                    <CompareRow
-                      label="Duration"
-                      icon={<Clock className="w-4 h-4" />}
-                      values={selectedPrograms.map((p) => p.duration)}
-                    />
-                    <CompareRow
-                      label="Age Group"
-                      icon={<Users className="w-4 h-4" />}
-                      values={selectedPrograms.map((p) => p.ageGroup)}
-                    />
-                    <CompareRow
-                      label="Schedule"
-                      icon={<CalendarDays className="w-4 h-4" />}
-                      values={selectedPrograms.map((p) => p.schedule)}
-                    />
-                    <tr className="border-b border-white/5">
-                      <td className="p-4 text-gray-400 font-medium align-top">
-                        Benefits
-                      </td>
-                      {selectedPrograms.map((p) => (
-                        <td key={p.slug} className="p-4 align-top">
-                          <ul className="space-y-1.5">
-                            {p.benefits.map((b) => (
-                              <li
-                                key={b}
-                                className="flex items-start gap-1.5 text-gray-300 text-xs"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0 mt-0.5" />
-                                {b}
-                              </li>
-                            ))}
-                          </ul>
-                        </td>
-                      ))}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-white/10">
+                  <th className="text-left text-gray-500 font-medium p-4 min-w-[120px]">
+                    Feature
+                  </th>
+                  {selectedPrograms.map((p) => (
+                    <th key={p.slug} className="text-center p-4 min-w-[180px]">
+                      <ProgramIcon
+                        slug={p.slug}
+                        className="mx-auto mb-1 h-10 w-10 text-ember"
+                      />
+                      <span className="text-white font-bold">{p.title}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <CompareRow
+                  label="Category"
+                  icon={null}
+                  values={selectedPrograms.map((p) => p.category)}
+                />
+                <CompareRow
+                  label="Level"
+                  icon={null}
+                  values={selectedPrograms.map((p) => p.level)}
+                />
+                <CompareRow
+                  label="Duration"
+                  icon={<Clock className="w-4 h-4" />}
+                  values={selectedPrograms.map((p) => p.duration)}
+                />
+                <CompareRow
+                  label="Age Group"
+                  icon={<Users className="w-4 h-4" />}
+                  values={selectedPrograms.map((p) => p.ageGroup)}
+                />
+                <CompareRow
+                  label="Schedule"
+                  icon={<CalendarDays className="w-4 h-4" />}
+                  values={selectedPrograms.map((p) => p.schedule)}
+                />
+                <tr className="border-b border-white/5">
+                  <td className="p-4 text-gray-400 font-medium align-top">
+                    Benefits
+                  </td>
+                  {selectedPrograms.map((p) => (
+                    <td key={p.slug} className="p-4 align-top">
+                      <ul className="space-y-1.5">
+                        {p.benefits.map((b) => (
+                          <li
+                            key={b}
+                            className="flex items-start gap-1.5 text-gray-300 text-xs"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0 mt-0.5" />
+                            {b}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

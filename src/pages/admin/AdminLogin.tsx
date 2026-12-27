@@ -112,6 +112,11 @@ export default function AdminLogin() {
                   : 'Sign in with an administrator account. Website editors have a separate sign-in.'}
             </p>
             <div className="flex flex-wrap gap-2">
+              {isEditorPortal && (
+                <Link className="underline" to="/student/login">
+                  Set up your student password
+                </Link>
+              )}
               {!isEditorPortal && !accessError && (
                 <Button asChild>
                   <Link to="/cms/login">Editor sign-in</Link>
@@ -130,7 +135,7 @@ export default function AdminLogin() {
             </h1>
             <p className="text-sm text-muted-foreground">
               {isEditorPortal
-                ? 'Use your assigned student ID and password to manage website content.'
+                ? 'Use your student ID and personal password. Complete first-time password setup in the student portal before signing in here.'
                 : 'Use your academy administrator email and password.'}
             </p>
             <label className="block text-sm font-medium">

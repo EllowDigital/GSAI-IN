@@ -1,15 +1,8 @@
+import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Camera,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  ImageIcon,
-  ArrowRight,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Camera, Maximize2, ImageIcon, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGalleryQuery } from '@/hooks/usePublicContent';
 
@@ -30,43 +23,6 @@ export default function GallerySection() {
   const handleCloseLightbox = () => {
     setSelectedImageIndex(null);
   };
-
-  const handleNextImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (selectedImageIndex !== null) {
-      setSelectedImageIndex((prev) =>
-        prev === null || prev === galleryImages.length - 1 ? 0 : prev + 1
-      );
-    }
-  };
-
-  const handlePrevImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (selectedImageIndex !== null) {
-      setSelectedImageIndex((prev) =>
-        prev === null || prev === 0 ? galleryImages.length - 1 : prev - 1
-      );
-    }
-  };
-
-  // Keyboard navigation
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedImageIndex === null) return;
-      if (e.key === 'Escape') handleCloseLightbox();
-      if (e.key === 'ArrowRight')
-        setSelectedImageIndex((prev) =>
-          prev === null || prev === galleryImages.length - 1 ? 0 : prev + 1
-        );
-      if (e.key === 'ArrowLeft')
-        setSelectedImageIndex((prev) =>
-          prev === null || prev === 0 ? galleryImages.length - 1 : prev - 1
-        );
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedImageIndex, galleryImages.length]);
 
   const variants = {
     container: {
@@ -251,126 +207,100 @@ export default function GallerySection() {
       </div>
 
       {/* Lightbox */}
-      <AnimatePresence>
-        {selectedImageIndex !== null && galleryImages[selectedImageIndex] && (
+      {selectedImageIndex !== null && galleryImages[selectedImageIndex] && (
+        <GalleryViewer
+          index={selectedImageIndex}
+          total={galleryImages.length}
+          onClose={handleCloseLightbox}
+          onNavigate={(dir) =>
+            setSelectedImageIndex(
+              (selectedImageIndex +
+                (dir === 'next' ? 1 : -1) +
+                galleryImages.length) %
+                galleryImages.length
+            )
+          }
+        >
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-ink-deep/95 backdrop-blur-xl flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Gallery viewer"
-            onClick={handleCloseLightbox}
+            key={selectedImageIndex}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            className="relative max-w-5xl min-w-0 w-full flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
           >
-            <button
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 text-bone/70 hover:text-bone p-2 rounded-full hover:bg-ink-elevated transition-colors z-50"
-              aria-label="Close gallery"
-              onClick={handleCloseLightbox}
-            >
-              <X className="w-6 h-6 sm:w-8 sm:h-8" />
-            </button>
-
-            <button
-              className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 text-bone/70 hover:text-bone p-2 sm:p-3 rounded-full hover:bg-ink-elevated transition-colors z-50"
-              aria-label="Previous image"
-              onClick={handlePrevImage}
-            >
-              <ChevronLeft className="w-8 h-8 sm:w-10 sm:h-10" />
-            </button>
-
-            <button
-              className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 text-bone/70 hover:text-bone p-2 sm:p-3 rounded-full hover:bg-ink-elevated transition-colors z-50"
-              aria-label="Next image"
-              onClick={handleNextImage}
-            >
-              <ChevronRight className="w-8 h-8 sm:w-10 sm:h-10" />
-            </button>
-
-            <motion.div
-              key={selectedImageIndex}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative max-w-5xl max-h-[85vh] w-full flex flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="max-w-full max-h-[80vh] w-full min-h-[40vh] flex items-center justify-center">
-                <SmartImage
-                  src={galleryImages[selectedImageIndex].image_url}
-                  transform={{
-                    width: 1800,
-                    height: 1200,
-                    quality: 78,
-                    format: 'webp',
-                    resize: 'contain',
-                  }}
-                  srcSetWidths={[800, 1200, 1800]}
-                  sizes="100vw"
-                  alt={galleryImages[selectedImageIndex].caption || 'Gallery'}
-                  loading="eager"
-                  maxRetries={3}
-                  telemetryContext="gallery-lightbox"
-                  imgClassName="object-contain rounded-lg shadow-2xl max-h-[80vh]"
-                  renderError={(retry) => (
-                    <div className="flex flex-col items-center justify-center gap-3 p-8 sm:p-12 bg-ink-elevated/60 border border-ink-line/50 rounded-md text-center max-w-md">
-                      <div className="w-14 h-14 rounded-full bg-ember/15 flex items-center justify-center">
-                        <ImageIcon className="w-7 h-7 text-ember" />
-                      </div>
-                      <h4 className="text-bone font-semibold text-lg">
-                        We couldn't load this image
-                      </h4>
-                      <p className="text-bone/60 text-sm">
-                        The image may be temporarily unavailable. Try again,
-                        skip to the next photo, or close the viewer.
-                      </p>
-                      <div className="flex flex-wrap justify-center gap-2 mt-1">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            retry();
-                          }}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ink-elevated hover:bg-bone/15 border border-bone/15 text-bone text-sm font-semibold"
-                        >
-                          Retry
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleNextImage(e);
-                          }}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-bone text-sm font-semibold bg-ink-elevated"
-                        >
-                          Next
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCloseLightbox();
-                          }}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-bone/15 text-bone/80 hover:text-bone text-sm font-semibold"
-                        >
-                          Close
-                        </button>
-                      </div>
+            <div className="max-w-full max-h-[max(5rem,calc(100dvh-11rem))] w-full min-h-0 flex items-center justify-center">
+              <SmartImage
+                src={galleryImages[selectedImageIndex].image_url}
+                transform={{
+                  width: 1800,
+                  height: 1200,
+                  quality: 78,
+                  format: 'webp',
+                  resize: 'contain',
+                }}
+                srcSetWidths={[800, 1200, 1800]}
+                sizes="100vw"
+                alt={galleryImages[selectedImageIndex].caption || 'Gallery'}
+                loading="eager"
+                maxRetries={3}
+                telemetryContext="gallery-lightbox"
+                imgClassName="object-contain rounded-lg shadow-2xl max-h-[max(5rem,calc(100dvh-11rem))]"
+                renderError={(retry) => (
+                  <div className="flex flex-col items-center justify-center gap-3 p-8 sm:p-12 bg-ink-elevated/60 border border-ink-line/50 rounded-md text-center max-w-md">
+                    <div className="w-14 h-14 rounded-full bg-ember/15 flex items-center justify-center">
+                      <ImageIcon className="w-7 h-7 text-ember" />
                     </div>
-                  )}
-                />
+                    <h4 className="text-bone font-semibold text-lg">
+                      We couldn't load this image
+                    </h4>
+                    <p className="text-bone/60 text-sm">
+                      The image may be temporarily unavailable. Try again, skip
+                      to the next photo, or close the viewer.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2 mt-1">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          retry();
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ink-elevated hover:bg-bone/15 border border-bone/15 text-bone text-sm font-semibold"
+                      >
+                        Retry
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNextImage(e);
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-bone text-sm font-semibold bg-ink-elevated"
+                      >
+                        Next
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCloseLightbox();
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-bone/15 text-bone/80 hover:text-bone text-sm font-semibold"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                )}
+              />
+            </div>
+            {galleryImages[selectedImageIndex].caption && (
+              <div className="mt-2 max-h-16 max-w-prose overflow-y-auto text-center text-sm text-bone [overflow-wrap:anywhere]">
+                {galleryImages[selectedImageIndex].caption}
               </div>
-              {galleryImages[selectedImageIndex].caption && (
-                <div className="mt-4 text-bone text-center text-base sm:text-lg font-medium bg-ink-deep/50 px-4 py-2 rounded-full">
-                  {galleryImages[selectedImageIndex].caption}
-                </div>
-              )}
-              <div className="mt-2 text-bone/50 text-sm">
-                {selectedImageIndex + 1} / {galleryImages.length}
-              </div>
-            </motion.div>
+            )}
           </motion.div>
-        )}
-      </AnimatePresence>
+        </GalleryViewer>
+      )}
     </section>
   );
 }
