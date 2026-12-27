@@ -250,12 +250,12 @@ export default function AnnouncementsManager() {
   const cleanupSubscriptionsMutation = useMutation({
     mutationFn: async () => {
       const { data, error } = await (supabase.rpc(
-        'clean_stale_push_subscriptions' as any,
+        'clean_stale_push_subscriptions',
         {
           p_inactive_days: 60,
           p_max_fail_count: 3,
-        } as any
-      ) as any);
+        }
+      ));
 
       if (error) throw error;
       return Number(data || 0);

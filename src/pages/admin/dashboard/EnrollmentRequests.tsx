@@ -184,18 +184,18 @@ export default function EnrollmentRequestsManager() {
     refetch,
   } = useQuery({
     queryKey: ['enrollment-requests'],
-    queryFn: async () => {
+    queryFn: async ({signal}) => {
       const { data, error } = (await supabase
-        .from('enrollment_requests' as any)
-        .select('*')
-        .order('created_at', { ascending: false })) as any;
+        .from('enrollment_requests')
+        .select('id,student_name,age,gender,parent_name,parent_email,parent_phone,program,aadhar_number,student_email,student_phone,message,status,admin_notes,created_at,reviewed_at,linked_student_id')
+        .order('created_at', { ascending: false }).abortSignal(signal));
       if (error) throw error;
       return (data || []) as EnrollmentRequest[];
     },
     staleTime: 10_000,
     gcTime: 5 * 60_000,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
     refetchOnReconnect: true,
   });
 
@@ -262,10 +262,10 @@ export default function EnrollmentRequestsManager() {
     const sentFlagColumn = getEmailSentFlagColumn(action);
 
     const { data: flagData, error: flagError } = (await supabase
-      .from('enrollment_requests' as any)
+      .from('enrollment_requests')
       .select(sentFlagColumn)
       .eq('id', requestId)
-      .maybeSingle()) as any;
+      .maybeSingle());
 
     if (flagError) throw flagError;
     if (flagData?.[sentFlagColumn]) {
@@ -276,7 +276,7 @@ export default function EnrollmentRequestsManager() {
     }
 
     const { data, error } = (await supabase
-      .from('enrollment_email_events' as any)
+      .from('enrollment_email_events')
       .insert({
         enrollment_request_id: requestId,
         action,
@@ -284,12 +284,12 @@ export default function EnrollmentRequestsManager() {
         status: 'processing',
         recipient_email: recipientEmail,
         subject,
-      } as any)
+      })
       .select('id')
-      .single()) as any;
+      .single());
 
     if (error) {
-      if ((error as any)?.code === '23505') {
+      if ((error)?.code === '23505') {
         return {
           shouldSend: false,
           reason: 'duplicate_or_processing',
@@ -320,13 +320,13 @@ export default function EnrollmentRequestsManager() {
     const sentFlagColumn = getEmailSentFlagColumn(action);
 
     const { error: eventUpdateError } = (await supabase
-      .from('enrollment_email_events' as any)
+      .from('enrollment_email_events')
       .update({
         status: sent ? 'sent' : 'failed',
         sent_at: sent ? new Date().toISOString() : null,
         error_message: sent ? null : errorMessage || 'Email delivery failed',
-      } as any)
-      .eq('id', eventId)) as any;
+      })
+      .eq('id', eventId));
 
     if (eventUpdateError) {
       console.error(
@@ -337,11 +337,11 @@ export default function EnrollmentRequestsManager() {
 
     if (sent) {
       const { error: flagUpdateError } = (await supabase
-        .from('enrollment_requests' as any)
+        .from('enrollment_requests')
         .update({
           [sentFlagColumn]: true,
-        } as any)
-        .eq('id', requestId)) as any;
+        })
+        .eq('id', requestId));
       if (flagUpdateError) {
         console.error('Failed to update enrollment email sent flag', {
           requestId,
@@ -480,13 +480,13 @@ export default function EnrollmentRequestsManager() {
       notes?: string;
     }) => {
       const { error } = (await supabase
-        .from('enrollment_requests' as any)
+        .from('enrollment_requests')
         .update({
           status,
           admin_notes: notes || null,
           reviewed_at: new Date().toISOString(),
-        } as any)
-        .eq('id', id)) as any;
+        })
+        .eq('id', id));
       if (error) throw error;
       return { id, status, notes };
     },
@@ -502,9 +502,9 @@ export default function EnrollmentRequestsManager() {
     mutationFn: async (req: EnrollmentRequest) => {
       if (req.status !== 'approved') {
         const { error } = (await supabase
-          .from('enrollment_requests' as any)
+          .from('enrollment_requests')
           .delete()
-          .eq('id', req.id)) as any;
+          .eq('id', req.id));
         if (error) throw error;
         return;
       }
@@ -642,14 +642,14 @@ export default function EnrollmentRequestsManager() {
       if (error) throw error;
 
       const { error: updateError } = (await supabase
-        .from('enrollment_requests' as any)
+        .from('enrollment_requests')
         .update({
           status: 'approved',
           admin_notes: adminNotes || null,
           linked_student_id: student.id,
           reviewed_at: new Date().toISOString(),
-        } as any)
-        .eq('id', approveReq.id)) as any;
+        })
+        .eq('id', approveReq.id));
       if (updateError) {
         console.error('Failed to update enrollment status:', updateError);
         toast.error(

@@ -1,7 +1,7 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { supabase } from '@/services/supabase/client';
 import { toast } from '@/components/ui/sonner';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   STUDENTS_QUERY_KEY,
   STUDENTS_SHARED_SELECT,
@@ -23,7 +23,6 @@ type StudentRow = {
 };
 
 export function useStudents() {
-  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [programFilter, setProgramFilter] = useState<string>('all');
   const [sortCol, setSortCol] = useState<'name' | 'program' | 'join_date'>(
@@ -53,27 +52,11 @@ export function useStudents() {
     queryFn: fetchStudents,
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     placeholderData: (previousData) => previousData,
   });
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('gsai-students-admin-realtime-hook')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'students' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: STUDENTS_QUERY_KEY });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   // Get unique programs for filter dropdown
   const programOptions = useMemo(() => {

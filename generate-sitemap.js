@@ -60,7 +60,7 @@ const hostname =
 
 // ---------------------- Supabase Setup --------------------
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY ||
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY ||
   process.env.VITE_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 let supabase = null;
@@ -79,15 +79,7 @@ const initSupabase = async () => {
       auth: { persistSession: false } // Optimization for server-side scripts
     });
 
-    // Health Check: Perform a lightweight query to confirm connectivity
-    const { error } = await supabase.from('blogs').select('count', { count: 'exact', head: true }).limit(1);
-
-    if (error && error.code !== 'PGRST116') { // Ignore "Results contain 0 rows" error if table empty
-      // If table doesn't exist, it might throw, but connection is likely okay. 
-      // We act defensively here.
-    }
-
-    Logger.success('Supabase Connected Successfully');
+    Logger.success('Supabase client configured');
     Logger.timer('Connection Time', start);
     return true;
   } catch (err) {
@@ -337,23 +329,22 @@ async function generateSitemap() {
     }));
 
     // 3. Dynamic Content Fetch
-    // OPTIMIZATION: I removed 'slug', 'updated_at', 'image', 'thumbnail' 
-    // because your logs showed they don't exist. This will stop the warnings.
     const [blogs, news, events] = await Promise.all([
       fetchCollection({
         table: 'blogs',
-        select: 'id, published_at, title', // Removed 'slug', 'updated_at', 'image'
+        select: 'id, published_at, title',
+        filters: [{column:'published_at',operator:'lte',value:new Date().toISOString()}],
         orderBy: { column: 'published_at', ascending: false },
       }),
       fetchCollection({
         table: 'news',
-        select: 'id, date, status, title', // Removed 'slug', 'updated_at', 'thumbnail', 'image'
-        filters: [{ column: 'status', value: '%published%', operator: 'ilike' }],
+        select: 'id, date, status, title',
+        filters: [{ column: 'status', value: 'published', operator: 'ilike' }],
         orderBy: { column: 'date', ascending: false },
       }),
       fetchCollection({
         table: 'events',
-        select: 'id, from_date, date, end_date, title', // Removed 'slug', 'start_date', 'updated_at', 'cover_image'
+        select: 'id, from_date, date, end_date, title',
         orderBy: { column: 'from_date', ascending: false },
       }),
     ]);
