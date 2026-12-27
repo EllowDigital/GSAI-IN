@@ -109,7 +109,7 @@ const App = () => {
 
             <Toaster />
             <Sonner />
-            <EnvCheckBanner />
+            {import.meta.env.DEV && <EnvCheckBanner />}
             <OfflineBanner />
             <InstallProvider key={getPortalPwaScope(pathname)}>
               <Suspense fallback={<Preloader />}>

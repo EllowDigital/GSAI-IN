@@ -2,7 +2,6 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './styles/index.css';
 import { initializeBuildOptimizations } from './utils/buildOptimization';
-import { validateSupabaseConfig } from '@/services/supabase/constants';
 import { BrowserRouter } from 'react-router-dom';
 import { syncManifestForPath } from '@/utils/pwa';
 import { initializeClarity } from '@/utils/clarity';
@@ -31,16 +30,6 @@ try {
   initializeBuildOptimizations();
 } catch (error) {
   console.error('Failed to initialize build optimizations:', error);
-}
-
-// Validate Supabase configuration
-try {
-  validateSupabaseConfig();
-} catch (error) {
-  console.error('Supabase configuration validation failed:', error);
-  // validateSupabaseConfig handles env-specific behavior (e.g., only throws in production)
-  // This catch logs and re-throws any error that was thrown
-  throw error;
 }
 
 // Defer Clarity analytics to idle time to protect first render performance.
