@@ -75,10 +75,7 @@ export async function deliverClaimedEmail(
   eventId: string,
   send: () => Promise<boolean>
 ) {
-  let sent = false;
-  try {
-    sent = await send();
-  } finally {
+  const sent = await send().catch(() => false);
     const { error } = await supabase
       .from('enrollment_email_events')
       .update({
@@ -94,6 +91,5 @@ export async function deliverClaimedEmail(
       throw new Error(
         'Delivery status could not be saved. Check the delivery log before retrying.'
       );
-  }
   return sent;
 }
