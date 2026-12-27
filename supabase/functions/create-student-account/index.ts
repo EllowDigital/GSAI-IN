@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     if (requestId) {
       const { data, error } = await db
         .from('enrollment_requests')
-        .select(enrollmentFields + ',linked_student_id')
+        .select(enrollmentFields)
         .eq('id', requestId)
         .single();
       if (error || !data) return fail(404, 'Enrollment unavailable.');
@@ -60,14 +60,16 @@ Deno.serve(async (req) => {
         !['pending', 'contacted'].includes(data.status)
       )
         return fail(409, 'Already processed. Refresh the enrollment list.');
-      e = data as unknown as Enrollment;
+      e = data;
       joinDate = body.join_date;
       aadhaar = String(body.aadhaar ?? '').trim();
       if (!/^\d{12}$/.test(aadhaar))
         return fail(400, 'Enter a valid 12-digit Aadhaar number.');
       if (
         !recipients(e.parent_email, e.student_email).length ||
-        !mobilePattern.test(e.parent_phone || e.student_phone || '')
+        ![e.parent_phone, e.student_phone].some(
+          (v) => v && mobilePattern.test(v)
+        )
       )
         return fail(422, 'Check the mobile number and email before approving.');
       const duplicate = await db
