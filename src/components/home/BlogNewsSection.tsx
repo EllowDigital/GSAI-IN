@@ -1,7 +1,8 @@
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/services/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+import { publicBlog, useBlogsQuery } from '@/hooks/usePublicContent';
+import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { BookOpenText, Calendar, ArrowRight, Clock, User } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
@@ -24,17 +25,7 @@ function getReadingTime(description: string | null): string {
   return `${readingTime} min read`;
 }
 
-type BlogCard = {
-  id: string;
-  image_url: string | null;
-  title: string;
-  description: string | null;
-  published_at: string | null;
-};
-
-type BlogDetail = BlogCard & {
-  content: string;
-};
+type BlogDetail = Pick<import('@/services/supabase/types').Tables<'blogs'>, 'id'|'image_url'|'description'|'title'|'published_at'|'content'>;
 
 const containerVariants: Variants = {
   hidden: {},
@@ -66,73 +57,14 @@ export default function BlogNewsSection() {
   );
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const {
-    data: posts = [],
-    isLoading: loading,
-    error: blogError,
-    refetch,
-  } = useQuery<BlogCard[]>({
-    queryKey: ['blogs', 'public', 'cards'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('blogs')
-        .select('id, image_url, title, description, published_at')
-        .order('published_at', { ascending: false })
-        .limit(6);
-      if (error) throw error;
-      return (data as BlogCard[]) ?? [];
-    },
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-    retry: 2,
-  });
-
-  React.useEffect(() => {
-    const channel = supabase
-      .channel('blogs-public')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'blogs' },
-        () => {
-          queryClient.invalidateQueries({
-            queryKey: ['blogs', 'public', 'cards'],
-          });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
-
+  const { data: posts = [],isLoading: loading,error:blogError,refetch }=useBlogsQuery(6);
   const handleReadMore = async (postId: string) => {
     try {
-      const blog = await queryClient.fetchQuery({
-        queryKey: ['blogs', 'detail', postId],
-        queryFn: async () => {
-          const { data, error } = await supabase
-            .from('blogs')
-            .select('*')
-            .eq('id', postId)
-            .single();
-
-          if (error) throw error;
-          if (!data || typeof data.content !== 'string') {
-            throw new Error('Blog detail is missing required content');
-          }
-
-          return data as BlogDetail;
-        },
-        staleTime: 1000 * 60 * 10,
-        gcTime: 1000 * 60 * 30,
-      });
-
+      const blog = await queryClient.fetchQuery(publicBlog(postId));
       setSelectedBlog(blog);
       setIsModalOpen(true);
     } catch {
-      // Keep current UI state if detail fetch fails.
+      toast.error('Unable to open this article. Try again.');
     }
   };
 

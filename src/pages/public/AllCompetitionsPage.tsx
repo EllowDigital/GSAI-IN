@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import Seo from '@/components/seo/Seo';
-import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
+import { usePublicList } from '@/hooks/usePublicContent';
 import { supabase } from '@/services/supabase/client';
 import Spinner from '@/components/ui/spinner';
 
@@ -39,9 +39,7 @@ const AllCompetitionsPage: React.FC = () => {
     data: competitions = [],
     isLoading,
     error,
-  } = useEnhancedQuery({
-    queryKey: ['competitions', 'all'],
-    queryFn: async () => {
+  } = usePublicList('competitions',async () => {
       const { data, error } = await supabase
         .from('competitions')
         .select(
@@ -50,12 +48,7 @@ const AllCompetitionsPage: React.FC = () => {
         .order('date', { ascending: false });
       if (error) throw error;
       return data || [];
-    },
-    enableRealtime: true,
-    realtimeTable: 'competitions',
-    staleTime: 1000 * 60 * 2,
-    retryAttempts: 3,
-  });
+    });
 
   const upcoming = competitions.filter(
     (c: any) => c.status === 'upcoming' || c.status === 'ongoing'

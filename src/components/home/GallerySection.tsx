@@ -11,7 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useGalleryQuery } from '@/hooks/useEnhancedQuery';
+import { useGalleryQuery } from '@/hooks/usePublicContent';
 
 import { SmartImage } from '@/components/ui/smart-image';
 
@@ -252,7 +252,7 @@ export default function GallerySection() {
 
       {/* Lightbox */}
       <AnimatePresence>
-        {selectedImageIndex !== null && (
+        {selectedImageIndex !== null && galleryImages[selectedImageIndex] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -3,14 +3,14 @@ import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useEventsQuery } from '@/hooks/useEventsQuery';
+import { useEventsQuery } from '@/hooks/usePublicContent';
 import { Calendar, Clock, MapPin, ArrowRight, Sparkles } from 'lucide-react';
 import { EventModal } from '@/components/modals/EventModal';
-import type { EventRow } from '@/hooks/useEventsQuery';
+import type { EventRow } from '@/hooks/usePublicContent';
 
 export default function EventsSection() {
   const navigate = useNavigate();
-  const { data: events, isLoading, error, refetch } = useEventsQuery();
+  const { data: events, isLoading, error, refetch } = useEventsQuery(6);
   const eventList = events ?? [];
   const [selectedEvent, setSelectedEvent] = React.useState<EventRow | null>(
     null
