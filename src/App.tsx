@@ -18,7 +18,7 @@ import PageTracker from '@/components/layout/PageTracker';
 import RouteTitleManager from '@/components/layout/RouteTitleManager';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 import PublicLayout from '@/components/public/PublicLayout';
-import { getPortalPwaScope,syncManifestForPath } from '@/utils/pwa';
+import { getPortalPwaScope, syncManifestForPath } from '@/utils/pwa';
 
 // Lazy load components for better performance
 const HomePageWrapper = lazy(() => import('@/pages/public/HomePageWrapper'));

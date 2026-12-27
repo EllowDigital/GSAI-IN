@@ -108,17 +108,20 @@ function AdminWorkspace() {
     };
   }, [setSidebarMode]);
 
-  const refreshing=useRef(false);
+  const refreshing = useRef(false);
   const handleRefresh = async () => {
     if (refreshing.current) return;
-    if(!navigator.onLine){
-      toast({title:'Reconnect to refresh this page',variant:'warning'});
+    if (!navigator.onLine) {
+      toast({ title: 'Reconnect to refresh this page', variant: 'warning' });
       return;
     }
-    refreshing.current=true;
+    refreshing.current = true;
     try {
       await queryClient.invalidateQueries(
-        { refetchType: 'active',predicate:q=>q.queryKey[0]!=='device-notifications' },
+        {
+          refetchType: 'active',
+          predicate: (q) => q.queryKey[0] !== 'device-notifications',
+        },
         { throwOnError: true }
       );
       toast({ title: 'Data refreshed' });
@@ -128,7 +131,9 @@ function AdminWorkspace() {
         description: 'Check your connection and try again.',
         variant: 'error',
       });
-    }finally{refreshing.current=false}
+    } finally {
+      refreshing.current = false;
+    }
   };
 
   return (
@@ -187,7 +192,11 @@ function AdminWorkspace() {
                 {current?.group || 'Admin'}{' '}
                 <ChevronRight className="h-3.5 w-3.5" />
               </span>
-              {!isAdmin && <span className="rounded-md bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-800">CMS</span>}
+              {!isAdmin && (
+                <span className="rounded-md bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-800">
+                  CMS
+                </span>
+              )}
               <span className="truncate font-semibold">{pageTitle}</span>
             </div>
           </div>
