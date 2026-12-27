@@ -2,7 +2,13 @@ import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Camera, Maximize2, ImageIcon, ArrowRight } from 'lucide-react';
+import {
+  Camera,
+  Maximize2,
+  ImageIcon,
+  ArrowRight,
+  ChevronRight,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGalleryQuery } from '@/hooks/usePublicContent';
 
@@ -272,7 +278,9 @@ export default function GallerySection() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleNextImage(e);
+                          setSelectedImageIndex(
+                            (selectedImageIndex + 1) % galleryImages.length
+                          );
                         }}
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-bone text-sm font-semibold bg-ink-elevated"
                       >
