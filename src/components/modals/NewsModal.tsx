@@ -12,6 +12,7 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerClose,
+  DrawerTitle,
 } from '@/components/ui/drawer';
 import { useIsMobile } from '@/hooks/useMobile';
 import { Button } from '@/components/ui/button';
@@ -121,13 +122,14 @@ export function NewsModal({
   if (isMobile) {
     return (
       <Drawer open={isOpen} onOpenChange={onClose}>
-        <DrawerContent className="max-h-[90vh] bg-[#0a0a0a] border-white/10 text-white">
+        <DrawerContent aria-describedby={undefined} className="max-h-[90dvh] bg-[#0a0a0a] border-white/10 text-white">
           <DrawerHeader className="text-left">
-            <DrawerClose className="absolute right-4 top-4 text-gray-400 hover:text-white">
+            <DrawerTitle className="sr-only">{news.title}</DrawerTitle>
+<DrawerClose aria-label="Close" className="absolute right-2 top-1 grid size-11 place-items-center rounded-full text-gray-300 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-ember">
               <X className="h-4 w-4" />
             </DrawerClose>
           </DrawerHeader>
-          <div className="px-4 pb-4 overflow-y-auto">{content}</div>
+          <div className="min-h-0 px-4 pb-5 overflow-y-auto overscroll-contain">{content}</div>
         </DrawerContent>
       </Drawer>
     );
@@ -135,7 +137,7 @@ export function NewsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-[#0a0a0a] border-white/10 text-white">
+      <DialogContent className="max-w-4xl pt-12 overflow-y-auto bg-[#0a0a0a] border-white/10 text-white">
         <DialogHeader className="sr-only">
           <DialogTitle>{news.title}</DialogTitle>
           <DialogDescription>
@@ -143,12 +145,6 @@ export function NewsModal({
             {news.short_description || 'Expanded news preview for admins.'}
           </DialogDescription>
         </DialogHeader>
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 text-gray-400 hover:text-white"
-        >
-          <X className="h-4 w-4" />
-        </button>
         {content}
       </DialogContent>
     </Dialog>

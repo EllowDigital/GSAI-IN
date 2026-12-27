@@ -213,32 +213,6 @@ body:has(.admin-shell) [role='listbox'] {
   max-height: min(24rem, var(--radix-select-content-available-height));
   max-width: calc(100vw - 1rem);
 }
-body:has(.admin-shell)
-  :is([role='dialog'], [role='alertdialog']).fixed:not(.admin-drawer) {
-  max-height: calc(100dvh - 1.5rem);
-  width: min(var(--admin-dialog-width, 100%), calc(100vw - 1.5rem));
-  border-radius: 1rem;
-  overscroll-behavior: contain;
-  overflow-wrap: anywhere;
-}
-body:has(.admin-shell)
-  :is([role='dialog'], [role='alertdialog']).fixed:not(
-    .overflow-hidden,
-    .admin-drawer
-  ) {
-  overflow-y: auto;
-}
-body:has(.admin-shell) :is([role='dialog'], [role='alertdialog']) > * {
-  min-width: 0;
-}
-body:has(.admin-shell) [role='dialog'] > button.absolute:last-child {
-  min-height: 2.25rem;
-  min-width: 2.25rem;
-  display: grid;
-  place-items: center;
-  top: 0.5rem;
-  right: 0.5rem;
-}
 @media (max-width: 639px) {
   .admin-topbar {
     min-height: calc(3.5rem + env(safe-area-inset-top));
@@ -253,12 +227,7 @@ body:has(.admin-shell) [role='dialog'] > button.absolute:last-child {
   body:has(.admin-shell) :is(button[role='combobox'], [role='option']) {
     min-height: 2.65rem;
   }
-  body:has(.admin-shell) :is([role='dialog'], [role='alertdialog']).p-6 {
-    padding: 1rem;
-  }
-  body:has(.admin-shell) :is([role='dialog'], [role='alertdialog']) h2 {
-    padding-inline-end: 1.5rem;
-  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
