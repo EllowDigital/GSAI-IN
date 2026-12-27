@@ -79,10 +79,7 @@ const SheetHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn(
-      'flex min-w-0 flex-col gap-1.5 text-left',
-      className
-    )}
+    className={cn('flex min-w-0 flex-col gap-1.5 text-left', className)}
     {...props}
   />
 );

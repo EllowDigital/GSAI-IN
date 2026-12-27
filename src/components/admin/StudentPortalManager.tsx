@@ -4,7 +4,10 @@ import {
   createStudentAccount,
   type CreatedLogin,
 } from '@/services/supabase/studentAccounts';
-import { CreatedLoginDetails } from '@/components/admin/CreatedLoginDetails';
+import {
+  CreatedLoginDetails,
+  LoginDetail,
+} from '@/components/admin/CreatedLoginDetails';
 import { Link } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -375,11 +378,17 @@ export default function StudentPortalManager() {
       </section>
 
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:p-6">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Create Student Account</DialogTitle>
+            <DialogTitle>
+              {createdCreds
+                ? 'Student account created'
+                : 'Create portal account'}
+            </DialogTitle>
             <DialogDescription>
-              Create login credentials for a student.
+              {createdCreds
+                ? 'The student can now sign in to the student portal.'
+                : 'Select a student to create their sign-in details.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -388,8 +397,7 @@ export default function StudentPortalManager() {
               <CreatedLoginDetails login={createdCreds} />
               <Button
                 onClick={() => handleCreateClose(false)}
-                className="w-full"
-                variant="outline"
+                className="w-full min-h-11 rounded-xl"
               >
                 Done
               </Button>
@@ -440,49 +448,35 @@ export default function StudentPortalManager() {
       </Dialog>
 
       <Dialog open={resetOpen} onOpenChange={handleResetClose}>
-        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:p-6">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Reset Password</DialogTitle>
+            <DialogTitle>
+              {resetSuccess ? 'Password updated' : 'Reset password'}
+            </DialogTitle>
             <DialogDescription>
-              Set a new password for{' '}
+              {resetSuccess
+                ? 'Temporary password for '
+                : 'Set a new password for '}
               <strong>{resetAccount?.students?.name}</strong> (
               {resetAccount?.login_id})
             </DialogDescription>
           </DialogHeader>
           {resetSuccess ? (
             <div className="space-y-4">
-              <div className="rounded-lg bg-green-500/10 border border-green-500/20 p-4 space-y-3">
-                <div className="flex items-center gap-2 text-green-600">
-                  <ShieldCheck className="w-5 h-5" />
-                  <span className="font-semibold text-sm">
-                    Password Updated!
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">New Password:</span>
-                  <div className="flex items-center gap-1.5">
-                    <code className="min-w-0 break-all font-mono text-foreground">
-                      {newPassword}
-                    </code>
-                    <button
-                      onClick={() => {
-                        void copyToClipboard(newPassword);
-                      }}
-                      aria-label="Copy value"
-                      className="shrink-0 p-2 text-muted-foreground hover:text-foreground"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Share the new password with the student securely.
-                </p>
-              </div>
+              <dl className="rounded-xl border bg-muted/30">
+                <LoginDetail
+                  label="New password"
+                  value={newPassword}
+                  privateValue
+                />
+              </dl>
+              <p className="text-sm text-muted-foreground">
+                Share this privately. The student will set a new password on the
+                next sign-in.
+              </p>
               <Button
                 onClick={() => handleResetClose(false)}
-                className="w-full"
-                variant="outline"
+                className="w-full min-h-11 rounded-xl"
               >
                 Done
               </Button>

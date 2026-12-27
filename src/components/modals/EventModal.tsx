@@ -140,14 +140,22 @@ export function EventModal({
   if (isMobile) {
     return (
       <Drawer open={isOpen} onOpenChange={onClose}>
-        <DrawerContent aria-describedby={undefined} className="max-h-[90dvh] bg-[#0a0a0a] border-white/10 text-white">
+        <DrawerContent
+          aria-describedby={undefined}
+          className="max-h-[90dvh] bg-[#0a0a0a] border-white/10 text-white"
+        >
           <DrawerHeader className="text-left">
             <DrawerTitle className="sr-only">{event.title}</DrawerTitle>
-<DrawerClose aria-label="Close" className="absolute right-2 top-1 grid size-11 place-items-center rounded-full text-gray-300 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-ember">
+            <DrawerClose
+              aria-label="Close"
+              className="absolute right-2 top-1 grid size-11 place-items-center rounded-full text-gray-300 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-ember"
+            >
               <X className="h-4 w-4" />
             </DrawerClose>
           </DrawerHeader>
-          <div className="min-h-0 px-4 pb-5 overflow-y-auto overscroll-contain">{content}</div>
+          <div className="min-h-0 px-4 pb-5 overflow-y-auto overscroll-contain">
+            {content}
+          </div>
         </DrawerContent>
       </Drawer>
     );

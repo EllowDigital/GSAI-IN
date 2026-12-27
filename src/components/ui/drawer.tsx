@@ -26,7 +26,10 @@ const DrawerOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-[90] bg-slate-950/55 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-150', className)}
+    className={cn(
+      'fixed inset-0 z-[90] bg-slate-950/55 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-150',
+      className
+    )}
     {...props}
   />
 ));
@@ -59,7 +62,10 @@ const DrawerHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn('grid shrink-0 gap-1.5 px-5 pb-4 pt-3 pr-14 text-left', className)}
+    className={cn(
+      'grid shrink-0 gap-1.5 px-5 pb-4 pt-3 pr-14 text-left',
+      className
+    )}
     {...props}
   />
 );

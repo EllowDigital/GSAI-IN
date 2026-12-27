@@ -95,7 +95,10 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
         </div>
       </div>
 
-      <DialogContent data-surface="navigation" className="left-auto right-0 top-0 flex h-dvh max-h-dvh w-full max-w-md translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 border-l border-ink-line bg-ink p-0 font-body text-bone sm:rounded-none data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 motion-reduce:animate-none [&>button]:right-5 [&>button]:top-6 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:border [&>button]:border-ink-line [&>button]:bg-ink-elevated [&>button]:opacity-100 [&>button]:focus:ring-ember [&>button>svg]:h-5 [&>button>svg]:w-5">
+      <DialogContent
+        data-surface="navigation"
+        className="left-auto right-0 top-0 flex h-dvh max-h-dvh w-full max-w-md translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 border-l border-ink-line bg-ink p-0 font-body text-bone sm:rounded-none data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 motion-reduce:animate-none [&>button]:right-5 [&>button]:top-6 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:border [&>button]:border-ink-line [&>button]:bg-ink-elevated [&>button]:opacity-100 [&>button]:focus:ring-ember [&>button>svg]:h-5 [&>button>svg]:w-5"
+      >
         <header className="shrink-0 border-b border-ink-line px-5 pb-5 pt-[max(1.5rem,env(safe-area-inset-top))] pr-20">
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ember">
             Ghatak Sports Academy India

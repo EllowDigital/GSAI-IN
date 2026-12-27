@@ -58,6 +58,7 @@ import {
   User,
   Copy,
   CheckCircle,
+  MessageCircle,
   RefreshCw,
 } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
@@ -1122,30 +1123,40 @@ export default function EnrollmentRequestsManager() {
           if (!o) handleCloseApprove();
         }}
       >
-        <DialogContent className="max-w-md w-[calc(100vw-1rem)] max-h-[92dvh] overflow-y-auto rounded-xl p-4 [overflow-wrap:anywhere] sm:w-[calc(100vw-2rem)] sm:p-6">
+        <DialogContent
+          className="max-w-md gap-4"
+          onInteractOutside={(event) => {
+            if (approving || createdCreds) event.preventDefault();
+          }}
+        >
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base leading-5 sm:text-lg sm:leading-6">
-              {approveStep === 'confirm' && (
-                <>
-                  <UserPlus className="w-5 h-5 text-green-600" /> Approve
-                  enrollment
-                </>
+            <DialogTitle className="flex items-center gap-3">
+              {createdCreds ? (
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                  <CheckCircle className="size-5" aria-hidden="true" />
+                </span>
+              ) : (
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
+                  <UserPlus className="size-5" aria-hidden="true" />
+                </span>
               )}
-              {approveStep === 'done' && (
-                <>
-                  <CheckCircle className="w-5 h-5 text-green-600" /> All Done!
-                </>
-              )}
+              <span>
+                {createdCreds ? 'Enrollment approved' : 'Approve enrollment'}
+              </span>
             </DialogTitle>
-            <DialogDescription className="text-xs leading-4 sm:text-sm sm:leading-5">
-              {approveStep === 'confirm' &&
-                `Add "${approveReq?.student_name}" to your student roster.`}
-
-              {approveStep === 'done' &&
-                'Student is enrolled and can now log in.'}
+            <DialogDescription>
+              {createdCreds ? (
+                <>
+                  <strong className="text-foreground">
+                    {approveReq?.student_name}
+                  </strong>{' '}
+                  can now sign in to the student portal.
+                </>
+              ) : (
+                'Review the student details and admission date before creating the portal account.'
+              )}
             </DialogDescription>
           </DialogHeader>
-
           {approveStep === 'confirm' && approveReq && (
             <div className="space-y-4">
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1.5 text-[13px] leading-5 sm:text-sm">
@@ -1190,7 +1201,7 @@ export default function EnrollmentRequestsManager() {
                       e.target.value.replace(/\D/g, '').slice(0, 12)
                     )
                   }
-                  placeholder="12 digit Aadhar number"
+                  placeholder="12-digit Aadhaar number"
                   maxLength={12}
                   className="mt-1 text-[13px] leading-5 sm:text-sm"
                 />
@@ -1241,7 +1252,7 @@ export default function EnrollmentRequestsManager() {
                   aadharNumber.length !== 12 ||
                   !(approveReq.parent_email || approveReq.student_email)
                 }
-                className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm"
+                className="w-full min-h-11 rounded-xl px-3"
               >
                 {approving ? <Spinner size={16} /> : 'Approve & create account'}
               </Button>
@@ -1252,37 +1263,49 @@ export default function EnrollmentRequestsManager() {
             <div className="space-y-4">
               <CreatedLoginDetails login={createdCreds} />
               {approveReq && credentialsWhatsAppUrl && (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <a
-                    href={credentialsWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:min-h-10 sm:text-sm sm:col-span-2"
-                  >
-                    📱 Send Portal Details
-                  </a>
+                <div className="space-y-2">
                   <Button
-                    type="button"
+                    asChild
                     variant="outline"
-                    className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm"
-                    onClick={() => copyToClipboard(credentialsMessage)}
+                    className="h-auto min-h-11 w-full whitespace-normal rounded-xl px-2 text-center text-primary"
                   >
-                    <Copy className="w-4 h-4 mr-2" /> Copy Message
+                    <a
+                      href={credentialsWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle aria-hidden="true" />
+                      Share instructions on WhatsApp
+                    </a>
                   </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm sm:col-span-2"
-                    onClick={() => copyToClipboard(phoneFor(approveReq))}
-                  >
-                    <Phone className="w-4 h-4 mr-2" /> Copy contact number
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="h-auto min-h-11 whitespace-normal rounded-xl px-2 text-xs sm:text-sm"
+                      onClick={() => void copyToClipboard(credentialsMessage)}
+                    >
+                      <Copy />
+                      Copy message
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="h-auto min-h-11 whitespace-normal rounded-xl px-2 text-xs sm:text-sm"
+                      onClick={() => void copyToClipboard(phoneFor(approveReq))}
+                    >
+                      <Phone />
+                      Copy number
+                    </Button>
+                  </div>
+                  <p className="text-center text-xs leading-4 text-muted-foreground">
+                    Shared instructions exclude the password and code.
+                  </p>
                 </div>
               )}
               <Button
                 onClick={handleCloseApprove}
-                className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm"
-                variant="outline"
+                className="min-h-11 w-full rounded-xl"
               >
                 Done
               </Button>

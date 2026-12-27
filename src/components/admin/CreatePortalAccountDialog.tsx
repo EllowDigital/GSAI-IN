@@ -70,12 +70,19 @@ export default function CreatePortalAccountDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Create Portal Account</DialogTitle>
+          <DialogTitle>
+            {createdCreds ? 'Student account created' : 'Create portal account'}
+          </DialogTitle>
           <DialogDescription>
-            Create login credentials for <strong>{student.name}</strong> (
-            {student.program})
+            {createdCreds
+              ? 'The student can now sign in to the student portal.'
+              : 'Create login details for ' +
+                student.name +
+                ' in ' +
+                student.program +
+                '.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -84,8 +91,7 @@ export default function CreatePortalAccountDialog({
             <CreatedLoginDetails login={createdCreds} />
             <Button
               onClick={() => handleClose(false)}
-              className="w-full"
-              variant="outline"
+              className="w-full min-h-11 rounded-xl"
             >
               Done
             </Button>

@@ -227,7 +227,6 @@ body:has(.admin-shell) [role='listbox'] {
   body:has(.admin-shell) :is(button[role='combobox'], [role='option']) {
     min-height: 2.65rem;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
