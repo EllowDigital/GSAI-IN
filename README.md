@@ -57,6 +57,10 @@ Do not connect a fork to the official academy's production database. Use synthet
 
 ## Architecture
 
+Public pages share `PublicLayout`. Admin, CMS and student routes use separate authentication and query caches. Each portal uses the shared factory in `src/services/supabase/portalClient.ts`. Import database types from `src/services/supabase/types.ts` and regenerate them after schema changes. The older integration paths are compatibility exports.
+
+The public build requires `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` or `VITE_SUPABASE_ANON_KEY`. If supplied, `VITE_SUPABASE_PROJECT_ID` must match the hosted URL. Keep privileged credentials in the server environment. Sitemap generation uses anonymous read permissions and retains the last generated file on a connection failure. Run `npm run sitemap` again with connectivity before releasing new pages.
+
 - `src/pages/public/`: public website
 - `src/pages/admin/`: administration
 - `src/pages/student/`: student portal
@@ -67,6 +71,14 @@ Do not connect a fork to the official academy's production database. Use synthet
 - `public/`: static assets and metadata
 
 Netlify configuration is included. Configure your own branding, domains, storage, policies, and server-side environment before deploying a fork.
+
+## Portal operations
+
+Administrators assign publishing permissions under **Managers**. Editors sign in at `/cms/login`. Regular student sessions at `/student/login` do not activate publishing permissions. New accounts receive a unique temporary password by default. Share it privately and have the student complete password setup before opening the dashboard. Use the reset action for an existing linked student. A conflicting login ID cannot be reassigned by account creation.
+
+Admin Realtime subscriptions live in `src/hooks/useRealtime.ts`. When adding a source, check publication membership, row-level access and the affected query keys. The dashboard needs the queue and content count functions in migration `20261227045702`. Deploy database changes before the frontend. For reversal, restore the compatible client first, check for later dependencies and review the corresponding files in `supabase/rollback` in reverse version order. Those files are manual recovery scripts.
+
+Run `__tests__/integration/student_cms_access.sql` with a synthetic admin and an active student test session in an isolated project. It rolls back its fixtures. The separate `admin_workflows.sql` test creates roles and requires an empty disposable PostgreSQL database. Vitest mocks the service client for account operations and sends no email or push notifications.
 
 ## Security
 

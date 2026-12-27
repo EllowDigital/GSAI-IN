@@ -26,7 +26,8 @@
 - Publish to Lovable URL (custom domain DNS pending, user action)
 
 ## Open
-- Fix 7 critical storage security findings (anon write on gallery/events/fees/blog-images/news-images buckets; unscoped certificates + progress-media writes; public insert on sensitive_data_audit)
+- Keep student photos, certificates and progress files out of anonymous listings. Existing public object links still need a migration to private delivery with signed URLs, a compatibility check and recovery plan.
+- Review legacy student credentials, password protection settings, OTP expiry and the legacy encryption key with the academy owner. Verify backups and recovery before any credential rotation or index removal.
 - Admin content dashboard: Programs table + editor (currently hardcoded in `src/constants/programsData.ts`)
 - Admin content dashboard: Competitions polish
 - Admin content dashboard: student portal data editing
