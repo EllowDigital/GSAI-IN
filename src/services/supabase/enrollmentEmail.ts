@@ -76,20 +76,20 @@ export async function deliverClaimedEmail(
   send: () => Promise<boolean>
 ) {
   const sent = await send().catch(() => false);
-    const { error } = await supabase
-      .from('enrollment_email_events')
-      .update({
-        status: sent ? 'sent' : 'failed',
-        sent_at: sent ? new Date().toISOString() : null,
-        error_message: sent ? null : 'Email delivery failed',
-      })
-      .eq('id', eventId)
-      .eq('status', 'processing')
-      .select('id')
-      .single();
-    if (error)
-      throw new Error(
-        'Delivery status could not be saved. Check the delivery log before retrying.'
-      );
+  const { error } = await supabase
+    .from('enrollment_email_events')
+    .update({
+      status: sent ? 'sent' : 'failed',
+      sent_at: sent ? new Date().toISOString() : null,
+      error_message: sent ? null : 'Email delivery failed',
+    })
+    .eq('id', eventId)
+    .eq('status', 'processing')
+    .select('id')
+    .single();
+  if (error)
+    throw new Error(
+      'Delivery status could not be saved. Check the delivery log before retrying.'
+    );
   return sent;
 }

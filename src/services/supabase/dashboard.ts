@@ -1,11 +1,20 @@
-import {z} from 'zod';
-import {supabase} from './client';
+import { z } from 'zod';
+import { supabase } from './client';
 
-const dashboardSchema=z.object({
-  programs:z.array(z.object({name:z.string().nullable(),count:z.number()})),
-  fees:z.array(z.object({year:z.number(),month:z.number(),monthly_fee:z.number().nullable(),paid_amount:z.number().nullable()}))
+const dashboardSchema = z.object({
+  programs: z.array(
+    z.object({ name: z.string().nullable(), count: z.number() })
+  ),
+  fees: z.array(
+    z.object({
+      year: z.number(),
+      month: z.number(),
+      monthly_fee: z.number().nullable(),
+      paid_amount: z.number().nullable(),
+    })
+  ),
 });
-type Summary=z.infer<typeof dashboardSchema>;
+type Summary = z.infer<typeof dashboardSchema>;
 
 async function readPages<T>(
   read: (
@@ -103,8 +112,11 @@ export function summarize({ programs, fees }: Summary, now = new Date()) {
 }
 
 export async function fetchContentCounts(signal: AbortSignal) {
-  const {data,error}=await supabase.rpc('admin_content_counts').abortSignal(signal).single();
-  if(error)throw error;
+  const { data, error } = await supabase
+    .rpc('admin_content_counts')
+    .abortSignal(signal)
+    .single();
+  if (error) throw error;
   return data;
 }
 

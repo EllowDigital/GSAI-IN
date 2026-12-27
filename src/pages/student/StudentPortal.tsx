@@ -14,7 +14,11 @@ const StudentDashboard = lazy(() => import('./StudentDashboard'));
 
 // --- Loading Fallback ---
 const PageLoader = () => (
-  <div role="status" aria-live="polite" className="min-h-screen flex flex-col items-center justify-center bg-slate-50/50 space-y-4">
+  <div
+    role="status"
+    aria-live="polite"
+    className="min-h-screen flex flex-col items-center justify-center bg-slate-50/50 space-y-4"
+  >
     <Loader2 className="h-8 w-8 motion-safe:animate-spin text-primary/60" />
     <p className="text-sm font-medium text-muted-foreground motion-safe:animate-pulse">
       Loading...
