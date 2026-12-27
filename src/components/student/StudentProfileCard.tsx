@@ -1,3 +1,4 @@
+import {studentMediaExtension} from '@/utils/studentMedia';
 import React, { useState, useRef } from 'react';
 import { useStudentAuth } from '@/pages/student/StudentAuthContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -104,18 +105,10 @@ export default function StudentProfileCard() {
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !profile) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be under 5MB');
-      return;
-    }
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('Choose a JPEG, PNG or WebP image.');
-      return;
-    }
-
+    e.target.value='';
     setUploading(true);
     try {
-      const ext = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+      const ext=await studentMediaExtension(file,'avatar');
       const path = `${profile.studentId}/${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from('student-avatars')

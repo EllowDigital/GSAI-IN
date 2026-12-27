@@ -1,3 +1,4 @@
+import {photoTypes,studentMediaExtension} from '@/utils/studentMedia';
 import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { User, Plus } from 'lucide-react';
@@ -22,22 +23,15 @@ export default function StudentAvatarUploader({
       return;
     }
     const file = e.target.files[0];
-    const fileExt = file.name.split('.').pop();
-    const filePath = `students/${Date.now()}-${Math.random().toString(36).substr(2, 5)}.${fileExt}`;
+    e.target.value='';
     setUploading(true);
     try {
-      // Upload to storage bucket
-      const { data, error } = await supabase.storage
-        .from('gallery') // students avatars/images stored in gallery bucket's students/ folder
-        .upload(filePath, file, { cacheControl: '3600', upsert: false });
-      if (error) throw error;
-      // Get public URL
-      const { data: _data } = await supabase.storage
-        .from('gallery')
-        .getPublicUrl(filePath);
-      if (!_data || !_data.publicUrl)
-        throw new Error('Unable to get public URL.');
-      onUploaded(_data.publicUrl);
+      const ext=await studentMediaExtension(file,'avatar');
+      const path='admin/'+crypto.randomUUID()+'.'+ext;
+      const bucket=supabase.storage.from('student-avatars');
+      const {error}=await bucket.upload(path,file,{cacheControl:'3600',upsert:false});
+      if(error)throw error;
+      onUploaded(bucket.getPublicUrl(path).data.publicUrl);
     } catch (err: any) {
       const friendly = mapSupabaseErrorToFriendly(err);
       toast.error('Upload error: ' + (friendly?.message || err.message));
@@ -73,7 +67,7 @@ export default function StudentAvatarUploader({
         </Button>
         <input
           type="file"
-          accept="image/*"
+          accept={photoTypes}
           ref={inputFile}
           onChange={handleFileChange}
           className="hidden"

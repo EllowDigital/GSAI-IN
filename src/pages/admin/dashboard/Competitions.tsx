@@ -1,3 +1,4 @@
+import {imageFileError,imageFileName} from '@/components/admin/publishingImages';
 import { isDateRangeValid } from '@/utils/adminDates';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -174,12 +175,13 @@ export default function Competitions() {
     mutationFn: async (values: typeof form & { id?: string }) => {
       let image_url = values.image_url;
       if (imageFile) {
-        const safeFileName = imageFile.name.replace(/\s+/g, '-').toLowerCase();
-        const filename = `competitions/${Date.now()}-${safeFileName}`;
+        const issue=imageFileError(imageFile);
+        if(issue)throw new Error(issue);
+        const filename='competitions/'+imageFileName(imageFile);
         const { error: upErr } = await withTimeout(
           supabase.storage
             .from('gallery')
-            .upload(filename, imageFile, { upsert: true }),
+            .upload(filename, imageFile, { upsert: false }),
           REQUEST_TIMEOUT_MS,
           'Image upload timed out.'
         );

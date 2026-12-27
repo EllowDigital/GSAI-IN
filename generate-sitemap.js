@@ -91,24 +91,7 @@ const initSupabase = async () => {
 // ---------------------- Static Pages ----------------------
 // Note: Fragment identifiers (e.g. /#about) are removed as they're not separate crawlable resources
 // Note: The sitemap library rounds priorities to 1 decimal place
-const marketingPages = [
-  { url: '/', changefreq: 'weekly', priority: 1.0 },
-  { url: '/programs', changefreq: 'weekly', priority: 0.8 },
-  { url: '/events', changefreq: 'daily', priority: 0.8 },
-  { url: '/event', changefreq: 'daily', priority: 0.7 },
-  { url: '/news', changefreq: 'daily', priority: 0.7 },
-  { url: '/blogs', changefreq: 'daily', priority: 0.7 },
-  { url: '/gallery', changefreq: 'weekly', priority: 0.6 },
-  { url: '/competitions', changefreq: 'weekly', priority: 0.7 },
-  { url: '/locations/lucknow', changefreq: 'monthly', priority: 0.5 },
-  { url: '/enroll', changefreq: 'weekly', priority: 1.0 },
-  { url: '/contact', changefreq: 'weekly', priority: 0.6 },
-  { url: '/corporate', changefreq: 'weekly', priority: 0.5 },
-  { url: '/pages/privacy.html', changefreq: 'yearly', priority: 0.2 },
-  { url: '/pages/terms.html', changefreq: 'yearly', priority: 0.2 },
-  { url: '/privacy', changefreq: 'yearly', priority: 0.3 },
-  { url: '/terms', changefreq: 'yearly', priority: 0.3 },
-];
+
 
 const defaultImageMeta = [{
   url: `${hostname}/assets/images/social-preview.png`,
@@ -130,7 +113,7 @@ const toISODate = (val) => {
 
 // Tries to find a valid image column, else returns default
 const resolveImage = (row) => {
-  const candidates = ['image', 'cover_image', 'thumbnail', 'img_url'];
+  const candidates = ['image_url'];
   for (const c of candidates) {
     if (row[c]) {
       return [{ url: row[c], caption: row.title || 'GSAI Image', title: row.title || 'GSAI' }];
@@ -162,7 +145,8 @@ const staticRouteOverrides = {
   '/competitions': { changefreq: 'weekly', priority: 0.7 },
   '/locations/lucknow': { changefreq: 'monthly', priority: 0.5 },
   '/enroll': { changefreq: 'weekly', priority: 1.0 },
-  '/student': { changefreq: 'weekly', priority: 0.8 },
+  '/contact': { changefreq:'weekly', priority:0.6 },
+  '/corporate': { changefreq:'weekly', priority:0.5 },
   '/privacy': { changefreq: 'yearly', priority: 0.3 },
   '/terms': { changefreq: 'yearly', priority: 0.3 },
 };
@@ -170,8 +154,8 @@ const staticRouteOverrides = {
 const shouldIncludeStaticRoute = (url) => {
   if (!url || !url.startsWith('/')) return false;
   if (url.includes('*') || url.includes(':')) return false;
-  if (url.startsWith('/admin')) return false;
-  if (url.startsWith('/student')) return false;
+  if (/^\/(admin|student|cms)(\/|$)/.test(url)) return false;
+  if (['/event','/event/','/pages/privacy.html','/pages/terms.html'].includes(url))return false;
   return true;
 };
 
@@ -204,7 +188,7 @@ const getPublicHtmlPageEntries = () => {
     const pages = readdirSync(publicPagesPath, { withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html'))
       .map((entry) => `/pages/${entry.name}`)
-      .filter((url) => url !== '/pages/success.html');
+      .filter((url) => url !== '/pages/success.html' && shouldIncludeStaticRoute(url));
 
     const uniquePages = [...new Set(pages)];
     return uniquePages.map((url) => ({
@@ -308,7 +292,6 @@ async function generateSitemap() {
     const appStaticPages = getAppStaticRouteEntries();
     const publicHtmlPages = getPublicHtmlPageEntries();
     const staticPages = [
-      ...marketingPages,
       ...appStaticPages,
       ...publicHtmlPages,
     ].filter((page, index, arr) => index === arr.findIndex((p) => p.url === page.url));
@@ -332,19 +315,19 @@ async function generateSitemap() {
     const [blogs, news, events] = await Promise.all([
       fetchCollection({
         table: 'blogs',
-        select: 'id, published_at, title',
+        select: 'id, published_at, title, image_url',
         filters: [{column:'published_at',operator:'lte',value:new Date().toISOString()}],
         orderBy: { column: 'published_at', ascending: false },
       }),
       fetchCollection({
         table: 'news',
-        select: 'id, date, status, title',
+        select: 'id, date, status, title, image_url',
         filters: [{ column: 'status', value: 'published', operator: 'ilike' }],
         orderBy: { column: 'date', ascending: false },
       }),
       fetchCollection({
         table: 'events',
-        select: 'id, from_date, date, end_date, title',
+        select: 'id, from_date, date, end_date, title, image_url',
         orderBy: { column: 'from_date', ascending: false },
       }),
     ]);
@@ -353,8 +336,7 @@ async function generateSitemap() {
 
     // Blogs
     blogs.forEach((b) => {
-      // Fallback: If slug exists use it, otherwise use ID
-      const url = b.slug || b.id;
+      const url = b.id;
       if (url) sitemap.write({
         url: `/blog/${url}`,
         changefreq: 'weekly',
@@ -366,7 +348,7 @@ async function generateSitemap() {
 
     // News
     news.forEach((n) => {
-      const url = n.slug || n.id;
+      const url = n.id;
       if (url) sitemap.write({
         url: `/news/${url}`,
         changefreq: 'weekly',
@@ -378,7 +360,7 @@ async function generateSitemap() {
 
     // Events
     events.forEach((e) => {
-      const url = e.slug || e.id;
+      const url = e.id;
       if (url) sitemap.write({
         url: `/event/${url}`,
         changefreq: 'daily',
