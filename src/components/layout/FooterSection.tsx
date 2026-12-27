@@ -1,3 +1,5 @@
+import { programs as catalog } from '@/constants/programsData';
+import { InstallApp } from '@/components/common/InstallApp';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -31,14 +33,10 @@ const legalLinks = [
   { name: 'Terms of Service', href: '/terms' },
 ];
 
-const programs = [
-  { name: 'Karate', href: '#programs' },
-  { name: 'Taekwondo', href: '#programs' },
-  { name: 'Kickboxing', href: '#programs' },
-  { name: 'MMA', href: '#programs' },
-  { name: 'Boxing', href: '#programs' },
-  { name: 'Cricket', href: '#programs' },
-];
+const programs = catalog.map(({ slug, title }) => ({
+  name: title,
+  href: '/programs/' + slug,
+}));
 
 const containerVariants = {
   hidden: {},
@@ -219,13 +217,13 @@ export default function FooterSection() {
               <ul className="space-y-3">
                 {programs.map((program) => (
                   <li key={program.name}>
-                    <a
-                      href={program.href}
+                    <Link
+                      to={program.href}
                       className="group text-bone/60 hover:text-ember transition-colors duration-300 text-sm flex items-center gap-2"
                     >
                       <ArrowRight className="w-3 h-3 text-bone/60 group-hover:text-ember transition-colors" />
                       <span>{program.name}</span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -285,12 +283,12 @@ export default function FooterSection() {
                     <Phone className="w-4 h-4" />
                     <span>Call Now</span>
                   </a>
-                  <a
-                    href="#contact"
+                  <Link
+                    to="/contact"
                     className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-elevated text-bone font-semibold rounded-sm  hover:bg-ink-elevated transition-all duration-300 text-sm hover:-translate-y-0.5"
                   >
                     <span>Contact Us</span>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </motion.div>
@@ -339,12 +337,12 @@ export default function FooterSection() {
             <div className="flex items-center gap-6 order-1 md:order-2">
               {legalLinks.map((link, index) => (
                 <React.Fragment key={link.name}>
-                  <a
-                    href={link.href}
+                  <Link
+                    to={link.href}
                     className="text-bone/60 hover:text-ember transition-colors duration-300 text-xs sm:text-sm"
                   >
                     {link.name}
-                  </a>
+                  </Link>
                   {index < legalLinks.length - 1 && (
                     <div className="w-1 h-1 bg-bone/60 rounded-full"></div>
                   )}
@@ -369,6 +367,7 @@ export default function FooterSection() {
               </a>
             </div>
           </div>
+          <InstallApp />
         </motion.div>
       </div>
     </footer>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
 import { toast } from '@/components/ui/sonner';
@@ -127,24 +127,8 @@ export function useProgressionQuery(filters: ProgressionFilters = {}) {
     queryKey,
     queryFn: fetchProgression,
     staleTime: 1000 * 30,
-    refetchInterval: 1000 * 60,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
-
-  useEffect(() => {
-    const channel = supabase
-      .channel('student-progress-admin-stream')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'student_progress' },
-        () => queryClient.invalidateQueries({ queryKey })
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   const updateMutation = useMutation({
     mutationFn: async ({

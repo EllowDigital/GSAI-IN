@@ -140,14 +140,14 @@ export function AdminRecord({
 }) {
   if (view === 'cards')
     return (
-      <article className="admin-panel flex flex-col gap-3 p-4 [overflow-wrap:anywhere] sm:p-5">
+      <article className="admin-record admin-panel flex flex-col gap-3 p-4 [overflow-wrap:anywhere] sm:p-5">
         {heading}
         {detail}
         <div className="mt-auto border-t pt-3">{actions}</div>
       </article>
     );
   return (
-    <tr className="transition-colors [overflow-wrap:anywhere] hover:bg-muted/25 max-md:grid max-md:gap-2 max-md:p-3">
+    <tr className="admin-record transition-colors [overflow-wrap:anywhere] hover:bg-muted/25 max-md:grid max-md:gap-2 max-md:p-3">
       <td className="min-w-0 md:p-4">{heading}</td>
       <td className="min-w-0 md:p-4">{detail}</td>
       <td className="min-w-0 md:p-4">{actions}</td>

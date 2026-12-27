@@ -2,7 +2,9 @@ import { useLocation } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Lock, Copy, ExternalLink,
+  Lock,
+  Copy,
+  ExternalLink,
   Pencil,
   Plus,
   Search,
@@ -118,11 +120,11 @@ export default function Managers() {
   const usersQuery = useQuery({
     ...accessQuery,
     queryKey: ['cms-managers', 'users', term],
-    queryFn: () => findUsers(term),
+    queryFn: ({ signal }) => findUsers(term, signal),
     enabled: tab === 'users',
   });
   const roles = rolesQuery.data ?? [];
-  const users = (usersQuery.data ?? []).filter(user=>!user.is_admin);
+  const users = (usersQuery.data ?? []).filter((user) => !user.is_admin);
   const roleMap = new Map(roles.map((item) => [item.id, item]));
   const loading =
     rolesQuery.isPending || (tab === 'users' && usersQuery.isPending);
@@ -186,12 +188,47 @@ export default function Managers() {
       <section className="admin-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
         <div className="min-w-0 flex-1 basis-64">
           <h2 className="font-semibold">Editor portal</h2>
-          <p className="my-1 text-sm text-muted-foreground">Assigned students sign in separately with their student ID and password. The editor portal has no fees, enrollments or student records.</p>
-          <a className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary hover:underline" href="/cms/login" target="_blank" rel="noopener noreferrer">/cms/login <ExternalLink className="size-4" /></a>
+          <p className="my-1 text-sm text-muted-foreground">
+            Assigned students sign in separately with their student ID and
+            password. The editor portal has no fees, enrollments or student
+            records.
+          </p>
+          <a
+            className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+            href="/cms/login"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            /cms/login <ExternalLink className="size-4" />
+          </a>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={async()=>{try {await navigator.clipboard.writeText(location.origin+'/cms/login');toast.success('Editor link copied');} catch {toast.error('Copy the editor link above.');}}}><Copy /> Copy link</Button>
-          <Button onClick={()=>{setTab('users');setTerm('');setSearch('');requestAnimationFrame(()=>searchInput.current?.focus());}}><Plus/>Add editor</Button>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  location.origin + '/cms/login'
+                );
+                toast.success('Editor link copied');
+              } catch {
+                toast.error('Copy the editor link above.');
+              }
+            }}
+          >
+            <Copy /> Copy link
+          </Button>
+          <Button
+            onClick={() => {
+              setTab('users');
+              setTerm('');
+              setSearch('');
+              requestAnimationFrame(() => searchInput.current?.focus());
+            }}
+          >
+            <Plus />
+            Add editor
+          </Button>
         </div>
       </section>
       <Tabs value={tab} onValueChange={setTab}>
@@ -218,7 +255,8 @@ export default function Managers() {
             >
               <div className="relative min-w-0 flex-1">
                 <Input
-                  ref={searchInput} aria-label="Search by email, name or student login ID"
+                  ref={searchInput}
+                  aria-label="Search by email, name or student login ID"
                   placeholder="Student name, login ID or email"
                   maxLength={254}
                   className="pr-10"
@@ -265,7 +303,11 @@ export default function Managers() {
               ? 'Enter at least two characters to search.'
               : term
                 ? 'Search results for “' + term + '”'
-                : users.length + (users.length === 1 ? ' assigned editor. ' : ' assigned editors. ') + 'Search by student name or login ID to assign access.'}
+                : users.length +
+                  (users.length === 1
+                    ? ' assigned editor. '
+                    : ' assigned editors. ') +
+                  'Search by student name or login ID to assign access.'}
           </p>
           {status ??
             (users.length ? (
@@ -293,7 +335,24 @@ export default function Managers() {
                         </p>
                       </div>
                     }
-                    detail={<><UserAccess user={user} roles={roleMap}/><p className="mt-1 text-xs text-muted-foreground">{permissionGroups.filter(({module})=>[...user.permissions,...user.role_ids.flatMap(id=>roleMap.get(id)?.permissions??[])].includes(module+".read")).map(g=>g.label).join(", ")}</p></>}
+                    detail={
+                      <>
+                        <UserAccess user={user} roles={roleMap} />
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {permissionGroups
+                            .filter(({ module }) =>
+                              [
+                                ...user.permissions,
+                                ...user.role_ids.flatMap(
+                                  (id) => roleMap.get(id)?.permissions ?? []
+                                ),
+                              ].includes(module + '.read')
+                            )
+                            .map((g) => g.label)
+                            .join(', ')}
+                        </p>
+                      </>
+                    }
                     actions={
                       user.is_admin ? (
                         <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -304,7 +363,10 @@ export default function Managers() {
                           variant="outline"
                           onClick={() => setTarget({ kind: 'user', user })}
                         >
-                          <Pencil /> {user.permissions.length || user.role_ids.length ? "Manage access" : "Grant access"}
+                          <Pencil />{' '}
+                          {user.permissions.length || user.role_ids.length
+                            ? 'Manage access'
+                            : 'Grant access'}
                         </Button>
                       )
                     }

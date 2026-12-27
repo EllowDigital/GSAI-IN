@@ -43,9 +43,11 @@ export const extractCertificateStoragePath = (
 };
 
 export const downloadCertificateFile = async ({
+  client = supabase,
   certificateUrl,
   fileName,
 }: {
+  client?: typeof supabase;
   certificateUrl: string;
   fileName: string;
 }) => {
@@ -57,7 +59,7 @@ export const downloadCertificateFile = async ({
 
   const safeName = sanitizeFileName(fileName || 'certificate.pdf');
 
-  const { data, error } = await supabase.storage
+  const { data, error } = await client.storage
     .from('certificates')
     .createSignedUrl(storagePath, 3600, { download: safeName });
 

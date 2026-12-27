@@ -14,6 +14,9 @@ import FloatingEnrollButton from '@/components/common/FloatingEnrollButton';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 import { faqs as faqData } from '@/components/home/faqData';
 
+const CorporateSection = lazy(
+  () => import('@/components/home/CorporateSection')
+);
 const ProgramsSection = lazy(() => import('@/components/home/ProgramsSection'));
 const AchievementSection = lazy(
   () => import('@/components/home/AchievementSection')
@@ -60,6 +63,29 @@ function SectionSkeleton() {
   );
 }
 
+// A single observer covers all deferred sections. Drop each target as it loads.
+const pendingSections = new Map<Element, () => void>();
+let observer: IntersectionObserver | undefined;
+function watchSection(target: Element, show: () => void) {
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) pendingSections.get(entry.target)?.();
+      }
+    },
+    { rootMargin: '650px 0px' }
+  );
+  pendingSections.set(target, show);
+  observer.observe(target);
+  return () => {
+    observer?.unobserve(target);
+    pendingSections.delete(target);
+    if (!pendingSections.size) {
+      observer?.disconnect();
+      observer = undefined;
+    }
+  };
+}
 function DeferredSection({
   id,
   children,
@@ -80,23 +106,7 @@ function DeferredSection({
     const target = hostRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry.isIntersecting) {
-          setShouldRender(true);
-          observer.disconnect();
-        }
-      },
-      {
-        // Start loading before section enters viewport to avoid visible pop-in.
-        rootMargin: '800px 0px',
-        threshold: 0.01,
-      }
-    );
-
-    observer.observe(target);
-    return () => observer.disconnect();
+    return watchSection(target, () => setShouldRender(true));
   }, [shouldRender]);
 
   return (
@@ -104,16 +114,14 @@ function DeferredSection({
       ref={hostRef}
       data-section={id}
       style={{
-        minHeight: shouldRender ? undefined : `${minHeight}px`,
+        minHeight: shouldRender ? undefined : Math.max(350, minHeight),
         scrollMarginTop: 'calc(var(--nav-height) + 1.5rem)',
       }}
       className="w-full"
       data-deferred-section="true"
     >
-      {shouldRender ? (
+      {shouldRender && (
         <Suspense fallback={<SectionSkeleton />}>{children}</Suspense>
-      ) : (
-        <SectionSkeleton />
       )}
     </div>
   );
@@ -674,8 +682,6 @@ export default function Index() {
         <meta name="google-site-verification" content="7c06ba0fd23ccdce" />
       </Seo>
 
-      {/* Navbar */}
-
       {/* Main Content with improved semantic structure */}
       <div className="flex-1 flex flex-col gap-0">
         <HeroSection />
@@ -686,10 +692,10 @@ export default function Index() {
         <DeferredSection id="achievements" minHeight={260}>
           <AchievementSection />
         </DeferredSection>
-        <DeferredSection id="competitions" minHeight={260}>
+        <DeferredSection id="results" minHeight={260}>
           <CompetitionResultsSection />
         </DeferredSection>
-        <DeferredSection id="upcoming-competitions" minHeight={260}>
+        <DeferredSection id="competitions" minHeight={260}>
           <UpcomingCompetitionsSection />
         </DeferredSection>
         <DeferredSection id="gallery" minHeight={320}>
@@ -719,15 +725,17 @@ export default function Index() {
         <DeferredSection id="location" minHeight={280}>
           <LocationSection />
         </DeferredSection>
+        <DeferredSection id="corporate" minHeight={320}>
+          <CorporateSection />
+        </DeferredSection>
         <DeferredSection id="contact" minHeight={320}>
           <ContactSection />
         </DeferredSection>
-        <DeferredSection id="affiliations" minHeight={260}>
+        <DeferredSection id="recognitions" minHeight={260}>
           <RecognitionAffiliationsSection />
         </DeferredSection>
       </div>
 
-      {/* Footer */}
       <FloatingEnrollButton />
     </div>
   );

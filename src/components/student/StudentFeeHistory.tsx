@@ -1,17 +1,11 @@
+import FeeReceiptLink from '@/components/FeeReceiptLink';
 import React from 'react';
 import { useStudentAuth } from '@/pages/student/StudentAuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { studentSupabase as supabase } from '@/services/supabase/studentClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Download,
-  IndianRupee,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-} from 'lucide-react';
+import { IndianRupee, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
 
 const STATUS_CONFIG: Record<
@@ -53,7 +47,11 @@ const MONTH_NAMES = [
 export default function StudentFeeHistory() {
   const { profile } = useStudentAuth();
 
-  const { data: fees = [], isLoading } = useQuery({
+  const {
+    data: fees = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['student-fees', profile?.studentId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -68,8 +66,8 @@ export default function StudentFeeHistory() {
     enabled: !!profile?.studentId,
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
@@ -82,6 +80,10 @@ export default function StudentFeeHistory() {
       </div>
     );
 
+  if (isError)
+    return (
+      <p role="alert">Could not load fee records. Refresh to try again.</p>
+    );
   if (fees.length === 0) {
     return (
       <p className="text-center text-sm text-muted-foreground py-8">
@@ -99,7 +101,7 @@ export default function StudentFeeHistory() {
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-3">
         <Card className="border border-border">
-          <CardContent className="p-4 flex items-center gap-3">
+          <CardContent className="p-4 flex flex-wrap items-center gap-3">
             <div className="p-2 rounded-lg bg-green-500/10">
               <IndianRupee className="w-5 h-5 text-green-600" />
             </div>
@@ -112,7 +114,7 @@ export default function StudentFeeHistory() {
           </CardContent>
         </Card>
         <Card className="border border-border">
-          <CardContent className="p-4 flex items-center gap-3">
+          <CardContent className="p-4 flex flex-wrap items-center gap-3">
             <div className="p-2 rounded-lg bg-red-500/10">
               <AlertCircle className="w-5 h-5 text-red-600" />
             </div>
@@ -133,7 +135,7 @@ export default function StudentFeeHistory() {
         const Icon = config.icon;
         return (
           <Card key={fee.id} className="border border-border">
-            <CardContent className="p-4 flex items-center justify-between gap-3">
+            <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`p-2 rounded-lg ${config.className}`}>
                   <Icon className="w-4 h-4" />
@@ -165,15 +167,7 @@ export default function StudentFeeHistory() {
                   {config.label}
                 </Badge>
                 {fee.receipt_url && (
-                  <a
-                    href={fee.receipt_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <Download className="w-3.5 h-3.5" />
-                    </Button>
-                  </a>
+                  <FeeReceiptLink client={supabase} receipt={fee.receipt_url} />
                 )}
               </div>
             </CardContent>

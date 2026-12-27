@@ -32,7 +32,7 @@ export default function StudentProgressionTracker() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('student_programs')
-        .select('program_name, is_primary')
+        .select('program_name, is_primary, joined_at')
         .eq('student_id', profile!.studentId)
         .order('is_primary', { ascending: false });
       if (error) throw error;
@@ -41,8 +41,8 @@ export default function StudentProgressionTracker() {
     enabled: !!profile?.studentId,
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     placeholderData: (previousData) => previousData,
   });
 
@@ -61,13 +61,17 @@ export default function StudentProgressionTracker() {
     enabled: !!profile?.studentId,
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     placeholderData: (previousData) => previousData,
   });
 
   // Fetch ALL belt-based progress records for this student
-  const { data: allProgress = [], isLoading: progressLoading } = useQuery({
+  const {
+    data: allProgress = [],
+    isLoading: progressLoading,
+    isError: progressFailed,
+  } = useQuery({
     queryKey: ['student-all-progress', profile?.studentId],
     queryFn: async () => {
       const { data, error } = (await supabase
@@ -83,15 +87,19 @@ export default function StudentProgressionTracker() {
     enabled: !!profile?.studentId,
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
   });
 
   // Fetch ALL level-based progress
-  const { data: levelProgress = [], isLoading: levelLoading } = useQuery({
+  const {
+    data: levelProgress = [],
+    isLoading: levelLoading,
+    isError: levelFailed,
+  } = useQuery({
     queryKey: ['student-level-progress', profile?.studentId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -107,15 +115,19 @@ export default function StudentProgressionTracker() {
     enabled: !!profile?.studentId,
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
   });
 
   // Fetch promotion history
-  const { data: promotions = [], isLoading: promoLoading } = useQuery({
+  const {
+    data: promotions = [],
+    isLoading: promoLoading,
+    isError: promoFailed,
+  } = useQuery({
     queryKey: ['student-promotions', profile?.studentId],
     queryFn: async () => {
       const { data, error } = (await supabase
@@ -133,8 +145,8 @@ export default function StudentProgressionTracker() {
     enabled: !!profile?.studentId,
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
@@ -142,6 +154,8 @@ export default function StudentProgressionTracker() {
 
   const isLoading = progressLoading || levelLoading || promoLoading;
 
+  if (progressFailed || levelFailed || promoFailed)
+    return <p role="alert">Could not load progress. Refresh to try again.</p>;
   if (isLoading)
     return (
       <div className="flex justify-center py-8">
@@ -219,7 +233,7 @@ function ProgramProgressionView({
   levelProgress: any[];
   promotions: any[];
 }) {
-  const { isBeltBased: checkBelt, getDiscipline } = useDisciplines();
+  const { isBeltBased: checkBelt, getDiscipline } = useDisciplines(supabase);
   const isBeltBased = checkBelt(program);
   const disc = getDiscipline(program);
 

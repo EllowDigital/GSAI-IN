@@ -7,7 +7,6 @@ import { ACADEMY_CONTACT_EMAIL, RESEND_DOMAIN_SENDERS } from '@/config/contact';
 const ACADEMY_NAME = 'Ghatak Sports Academy India';
 const ACADEMY_EMAIL = ACADEMY_CONTACT_EMAIL;
 const ACADEMY_PHONE = '+91 63941 35988';
-const STUDENT_PORTAL_DEFAULT_PASSWORD = 'GSAI-STUDENT-2026';
 const ACADEMY_LOGO_URL =
   'https://ghataksportsacademy.com/assets/images/logo.webp';
 
@@ -321,8 +320,7 @@ export function buildEnrollmentApprovedEmail(params: {
       ${infoBox(
         infoRow('Student Name', params.studentName) +
           infoRow('Enrolled Program', params.program) +
-          infoRow('Application Status', '✅ Approved') +
-          infoRow('Default Password', STUDENT_PORTAL_DEFAULT_PASSWORD)
+          infoRow('Application Status', '✅ Approved')
       )}
       <p style="color: #b91c1c; font-weight: 500;"><strong>Important Security Note:</strong> Please log in to the portal and change your password immediately after your first sign-in.</p>
       <span class="hindi-text">महत्वपूर्ण: सुरक्षा कारणों से, कृपया पहली बार लॉगिन करने के बाद अपना पासवर्ड तुरंत बदलें।</span>
@@ -368,14 +366,12 @@ export function buildPortalCredentialsEmail(params: {
   program: string;
   loginId: string;
   portalUrl: string;
-  defaultPassword?: string;
+  defaultPassword: string;
   gender?: string | null;
 }): Omit<SendEmailParams, 'to'> {
   const relation = getRelation(params.gender);
   const safePortalUrl = validateHttpsUrl(params.portalUrl, 'portalUrl');
-  const safeDefaultPassword = escapeHtml(
-    params.defaultPassword?.trim() || STUDENT_PORTAL_DEFAULT_PASSWORD
-  );
+  const safeDefaultPassword = params.defaultPassword;
 
   return {
     subject: `Your Student Portal Login Details`,
@@ -385,15 +381,15 @@ export function buildPortalCredentialsEmail(params: {
       <p>Please use the secured credentials below to access the student portal for schedules, updates, and more:</p>
       <span class="hindi-text">एडमिशन पूरा हो गया है। कृपया छात्र पोर्टल तक पहुंचने के लिए नीचे दिए गए लॉगिन विवरण का उपयोग करें:</span>
       ${infoBox(
-        infoRow('Login ID (Email/Phone)', params.loginId) +
-          infoRow('Default Password', safeDefaultPassword) +
+        infoRow('Login ID', params.loginId) +
+          infoRow('Temporary password', safeDefaultPassword) +
           infoRow(
             'Portal Link',
             `<a href="${safePortalUrl}" rel="noopener noreferrer">${escapeHtml(safePortalUrl)}</a>`,
             { valueIsHtml: true }
           )
       )}
-      <p style="color: #b91c1c;"><strong>Security Warning:</strong> For your privacy, please change this default password upon your first login.</p>
+      <p style="color: #b91c1c;"><strong>Security Warning:</strong> For your privacy, please change this temporary password upon your first login.</p>
       <span class="hindi-text">सुरक्षा के लिए पहली लॉगिन के बाद पासवर्ड जरूर बदलें।</span>
       
       <div class="btn-container">

@@ -1,3 +1,4 @@
+import { DevicePreferences } from '@/components/common/DevicePreferences';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -153,8 +154,8 @@ export default function Settings() {
             <ShieldCheck className="size-5 text-primary" /> Student CMS access
           </h2>
           <p className="text-sm text-muted-foreground">
-            Give selected students access to a separate website editor portal. Fees,
-            enrollment and student administration stay private.
+            Give selected students access to a separate website editor portal.
+            Fees, enrollment and student administration stay private.
           </p>
           <Link
             className="mt-auto inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-semibold text-accent-foreground hover:underline"
@@ -164,6 +165,7 @@ export default function Settings() {
           </Link>
         </section>
       </div>
+      <DevicePreferences scope="admin" />
       <FeeSettingsCard />
       <LogSettings />
     </div>

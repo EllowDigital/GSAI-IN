@@ -54,7 +54,8 @@ const blankReview = {
 };
 
 export default function TestimonialsManager() {
-  const {supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } = usePublishingAccess('testimonials');
+  const { supabase, canRead, canCreate, canUpdate, canDelete, requireAccess } =
+    usePublishingAccess('testimonials');
   const hasActions = canUpdate || canDelete;
   const queryClient = useQueryClient();
   const [view, setView] = useAdminView('testimonials');

@@ -1,3 +1,4 @@
+import { InstallApp } from '@/components/common/InstallApp';
 import React, { useState } from 'react';
 import { useStudentAuth } from './StudentAuthContext';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,6 @@ import {
   EyeOff,
   GraduationCap,
   ShieldCheck,
-  Sparkles,
   ArrowLeft,
   Info,
   AlertCircle,
@@ -16,58 +16,32 @@ import {
 import { Link } from 'react-router-dom';
 import Seo from '@/components/seo/Seo';
 
-// Memoized to prevent unnecessary re-renders when the user types in the form inputs.
-const BrandingPanel = React.memo(() => (
-  <section className="hidden lg:flex flex-col justify-center h-full">
-    <div className="relative overflow-hidden rounded-[2rem] border border-slate-700/50 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-12 text-slate-100 shadow-2xl transition-all hover:shadow-indigo-500/10">
-      {/* Decorative Blur Effects */}
-      <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none" />
-      <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
-
-      <div className="relative z-10 space-y-8">
-        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/30 bg-indigo-500/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-indigo-100 backdrop-blur-md shadow-sm">
-          <Sparkles className="h-4 w-4 text-indigo-300" />
-          Ghatak Sports Student Portal
-        </div>
-
-        <div className="space-y-4">
-          <h1 className="text-4xl xl:text-5xl font-bold leading-[1.15] tracking-tight">
-            Ghatak Sports Student Portal Login.
-          </h1>
-          <p className="max-w-md text-base text-slate-300 leading-relaxed">
-            Securely log in to view your personal dashboard, manage upcoming
-            events, and stay updated in one modern workspace. If you searched
-            for Ghatak Sports student login or student portal, this is the
-            official access page.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 pt-4">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors hover:bg-white/10">
-            <div className="flex items-center gap-2 mb-2">
-              <ShieldCheck className="h-5 w-5 text-green-400" />
-              <p className="text-sm font-semibold text-slate-200">Security</p>
-            </div>
-            <p className="text-xs text-slate-400 font-medium">
-              End-to-End Encrypted
-            </p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors hover:bg-white/10">
-            <div className="flex items-center gap-2 mb-2">
-              <GraduationCap className="h-5 w-5 text-blue-400" />
-              <p className="text-sm font-semibold text-slate-200">Access</p>
-            </div>
-            <p className="text-xs text-slate-400 font-medium">
-              24x7 Availability
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+const BrandingPanel = () => (
+  <section className="hidden rounded-3xl bg-slate-900 p-10 text-white lg:block xl:p-14">
+    <img
+      src="/assets/images/logo.webp"
+      width="68"
+      height="68"
+      className="mb-10 rounded-xl bg-white p-1"
+      alt="GSAI"
+    />
+    <p className="mb-3 text-sm font-semibold tracking-wide text-teal-300">
+      Ghatak Sports Academy India
+    </p>
+    <h1 className="text-4xl font-bold tracking-tight">
+      Your training dashboard
+    </h1>
+    <p className="mt-4 text-slate-300">
+      Read academy notices, find your next event and keep track of your
+      progress.
+    </p>
+    <ul className="mt-9 space-y-4 border-t border-white/15 pt-6 text-sm">
+      <li>Competition registration and certificates</li>
+      <li>Exam reminders, belts and promotions</li>
+      <li>Personal fee history and receipts</li>
+    </ul>
   </section>
-));
-
-BrandingPanel.displayName = 'BrandingPanel';
+);
 
 const studentPortalStructuredData = {
   '@context': 'https://schema.org',
@@ -126,7 +100,7 @@ export default function StudentLogin() {
   const isDisabled = isLoading || submitting;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-indigo-50/80 font-sans text-slate-900 selection:bg-primary/20">
+    <div className="student-entry min-h-dvh bg-slate-50 font-sans text-slate-900 selection:bg-primary/20">
       <Seo
         title="Ghatak Sports Student Portal Login | GSAI"
         description="Login to the official Ghatak Sports student portal to view progress, fees, events, competitions, and announcements."
@@ -135,20 +109,20 @@ export default function StudentLogin() {
         noIndex
         structuredData={studentPortalStructuredDataList}
       />
-      <div className="mx-auto grid min-h-screen w-full max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:px-12">
+      <div className="mx-auto grid min-h-dvh w-full max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:px-12">
         {/* Left Side: Static Branding */}
         <BrandingPanel />
 
         {/* Right Side: Interactive Form */}
         <section className="mx-auto w-full max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="rounded-[2rem] border border-border/50 bg-background/80 p-6 sm:p-10 shadow-2xl shadow-indigo-500/5 backdrop-blur-xl">
+          <div className="rounded-3xl border bg-white p-6 sm:p-9 shadow-sm">
             {/* Header */}
             <div className="mb-8 text-center space-y-3">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 shadow-inner">
                 <GraduationCap className="h-8 w-8 text-primary" />
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                Ghatak Sports Student Portal
+                Student sign-in
               </h2>
               <p className="text-sm text-muted-foreground font-medium">
                 Sign in with your Student ID to continue
@@ -156,7 +130,7 @@ export default function StudentLogin() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
                 <label
                   htmlFor="loginId"
@@ -218,7 +192,10 @@ export default function StudentLogin() {
 
               {/* Error Message */}
               {error && (
-                <div className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive animate-in fade-in slide-in-from-top-1">
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive animate-in fade-in slide-in-from-top-1"
+                >
                   <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                   <span className="font-medium">{error}</span>
                 </div>
@@ -238,7 +215,7 @@ export default function StudentLogin() {
                 ) : (
                   <>
                     <ShieldCheck className="h-5 w-5" />
-                    Secure Sign In
+                    Sign in
                   </>
                 )}
               </Button>
@@ -256,13 +233,14 @@ export default function StudentLogin() {
               </div>
             </div>
 
+            <InstallApp />
             {/* Footer Links */}
             <div className="mt-8 text-center">
               <Link
                 to="/"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
               >
-                <ArrowLeft className="h-4 w-4" /> Back to Main Website
+                <ArrowLeft className="h-4 w-4" /> Academy website
               </Link>
             </div>
 

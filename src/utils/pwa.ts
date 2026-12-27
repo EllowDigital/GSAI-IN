@@ -1,15 +1,17 @@
-export type PortalPwaScope = 'admin' | 'student' | 'public';
+export type PortalPwaScope = 'admin' | 'student' | 'cms' | 'public';
 
 const MANIFEST_BY_SCOPE: Record<PortalPwaScope, string> = {
+  cms: '/manifest-cms.webmanifest',
   admin: '/manifest-admin.webmanifest',
   student: '/manifest-student.webmanifest',
   public: '/manifest.webmanifest',
 };
 
 export function getPortalPwaScope(pathname: string): PortalPwaScope {
-  if (pathname.startsWith('/admin')) return 'admin';
-  if (pathname.startsWith('/student')) return 'student';
-  return 'public';
+  const section = pathname.split('/')[1];
+  return section === 'student' || section === 'admin' || section === 'cms'
+    ? section
+    : 'public';
 }
 
 export function getManifestHrefForPath(pathname: string): string {
@@ -36,8 +38,4 @@ export function syncManifestForPath(pathname: string) {
   link.rel = 'manifest';
   link.href = href;
   document.head.appendChild(link);
-}
-
-export function isPortalLoginPath(pathname: string): boolean {
-  return pathname === '/admin/login' || pathname === '/student/login';
 }

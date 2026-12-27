@@ -12,8 +12,8 @@ import {
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { Button } from '@/components/ui/button';
 
-const ADMIN_VERSION = 'V1.2.0';
-const ADMIN_LAST_UPDATED = 'December 2026';
+const ADMIN_VERSION = 'V2.6.0';
+const ADMIN_LAST_UPDATED = '26 December 2026';
 
 const SOCIAL_LINKS = [
   {

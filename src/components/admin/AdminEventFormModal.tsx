@@ -1,3 +1,7 @@
+import {
+  imageFileError,
+  imageFileName,
+} from '@/components/admin/publishingImages';
 import { isDateRangeValid } from '@/utils/adminDates';
 import React, { useState, useEffect } from 'react';
 import {
@@ -16,7 +20,7 @@ import EventImageUploader from './EventImageUploader';
 import Spinner from '@/components/ui/spinner';
 import { Tables } from '@/services/supabase/types';
 import {
-  openManualWhatsAppBroadcast,
+  shareWhatsApp,
   sendQueuedAnnouncement,
 } from '@/utils/studentCommunication';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -132,10 +136,12 @@ const AdminEventFormModal: React.FC<ModalProps> = ({
 
       // If new image selected, upload
       if (imageFile) {
-        const filename = `${Date.now()}-${imageFile.name}`;
+        const issue = imageFileError(imageFile);
+        if (issue) throw new Error(issue);
+        const filename = imageFileName(imageFile);
         const { error } = await supabase.storage
           .from('events')
-          .upload(filename, imageFile, { upsert: true });
+          .upload(filename, imageFile, { upsert: false });
         if (error) {
           toast.error(
             getFriendlySupabaseMessage(error, 'Image upload failed.')
@@ -180,34 +186,6 @@ const AdminEventFormModal: React.FC<ModalProps> = ({
           return;
         }
         toast.success('Event updated.');
-
-        if (sendEmailNotification) {
-          const stats = await sendQueuedAnnouncement({
-            type: 'event',
-            title: (form.title || '').toString(),
-            date: (form.from_date || '').toString(),
-            endDate: (form.end_date || null) as string | null,
-            location: (form.location || null) as string | null,
-            description: (form.description || null) as string | null,
-            pageUrl: `${window.location.origin}/events`,
-          });
-
-          if (stats.total > 0) {
-            toast.success(
-              `Event email sent to ${stats.sent}/${stats.total} students${stats.failed ? ` (${stats.failed} failed)` : ''}.`
-            );
-          }
-        }
-
-        if (prepareWhatsAppMessage) {
-          const message = buildEventWhatsAppMessage();
-          try {
-            await navigator.clipboard.writeText(message);
-          } catch {
-            // ignore clipboard failure
-          }
-          openManualWhatsAppBroadcast(message);
-        }
       } else {
         // Create (fix: provide date)
         const { error } = await supabase.from('events').insert([
@@ -234,43 +212,34 @@ const AdminEventFormModal: React.FC<ModalProps> = ({
 
         // Auto-create portal announcement for students
         try {
-          await supabase.from('announcements').insert({
-            title: `New Event: ${form.title}`,
-            content: `${form.description || ''}${form.location ? `\nLocation: ${form.location}` : ''}\nDate: ${form.from_date}${form.end_date ? ` to ${form.end_date}` : ''}`,
-            priority: 'normal',
-            is_active: true,
-          });
+          const { error: noticeError } = await supabase
+            .from('announcements')
+            .insert({
+              title: `New Event: ${form.title}`,
+              content: `${form.description || ''}${form.location ? `\nLocation: ${form.location}` : ''}\nDate: ${form.from_date}${form.end_date ? ` to ${form.end_date}` : ''}`,
+              priority: 'normal',
+              is_active: true,
+            });
+          if (noticeError) throw noticeError;
         } catch {
-          // Non-critical — don't block the flow
-        }
-        if (sendEmailNotification) {
-          const stats = await sendQueuedAnnouncement({
-            type: 'event',
-            title: (form.title || '').toString(),
-            date: (form.from_date || '').toString(),
-            endDate: (form.end_date || null) as string | null,
-            location: (form.location || null) as string | null,
-            description: (form.description || null) as string | null,
-            pageUrl: `${window.location.origin}/events`,
-          });
-
-          if (stats.total > 0) {
-            toast.success(
-              `Event email sent to ${stats.sent}/${stats.total} students${stats.failed ? ` (${stats.failed} failed)` : ''}.`
-            );
-          }
-        }
-
-        if (prepareWhatsAppMessage) {
-          const message = buildEventWhatsAppMessage();
-          try {
-            await navigator.clipboard.writeText(message);
-          } catch {
-            // ignore clipboard failure
-          }
-          openManualWhatsAppBroadcast(message);
+          toast.warning(
+            'Event saved, but the student notice could not be posted.'
+          );
         }
       }
+      if (sendEmailNotification) {
+        await sendQueuedAnnouncement({
+          type: 'event',
+          title: (form.title || '').toString(),
+          date: (form.from_date || '').toString(),
+          endDate: (form.end_date || null) as string | null,
+          location: (form.location || null) as string | null,
+          description: (form.description || null) as string | null,
+          pageUrl: `${window.location.origin}/events`,
+        });
+      }
+      if (prepareWhatsAppMessage)
+        void shareWhatsApp(buildEventWhatsAppMessage());
       onSaved();
       onOpenChange(false);
     } catch (err: any) {

@@ -6,8 +6,6 @@ import { AlertTriangle, X } from 'lucide-react';
  * banner instead of crashing the app.
  */
 const REQUIRED_ENV_VARS: Array<{ key: string; label: string }> = [
-  { key: 'VITE_SUPABASE_URL', label: 'Supabase URL' },
-  { key: 'VITE_SUPABASE_PUBLISHABLE_KEY', label: 'Supabase publishable key' },
   { key: 'VITE_ACADEMY_CONTACT_EMAIL', label: 'Academy contact email' },
   { key: 'VITE_ADMIN_CC_EMAIL', label: 'Admin CC email' },
 ];

@@ -12,8 +12,7 @@ import {
 import { motion } from 'framer-motion';
 import { Seo } from '@/components/seo/Seo';
 import { EventModal } from '@/components/modals/EventModal';
-import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
-import { supabase } from '@/services/supabase/client';
+import { useEventsQuery } from '@/hooks/usePublicContent';
 import { formatErrorForDisplay } from '@/utils/errorHandling';
 import Spinner from '@/components/ui/spinner';
 
@@ -35,26 +34,7 @@ const AllEventsPage: React.FC = () => {
   );
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const {
-    data: events = [],
-    isLoading,
-    error,
-  } = useEnhancedQuery({
-    queryKey: ['events', 'all'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('events')
-        .select('*')
-        .order('from_date', { ascending: false });
-
-      if (error) throw error;
-      return (data as EventRow[]) || [];
-    },
-    enableRealtime: true,
-    realtimeTable: 'events',
-    staleTime: 1000 * 60 * 2,
-    retryAttempts: 3,
-  });
+  const { data: events = [], isLoading, error } = useEventsQuery();
 
   const formatDateRange = (from?: string | null, to?: string | null) => {
     if (!from) return { start: '', end: null, single: true };

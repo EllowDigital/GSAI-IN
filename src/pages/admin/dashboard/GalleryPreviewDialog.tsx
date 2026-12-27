@@ -45,7 +45,7 @@ export default function GalleryPreviewDialog({
   onClose,
 }: Props) {
   const client = useQueryClient();
-  const {supabase, canUpdate, requireAccess } = usePublishingAccess('gallery');
+  const { supabase, canUpdate, requireAccess } = usePublishingAccess('gallery');
   const [showEditor, setShowEditor] = useState(edit);
   const editing = showEditor && canUpdate;
   const [caption, setCaption] = useState(image.caption ?? '');

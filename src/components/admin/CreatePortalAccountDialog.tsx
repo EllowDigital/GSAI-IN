@@ -1,3 +1,8 @@
+import { copyToClipboard } from '@/utils/copyText';
+import {
+  createStudentAccount,
+  suggestLoginId,
+} from '@/services/supabase/studentAccounts';
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -22,24 +27,8 @@ type Props = {
     id: string;
     name: string;
     program: string;
-    aadhar_number?: string;
-    join_date?: string;
   } | null;
 };
-
-function generateLoginId(aadharNumber?: string): string {
-  if (aadharNumber && aadharNumber.length >= 4) {
-    return `GSAI-${aadharNumber.slice(-4)}`;
-  }
-  return '';
-}
-
-function generateDefaultPassword(joinDate?: string): string {
-  const year = joinDate
-    ? new Date(joinDate).getFullYear()
-    : new Date().getFullYear();
-  return `GSAI-STUDENT-${year}`;
-}
 
 export default function CreatePortalAccountDialog({
   open,
@@ -55,46 +44,26 @@ export default function CreatePortalAccountDialog({
     password: string;
   } | null>(null);
 
-  // Auto-generate login ID and password when student changes
+  // Generate a fresh suggestion when the selected student changes
   useEffect(() => {
     if (student && open) {
-      const autoLoginId = generateLoginId(student.aadhar_number);
-      const autoPassword = generateDefaultPassword(student.join_date);
+      const autoLoginId = suggestLoginId();
+
       const frame = window.requestAnimationFrame(() => {
         setLoginId(autoLoginId);
-        setPassword(autoPassword);
+        setPassword('');
       });
       return () => window.cancelAnimationFrame(frame);
     }
-  }, [student, open]);
+  }, [student?.id, open]);
 
   const handleCreate = async () => {
-    if (!student || !loginId.trim() || !password.trim()) {
-      toast.error('All fields are required');
-      return;
-    }
-    if (password.length < 6) {
-      toast.error('Password must be at least 6 characters');
-      return;
-    }
-
+    if (!student || isPending) return;
     setIsPending(true);
     try {
-      const { data, error } = await supabase.functions.invoke(
-        'create-student-account',
-        {
-          body: {
-            student_id: student.id,
-            login_id: loginId.trim(),
-            password: password.trim(),
-          },
-        }
+      setCreatedCreds(
+        await createStudentAccount(student.id, loginId, password)
       );
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-
-      setCreatedCreds({ loginId: loginId.trim(), password: password.trim() });
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['students-without-portal'] });
       queryClient.invalidateQueries({ queryKey: ['students-portal-status'] });
@@ -116,11 +85,6 @@ export default function CreatePortalAccountDialog({
       setCreatedCreds(null);
     }
     onOpenChange(val);
-  };
-
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success('Copied!');
   };
 
   if (!student) return null;
@@ -147,10 +111,12 @@ export default function CreatePortalAccountDialog({
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Login ID:</span>
                   <div className="flex items-center gap-1.5">
-                    <code className="font-mono text-foreground">
+                    <code className="min-w-0 break-all font-mono text-foreground">
                       {createdCreds.loginId}
                     </code>
                     <button
+                      type="button"
+                      aria-label="Copy loginId"
                       onClick={() => copyToClipboard(createdCreds.loginId)}
                       className="text-muted-foreground hover:text-foreground"
                     >
@@ -161,10 +127,12 @@ export default function CreatePortalAccountDialog({
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Password:</span>
                   <div className="flex items-center gap-1.5">
-                    <code className="font-mono text-foreground">
+                    <code className="min-w-0 break-all font-mono text-foreground">
                       {createdCreds.password}
                     </code>
                     <button
+                      type="button"
+                      aria-label="Copy password"
                       onClick={() => copyToClipboard(createdCreds.password)}
                       className="text-muted-foreground hover:text-foreground"
                     >
@@ -190,14 +158,19 @@ export default function CreatePortalAccountDialog({
             <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-start gap-2">
               <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
-                Login ID: <strong>GSAI-[last 4 Aadhar digits]</strong>
-                <br />
-                Password: <strong>GSAI-STUDENT-[year of joining]</strong>
+                You can edit the suggested login ID. The student sets a new
+                password at first login.
               </p>
             </div>
             <div>
-              <label className="text-sm font-medium">Login ID *</label>
+              <label
+                htmlFor="create-portal-login"
+                className="text-sm font-medium"
+              >
+                Login ID *
+              </label>
               <Input
+                id="create-portal-login"
                 value={loginId}
                 onChange={(e) => setLoginId(e.target.value.toUpperCase())}
                 placeholder="e.g. GSAI-5549"
@@ -205,16 +178,24 @@ export default function CreatePortalAccountDialog({
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Password *</label>
+              <label
+                htmlFor="create-portal-temporary"
+                className="text-sm font-medium"
+              >
+                Temporary password (optional)
+              </label>
               <Input
-                type="text"
+                type="password"
+                autoComplete="new-password"
+                id="create-portal-temporary"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="e.g. GSAI-STUDENT-2026"
+                placeholder="Generate automatically"
                 className="mt-1 font-mono"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Student can change this after first login.
+                Leave blank to generate a unique password, or enter at least 12
+                characters.
               </p>
             </div>
             <Button

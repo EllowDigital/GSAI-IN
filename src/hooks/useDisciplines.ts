@@ -17,11 +17,11 @@ export interface Discipline {
  * This is the single source of truth for program/discipline options
  * across enrollment forms, student modals, progression assignment, etc.
  */
-export function useDisciplines() {
+export function useDisciplines(client = supabase) {
   const query = useQuery({
     queryKey: ['disciplines'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('disciplines')
         .select('*')
         .eq('is_active', true)

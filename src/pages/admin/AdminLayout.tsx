@@ -1,3 +1,5 @@
+import { useDeviceNotifications } from '@/components/common/DevicePreferences';
+import { QueryActivity } from '@/components/common/QueryActivity';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import {
@@ -57,6 +59,7 @@ function AdminWorkspace() {
   );
   const pageTitle = current?.title ?? 'Page not found';
   useRealtime(isAdmin, can, client);
+  useDeviceNotifications('admin', isAdmin);
 
   useEffect(() => {
     document.title = pageTitle + (isAdmin ? ' | GSAI Admin' : ' | GSAI CMS');
@@ -105,10 +108,20 @@ function AdminWorkspace() {
     };
   }, [setSidebarMode]);
 
+  const refreshing = useRef(false);
   const handleRefresh = async () => {
+    if (refreshing.current) return;
+    if (!navigator.onLine) {
+      toast({ title: 'Reconnect to refresh this page', variant: 'warning' });
+      return;
+    }
+    refreshing.current = true;
     try {
       await queryClient.invalidateQueries(
-        { refetchType: 'active' },
+        {
+          refetchType: 'active',
+          predicate: (q) => q.queryKey[0] !== 'device-notifications',
+        },
         { throwOnError: true }
       );
       toast({ title: 'Data refreshed' });
@@ -118,6 +131,8 @@ function AdminWorkspace() {
         description: 'Check your connection and try again.',
         variant: 'error',
       });
+    } finally {
+      refreshing.current = false;
     }
   };
 
@@ -143,7 +158,7 @@ function AdminWorkspace() {
         <AppSidebar collapsed={collapsed} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="admin-topbar flex shrink-0 items-center justify-between gap-2 border-b bg-white">
+        <header className="admin-topbar relative flex shrink-0 items-center justify-between gap-2 border-b bg-white">
           <div className="flex min-w-0 items-center gap-1 sm:gap-3">
             <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
               <SheetTrigger
@@ -177,6 +192,11 @@ function AdminWorkspace() {
                 {current?.group || 'Admin'}{' '}
                 <ChevronRight className="h-3.5 w-3.5" />
               </span>
+              {!isAdmin && (
+                <span className="rounded-md bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-800">
+                  CMS
+                </span>
+              )}
               <span className="truncate font-semibold">{pageTitle}</span>
             </div>
           </div>
@@ -223,6 +243,7 @@ function AdminWorkspace() {
             )}
             {isAdmin && <AdminNotificationBell />}
           </div>
+          <QueryActivity />
         </header>
         <main
           id="admin-main-content"
@@ -272,7 +293,11 @@ export default function AdminLayout() {
   const { pages, home } = allowedNavigation(isAdmin, can);
   if (!home)
     return (
-      <Navigate to={isEditorPortal ? "/cms/login" : "/admin/login"} replace state={{ from: pathname + search }} />
+      <Navigate
+        to={isEditorPortal ? '/cms/login' : '/admin/login'}
+        replace
+        state={{ from: pathname + search }}
+      />
     );
   const page = pages.find((page) => page.url === pathname.replace(/\/+$/, ''));
   // Authorize before mounting the outlet, including for pasted deep links.

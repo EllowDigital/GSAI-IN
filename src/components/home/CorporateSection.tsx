@@ -1,4 +1,4 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
 import { Briefcase, Users, Award } from 'lucide-react';
 
 export default function CorporateSection() {
@@ -67,12 +67,12 @@ export default function CorporateSection() {
         </div>
 
         <div className="mt-10 text-center">
-          <a
-            href="#contact"
+          <Link
+            to="/contact"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-yellow-500 to-red-600 text-white font-semibold shadow-lg"
           >
             Request a Corporate Proposal
-          </a>
+          </Link>
         </div>
       </div>
     </section>

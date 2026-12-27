@@ -12,8 +12,7 @@ import {
 } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
 import { NewsModal } from '@/components/modals/NewsModal';
-import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
-import { supabase } from '@/services/supabase/client';
+import { useNewsQuery } from '@/hooks/usePublicContent';
 import { formatErrorForDisplay } from '@/utils/errorHandling';
 
 type NewsItem = {
@@ -60,27 +59,8 @@ export default function NewsSection() {
     data: news = [],
     isLoading: loading,
     error,
-    refresh,
-  } = useEnhancedQuery({
-    queryKey: ['news', 'public', 'published'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('news')
-        .select(
-          'id, title, short_description, date, image_url, status, created_by'
-        )
-        .eq('status', 'Published')
-        .order('date', { ascending: false })
-        .limit(6);
-
-      if (error) throw error;
-      return (data as NewsItem[]) || [];
-    },
-    enableRealtime: true,
-    realtimeTable: 'news',
-    staleTime: 1000 * 60 * 2, // 2 minutes for news
-    retryAttempts: 3,
-  });
+    refetch: refresh,
+  } = useNewsQuery(6);
 
   const handleReadMore = (newsItem: NewsItem) => {
     setSelectedNews(newsItem);

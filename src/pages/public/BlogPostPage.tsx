@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, Clock, Share2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/services/supabase/client';
+import { publicBlog } from '@/hooks/usePublicContent';
+import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import Seo from '@/components/seo/Seo';
 import { motion } from 'framer-motion';
@@ -11,21 +12,13 @@ import { generateArticleStructuredData } from '@/utils/seoUtils';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 
-interface BlogPost {
-  id: string;
-  title: string;
-  description: string | null;
-  content: string;
-  image_url: string | null;
-  published_at: string | null;
-  created_by: string | null;
-}
-
 export default function BlogPost() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [post, setPost] = useState<BlogPost | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: post, isLoading: loading } = useQuery({
+    ...publicBlog(id ?? ''),
+    enabled: !!id,
+  });
   const rawContent = post?.content || '';
 
   const enrichedContent = useMemo(
@@ -67,31 +60,6 @@ export default function BlogPost() {
       }),
     [enrichedContent]
   );
-
-  useEffect(() => {
-    if (!id) return;
-
-    const fetchPost = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('blogs')
-          .select('*')
-          .eq('id', id)
-          .single();
-
-        if (error) throw error;
-        setPost(data);
-      } catch (error) {
-        console.error('Error fetching blog post:', error);
-        toast.error('Failed to load blog post');
-        navigate('/');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPost();
-  }, [id, navigate]);
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return '';

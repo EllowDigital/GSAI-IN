@@ -1,8 +1,8 @@
 -- Run only on an empty, disposable local PostgreSQL database:
 -- psql -X -d empty_test_database -f __tests__/integration/admin_workflows.sql
 -- The fixture intentionally requires new roles and a new auth schema.
-\
-set ON_ERROR_STOP on BEGIN;
+\set ON_ERROR_STOP on
+BEGIN;
 SET LOCAL plpgsql.check_asserts = on;
 CREATE ROLE anon;
 CREATE ROLE authenticated;
@@ -44,7 +44,10 @@ CREATE POLICY visible_students ON public.students FOR
 SELECT USING (program <> 'Hidden');
 CREATE POLICY visible_fees ON public.fees FOR
 SELECT USING (id <> 0);
-\ ir../../ supabase / migrations / 20260404142000_create_announcement_delivery_logs.sql \ ir../../ supabase / migrations / 20260409143000_push_notifications_pipeline.sql \ ir../../ supabase / migrations / 20261221180000_clear_delivery_logs.sql \ ir../../ supabase / migrations / 20261221183000_admin_dashboard_summary.sql
+\ir ../../supabase/migrations/20260404142000_create_announcement_delivery_logs.sql
+\ir ../../supabase/migrations/20260409143000_push_notifications_pipeline.sql
+\ir ../../supabase/migrations/20261221180000_clear_delivery_logs.sql
+\ir ../../supabase/migrations/20261221183000_admin_dashboard_summary.sql
 INSERT INTO public.admin_users
 VALUES ('legacy@example.org');
 INSERT INTO public.audit_logs

@@ -32,7 +32,7 @@ export default function OfflineBanner() {
           animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
           exit={{ opacity: 0, y: 20, scale: 0.95, x: '-50%' }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-6 left-1/2 z-[9999] flex w-[calc(100vw-2rem)] max-w-sm items-center gap-3 rounded-full border border-destructive/30 bg-background/95 px-4 py-3 shadow-2xl shadow-destructive/20 backdrop-blur-xl sm:bottom-10 sm:w-auto sm:px-5"
+          className="pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-[9999] flex w-[calc(100vw-2rem)] max-w-sm items-center gap-3 rounded-full border border-destructive/30 bg-background/95 px-4 py-3 shadow-2xl shadow-destructive/20 backdrop-blur-xl lg:bottom-10 sm:w-auto sm:px-5"
           role="alert"
           aria-live="assertive"
         >

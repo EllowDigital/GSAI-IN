@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '12.2.3 (519615d)';
+    PostgrestVersion: '17.2';
   };
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           updated_by: string | null;
           value: string;
         };
+        ComputedFields: never;
         Insert: {
           id?: string;
           key: string;
@@ -44,6 +45,7 @@ export type Database = {
           email: string;
           id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           email: string;
@@ -53,6 +55,43 @@ export type Database = {
           created_at?: string | null;
           email?: string;
           id?: string;
+        };
+        Relationships: [];
+      };
+      announcement_delivery_logs: {
+        Row: {
+          announcement_title: string;
+          announcement_type: string;
+          created_at: string;
+          failed_count: number;
+          id: string;
+          metadata: NonNullable<Json>;
+          sent_count: number;
+          total_recipients: number;
+          triggered_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          announcement_title: string;
+          announcement_type: string;
+          created_at?: string;
+          failed_count?: number;
+          id?: string;
+          metadata?: NonNullable<Json>;
+          sent_count?: number;
+          total_recipients?: number;
+          triggered_by?: string | null;
+        };
+        Update: {
+          announcement_title?: string;
+          announcement_type?: string;
+          created_at?: string;
+          failed_count?: number;
+          id?: string;
+          metadata?: NonNullable<Json>;
+          sent_count?: number;
+          total_recipients?: number;
+          triggered_by?: string | null;
         };
         Relationships: [];
       };
@@ -67,6 +106,7 @@ export type Database = {
           priority: string;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           content: string;
           created_at?: string;
@@ -89,60 +129,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      attendance: {
-        Row: {
-          check_in_time: string | null;
-          check_out_time: string | null;
-          created_at: string;
-          date: string;
-          id: string;
-          marked_by: string | null;
-          notes: string | null;
-          status: string;
-          student_id: string;
-          updated_at: string;
-        };
-        Insert: {
-          check_in_time?: string | null;
-          check_out_time?: string | null;
-          created_at?: string;
-          date?: string;
-          id?: string;
-          marked_by?: string | null;
-          notes?: string | null;
-          status?: string;
-          student_id: string;
-          updated_at?: string;
-        };
-        Update: {
-          check_in_time?: string | null;
-          check_out_time?: string | null;
-          created_at?: string;
-          date?: string;
-          id?: string;
-          marked_by?: string | null;
-          notes?: string | null;
-          status?: string;
-          student_id?: string;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'attendance_student_id_fkey';
-            columns: ['student_id'];
-            isOneToOne: false;
-            referencedRelation: 'students';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'attendance_student_id_fkey';
-            columns: ['student_id'];
-            isOneToOne: false;
-            referencedRelation: 'students_masked';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       audit_logs: {
         Row: {
           created_at: string | null;
@@ -157,6 +143,7 @@ export type Database = {
           user_email: string | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           id?: string;
@@ -197,6 +184,7 @@ export type Database = {
           student_id: string;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           discipline?: string | null;
@@ -253,9 +241,10 @@ export type Database = {
           min_sessions: number | null;
           next_level_id: string | null;
           rank: number;
-          requirements: Json;
+          requirements: NonNullable<Json>;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           color: string;
           created_at?: string;
@@ -265,7 +254,7 @@ export type Database = {
           min_sessions?: number | null;
           next_level_id?: string | null;
           rank: number;
-          requirements?: Json;
+          requirements?: NonNullable<Json>;
           updated_at?: string;
         };
         Update: {
@@ -277,7 +266,7 @@ export type Database = {
           min_sessions?: number | null;
           next_level_id?: string | null;
           rank?: number;
-          requirements?: Json;
+          requirements?: NonNullable<Json>;
           updated_at?: string;
         };
         Relationships: [
@@ -302,6 +291,7 @@ export type Database = {
           title: string;
           updated_at: string | null;
         };
+        ComputedFields: never;
         Insert: {
           content: string;
           created_at?: string | null;
@@ -326,6 +316,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      coaches: {
+        Row: {
+          bio: string;
+          created_at: string;
+          display_order: number;
+          id: string;
+          image_url: string | null;
+          is_active: boolean;
+          name: string;
+          role: string;
+          specialties: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bio?: string;
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          image_url?: string | null;
+          is_active?: boolean;
+          name: string;
+          role?: string;
+          specialties?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          bio?: string;
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          image_url?: string | null;
+          is_active?: boolean;
+          name?: string;
+          role?: string;
+          specialties?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       competition_certificates: {
         Row: {
           certificate_url: string;
@@ -335,6 +365,7 @@ export type Database = {
           uploaded_at: string;
           uploaded_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           certificate_url: string;
           competition_id: string;
@@ -385,6 +416,7 @@ export type Database = {
           status: string;
           student_id: string;
         };
+        ComputedFields: never;
         Insert: {
           competition_id: string;
           id?: string;
@@ -444,6 +476,7 @@ export type Database = {
           status: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string | null;
@@ -489,6 +522,7 @@ export type Database = {
           requirements: Json | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -523,6 +557,7 @@ export type Database = {
           type: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -547,19 +582,83 @@ export type Database = {
         };
         Relationships: [];
       };
+      enrollment_email_events: {
+        Row: {
+          action: string;
+          created_at: string;
+          enrollment_request_id: string;
+          error_message: string | null;
+          id: string;
+          idempotency_key: string;
+          provider_message_id: string | null;
+          recipient_email: string;
+          sent_at: string | null;
+          status: string;
+          subject: string;
+          triggered_by: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          created_at?: string;
+          enrollment_request_id: string;
+          error_message?: string | null;
+          id?: string;
+          idempotency_key: string;
+          provider_message_id?: string | null;
+          recipient_email: string;
+          sent_at?: string | null;
+          status?: string;
+          subject: string;
+          triggered_by?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          enrollment_request_id?: string;
+          error_message?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          provider_message_id?: string | null;
+          recipient_email?: string;
+          sent_at?: string | null;
+          status?: string;
+          subject?: string;
+          triggered_by?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'enrollment_email_events_enrollment_request_id_fkey';
+            columns: ['enrollment_request_id'];
+            isOneToOne: false;
+            referencedRelation: 'enrollment_requests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       enrollment_requests: {
         Row: {
           aadhar_number: string | null;
           admin_notes: string | null;
           age: number;
+          approved_email_sent: boolean;
+          approved_email_sent_at: string | null;
+          contacted_email_sent: boolean;
+          contacted_email_sent_at: string | null;
           created_at: string;
           gender: string;
           id: string;
+          linked_student_id: string | null;
           message: string | null;
-          parent_name: string;
           parent_email: string | null;
+          parent_name: string;
           parent_phone: string;
           program: string;
+          rejected_email_sent: boolean;
+          rejected_email_sent_at: string | null;
           reviewed_at: string | null;
           reviewed_by: string | null;
           status: string;
@@ -567,18 +666,26 @@ export type Database = {
           student_name: string;
           student_phone: string | null;
         };
+        ComputedFields: never;
         Insert: {
           aadhar_number?: string | null;
           admin_notes?: string | null;
           age: number;
+          approved_email_sent?: boolean;
+          approved_email_sent_at?: string | null;
+          contacted_email_sent?: boolean;
+          contacted_email_sent_at?: string | null;
           created_at?: string;
           gender: string;
           id?: string;
+          linked_student_id?: string | null;
           message?: string | null;
-          parent_name: string;
           parent_email?: string | null;
+          parent_name: string;
           parent_phone: string;
           program: string;
+          rejected_email_sent?: boolean;
+          rejected_email_sent_at?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
           status?: string;
@@ -590,14 +697,21 @@ export type Database = {
           aadhar_number?: string | null;
           admin_notes?: string | null;
           age?: number;
+          approved_email_sent?: boolean;
+          approved_email_sent_at?: string | null;
+          contacted_email_sent?: boolean;
+          contacted_email_sent_at?: string | null;
           created_at?: string;
           gender?: string;
           id?: string;
+          linked_student_id?: string | null;
           message?: string | null;
-          parent_name?: string;
           parent_email?: string | null;
+          parent_name?: string;
           parent_phone?: string;
           program?: string;
+          rejected_email_sent?: boolean;
+          rejected_email_sent_at?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
           status?: string;
@@ -605,7 +719,22 @@ export type Database = {
           student_name?: string;
           student_phone?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'enrollment_requests_linked_student_id_fkey';
+            columns: ['linked_student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'enrollment_requests_linked_student_id_fkey';
+            columns: ['linked_student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students_masked';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       events: {
         Row: {
@@ -619,6 +748,7 @@ export type Database = {
           tag: string | null;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           date: string;
           description?: string | null;
@@ -659,6 +789,7 @@ export type Database = {
           updated_at: string | null;
           year: number;
         };
+        ComputedFields: never;
         Insert: {
           balance_due?: number;
           created_at?: string | null;
@@ -706,48 +837,6 @@ export type Database = {
           },
         ];
       };
-      student_program_fee_overrides: {
-        Row: {
-          created_at: string;
-          id: string;
-          monthly_fee: number;
-          program_name: string;
-          student_id: string;
-          updated_at: string;
-        };
-        Insert: {
-          created_at?: string;
-          id?: string;
-          monthly_fee: number;
-          program_name: string;
-          student_id: string;
-          updated_at?: string;
-        };
-        Update: {
-          created_at?: string;
-          id?: string;
-          monthly_fee?: number;
-          program_name?: string;
-          student_id?: string;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'student_program_fee_overrides_student_id_fkey';
-            columns: ['student_id'];
-            isOneToOne: false;
-            referencedRelation: 'students';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'student_program_fee_overrides_student_id_fkey';
-            columns: ['student_id'];
-            isOneToOne: false;
-            referencedRelation: 'students_masked';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       gallery_images: {
         Row: {
           caption: string | null;
@@ -757,6 +846,7 @@ export type Database = {
           image_url: string;
           tag: string | null;
         };
+        ComputedFields: never;
         Insert: {
           caption?: string | null;
           created_at?: string | null;
@@ -786,6 +876,7 @@ export type Database = {
           status: string | null;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           created_by?: string | null;
@@ -819,6 +910,7 @@ export type Database = {
           review: string;
           student_name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string | null;
@@ -841,6 +933,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      programs: {
+        Row: {
+          age_group: string;
+          benefits: NonNullable<Json>;
+          category: string;
+          created_at: string;
+          display_order: number;
+          duration: string;
+          full_description: string;
+          icon: string;
+          id: string;
+          image_url: string | null;
+          is_active: boolean;
+          level: string;
+          schedule: string;
+          short_description: string;
+          slug: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age_group?: string;
+          benefits?: NonNullable<Json>;
+          category?: string;
+          created_at?: string;
+          display_order?: number;
+          duration?: string;
+          full_description?: string;
+          icon?: string;
+          id?: string;
+          image_url?: string | null;
+          is_active?: boolean;
+          level?: string;
+          schedule?: string;
+          short_description?: string;
+          slug: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          age_group?: string;
+          benefits?: NonNullable<Json>;
+          category?: string;
+          created_at?: string;
+          display_order?: number;
+          duration?: string;
+          full_description?: string;
+          icon?: string;
+          id?: string;
+          image_url?: string | null;
+          is_active?: boolean;
+          level?: string;
+          schedule?: string;
+          short_description?: string;
+          slug?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       promotion_history: {
         Row: {
           created_at: string;
@@ -852,6 +1005,7 @@ export type Database = {
           student_id: string;
           to_belt_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           from_belt_id?: string | null;
@@ -903,6 +1057,110 @@ export type Database = {
           },
         ];
       };
+      push_notification_delivery_logs: {
+        Row: {
+          body: string;
+          created_at: string;
+          failed_count: number;
+          id: string;
+          metadata: NonNullable<Json>;
+          portal_scope: string | null;
+          sent_count: number;
+          target_url: string | null;
+          target_user_id: string | null;
+          title: string;
+          total_targets: number;
+          triggered_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          failed_count?: number;
+          id?: string;
+          metadata?: NonNullable<Json>;
+          portal_scope?: string | null;
+          sent_count?: number;
+          target_url?: string | null;
+          target_user_id?: string | null;
+          title: string;
+          total_targets?: number;
+          triggered_by?: string | null;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          failed_count?: number;
+          id?: string;
+          metadata?: NonNullable<Json>;
+          portal_scope?: string | null;
+          sent_count?: number;
+          target_url?: string | null;
+          target_user_id?: string | null;
+          title?: string;
+          total_targets?: number;
+          triggered_by?: string | null;
+        };
+        Relationships: [];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          auth_user_id: string | null;
+          created_at: string;
+          disable_reason: string | null;
+          disabled_at: string | null;
+          endpoint: string;
+          expiration_time: number | null;
+          fail_count: number;
+          id: string;
+          is_active: boolean;
+          last_seen_at: string;
+          metadata: NonNullable<Json>;
+          p256dh: string;
+          portal_scope: string;
+          updated_at: string;
+          user_agent: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          auth_user_id?: string | null;
+          created_at?: string;
+          disable_reason?: string | null;
+          disabled_at?: string | null;
+          endpoint: string;
+          expiration_time?: number | null;
+          fail_count?: number;
+          id?: string;
+          is_active?: boolean;
+          last_seen_at?: string;
+          metadata?: NonNullable<Json>;
+          p256dh: string;
+          portal_scope: string;
+          updated_at?: string;
+          user_agent?: string | null;
+        };
+        Update: {
+          auth?: string;
+          auth_user_id?: string | null;
+          created_at?: string;
+          disable_reason?: string | null;
+          disabled_at?: string | null;
+          endpoint?: string;
+          expiration_time?: number | null;
+          fail_count?: number;
+          id?: string;
+          is_active?: boolean;
+          last_seen_at?: string;
+          metadata?: NonNullable<Json>;
+          p256dh?: string;
+          portal_scope?: string;
+          updated_at?: string;
+          user_agent?: string | null;
+        };
+        Relationships: [];
+      };
       sensitive_data_audit: {
         Row: {
           accessed_at: string | null;
@@ -915,6 +1173,7 @@ export type Database = {
           user_email: string | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           accessed_at?: string | null;
           action: string;
@@ -952,6 +1211,7 @@ export type Database = {
           student_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           coach_notes?: string | null;
           completed_at?: string | null;
@@ -1008,6 +1268,7 @@ export type Database = {
           login_id: string;
           student_id: string;
         };
+        ComputedFields: never;
         Insert: {
           auth_user_id: string;
           created_at?: string;
@@ -1039,6 +1300,49 @@ export type Database = {
           },
         ];
       };
+      student_program_fee_overrides: {
+        Row: {
+          created_at: string;
+          id: string;
+          monthly_fee: number;
+          program_name: string;
+          student_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          monthly_fee: number;
+          program_name: string;
+          student_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          monthly_fee?: number;
+          program_name?: string;
+          student_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_program_fee_overrides_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_program_fee_overrides_student_id_fkey';
+            columns: ['student_id'];
+            isOneToOne: false;
+            referencedRelation: 'students_masked';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       student_programs: {
         Row: {
           created_at: string;
@@ -1048,6 +1352,7 @@ export type Database = {
           program_name: string;
           student_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1095,6 +1400,7 @@ export type Database = {
           student_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           assessed_by?: string | null;
           assessment_date?: string | null;
@@ -1163,6 +1469,7 @@ export type Database = {
           profile_image_url: string | null;
           program: string;
         };
+        ComputedFields: never;
         Insert: {
           aadhar_number: string;
           created_at?: string | null;
@@ -1206,6 +1513,7 @@ export type Database = {
           role: Database['public']['Enums']['app_role'];
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string | null;
           id?: string;
@@ -1240,6 +1548,7 @@ export type Database = {
           profile_image_url: string | null;
           program: string | null;
         };
+        ComputedFields: never;
         Insert: {
           aadhar_number_full?: string | null;
           aadhar_number_masked?: never;
@@ -1276,8 +1585,73 @@ export type Database = {
         };
         Relationships: [];
       };
+      vw_duplicate_active_enrollment_aadhar: {
+        Row: {
+          aadhar_number: string | null;
+          active_count: number | null;
+          first_created_at: string | null;
+          last_created_at: string | null;
+          request_ids: string[] | null;
+          statuses: string[] | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
+      admin_content_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          announcements: number;
+          blogs: number;
+          events: number;
+          gallery: number;
+          news: number;
+        }[];
+      };
+      admin_dashboard_summary: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      admin_queue_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          pending_enrollments: number;
+          unpaid_fees: number;
+        }[];
+      };
+      clean_duplicate_active_enrollment_aadhar: {
+        Args: {
+          p_aadhar_number: string;
+          p_admin_note?: string;
+          p_keep_request_id: string;
+        };
+        Returns: number;
+      };
+      clean_stale_push_subscriptions: {
+        Args: { p_inactive_days?: number; p_max_fail_count?: number };
+        Returns: number;
+      };
+      clear_cms_logs: { Args: Record<PropertyKey, never>; Returns: number };
+      clear_delivery_logs: { Args: { p_scope: string }; Returns: number };
+      cms_delete_role: { Args: { p_id: string }; Returns: undefined };
+      cms_find_users: { Args: { p_search: string }; Returns: Json };
+      cms_list_roles: { Args: Record<PropertyKey, never>; Returns: Json };
+      cms_log_counts: { Args: Record<PropertyKey, never>; Returns: Json };
+      cms_my_access: { Args: Record<PropertyKey, never>; Returns: Json };
+      cms_open_workspace: { Args: Record<PropertyKey, never>; Returns: Json };
+      cms_save_role: {
+        Args: { p_id: string; p_name: string; p_permissions: string[] };
+        Returns: string;
+      };
+      cms_set_user_access: {
+        Args: {
+          p_permissions: string[];
+          p_role_ids: string[];
+          p_user_id: string;
+        };
+        Returns: undefined;
+      };
       decrypt_sensitive_data: {
         Args: { encrypted_data: string };
         Returns: string;
@@ -1292,6 +1666,11 @@ export type Database = {
             Returns: boolean;
           }
         | { Args: { required_role: string }; Returns: boolean };
+      increment_push_failures: {
+        Args: { p_subscription_ids: string[] };
+        Returns: number;
+      };
+      is_academy_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_progress_status_unchanged: {
         Args: { new_status: string; row_id: string };
         Returns: boolean;

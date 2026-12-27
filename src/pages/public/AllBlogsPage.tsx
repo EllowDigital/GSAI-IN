@@ -12,8 +12,9 @@ import {
 import { motion } from 'framer-motion';
 import { Seo } from '@/components/seo/Seo';
 import { BlogPostModal } from '@/components/modals/BlogPostModal';
-import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
-import { supabase } from '@/services/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+import { publicBlog, useBlogsQuery } from '@/hooks/usePublicContent';
+import { toast } from 'sonner';
 
 type Blog = {
   id: string;
@@ -45,33 +46,15 @@ const AllBlogsPage: React.FC = () => {
   const [selectedBlog, setSelectedBlog] = React.useState<Blog | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const { data: posts = [], isLoading: loading } = useEnhancedQuery({
-    queryKey: ['blogs', 'all'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('blogs')
-        .select('id, image_url, title, description, content, published_at')
-        .order('published_at', { ascending: false });
-
-      if (error) throw error;
-      return (data as Blog[]) || [];
-    },
-    enableRealtime: true,
-    realtimeTable: 'blogs',
-    staleTime: 1000 * 60 * 2,
-    retryAttempts: 3,
-  });
-
+  const queryClient = useQueryClient();
+  const { data: posts = [], isLoading: loading } = useBlogsQuery();
   const handleReadMore = async (postId: string) => {
-    const { data, error } = await supabase
-      .from('blogs')
-      .select('*')
-      .eq('id', postId)
-      .single();
-
-    if (!error && data) {
-      setSelectedBlog(data);
+    try {
+      const blog = await queryClient.fetchQuery(publicBlog(postId));
+      setSelectedBlog(blog);
       setIsModalOpen(true);
+    } catch {
+      toast.error('Unable to open this article. Try again.');
     }
   };
 

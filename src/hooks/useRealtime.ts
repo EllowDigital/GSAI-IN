@@ -1,238 +1,172 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { supabase as academyClient } from '@/services/supabase/client';
+import type { Database } from '@/services/supabase/types';
 import { toast } from '@/hooks/useToast';
 
-type EnrollmentRow = {
-  id: string;
-  created_at?: string | null;
-  [key: string]: unknown;
-};
+type Table = keyof Database['public']['Tables'];
+type Key = readonly string[];
+type Source = { table: Table; keys: Key[]; permission?: string };
+const content = ['dashboard-analytics', 'content'];
+const activity = ['dashboard-analytics', 'activity'];
+const summary = ['dashboard-analytics', 'summary'];
+const counts = ['admin-notification-counts'];
 
-function upsertEnrollment(
-  existing: EnrollmentRow[] | undefined,
-  row: EnrollmentRow
-): EnrollmentRow[] {
-  const current = existing ?? [];
-  const filtered = current.filter((item) => item.id !== row.id);
-  const next = [row, ...filtered];
-  return next.sort((a, b) => {
-    const aTime = a.created_at ? Date.parse(a.created_at) : 0;
-    const bTime = b.created_at ? Date.parse(b.created_at) : 0;
-    return bTime - aTime;
-  });
-}
+// Keep this map aligned with the supabase_realtime publication. A missing
+// permission denotes an admin-only source, never an unrestricted editor feed.
+const sources: Source[] = [
+  { table: 'blogs', permission: 'blogs.read', keys: [['blogs'], content] },
+  { table: 'news', permission: 'news.read', keys: [['news'], content] },
+  {
+    table: 'gallery_images',
+    permission: 'gallery.read',
+    keys: [['gallery-images'], content],
+  },
+  {
+    table: 'program_testimonials',
+    permission: 'testimonials.read',
+    keys: [['admin-program-testimonials']],
+  },
+  { table: 'events', keys: [['events'], content] },
+  { table: 'announcements', keys: [['admin-announcements'], content] },
+  {
+    table: 'enrollment_requests',
+    keys: [['enrollment-requests'], counts, activity],
+  },
+  {
+    table: 'fees',
+    keys: [['fees'], ['fees-analytics'], counts, activity, summary],
+  },
+  {
+    table: 'students',
+    keys: [
+      ['students'],
+      ['all-students-for-notify'],
+      ['students-without-portal'],
+      ['student-progress'],
+      activity,
+      summary,
+    ],
+  },
+  {
+    table: 'student_programs',
+    keys: [
+      ['student-programs'],
+      ['all-student-programs'],
+      ['student-programs-all'],
+      ['students'],
+    ],
+  },
+  { table: 'promotion_history', keys: [['promotion-history']] },
+  {
+    table: 'student_progress',
+    keys: [['student-progress'], ['students-ready-for-test']],
+  },
+  {
+    table: 'student_discipline_progress',
+    keys: [['discipline-progress-admin']],
+  },
+  { table: 'belt_levels', keys: [['belt-levels']] },
+  {
+    table: 'discipline_levels',
+    keys: [['discipline-levels'], ['discipline-levels-admin']],
+  },
+  { table: 'disciplines', keys: [['disciplines'], ['disciplines-admin']] },
+  { table: 'academy_settings', keys: [['academy-settings']] },
+  {
+    table: 'student_program_fee_overrides',
+    keys: [['student-program-fee-overrides']],
+  },
+  {
+    table: 'student_portal_accounts',
+    keys: [
+      ['portal-accounts'],
+      ['students-portal-status'],
+      ['students-without-portal'],
+      ['cms-managers', 'users'],
+    ],
+  },
+  { table: 'competitions', keys: [['competitions']] },
+  {
+    table: 'competition_registrations',
+    keys: [
+      ['competition-registrations'],
+      ['comp-registrations'],
+      ['competition-reg-counts'],
+    ],
+  },
+  { table: 'competition_certificates', keys: [['competition-certificates']] },
+];
 
 export const useRealtime = (
   isAdmin: boolean,
-  can: (permission: string) => boolean, supabase: typeof academyClient
+  can: (permission: string) => boolean,
+  supabase: typeof academyClient
 ) => {
-  const queryClient = useQueryClient();
-
+  const client = useQueryClient();
   useEffect(() => {
-    const invalidateTimers = new Map<string, ReturnType<typeof setTimeout>>();
-    let lastEnrollmentInsertToastAt = 0;
-
-    const scheduleInvalidate = (queryKey: string[], delayMs = 350) => {
-      const key = JSON.stringify(queryKey);
-      const existing = invalidateTimers.get(key);
-      if (existing) clearTimeout(existing);
-
-      const timeout = setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey });
-        invalidateTimers.delete(key);
-      }, delayMs);
-
-      invalidateTimers.set(key, timeout);
-    };
-
-    const invalidateDashboard = () => {
-      scheduleInvalidate(['dashboard-stats']);
-      scheduleInvalidate(['admin-notification-counts']);
-      scheduleInvalidate(['dashboard-analytics']);
-    };
-
-    const invalidateMany = (keys: string[][]) => {
-      keys.forEach((key) => scheduleInvalidate(key));
-    };
-
-    const publishing = [
-      ['blogs', 'blogs', [['blogs']]],
-      ['news', 'news', [['news']]],
-      ['gallery', 'gallery_images', [['gallery-images'], ['gallery_images']]],
-      [
-        'testimonials',
-        'program_testimonials',
-        [['admin-program-testimonials']],
-      ],
-    ] as const;
-    const channels = publishing
-      .filter(([section]) => can(section + '.read'))
-      .map(([section, table, keys]) =>
-        supabase
-          .channel('rt-' + section)
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table },
-            () => {
-              keys.forEach((key) => scheduleInvalidate([...key]));
-              if (isAdmin) invalidateDashboard();
-            }
-          )
-          .subscribe()
+    const active = sources.filter(
+      ({ permission }) => isAdmin || (permission && can(permission))
+    );
+    if (!active.length) return;
+    let disposed = false;
+    let lastToast = 0;
+    let fallback: ReturnType<typeof setInterval> | undefined;
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+    function schedule(queryKey: Key) {
+      if (disposed || (!isAdmin && queryKey === content)) return;
+      const id = JSON.stringify(queryKey);
+      if (timers.has(id)) return;
+      timers.set(
+        id,
+        setTimeout(() => {
+          timers.delete(id);
+          void client.invalidateQueries({ queryKey });
+        }, 350)
       );
-
-    if (isAdmin)
-      channels.push(
-        supabase
-          .channel('rt-students')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'students' },
-            () => {
-              scheduleInvalidate(['students']);
-              invalidateDashboard();
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-fees')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'fees' },
-            () => {
-              scheduleInvalidate(['fees']);
-              scheduleInvalidate(['admin-notification-counts']);
-              invalidateDashboard();
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-events')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'events' },
-            () => {
-              scheduleInvalidate(['events']);
-              invalidateDashboard();
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-enrollment-requests')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'enrollment_requests' },
-            (payload) => {
-              if (payload.eventType === 'INSERT' && payload.new) {
-                const newRow = payload.new as EnrollmentRow;
-                queryClient.setQueryData(
-                  ['enrollment-requests'],
-                  (current: EnrollmentRow[] | undefined) =>
-                    upsertEnrollment(current, newRow)
-                );
-
-                const now = Date.now();
-                if (now - lastEnrollmentInsertToastAt > 15000) {
-                  toast.info(
-                    'New enrollment received',
-                    'A new form was submitted.'
-                  );
-                  lastEnrollmentInsertToastAt = now;
-                }
-              }
-
-              scheduleInvalidate(['enrollment-requests']);
-              scheduleInvalidate(['admin-notification-counts']);
-              invalidateDashboard();
-            }
-          )
-          .subscribe(),
-
-        // Progression-related tables
-        supabase
-          .channel('rt-student-programs')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'student_programs' },
-            () => {
-              invalidateMany([
-                ['student-programs'],
-                ['all-student-programs'],
-                ['student-programs-all'],
-                ['students'],
-              ]);
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-promotion-history')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'promotion_history' },
-            () => {
-              scheduleInvalidate(['promotion-history']);
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-student-progress')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'student_progress' },
-            () => {
-              scheduleInvalidate(['student-progress']);
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-discipline-progress')
-          .on(
-            'postgres_changes',
-            {
-              event: '*',
-              schema: 'public',
-              table: 'student_discipline_progress',
-            },
-            () => {
-              scheduleInvalidate(['discipline-progress-admin']);
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-announcements')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'announcements' },
-            () => {
-              invalidateMany([['announcements'], ['admin-announcements']]);
-              invalidateDashboard();
-            }
-          )
-          .subscribe(),
-
-        supabase
-          .channel('rt-belt-levels')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'belt_levels' },
-            () => {
-              scheduleInvalidate(['belt-levels']);
-            }
-          )
-          .subscribe()
+    }
+    const refresh = () => active.forEach(({ keys }) => keys.forEach(schedule));
+    const channel = supabase.channel(
+      isAdmin ? 'rt-admin-workspace' : 'rt-editor-workspace'
+    );
+    for (const { table, keys } of active) {
+      channel.on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table },
+        (payload) => {
+          if (disposed) return;
+          // A single insert cannot stand in for a full list in an empty cache.
+          keys.forEach(schedule);
+          if (
+            table === 'enrollment_requests' &&
+            payload.eventType === 'INSERT' &&
+            Date.now() - lastToast > 15000
+          ) {
+            lastToast = Date.now();
+            toast.info('New enrollment received', 'A new form was submitted.');
+          }
+        }
       );
-
+    }
+    channel.subscribe((status) => {
+      if (disposed) return;
+      if (status === 'SUBSCRIBED') {
+        if (fallback !== undefined) {
+          clearInterval(fallback);
+          fallback = undefined;
+          refresh();
+        }
+      } else if (fallback === undefined) {
+        fallback = setInterval(() => {
+          if (!document.hidden) refresh();
+        }, 60000);
+      }
+    });
     return () => {
-      invalidateTimers.forEach((timer) => clearTimeout(timer));
-      channels.forEach((ch) => supabase.removeChannel(ch));
+      disposed = true;
+      clearInterval(fallback);
+      timers.forEach((timer) => clearTimeout(timer));
+      void supabase.removeChannel(channel);
     };
-  }, [queryClient, isAdmin, can, supabase]);
+  }, [client, isAdmin, can, supabase]);
 };

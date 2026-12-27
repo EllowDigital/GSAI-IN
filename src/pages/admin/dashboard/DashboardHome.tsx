@@ -41,7 +41,7 @@ import {
   fetchContentCounts,
   summarize,
   money,
-} from './dashboardData';
+} from '@/services/supabase/dashboard';
 
 const dashboard = '/admin/dashboard/';
 const chartTicks = new Intl.NumberFormat('en-IN', {
@@ -344,7 +344,7 @@ export default function DashboardHome() {
     queryFn: ({ signal }) => fetchSummary(signal),
     select: summarize,
     staleTime: 30_000,
-    refetchInterval: 120_000,
+    refetchOnWindowFocus: true,
   });
   const data = summary.data;
   const refresh = async () => {

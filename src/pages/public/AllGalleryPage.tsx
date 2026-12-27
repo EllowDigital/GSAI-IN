@@ -19,7 +19,7 @@ import {
   SortAsc,
   SortDesc,
 } from 'lucide-react';
-import { useGalleryQuery } from '@/hooks/useEnhancedQuery';
+import { useGalleryQuery } from '@/hooks/usePublicContent';
 import { formatErrorForDisplay } from '@/utils/errorHandling';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,7 +54,7 @@ export default function AllGalleryPage() {
     data: allImages = [],
     isLoading: loading,
     error,
-    refresh,
+    refetch: refresh,
   } = useGalleryQuery();
 
   // Get unique tags for filtering

@@ -13,8 +13,7 @@ import {
 import { motion } from 'framer-motion';
 import { Seo } from '@/components/seo/Seo';
 import { NewsModal } from '@/components/modals/NewsModal';
-import { useEnhancedQuery } from '@/hooks/useEnhancedQuery';
-import { supabase } from '@/services/supabase/client';
+import { useNewsQuery } from '@/hooks/usePublicContent';
 import { formatErrorForDisplay } from '@/utils/errorHandling';
 
 type NewsItem = {
@@ -36,26 +35,8 @@ const AllNewsPage: React.FC = () => {
     data: news = [],
     isLoading: loading,
     error,
-    refresh,
-  } = useEnhancedQuery({
-    queryKey: ['news', 'all', 'published'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('news')
-        .select(
-          'id, title, short_description, date, image_url, status, created_by'
-        )
-        .eq('status', 'Published')
-        .order('date', { ascending: false });
-
-      if (error) throw error;
-      return (data as NewsItem[]) || [];
-    },
-    enableRealtime: true,
-    realtimeTable: 'news',
-    staleTime: 1000 * 60 * 2,
-    retryAttempts: 3,
-  });
+    refetch: refresh,
+  } = useNewsQuery();
 
   const formatDate = (date: string) =>
     new Date(date).toLocaleDateString('en-US', {

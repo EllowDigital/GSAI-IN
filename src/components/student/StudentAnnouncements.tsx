@@ -1,4 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import { useNoticeTime } from '@/hooks/useNoticeTime';
+import { useStudentAuth } from '@/pages/student/StudentAuthContext';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { studentSupabase as supabase } from '@/services/supabase/studentClient';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,36 +30,43 @@ const PRIORITY_CONFIG: Record<
   },
 };
 
-const DISMISSED_KEY = 'gsai-dismissed-announcements';
-
-function getDismissedIds(): Set<string> {
+function getDismissedIds(key: string): Set<string> {
   try {
-    const raw = localStorage.getItem(DISMISSED_KEY);
+    const raw = localStorage.getItem(key);
     return raw ? new Set(JSON.parse(raw)) : new Set();
   } catch {
     return new Set();
   }
 }
 
-function saveDismissedIds(ids: Set<string>) {
+function saveDismissedIds(key: string, ids: Set<string>) {
   try {
-    localStorage.setItem(DISMISSED_KEY, JSON.stringify([...ids]));
+    localStorage.setItem(key, JSON.stringify([...ids]));
   } catch {
     // ignore
   }
 }
 
 export default function StudentAnnouncements() {
-  const [dismissedIds, setDismissedIds] =
-    useState<Set<string>>(getDismissedIds);
+  const { profile } = useStudentAuth();
+  const key = 'gsai-dismissed-announcements:' + profile?.studentId;
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() =>
+    getDismissedIds(key)
+  );
 
-  const { data: announcements = [], isLoading } = useQuery({
+  const {
+    data: announcements = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['student-announcements'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('announcements')
-        .select('*')
+        .select('id,title,content,created_at,priority,expires_at')
         .eq('is_active', true)
+        .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
@@ -65,22 +74,32 @@ export default function StudentAnnouncements() {
     },
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 20,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
   });
 
-  const handleDismiss = useCallback((id: string) => {
-    setDismissedIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      saveDismissedIds(next);
-      return next;
-    });
-  }, []);
-
+  const now = useNoticeTime(announcements);
+  const active = announcements.filter(
+    (row) => !row.expires_at || Date.parse(row.expires_at) > now
+  );
+  const handleDismiss = (id: string) => {
+    const next = new Set(dismissedIds);
+    next.add(id);
+    setDismissedIds(next);
+    saveDismissedIds(key, next);
+  };
+  if (isError)
+    return (
+      <p role="alert">
+        Couldn’t load notices.{' '}
+        <button className="underline" onClick={() => void refetch()}>
+          Retry
+        </button>
+      </p>
+    );
   if (isLoading)
     return (
       <div className="flex justify-center py-4">
@@ -88,11 +107,26 @@ export default function StudentAnnouncements() {
       </div>
     );
 
-  const visible = announcements.filter((a) => !dismissedIds.has(a.id));
-  if (visible.length === 0) return null;
+  const visible = active.filter((a) => !dismissedIds.has(a.id));
+  if (!active.length) return null;
 
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-bold">Academy notices</h2>
+        {visible.length < active.length && (
+          <button
+            type="button"
+            className="min-h-9 text-sm font-semibold text-teal-700"
+            onClick={() => {
+              setDismissedIds(new Set());
+              saveDismissedIds(key, new Set());
+            }}
+          >
+            Show dismissed ({active.length - visible.length})
+          </button>
+        )}
+      </div>
       {visible.map((a) => {
         const config = PRIORITY_CONFIG[a.priority] || PRIORITY_CONFIG.normal;
         const Icon = config.icon;
@@ -120,7 +154,7 @@ export default function StudentAnnouncements() {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="whitespace-pre-wrap text-sm text-slate-700 mt-1">
                     {a.content}
                   </p>
                   <p className="text-xs text-muted-foreground/60 mt-2">
@@ -129,7 +163,7 @@ export default function StudentAnnouncements() {
                 </div>
                 <button
                   onClick={() => handleDismiss(a.id)}
-                  className="p-1 rounded-md hover:bg-muted/50 text-muted-foreground/50 hover:text-muted-foreground transition-colors shrink-0"
+                  className="grid size-10 place-items-center rounded-md hover:bg-muted/50 text-muted-foreground hover:text-muted-foreground transition-colors shrink-0"
                   aria-label="Dismiss announcement"
                 >
                   <X className="w-3.5 h-3.5" />

@@ -37,7 +37,7 @@ export default function NewsEditorModal(props: Props) {
 }
 
 function NewsEditor({ onOpenChange, editingNews }: Props) {
-  const {supabase, requireAccess } = usePublishingAccess('news');
+  const { supabase, requireAccess } = usePublishingAccess('news');
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const {

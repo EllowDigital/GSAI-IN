@@ -1,3 +1,4 @@
+import { studentMediaExtension } from '@/utils/studentMedia';
 import React, { useState, useRef } from 'react';
 import { useStudentAuth } from '@/pages/student/StudentAuthContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -72,7 +73,7 @@ export default function StudentProfileCard() {
 
   // Fetch all enrolled programs
   const { data: enrolledPrograms = [] } = useQuery({
-    queryKey: ['student-all-programs', profile?.studentId],
+    queryKey: ['student-enrolled-programs', profile?.studentId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('student_programs')
@@ -104,22 +105,14 @@ export default function StudentProfileCard() {
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !profile) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be under 5MB');
-      return;
-    }
-    if (!file.type.startsWith('image/')) {
-      toast.error('Only image files allowed');
-      return;
-    }
-
+    e.target.value = '';
     setUploading(true);
     try {
-      const ext = file.name.split('.').pop();
+      const ext = await studentMediaExtension(file, 'avatar');
       const path = `${profile.studentId}/${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from('student-avatars')
-        .upload(path, file, { upsert: true });
+        .upload(path, file, { upsert: false });
       if (upErr) throw upErr;
       const { data: urlData } = supabase.storage
         .from('student-avatars')
@@ -127,7 +120,9 @@ export default function StudentProfileCard() {
       const { error: updateErr } = await supabase
         .from('students')
         .update({ profile_image_url: urlData.publicUrl })
-        .eq('id', profile.studentId);
+        .eq('id', profile.studentId)
+        .select('id')
+        .single();
       if (updateErr) throw updateErr;
       queryClient.invalidateQueries({ queryKey: ['student-profile'] });
       toast.success('Profile photo updated!');
@@ -155,10 +150,7 @@ export default function StudentProfileCard() {
       toast.error('Name must be at least 2 characters');
       return;
     }
-    if (
-      editForm.parent_contact &&
-      !/^[6-9]\d{9}$/.test(editForm.parent_contact)
-    ) {
+    if (!/^[6-9]\d{9}$/.test(editForm.parent_contact)) {
       toast.error('Phone must be 10 digits starting with 6-9');
       return;
     }
@@ -172,9 +164,12 @@ export default function StudentProfileCard() {
           parent_name: editForm.parent_name.trim(),
           parent_contact: editForm.parent_contact.trim(),
         })
-        .eq('id', profile.studentId);
+        .eq('id', profile.studentId)
+        .select('id')
+        .single();
       if (error) throw error;
       queryClient.invalidateQueries({ queryKey: ['student-profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['student-account'] });
       toast.success('Profile updated!');
       setEditOpen(false);
     } catch (err: any) {
@@ -191,7 +186,10 @@ export default function StudentProfileCard() {
         <Spinner size={20} />
       </div>
     );
-  if (!student) return null;
+  if (!student)
+    return (
+      <p role="alert">Could not load your profile. Refresh to try again.</p>
+    );
 
   const beltColor = currentBelt?.belt_levels?.color?.toLowerCase() || 'white';
   const beltStyle = BELT_COLORS[beltColor] || BELT_COLORS.white;
@@ -248,7 +246,8 @@ export default function StudentProfileCard() {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                aria-label="Change profile photo"
+                className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border-2 border-white bg-teal-700 hover:bg-teal-800"
               >
                 {uploading ? (
                   <Spinner size={16} />
@@ -259,7 +258,7 @@ export default function StudentProfileCard() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={handleAvatarUpload}
               />

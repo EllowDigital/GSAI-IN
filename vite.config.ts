@@ -1,42 +1,37 @@
-import { defineConfig, loadEnv } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
+import { readPublicConfig } from './src/services/supabase/config';
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react-swc';
+import path from 'path';
+import { componentTagger } from 'lovable-tagger';
 
 export default defineConfig(({ mode }) => {
-  // Load env file based on `mode` in the current working directory.
-  const env = loadEnv(mode, process.cwd(), '');
-  
-  // Validate required environment variables in production build
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
   if (mode === 'production') {
-    const requiredEnvVars = [
-      'VITE_SUPABASE_URL',
-      'VITE_SUPABASE_ANON_KEY',
-      'VITE_SUPABASE_PROJECT_ID'
-    ];
-    
-    const missingVars = requiredEnvVars.filter(key => !env[key]);
-    if (missingVars.length > 0) {
-      console.error('\n❌ ERROR: Missing required environment variables:');
-      missingVars.forEach(key => console.error(`   - ${key}`));
-      console.error('\nPlease set these in Netlify Dashboard > Site settings > Environment variables\n');
-      throw new Error(`Missing required environment variables: ${missingVars.join(', ')}`);
-    }
+    const { errors } = readPublicConfig(env);
+    if (
+      Object.keys(env).some((k) =>
+        /^VITE_.*(?:SERVICE_ROLE|PRIVATE_KEY|SECRET|DATABASE_URL|DB_PASSWORD)/i.test(
+          k
+        )
+      )
+    )
+      errors.push(
+        'Keep privileged configuration outside the Vite public environment.'
+      );
+    if (errors.length) throw new Error(errors.join(' '));
   }
-  
   return {
     server: {
-      host: "::",
+      host: '::',
       port: 8080,
       strictPort: true,
     },
-    plugins: [
-      react(),
-      mode === 'development' && componentTagger(),
-    ].filter(Boolean),
+    plugins: [react(), mode === 'development' && componentTagger()].filter(
+      Boolean
+    ),
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        '@': path.resolve(__dirname, './src'),
       },
     },
     build: {
@@ -47,12 +42,6 @@ export default defineConfig(({ mode }) => {
       modulePreload: { polyfill: false },
       reportCompressedSize: false,
       chunkSizeWarningLimit: 1500,
-    },
-    define: {
-      // Ensure environment variables are available with safe fallbacks
-      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(env.VITE_SUPABASE_URL ?? ''),
-      'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(env.VITE_SUPABASE_ANON_KEY ?? ''),
-      'import.meta.env.VITE_SUPABASE_PROJECT_ID': JSON.stringify(env.VITE_SUPABASE_PROJECT_ID ?? ''),
     },
   };
 });

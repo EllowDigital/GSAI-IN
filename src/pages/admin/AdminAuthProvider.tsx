@@ -29,7 +29,13 @@ type AdminAuthContextType = {
 
 const AdminAuthContext = createContext<AdminAuthContextType | null>(null);
 
-export function AdminAuthProvider({ children, editorClient }: { children: ReactNode; editorClient?: typeof supabase }) {
+export function AdminAuthProvider({
+  children,
+  editorClient,
+}: {
+  children: ReactNode;
+  editorClient?: typeof supabase;
+}) {
   const client = editorClient ?? supabase;
   const isEditorPortal = !!editorClient;
   // INITIAL_SESSION and subsequent account changes use the same verification path.
@@ -45,7 +51,7 @@ export function AdminAuthProvider({ children, editorClient }: { children: ReactN
   const access = useQuery({
     queryKey: ['cms-access', isEditorPortal, session?.user.id],
     enabled: !!session,
-    queryFn: ({ signal }) => fetchAccess(signal,editorClient),
+    queryFn: ({ signal }) => fetchAccess(signal, editorClient),
     gcTime: 0,
     staleTime: 15_000,
     refetchInterval: 60_000,
@@ -58,7 +64,8 @@ export function AdminAuthProvider({ children, editorClient }: { children: ReactN
   const isAdmin = !isEditorPortal && verified?.is_admin === true;
   const can = useCallback(
     (permission: string) =>
-      isAdmin || (isEditorPortal && !!verified?.permissions.includes(permission)),
+      isAdmin ||
+      (isEditorPortal && !!verified?.permissions.includes(permission)),
     [isAdmin, isEditorPortal, verified]
   );
   const accessKey = JSON.stringify([
@@ -69,7 +76,8 @@ export function AdminAuthProvider({ children, editorClient }: { children: ReactN
 
   async function signIn(login: string, password: string) {
     const id = login.trim().toLowerCase();
-    const email = isEditorPortal && !id.includes('@') ? id + '@student.gsai.app' : id;
+    const email =
+      isEditorPortal && !id.includes('@') ? id + '@student.gsai.app' : id;
     const { error } = await client.auth.signInWithPassword({
       email,
       password,
@@ -87,7 +95,9 @@ export function AdminAuthProvider({ children, editorClient }: { children: ReactN
   return (
     <AdminAuthContext.Provider
       value={{
-        client, isEditorPortal, session: session ?? null,
+        client,
+        isEditorPortal,
+        session: session ?? null,
         userEmail: session?.user.email ?? null,
         isAdmin,
         isLoading: session === undefined || (!!session && access.isPending),
