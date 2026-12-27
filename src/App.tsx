@@ -62,12 +62,12 @@ const AdminArea = lazy(() => import('./pages/admin/AdminArea'));
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: (failureCount, error: any) => {
+      retry: (failureCount, error) => {
         // Don't retry auth errors
         if (
           error?.message?.includes('refresh_token_not_found') ||
           error?.message?.includes('Invalid Refresh Token') ||
-          error?.status === 401
+          (error && 'status' in error && [400,401,403,404,422].includes(Number(error.status)))
         ) {
           return false;
         }
@@ -81,7 +81,7 @@ const queryClient = new QueryClient({
       networkMode: 'offlineFirst',
     },
     mutations: {
-      retry: 1,
+      retry: false,
       networkMode: 'offlineFirst',
     },
   },
@@ -135,10 +135,7 @@ const App = () => {
                       path="/event"
                       element={<Navigate to="/events" replace />}
                     />
-                    <Route
-                      path="/event/"
-                      element={<Navigate to="/events" replace />}
-                    />
+
                     <Route path="/events" element={<AllEventsPage />} />
                     <Route path="/news" element={<AllNewsPage />} />
                     <Route path="/blogs" element={<AllBlogsPage />} />

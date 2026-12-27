@@ -1,3 +1,5 @@
+import {Suspense,useEffect,useRef} from 'react';
+import Preloader from '@/components/common/Preloader';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import FooterSection from '@/components/layout/FooterSection';
@@ -5,6 +7,12 @@ import FooterSection from '@/components/layout/FooterSection';
 /** One shell for every public route; portals deliberately stay outside it. */
 export default function PublicLayout() {
   const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const previous=useRef(pathname);
+  useEffect(()=>{
+    if(previous.current!==pathname && !window.location.hash) main.current?.focus({preventScroll:true});
+    previous.current=pathname;
+  },[pathname]);
   const isHome = pathname === '/' || pathname === '/corporate';
 
   return (
@@ -17,13 +25,13 @@ export default function PublicLayout() {
       </a>
       <Navbar />
       <main
-        id="public-content"
+        ref={main} id="public-content"
         tabIndex={-1}
         className={
           isHome ? 'public-content public-content-home' : 'public-content'
         }
       >
-        <Outlet />
+        <Suspense fallback={<Preloader inline />}><Outlet /></Suspense>
       </main>
       <FooterSection />
     </div>

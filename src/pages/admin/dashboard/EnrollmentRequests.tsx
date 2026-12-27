@@ -1,3 +1,4 @@
+import {claimEnrollmentEmailEvent,deliverClaimedEmail,type EnrollmentActionEmailType} from '@/services/supabase/enrollmentEmail';
 import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -83,7 +84,7 @@ interface EnrollmentRequest {
   linked_student_id?: string | null;
 }
 
-type EnrollmentActionEmailType = 'contacted' | 'approved' | 'rejected';
+
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   pending: {
@@ -235,123 +236,6 @@ export default function EnrollmentRequestsManager() {
     });
   };
 
-  const getEmailSentFlagColumn = (action: EnrollmentActionEmailType) => {
-    switch (action) {
-      case 'contacted':
-        return 'contacted_email_sent';
-      case 'approved':
-        return 'approved_email_sent';
-      case 'rejected':
-      default:
-        return 'rejected_email_sent';
-    }
-  };
-
-  const claimEnrollmentEmailEvent = async ({
-    requestId,
-    action,
-    recipientEmail,
-    subject,
-  }: {
-    requestId: string;
-    action: EnrollmentActionEmailType;
-    recipientEmail: string;
-    subject: string;
-  }) => {
-    const idempotencyKey = `${requestId}:${action}:${crypto.randomUUID()}`;
-    const sentFlagColumn = getEmailSentFlagColumn(action);
-
-    const { data: flagData, error: flagError } = (await supabase
-      .from('enrollment_requests')
-      .select(sentFlagColumn)
-      .eq('id', requestId)
-      .maybeSingle());
-
-    if (flagError) throw flagError;
-    if (flagData?.[sentFlagColumn]) {
-      return {
-        shouldSend: false,
-        reason: 'already_sent',
-      } as const;
-    }
-
-    const { data, error } = (await supabase
-      .from('enrollment_email_events')
-      .insert({
-        enrollment_request_id: requestId,
-        action,
-        idempotency_key: idempotencyKey,
-        status: 'processing',
-        recipient_email: recipientEmail,
-        subject,
-      })
-      .select('id')
-      .single());
-
-    if (error) {
-      if ((error)?.code === '23505') {
-        return {
-          shouldSend: false,
-          reason: 'duplicate_or_processing',
-        } as const;
-      }
-      throw error;
-    }
-
-    return {
-      shouldSend: true,
-      eventId: data.id as string,
-    } as const;
-  };
-
-  const finalizeEnrollmentEmailEvent = async ({
-    eventId,
-    requestId,
-    action,
-    sent,
-    errorMessage,
-  }: {
-    eventId: string;
-    requestId: string;
-    action: EnrollmentActionEmailType;
-    sent: boolean;
-    errorMessage?: string;
-  }) => {
-    const sentFlagColumn = getEmailSentFlagColumn(action);
-
-    const { error: eventUpdateError } = (await supabase
-      .from('enrollment_email_events')
-      .update({
-        status: sent ? 'sent' : 'failed',
-        sent_at: sent ? new Date().toISOString() : null,
-        error_message: sent ? null : errorMessage || 'Email delivery failed',
-      })
-      .eq('id', eventId));
-
-    if (eventUpdateError) {
-      console.error(
-        'Failed to update enrollment email event',
-        eventUpdateError
-      );
-    }
-
-    if (sent) {
-      const { error: flagUpdateError } = (await supabase
-        .from('enrollment_requests')
-        .update({
-          [sentFlagColumn]: true,
-        })
-        .eq('id', requestId));
-      if (flagUpdateError) {
-        console.error('Failed to update enrollment email sent flag', {
-          requestId,
-          action,
-          error: flagUpdateError,
-        });
-      }
-    }
-  };
-
   const sendEnrollmentActionEmail = async ({
     req,
     action,
@@ -372,14 +256,7 @@ export default function EnrollmentRequestsManager() {
     const { buildEnrollmentStageEmail, sendEmail } =
       await import('@/utils/resendEmail');
 
-    const emailStage =
-      action === 'contacted'
-        ? 'contacted'
-        : action === 'approved'
-          ? 'approved'
-          : 'rejected';
-
-    const emailPayload = buildEnrollmentStageEmail(emailStage, {
+    const emailPayload = buildEnrollmentStageEmail(action, {
       parentName: req.parent_name,
       studentName: req.student_name,
       program: req.program,
@@ -402,36 +279,10 @@ export default function EnrollmentRequestsManager() {
       return;
     }
 
-    try {
-      const sent = await sendEmail({
-        ...emailPayload,
-        to: recipientEmail,
-        senderPurpose: 'onboarding',
-      });
-
-      await finalizeEnrollmentEmailEvent({
-        eventId: claim.eventId,
-        requestId: req.id,
-        action,
-        sent,
-        errorMessage: sent
-          ? undefined
-          : `Failed to send ${action} email to ${recipientEmail}`,
-      });
-
-      if (!sent) {
-        toast.warning('Action saved, but email could not be delivered.');
-      }
-    } catch (error: any) {
-      await finalizeEnrollmentEmailEvent({
-        eventId: claim.eventId,
-        requestId: req.id,
-        action,
-        sent: false,
-        errorMessage: error?.message || 'Unexpected email delivery error',
-      });
-      throw error;
-    }
+    const sent = await deliverClaimedEmail(claim.eventId,()=>sendEmail({
+        ...emailPayload,to:recipientEmail,senderPurpose:'onboarding',
+    }));
+    if(!sent)toast.warning('Action saved, but email could not be delivered.');
   };
 
   // Send rejection notification via WhatsApp + idempotent email
@@ -736,21 +587,9 @@ export default function EnrollmentRequestsManager() {
           });
 
           if (claim.shouldSend) {
-            const sent = await sendEmail({
-              ...emailPayload,
-              to: recipientEmail,
-              senderPurpose: 'onboarding',
-            });
-
-            await finalizeEnrollmentEmailEvent({
-              eventId: claim.eventId,
-              requestId: approveReq.id,
-              action: 'approved',
-              sent,
-              errorMessage: sent
-                ? undefined
-                : `Failed to send approved email to ${recipientEmail}`,
-            });
+            const sent = await deliverClaimedEmail(claim.eventId,()=>sendEmail({
+              ...emailPayload,to:recipientEmail,senderPurpose:'onboarding',
+            }));
 
             if (!sent) {
               toast.warning(

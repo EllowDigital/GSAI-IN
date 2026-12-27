@@ -109,7 +109,7 @@ export async function fetchContentCounts(signal: AbortSignal) {
 }
 
 export const money = (amount: number) =>
-  '₹' + amount.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  '\u20b9' + amount.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
 export async function fetchActivity(signal: AbortSignal) {
   const newest = { ascending: false, nullsFirst: false };
