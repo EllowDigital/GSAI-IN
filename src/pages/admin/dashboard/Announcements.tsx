@@ -208,7 +208,7 @@ export default function AnnouncementsManager() {
       if (
         !currentNotice?.is_active ||
         (currentNotice.expires_at &&
-          Date.parse(currentNotice.expires_at) <= Date.now()) ||
+          Date.parse(currentNotice.expires_at) <= now) ||
         invalidLink ||
         invalidMessage
       )
