@@ -1,3 +1,4 @@
+import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
 import {claimEnrollmentEmailEvent,deliverClaimedEmail,type EnrollmentActionEmailType} from '@/services/supabase/enrollmentEmail';
 import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
 import React, { useState } from 'react';
@@ -426,8 +427,7 @@ export default function EnrollmentRequestsManager() {
     setApproveStep('confirm');
     setAadharNumber(req.aadhar_number || '');
     setJoinDate(dateInputValue());
-    const last4 = req.aadhar_number ? req.aadhar_number.slice(-4) : '0000';
-    setLoginId(`GSAI-${last4}`);
+    setLoginId(suggestLoginId());
     setCreatedStudentId(null);
     setCreatedCreds(null);
   };
@@ -454,24 +454,6 @@ export default function EnrollmentRequestsManager() {
       if (existingStudent) {
         toast.error(
           `A student with this Aadhar is already registered: ${existingStudent.name}`
-        );
-        setApproving(false);
-        return;
-      }
-
-      // Check login ID uniqueness
-      const { data: existingLogin } = await supabase
-        .from('student_portal_accounts')
-        .select('id')
-        .eq('login_id', loginId)
-        .maybeSingle();
-
-      if (existingLogin) {
-        // Append random suffix to make unique
-        const suffix = Math.floor(Math.random() * 90 + 10);
-        setLoginId(`${loginId}-${suffix}`);
-        toast.error(
-          `Login ID "${loginId}" already taken. Updated to "${loginId}-${suffix}". Please try again.`
         );
         setApproving(false);
         return;
@@ -535,26 +517,10 @@ export default function EnrollmentRequestsManager() {
     setApproving(true);
     try {
       const portalUrl = `${window.location.origin}/student/login`;
-      const { data, error } = await supabase.functions.invoke(
-        'create-student-account',
-        {
-          body: {
-            student_id: createdStudentId,
-            login_id: loginId.trim(),
-          },
-        }
-      );
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (!data?.default_password) {
-        throw new Error(
-          'Account created but default password was not returned.'
-        );
-      }
-
+      const credentials=await createStudentAccount(createdStudentId,loginId);
       setCreatedCreds({
         loginId: loginId.trim(),
-        defaultPassword: data.default_password,
+        defaultPassword: credentials.password,
         portalUrl,
       });
       setApproveStep('done');
@@ -575,7 +541,7 @@ export default function EnrollmentRequestsManager() {
             program: approveReq.program,
             loginId: loginId.trim(),
             portalUrl,
-            defaultPassword: data.default_password,
+            defaultPassword: credentials.password,
             gender: approveReq.gender,
           });
 
@@ -1459,9 +1425,7 @@ export default function EnrollmentRequestsManager() {
                 />
               </div>
               <p className="text-[11px] leading-4 text-muted-foreground sm:text-xs">
-                Student will sign in using default password{' '}
-                <span className="font-medium">GSAI-STUDENT-2026</span> and then
-                update password from student portal.
+                A unique temporary password will be generated for this student. They will set their own password on first login.
               </p>
               <Button
                 onClick={handleCreatePortal}
@@ -1507,7 +1471,7 @@ export default function EnrollmentRequestsManager() {
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-muted-foreground">
-                      Default Password:
+                      Temporary password
                     </span>
                     <div className="flex items-center gap-1.5">
                       <code className="font-mono text-foreground break-all">
@@ -1526,7 +1490,7 @@ export default function EnrollmentRequestsManager() {
                 </div>
                 <p className="text-[11px] leading-4 text-muted-foreground sm:text-xs">
                   Share these credentials privately. Student must change the
-                  default password after first sign-in.
+                  temporary password after first sign-in.
                 </p>
               </div>
               {approveReq && credentialsWhatsAppUrl && (

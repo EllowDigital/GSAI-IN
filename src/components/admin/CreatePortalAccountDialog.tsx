@@ -1,3 +1,4 @@
+import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -22,24 +23,9 @@ type Props = {
     id: string;
     name: string;
     program: string;
-    aadhar_number?: string;
-    join_date?: string;
+
   } | null;
 };
-
-function generateLoginId(aadharNumber?: string): string {
-  if (aadharNumber && aadharNumber.length >= 4) {
-    return `GSAI-${aadharNumber.slice(-4)}`;
-  }
-  return '';
-}
-
-function generateDefaultPassword(joinDate?: string): string {
-  const year = joinDate
-    ? new Date(joinDate).getFullYear()
-    : new Date().getFullYear();
-  return `GSAI-STUDENT-${year}`;
-}
 
 export default function CreatePortalAccountDialog({
   open,
@@ -58,43 +44,21 @@ export default function CreatePortalAccountDialog({
   // Auto-generate login ID and password when student changes
   useEffect(() => {
     if (student && open) {
-      const autoLoginId = generateLoginId(student.aadhar_number);
-      const autoPassword = generateDefaultPassword(student.join_date);
+      const autoLoginId = suggestLoginId();
+      
       const frame = window.requestAnimationFrame(() => {
         setLoginId(autoLoginId);
-        setPassword(autoPassword);
+        setPassword('');
       });
       return () => window.cancelAnimationFrame(frame);
     }
   }, [student, open]);
 
   const handleCreate = async () => {
-    if (!student || !loginId.trim() || !password.trim()) {
-      toast.error('All fields are required');
-      return;
-    }
-    if (password.length < 6) {
-      toast.error('Password must be at least 6 characters');
-      return;
-    }
-
+    if (!student || isPending)return;
     setIsPending(true);
     try {
-      const { data, error } = await supabase.functions.invoke(
-        'create-student-account',
-        {
-          body: {
-            student_id: student.id,
-            login_id: loginId.trim(),
-            password: password.trim(),
-          },
-        }
-      );
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-
-      setCreatedCreds({ loginId: loginId.trim(), password: password.trim() });
+      setCreatedCreds(await createStudentAccount(student.id,loginId,password));
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['students-without-portal'] });
       queryClient.invalidateQueries({ queryKey: ['students-portal-status'] });
@@ -190,10 +154,7 @@ export default function CreatePortalAccountDialog({
             <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-start gap-2">
               <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
-                Login ID: <strong>GSAI-[last 4 Aadhar digits]</strong>
-                <br />
-                Password: <strong>GSAI-STUDENT-[year of joining]</strong>
-              </p>
+                You can edit the suggested login ID. The student sets a new password at first login.</p>
             </div>
             <div>
               <label className="text-sm font-medium">Login ID *</label>
@@ -205,16 +166,14 @@ export default function CreatePortalAccountDialog({
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Password *</label>
-              <Input
-                type="text"
+              <label className="text-sm font-medium">Temporary password (optional)</label><Input type="password" autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="e.g. GSAI-STUDENT-2026"
+                placeholder="Generate automatically"
                 className="mt-1 font-mono"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Student can change this after first login.
+                Leave blank to generate a unique password, or enter at least 12 characters.
               </p>
             </div>
             <Button

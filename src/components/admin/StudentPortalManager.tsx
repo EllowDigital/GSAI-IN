@@ -1,3 +1,4 @@
+import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
 import { Link } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -39,20 +40,6 @@ const getErrorMessage = (error: unknown): string => {
   if (error instanceof Error) return error.message;
   return 'Unexpected error occurred.';
 };
-
-function generateLoginId(aadharNumber?: string): string {
-  if (aadharNumber && aadharNumber.length >= 4) {
-    return `GSAI-${aadharNumber.slice(-4)}`;
-  }
-  return '';
-}
-
-function generateDefaultPassword(joinDate?: string): string {
-  const year = joinDate
-    ? new Date(joinDate).getFullYear()
-    : new Date().getFullYear();
-  return `GSAI-STUDENT-${year}`;
-}
 
 export default function StudentPortalManager() {
   const queryClient = useQueryClient();
@@ -97,31 +84,16 @@ export default function StudentPortalManager() {
     placeholderData: (prev) => prev,
   });
 
-  const { data: availableStudents = [], isLoading: loadingStudents } = useQuery(
+  const { data: availableStudents = [], isLoading: loadingStudents,isError:studentError,refetch:retryStudents } = useQuery(
     {
       queryKey: ['students-without-portal'],
       queryFn: async () => {
-        const { data: allStudents, error: studentsError } = await withTimeout(
-          supabase
-            .from('students')
-            .select('id, name, program, aadhar_number, join_date'),
-          REQUEST_TIMEOUT_MS,
-          'Loading students timed out.'
+        const {data,error}=await withTimeout(
+          supabase.from('students').select('id,name,program,student_portal_accounts()').is('student_portal_accounts',null).order('name'),
+          REQUEST_TIMEOUT_MS,'Loading students timed out.'
         );
-        if (studentsError) throw studentsError;
-        const { data: existingAccounts, error: accountsError } =
-          (await withTimeout(
-            supabase.from('student_portal_accounts').select('student_id'),
-            REQUEST_TIMEOUT_MS,
-            'Loading existing portal accounts timed out.'
-          )) as any;
-        if (accountsError) throw accountsError;
-        const usedIds = new Set(
-          (existingAccounts || []).map(
-            (a: { student_id: string }) => a.student_id
-          )
-        );
-        return (allStudents || []).filter((s) => !usedIds.has(s.id));
+        if(error) throw error;
+        return data ?? [];
       },
       staleTime: 1000 * 60 * 5,
       gcTime: 1000 * 60 * 30,
@@ -133,10 +105,10 @@ export default function StudentPortalManager() {
 
   const handleStudentSelect = (studentId: string) => {
     setSelectedStudent(studentId);
-    const student = availableStudents.find((s: any) => s.id === studentId);
+    const student = availableStudents.find((s) => s.id === studentId);
     if (student) {
-      setLoginId(generateLoginId(student.aadhar_number));
-      setPassword(generateDefaultPassword(student.join_date));
+      setLoginId(suggestLoginId());
+      setPassword('');
     } else {
       setLoginId('');
       setPassword('');
@@ -145,26 +117,7 @@ export default function StudentPortalManager() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedStudent || !loginId.trim() || !password.trim()) {
-        throw new Error('All fields required');
-      }
-      if (password.length < 6) {
-        throw new Error('Password must be at least 6 characters');
-      }
-      const { data, error } = await withTimeout(
-        supabase.functions.invoke('create-student-account', {
-          body: {
-            student_id: selectedStudent,
-            login_id: loginId.trim(),
-            password: password.trim(),
-          },
-        }),
-        REQUEST_TIMEOUT_MS,
-        'Creating student account timed out.'
-      );
-      if (error) throw error;
-      if ((data as any)?.error) throw new Error((data as any).error);
-      return { loginId: loginId.trim(), password: password.trim() };
+      return createStudentAccount(selectedStudent,loginId,password);
     },
     onSuccess: (creds) => {
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
@@ -301,7 +254,7 @@ export default function StudentPortalManager() {
                 {accounts.length === 1 ? 'account' : 'accounts'}
               </span>
             )}
-            {!loadingStudents && (
+            {studentError?<Button variant="link" onClick={()=>void retryStudents()}>Retry student list</Button>: !loadingStudents && (
               <span>
                 {availableStudents.length}{' '}
                 {availableStudents.length === 1 ? 'student' : 'students'}{' '}
@@ -486,11 +439,7 @@ export default function StudentPortalManager() {
               <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-start gap-2">
                 <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-xs text-muted-foreground">
-                  ID and password auto-generated:
-                  <br />
-                  <strong>GSAI-[last 4 Aadhar]</strong> /{' '}
-                  <strong>GSAI-STUDENT-[year]</strong>
-                </p>
+                  A unique temporary password will be generated unless you enter one. The student sets a new password at first login.</p>
               </div>
               <div>
                 <label htmlFor="portal-student" className="text-sm font-medium">
@@ -503,7 +452,7 @@ export default function StudentPortalManager() {
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm mt-1"
                 >
                   <option value="">Choose a student...</option>
-                  {availableStudents.map((s: any) => (
+                  {availableStudents.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} - {s.program}
                     </option>
@@ -530,18 +479,15 @@ export default function StudentPortalManager() {
                   htmlFor="portal-password"
                   className="text-sm font-medium"
                 >
-                  Password *
-                </label>
-                <Input
-                  type="text"
+                  Temporary password (optional)</label><Input type="password" autoComplete="new-password"
                   id="portal-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="e.g. GSAI-STUDENT-2026"
+                  placeholder="Generate automatically"
                   className="mt-1 font-mono"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Student can change this after first login.
+                  Leave blank to generate a unique password, or enter at least 12 characters.
                 </p>
               </div>
               <Button

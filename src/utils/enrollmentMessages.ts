@@ -18,7 +18,6 @@ export interface EnrollmentMessageData {
 const ACADEMY_NAME = 'Ghatak Sports Academy India';
 const ACADEMY_PHONE = '+91 63941 35988';
 const ACADEMY_EMAIL = ACADEMY_CONTACT_EMAIL;
-const STUDENT_PORTAL_DEFAULT_PASSWORD = 'GSAI-STUDENT-2026';
 
 const compactLines = (lines: Array<string | null | undefined | false>) =>
   lines.filter((line): line is string => Boolean(line && line.trim()));
@@ -165,7 +164,7 @@ export const buildEnrollmentPortalMessage = (
   data: EnrollmentMessageData & {
     loginId: string;
     portalUrl: string;
-    defaultPassword?: string;
+    defaultPassword: string;
   }
 ) => {
   const relation = getStudentRelation(data.gender);
@@ -177,11 +176,11 @@ export const buildEnrollmentPortalMessage = (
       'Student Portal Login Details',
       `• Portal: ${data.portalUrl}`,
       `• Login ID: ${data.loginId}`,
-      `• Default Password: ${
-        data.defaultPassword || STUDENT_PORTAL_DEFAULT_PASSWORD
+      `• Temporary password: ${
+        data.defaultPassword
       }`,
     ].join('\n'),
-    `For security reasons, please log in and change the default password immediately.`,
+    `For security reasons, please log in and change the temporary password immediately.`,
     buildAcademyContactDetails(),
     `Welcome to ${ACADEMY_NAME}.`,
   ].join('\n\n');
