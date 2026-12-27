@@ -112,8 +112,12 @@ export default function AdminLogin() {
                   : 'Sign in with an administrator account. Website editors have a separate sign-in.'}
             </p>
             <div className="flex flex-wrap gap-2">
-              {isEditorPortal && <Link className="underline" to="/student/login">Set up your student password</Link>}
-{!isEditorPortal && !accessError && (
+              {isEditorPortal && (
+                <Link className="underline" to="/student/login">
+                  Set up your student password
+                </Link>
+              )}
+              {!isEditorPortal && !accessError && (
                 <Button asChild>
                   <Link to="/cms/login">Editor sign-in</Link>
                 </Button>

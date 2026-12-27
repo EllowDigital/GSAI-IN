@@ -1,3 +1,4 @@
+import { isContactEmail } from '../../../supabase/functions/_shared/academyRules';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Mail, Send, Loader2, Copy, Phone } from 'lucide-react';
@@ -54,7 +55,7 @@ export default function FeeReminderButton({
 }: FeeReminderButtonProps) {
   const normalizeEmail = (value?: string | null) => {
     const trimmed = (value || '').trim();
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : '';
+    return isContactEmail(trimmed) ? trimmed : '';
   };
 
   const fallbackParentEmail =
@@ -66,14 +67,10 @@ export default function FeeReminderButton({
   const [email, setEmail] = useState(preferredEmail);
   const [message, setMessage] = useState('');
 
-  const defaultMessage = `Dear ${parentName},
-
-This is a friendly reminder that the fee of ₹${amount.toLocaleString()} for ${studentName}'s training for ${MONTH_NAMES[month - 1]} ${year} is pending.
-
-Please clear the dues at your earliest convenience.
-
-Thank you,
-Ghatak Sports Academy`;
+  const defaultMessage =
+    'Dear ' +
+    parentName +
+    ', please clear the outstanding training fee at your earliest convenience. If you have already paid, please contact us to confirm your payment.';
 
   const handleOpenDialog = () => {
     setEmail(preferredEmail);
@@ -118,25 +115,19 @@ Ghatak Sports Academy`;
     setSending(true);
 
     try {
-      const { sendEmail, buildFeeReminderEmail } =
-        await import('@/utils/resendEmail');
-
-      // Send email via Resend
-      const emailPayload = buildFeeReminderEmail({
-        parentName,
+      const { sendFeeReminder } = await import('@/utils/resendEmail');
+      const emailSent = await sendFeeReminder({
+        to: emailToUse,
         studentName,
         amount,
-        month: MONTH_NAMES[month - 1],
-        year,
+        message,
+        period: MONTH_NAMES[month - 1] + ' ' + year,
       });
-      emailPayload.to = emailToUse;
-
-      const emailSent = await sendEmail(emailPayload);
 
       toast({
-        title: emailSent ? 'Email Sent' : 'Email Failed',
+        title: emailSent ? 'Email accepted' : 'Email Failed',
         description: emailSent
-          ? `Reminder email sent to ${emailToUse}.`
+          ? `Reminder submitted for ${emailToUse}.`
           : `Could not send reminder email to ${emailToUse}.`,
         variant: emailSent ? ('success' as any) : ('error' as any),
       });

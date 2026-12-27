@@ -1,10 +1,11 @@
 ﻿import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { deliver } from '../_shared/mailer.ts';
-import {recipients} from '../_shared/academyRules.ts';
-import {submission,enrollmentFields} from '../_shared/letters.ts';
+import { recipients } from '../_shared/academyRules.ts';
+import { submission, enrollmentFields } from '../_shared/letters.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -21,7 +22,8 @@ function normalizeOrigin(origin: string): string | null {
 
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')
+      return null;
     return `${parsed.protocol}//${parsed.host}`.toLowerCase();
   } catch {
     return null;
@@ -55,16 +57,23 @@ function isOriginAllowed(origin: string | null): boolean {
 }
 
 function getClientAddress(req: Request): string {
-  const xff = req.headers.get('x-forwarded-for') || req.headers.get('X-Forwarded-For') || '';
+  const xff =
+    req.headers.get('x-forwarded-for') ||
+    req.headers.get('X-Forwarded-For') ||
+    '';
   const firstXff = xff.split(',')[0]?.trim();
   if (firstXff) return firstXff;
-  return req.headers.get('x-real-ip') || req.headers.get('X-Real-IP') || 'unknown';
+  return (
+    req.headers.get('x-real-ip') || req.headers.get('X-Real-IP') || 'unknown'
+  );
 }
 
 function enforceRateLimit(key: string): boolean {
   const now = Date.now();
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const requests = (requestBuckets.get(key) ?? []).filter((stamp) => stamp >= windowStart);
+  const requests = (requestBuckets.get(key) ?? []).filter(
+    (stamp) => stamp >= windowStart
+  );
 
   if (requests.length >= MAX_REQUESTS_PER_WINDOW) {
     requestBuckets.set(key, requests);
@@ -121,19 +130,49 @@ Deno.serve(async (req) => {
   }
 
   try {
-
-    const {enrollmentId}=await req.json();
-    if(typeof enrollmentId!=='string'||!/^[0-9a-f-]{36}$/i.test(enrollmentId))
-      return Response.json({error:'Enrollment reference required.'},{status:400,headers:corsHeaders});
-    const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
+    const { enrollmentId } = await req.json();
+    if (
+      typeof enrollmentId !== 'string' ||
+      !/^[0-9a-f-]{36}$/i.test(enrollmentId)
+    )
+      return Response.json(
+        { error: 'Enrollment reference required.' },
+        { status: 400, headers: corsHeaders }
+      );
+    const db = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    );
     // Never send client-supplied addresses or unverified enrollment details.
-    const {data,error}=await db.from('enrollment_requests').select(enrollmentFields)
-      .eq('id',enrollmentId).eq('status','pending').gte('created_at',new Date(Date.now()-3600000).toISOString()).single();
-    if(error||!data)return Response.json({error:'Enrollment unavailable.'},{status:400,headers:corsHeaders});
-    if(!recipients(ADMIN_EMAIL).length)throw new Error('Missing academy contact');
-    const result=await deliver('onboarding',[ADMIN_EMAIL,ADMIN_CC],submission(data),'submission/'+data.id);
-    return Response.json({success:result.ok},{status:result.ok?200:502,headers:corsHeaders});
-  }catch{
-    return Response.json({error:'Notification unavailable.'},{status:500,headers:corsHeaders});
+    const { data, error } = await db
+      .from('enrollment_requests')
+      .select(enrollmentFields)
+      .eq('id', enrollmentId)
+      .eq('status', 'pending')
+      .gte('created_at', new Date(Date.now() - 3600000).toISOString())
+      .single();
+    if (error || !data)
+      return Response.json(
+        { error: 'Enrollment unavailable.' },
+        { status: 400, headers: corsHeaders }
+      );
+    if (!recipients(ADMIN_EMAIL).length)
+      throw new Error('Missing academy contact');
+    const result = await deliver(
+      'onboarding',
+      [ADMIN_EMAIL, ADMIN_CC],
+      submission(data),
+      'submission/' + data.id
+    );
+    return Response.json(
+      { success: result.ok },
+      { status: result.ok ? 200 : 502, headers: corsHeaders }
+    );
+  } catch {
+    return Response.json(
+      { error: 'Notification unavailable.' },
+      { status: 500, headers: corsHeaders }
+    );
   }
 });

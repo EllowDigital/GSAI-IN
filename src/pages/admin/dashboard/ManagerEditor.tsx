@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/sonner';
 import {
+  notifyCmsAccess,
   permissionGroups,
   deleteRole,
   saveRole,
@@ -91,6 +92,32 @@ export function ManagerEditor({
     selectedRoles.length !== roleIds.length ||
     selectedRoles.some((item) => !initialRoles.includes(item));
 
+  async function confirmAccess(
+    target: { userId: string } | { roleId: string }
+  ) {
+    try {
+      const { sent, failed, missing } = await notifyCmsAccess(target);
+      if (sent)
+        toast.success(
+          'CMS email accepted for ' +
+            sent +
+            ' student' +
+            (sent === 1 ? '' : 's') +
+            '.'
+        );
+      if (missing)
+        toast.warning(missing + ' student(s) have no valid email on file.');
+      if (!failed) return;
+    } catch {
+      /* The grant is already saved. Retry only the notice. */
+    }
+    toast.warning('Access saved. Some emails could not be confirmed.', {
+      action: {
+        label: 'Retry email',
+        onClick: () => void confirmAccess(target),
+      },
+    });
+  }
   const mutation = useMutation({
     retry: false,
     gcTime: 0,
@@ -101,9 +128,13 @@ export function ManagerEditor({
           return 'Role deleted';
         case 'user':
           await setUserAccess(target.user.id, roleIds, permissions);
+          if (effective.size && changed)
+            await confirmAccess({ userId: target.user.id });
           return revoking ? 'CMS access revoked' : 'User access updated';
         case 'role':
           await saveRole(target.role?.id ?? null, name.trim(), permissions);
+          if (target.role && changed && target.role.member_count)
+            await confirmAccess({ roleId: target.role.id });
           return target.role ? 'Role updated' : 'Role created';
       }
     },
@@ -339,6 +370,15 @@ export function ManagerEditor({
           )}
         </div>
         <div className="border-t bg-background p-3 sm:px-6 sm:py-4">
+          {confirming &&
+          !deleting &&
+          !!effective.size &&
+          (user || role?.member_count) ? (
+            <p className="mb-3 text-xs text-muted-foreground">
+              Students with access will receive their current permissions, the
+              CMS link and publishing guidelines by email.
+            </p>
+          ) : null}
           {mutation.isError && (
             <p
               role="alert"

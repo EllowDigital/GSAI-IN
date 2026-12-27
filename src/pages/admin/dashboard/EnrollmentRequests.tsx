@@ -1,11 +1,11 @@
 import { copyToClipboard } from '@/utils/copyText';
 import {
   createStudentAccount,
-  suggestLoginId,
+  type CreatedLogin,
 } from '@/services/supabase/studentAccounts';
+import { CreatedLoginDetails } from '@/components/admin/CreatedLoginDetails';
 import {
-  claimEnrollmentEmailEvent,
-  deliverClaimedEmail,
+  notifyEnrollment,
   type EnrollmentActionEmailType,
 } from '@/services/supabase/enrollmentEmail';
 import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
@@ -58,7 +58,6 @@ import {
   User,
   Copy,
   CheckCircle,
-  KeyRound,
   RefreshCw,
 } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
@@ -80,7 +79,7 @@ interface EnrollmentRequest {
   gender: string;
   parent_name: string;
   parent_email: string | null;
-  parent_phone: string;
+  parent_phone: string | null;
   program: string;
   aadhar_number: string | null;
   student_email: string | null;
@@ -128,14 +127,8 @@ const resolveEnrollmentMessageStage = (
   }
 };
 
-function normalizeEmail(value?: string | null): string {
-  const trimmed = (value || '').trim().toLowerCase();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : '';
-}
-
-function resolveEnrollmentRecipientEmail(req: EnrollmentRequest): string {
-  return normalizeEmail(req.student_email) || normalizeEmail(req.parent_email);
-}
+const phoneFor = (req: EnrollmentRequest) =>
+  req.parent_phone || req.student_phone || '';
 
 function getFriendlySupabaseMessage(error: unknown, fallback: string): string {
   const friendly = mapSupabaseErrorToFriendly(error);
@@ -171,18 +164,10 @@ export default function EnrollmentRequestsManager() {
 
   // Approve flow state
   const [approveReq, setApproveReq] = useState<EnrollmentRequest | null>(null);
-  const [approveStep, setApproveStep] = useState<
-    'confirm' | 'credentials' | 'done'
-  >('confirm');
+  const [approveStep, setApproveStep] = useState<'confirm' | 'done'>('confirm');
   const [aadharNumber, setAadharNumber] = useState('');
   const [joinDate, setJoinDate] = useState(dateInputValue());
-  const [loginId, setLoginId] = useState('');
-  const [createdStudentId, setCreatedStudentId] = useState<string | null>(null);
-  const [createdCreds, setCreatedCreds] = useState<{
-    loginId: string;
-    defaultPassword: string;
-    portalUrl: string;
-  } | null>(null);
+  const [createdCreds, setCreatedCreds] = useState<CreatedLogin | null>(null);
 
   const {
     data: requests = [],
@@ -246,60 +231,20 @@ export default function EnrollmentRequestsManager() {
     });
   };
 
-  const sendEnrollmentActionEmail = async ({
-    req,
-    action,
-    notes,
-  }: {
-    req: EnrollmentRequest;
-    action: EnrollmentActionEmailType;
-    notes?: string;
-  }) => {
-    const recipientEmail = resolveEnrollmentRecipientEmail(req);
-    if (!recipientEmail) {
-      toast.info(
-        'No valid email found for this enrollment. Use WhatsApp only.'
-      );
-      return;
-    }
-
-    const { buildEnrollmentStageEmail, sendEmail } =
-      await import('@/utils/resendEmail');
-
-    const emailPayload = buildEnrollmentStageEmail(action, {
-      parentName: req.parent_name,
-      studentName: req.student_name,
-      program: req.program,
-      portalUrl: `${window.location.origin}/student/login`,
-      gender: req.gender,
-      notes,
-    });
-
-    const claim = await claimEnrollmentEmailEvent({
-      requestId: req.id,
-      action,
-      recipientEmail,
-      subject: emailPayload.subject,
-    });
-
-    if (!claim.shouldSend) {
-      if (claim.reason === 'already_sent') {
-        toast.info('Email already sent for this action.');
-      }
-      return;
-    }
-
-    const sent = await deliverClaimedEmail(claim.eventId, () =>
-      sendEmail({
-        ...emailPayload,
-        to: recipientEmail,
-        senderPurpose: 'onboarding',
-      })
+  const sendEnrollmentActionEmail = async (
+    req: EnrollmentRequest,
+    action: 'contacted' | 'rejected'
+  ) => {
+    const delivery = await notifyEnrollment(req.id, action).catch(
+      () => 'failed'
     );
-    if (!sent) toast.warning('Action saved, but email could not be delivered.');
+    if (delivery === 'accepted') toast.success('Email accepted for delivery.');
+    else if (delivery === 'missing')
+      toast.warning('Status saved. No valid email on file.');
+    else if (delivery === 'processing' || delivery === 'sent')
+      toast.info('Email already sent or in progress.');
+    else toast.warning('Status saved. Email delivery unconfirmed.');
   };
-
-  // Send rejection notification via WhatsApp + idempotent email
   const sendRejectionNotification = async (
     req: EnrollmentRequest,
     notes: string
@@ -307,31 +252,9 @@ export default function EnrollmentRequestsManager() {
     const message = buildEnrollmentRejectedMessage(
       buildMessagePayload(req, notes)
     );
-
-    const didOpenWhatsApp = openWhatsAppConversation(req.parent_phone, message);
-
-    try {
-      await sendEnrollmentActionEmail({
-        req,
-        action: 'rejected',
-        notes,
-      });
-
-      if (didOpenWhatsApp) {
-        toast.success('Rejection sent via WhatsApp and email');
-      }
-    } catch (error) {
-      console.error('Failed to send rejection notifications:', error);
-      toast.error(
-        didOpenWhatsApp
-          ? 'WhatsApp sent, but email failed unexpectedly.'
-          : 'Both WhatsApp and email failed.'
-      );
-    }
-
-    if (!didOpenWhatsApp) {
-      toast.warning('Email was processed, but WhatsApp could not open.');
-    }
+    if (!openWhatsAppConversation(phoneFor(req), message))
+      toast.warning('WhatsApp could not open.');
+    await sendEnrollmentActionEmail(req, 'rejected');
   };
 
   const updateMutation = useMutation({
@@ -351,7 +274,10 @@ export default function EnrollmentRequestsManager() {
           admin_notes: notes || null,
           reviewed_at: new Date().toISOString(),
         })
-        .eq('id', id);
+        .eq('id', id)
+        .neq('status', 'approved')
+        .select('id')
+        .single();
       if (error) throw error;
       return { id, status, notes };
     },
@@ -440,8 +366,7 @@ export default function EnrollmentRequestsManager() {
     setApproveStep('confirm');
     setAadharNumber(req.aadhar_number || '');
     setJoinDate(dateInputValue());
-    setLoginId(suggestLoginId());
-    setCreatedStudentId(null);
+    setViewReq(null);
     setCreatedCreds(null);
   };
 
@@ -456,159 +381,44 @@ export default function EnrollmentRequestsManager() {
       return;
     }
     setApproving(true);
-    try {
-      // Check Aadhar uniqueness before creating
-      const { data: existingStudent } = await supabase
-        .from('students')
-        .select('id, name')
-        .eq('aadhar_number', aadharNumber)
-        .maybeSingle();
-
-      if (existingStudent) {
-        toast.error(
-          `A student with this Aadhar is already registered: ${existingStudent.name}`
-        );
-        setApproving(false);
-        return;
-      }
-
-      const { data: student, error } = await supabase
-        .from('students')
-        .insert({
-          name: approveReq.student_name,
-          aadhar_number: aadharNumber,
-          program: approveReq.program,
-          join_date: joinDate,
-          parent_name: approveReq.parent_name,
-          parent_email: approveReq.parent_email,
-          parent_contact: approveReq.parent_phone,
-        })
-        .select()
-        .single();
-      if (error) throw error;
-
-      const { error: updateError } = await supabase
-        .from('enrollment_requests')
-        .update({
-          status: 'approved',
-          admin_notes: adminNotes || null,
-          linked_student_id: student.id,
-          reviewed_at: new Date().toISOString(),
-        })
-        .eq('id', approveReq.id);
-      if (updateError) {
-        console.error('Failed to update enrollment status:', updateError);
-        toast.error(
-          'Student created but enrollment status update failed: ' +
-            getFriendlySupabaseMessage(
-              updateError,
-              'Unable to update enrollment status'
-            )
-        );
-      }
-
-      setCreatedStudentId(student.id);
-      setApproveStep('credentials');
-      queryClient.invalidateQueries({ queryKey: ['enrollment-requests'] });
-      queryClient.invalidateQueries({ queryKey: ['students'] });
-      toast.success(`Student "${student.name}" created!`);
-    } catch (err: any) {
-      toast.error(getFriendlySupabaseMessage(err, 'Failed to create student'));
-    } finally {
-      setApproving(false);
-    }
-  };
-
-  const handleCreatePortal = async () => {
-    if (!createdStudentId || !loginId.trim() || !approveReq) {
-      toast.error('Login ID is required');
-      return;
-    }
-    if (isActionLocked(approveReq.id, 'approved')) return;
-
     setActionLocked(approveReq.id, 'approved', true);
-    setApproving(true);
     try {
-      const portalUrl = `${window.location.origin}/student/login`;
-      const credentials = await createStudentAccount(createdStudentId, loginId);
-      setCreatedCreds({
-        loginId: credentials.loginId,
-        defaultPassword: credentials.password,
-        portalUrl,
+      const login = await createStudentAccount({
+        enrollment_id: approveReq.id,
+        join_date: joinDate,
+        aadhaar: aadharNumber.trim(),
       });
+      setCreatedCreds(login);
       setApproveStep('done');
-      queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
-      queryClient.invalidateQueries({ queryKey: ['students-without-portal'] });
-      toast.success('Portal account created!');
-
-      const recipientEmail = resolveEnrollmentRecipientEmail(approveReq);
-
-      // Send portal credentials via email if student/parent email exists.
-      if (recipientEmail) {
-        try {
-          const { sendEmail, buildPortalCredentialsEmail } =
-            await import('@/utils/resendEmail');
-          const emailPayload = buildPortalCredentialsEmail({
-            parentName: approveReq.parent_name,
-            studentName: approveReq.student_name,
-            program: approveReq.program,
-            loginId: credentials.loginId,
-            portalUrl,
-            defaultPassword: credentials.password,
-            gender: approveReq.gender,
-          });
-
-          const claim = await claimEnrollmentEmailEvent({
-            requestId: approveReq.id,
-            action: 'approved',
-            recipientEmail,
-            subject: emailPayload.subject,
-          });
-
-          if (claim.shouldSend) {
-            const sent = await deliverClaimedEmail(claim.eventId, () =>
-              sendEmail({
-                ...emailPayload,
-                to: recipientEmail,
-                senderPurpose: 'onboarding',
-              })
-            );
-
-            if (!sent) {
-              toast.warning(
-                'Portal account created, but the email could not be sent.'
-              );
-            }
-          } else if (claim.reason === 'already_sent') {
-            toast.info('Approved email already sent for this request.');
-          }
-        } catch (error) {
-          console.error('Failed to send portal credentials email:', error);
-          toast.warning(
-            'Portal account created, but credentials email failed.'
-          );
-        }
-      } else {
-        toast.info(
-          'Portal account created. No valid email found, share credentials via WhatsApp only.'
-        );
-      }
-    } catch (err: any) {
+      toast.success('Enrollment approved and portal account created.');
+    } catch (err) {
       toast.error(
-        getFriendlySupabaseMessage(err, 'Failed to create portal account')
+        err instanceof Error
+          ? err.message
+          : 'Approval unconfirmed. Refresh the roster.'
       );
     } finally {
       setApproving(false);
       setActionLocked(approveReq.id, 'approved', false);
+      for (const key of [
+        'students',
+        'enrollment-requests',
+        'admin-notification-counts',
+        'portal-accounts',
+        'students-without-portal',
+        'students-portal-status',
+        'enrollment-request-emails',
+        'dashboard-analytics',
+      ])
+        void queryClient.invalidateQueries({ queryKey: [key] });
     }
   };
-
   const handleCloseApprove = () => {
+    if (approving) return;
     setApproveReq(null);
-    setCreatedStudentId(null);
     setCreatedCreds(null);
+    setAadharNumber('');
   };
-
   const handleRejectWithNotes = (req: EnrollmentRequest) => {
     if (!adminNotes.trim()) {
       toast.error('Please add a reason/note before rejecting');
@@ -644,11 +454,7 @@ export default function EnrollmentRequestsManager() {
         notes,
       })
       .then(async () => {
-        await sendEnrollmentActionEmail({
-          req,
-          action: 'contacted',
-          notes,
-        });
+        await sendEnrollmentActionEmail(req, 'contacted');
       })
       .catch(() => undefined)
       .finally(() => {
@@ -667,6 +473,8 @@ export default function EnrollmentRequestsManager() {
         r.program,
         r.parent_phone,
         r.student_phone,
+        r.student_email,
+        r.parent_email,
       ].some((field) => field?.toLowerCase().includes(keyword))
     );
   });
@@ -696,7 +504,7 @@ export default function EnrollmentRequestsManager() {
   const canRejectFromModal = adminNotes.trim().length > 0;
 
   const parentWhatsAppUrl = viewReq
-    ? createWhatsAppUrl(viewReq.parent_phone, currentWhatsAppMessage)
+    ? createWhatsAppUrl(phoneFor(viewReq), currentWhatsAppMessage)
     : null;
 
   const credentialsMessage =
@@ -704,13 +512,12 @@ export default function EnrollmentRequestsManager() {
       ? buildEnrollmentPortalMessage({
           ...buildMessagePayload(approveReq),
           loginId: createdCreds.loginId,
-          defaultPassword: createdCreds.defaultPassword,
-          portalUrl: createdCreds.portalUrl,
+          portalUrl: 'https://ghataksportsacademy.com/student/login',
         })
       : '';
 
   const credentialsWhatsAppUrl = approveReq
-    ? createWhatsAppUrl(approveReq.parent_phone, credentialsMessage)
+    ? createWhatsAppUrl(phoneFor(approveReq), credentialsMessage)
     : null;
 
   return (
@@ -902,11 +709,11 @@ export default function EnrollmentRequestsManager() {
                             {req.parent_name}
                           </span>
                           <a
-                            href={`tel:${req.parent_phone}`}
+                            href={`tel:${phoneFor(req)}`}
                             className="inline-flex min-h-9 items-center gap-1 text-primary hover:underline"
                           >
                             <Phone className="h-3.5 w-3.5 shrink-0" />{' '}
-                            {req.parent_phone}
+                            {phoneFor(req)}
                           </a>
                         </div>
                         {req.admin_notes && (
@@ -1067,7 +874,7 @@ export default function EnrollmentRequestsManager() {
                       },
                       { label: 'Program', value: viewReq.program },
                       { label: 'Parent', value: viewReq.parent_name },
-                      {
+                      viewReq.parent_phone && {
                         label: 'Parent Phone',
                         value: viewReq.parent_phone,
                         href: `tel:${viewReq.parent_phone}`,
@@ -1274,7 +1081,7 @@ export default function EnrollmentRequestsManager() {
                       type="button"
                       variant="outline"
                       className="min-h-11 w-full sm:min-h-10"
-                      onClick={() => copyToClipboard(viewReq.parent_phone)}
+                      onClick={() => copyToClipboard(phoneFor(viewReq))}
                     >
                       <Phone className="mr-2 h-4 w-4" /> Copy Number
                     </Button>
@@ -1302,14 +1109,8 @@ export default function EnrollmentRequestsManager() {
             <DialogTitle className="flex items-center gap-2 text-base leading-5 sm:text-lg sm:leading-6">
               {approveStep === 'confirm' && (
                 <>
-                  <UserPlus className="w-5 h-5 text-green-600" /> Step 1: Create
-                  Student
-                </>
-              )}
-              {approveStep === 'credentials' && (
-                <>
-                  <KeyRound className="w-5 h-5 text-primary" /> Step 2: Set
-                  Login
+                  <UserPlus className="w-5 h-5 text-green-600" /> Approve
+                  enrollment
                 </>
               )}
               {approveStep === 'done' && (
@@ -1321,8 +1122,7 @@ export default function EnrollmentRequestsManager() {
             <DialogDescription className="text-xs leading-4 sm:text-sm sm:leading-5">
               {approveStep === 'confirm' &&
                 `Add "${approveReq?.student_name}" to your student roster.`}
-              {approveStep === 'credentials' &&
-                'Create portal login so the student can access their dashboard.'}
+
               {approveStep === 'done' &&
                 'Student is enrolled and can now log in.'}
             </DialogDescription>
@@ -1352,7 +1152,7 @@ export default function EnrollmentRequestsManager() {
                 <div className="flex justify-between gap-3">
                   <span className="text-muted-foreground">Phone</span>
                   <span className="font-medium break-all text-right">
-                    {approveReq.parent_phone}
+                    {phoneFor(approveReq)}
                   </span>
                 </div>
               </div>
@@ -1402,108 +1202,31 @@ export default function EnrollmentRequestsManager() {
                   </p>
                 )}
               </div>
+              <p className="rounded-lg bg-muted p-3 text-sm">
+                The next {joinDate.slice(0, 4)} Student ID will be assigned
+                automatically. Login details will go to{' '}
+                {Array.from(
+                  new Set(
+                    [approveReq.student_email, approveReq.parent_email].filter(
+                      Boolean
+                    )
+                  )
+                ).join(' and ') || 'no registered address'}
+                .
+              </p>
               <Button
                 onClick={handleCreateStudent}
                 disabled={approving || !isCalendarDate(joinDate)}
                 className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm"
               >
-                {approving ? <Spinner size={16} /> : 'Create Student Record'}
-              </Button>
-            </div>
-          )}
-
-          {approveStep === 'credentials' && (
-            <div className="space-y-4">
-              <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 text-[13px] leading-5 text-green-700 dark:text-green-400 sm:text-sm">
-                Student record created. Set up their portal login.
-              </div>
-              <div>
-                <label
-                  htmlFor="enrollment-login"
-                  className="text-[13px] leading-5 font-medium sm:text-sm"
-                >
-                  Login ID *
-                </label>
-                <Input
-                  id="enrollment-login"
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  placeholder="e.g. STU001"
-                  className="mt-1 text-[13px] leading-5 sm:text-sm"
-                />
-              </div>
-              <p className="text-[11px] leading-4 text-muted-foreground sm:text-xs">
-                A unique temporary password will be generated for this student.
-                They will set their own password on first login.
-              </p>
-              <Button
-                onClick={handleCreatePortal}
-                disabled={approving}
-                className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm"
-              >
-                {approving ? <Spinner size={16} /> : 'Create Portal Account'}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full min-h-11 px-3 py-2.5 text-[13px] text-muted-foreground sm:min-h-9 sm:text-xs"
-                onClick={handleCloseApprove}
-              >
-                Skip — I'll set up login later
+                {approving ? <Spinner size={16} /> : 'Approve & create account'}
               </Button>
             </div>
           )}
 
           {approveStep === 'done' && createdCreds && (
             <div className="space-y-4">
-              <div className="rounded-lg bg-green-500/10 border border-green-500/20 p-4 space-y-3">
-                <div className="flex items-center gap-2 text-green-600">
-                  <CheckCircle className="w-5 h-5" />
-                  <span className="font-semibold text-[13px] leading-5 sm:text-sm">
-                    Enrollment Complete!
-                  </span>
-                </div>
-                <div className="space-y-2 text-[13px] leading-5 sm:text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Login ID:</span>
-                    <div className="flex items-center gap-1.5">
-                      <code className="font-mono text-foreground break-all">
-                        {createdCreds.loginId}
-                      </code>
-                      <button
-                        type="button"
-                        aria-label="Copy loginId"
-                        onClick={() => copyToClipboard(createdCreds.loginId)}
-                        className="text-muted-foreground hover:text-foreground"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-muted-foreground">
-                      Temporary password
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <code className="font-mono text-foreground break-all">
-                        {createdCreds.defaultPassword}
-                      </code>
-                      <button
-                        onClick={() =>
-                          copyToClipboard(createdCreds.defaultPassword)
-                        }
-                        className="text-muted-foreground hover:text-foreground"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[11px] leading-4 text-muted-foreground sm:text-xs">
-                  Share these credentials privately. Student must change the
-                  temporary password after first sign-in.
-                </p>
-              </div>
+              <CreatedLoginDetails login={createdCreds} />
               {approveReq && credentialsWhatsAppUrl && (
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <a
@@ -1526,9 +1249,9 @@ export default function EnrollmentRequestsManager() {
                     type="button"
                     variant="outline"
                     className="w-full min-h-11 px-3 py-2.5 text-[13px] sm:min-h-10 sm:text-sm sm:col-span-2"
-                    onClick={() => copyToClipboard(approveReq.parent_phone)}
+                    onClick={() => copyToClipboard(phoneFor(approveReq))}
                   >
-                    <Phone className="w-4 h-4 mr-2" /> Copy Parent Number
+                    <Phone className="w-4 h-4 mr-2" /> Copy contact number
                   </Button>
                 </div>
               )}

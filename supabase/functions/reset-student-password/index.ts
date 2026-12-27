@@ -16,18 +16,25 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST')
     return new Response(null, { status: 405, headers: corsHeaders });
   try {
-    const body=await req.json().catch(()=>null);
-    const setup=body?.action==='complete-setup';
-    const supabaseAdmin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
-    let auth_user_id=body?.auth_user_id;
+    const body = await req.json().catch(() => null);
+    const setup = body?.action === 'complete-setup';
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    );
+    let auth_user_id = body?.auth_user_id;
     try {
-      if(setup){
-        const token=req.headers.get('authorization')?.replace(/^Bearer\s+/i,'');
-        if(!token)throw new RequestAuthError(401,'Sign in first.');
-        const {data,error}=await supabaseAdmin.auth.getUser(token);
-        if(error||!data.user?.app_metadata?.gsai_setup)throw new RequestAuthError(403,'Password setup is not pending.');
-        auth_user_id=data.user.id;
-      }else await requireAdminUser(req);
+      if (setup) {
+        const token = req.headers
+          .get('authorization')
+          ?.replace(/^Bearer\s+/i, '');
+        if (!token) throw new RequestAuthError(401, 'Sign in first.');
+        const { data, error } = await supabaseAdmin.auth.getUser(token);
+        if (error || !data.user?.app_metadata?.gsai_setup)
+          throw new RequestAuthError(403, 'Password setup is not pending.');
+        auth_user_id = data.user.id;
+      } else await requireAdminUser(req);
     } catch (error) {
       if (error instanceof RequestAuthError) {
         return new Response(JSON.stringify({ error: error.message }), {
@@ -44,13 +51,12 @@ Deno.serve(async (req) => {
       );
     }
 
-
     if (!body || typeof body !== 'object')
       return Response.json(
         { error: 'Invalid request.' },
         { status: 400, headers: corsHeaders }
       );
-    const {new_password}=body;
+    const { new_password } = body;
 
     if (!auth_user_id || typeof auth_user_id !== 'string') {
       return new Response(JSON.stringify({ error: 'Invalid auth_user_id' }), {
@@ -59,20 +65,28 @@ Deno.serve(async (req) => {
       });
     }
 
-    const sanitizedPassword=typeof new_password==='string'?new_password:'';
-    if(sanitizedPassword.length<8 || new TextEncoder().encode(sanitizedPassword).length>72 ||
-      !/[A-Z]/.test(sanitizedPassword)||!/[a-z]/.test(sanitizedPassword)||!/[0-9]/.test(sanitizedPassword)||! /[^a-z0-9\s]/i.test(sanitizedPassword) ||
-      /^GSAI-STUDENT-\d{4}/i.test(sanitizedPassword)) {
+    const sanitizedPassword =
+      typeof new_password === 'string' ? new_password : '';
+    if (
+      sanitizedPassword.length < 8 ||
+      new TextEncoder().encode(sanitizedPassword).length > 72 ||
+      !/[A-Z]/.test(sanitizedPassword) ||
+      !/[a-z]/.test(sanitizedPassword) ||
+      !/[0-9]/.test(sanitizedPassword) ||
+      !/[^a-z0-9\s]/i.test(sanitizedPassword) ||
+      /^GSAI-STUDENT-\d{4}/i.test(sanitizedPassword)
+    ) {
       return new Response(
-        JSON.stringify({ error: 'Use 8 or more characters with upper and lowercase letters, a digit and a symbol.' }),
+        JSON.stringify({
+          error:
+            'Use 8 or more characters with upper and lowercase letters, a digit and a symbol.',
+        }),
         {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
       );
     }
-
-
 
     const { data: linked, error: linkError } = await supabaseAdmin
       .from('student_portal_accounts')
@@ -99,7 +113,8 @@ Deno.serve(async (req) => {
       auth_user_id,
       {
         password: sanitizedPassword,
-        app_metadata: {gsai_setup:!setup},user_metadata:{require_password_setup:!setup},
+        app_metadata: { gsai_setup: !setup },
+        user_metadata: { require_password_setup: !setup },
       }
     );
 

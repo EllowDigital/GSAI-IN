@@ -1,4 +1,4 @@
-﻿import {deliver} from '../_shared/mailer.ts';
+﻿import { deliver } from '../_shared/mailer.ts';
 import {
   ACADEMY_NAME,
   getResendSenderAddress,
@@ -7,7 +7,8 @@ import { verifyRequestJwt } from '../_shared/requestAuth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-test-key',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-test-key',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -66,22 +67,36 @@ Deno.serve(async (req) => {
 
   const now = new Date().toISOString();
 
-  const results:SmokeResult[]=[];
-  for(const type of ['automated','onboarding','updates'] as const){
-    const from=getResendSenderAddress(type);
-    const result=await deliver(type,[TEST_RECIPIENT],{
-      subject:'GSAI delivery check · '+type,
-      intro:'This message checks the academy email configuration.',
-      rows:[['Sender',from],['Time (UTC)',now]]
-    },'smoke/'+type+'/'+now);
-    results.push({type,from,ok:result.ok,status:result.status,id:result.id??undefined});
-    if(type!=='updates')await wait(650);
+  const results: SmokeResult[] = [];
+  for (const type of ['automated', 'onboarding', 'updates'] as const) {
+    const from = getResendSenderAddress(type);
+    const result = await deliver(
+      type,
+      [TEST_RECIPIENT],
+      {
+        subject: 'GSAI delivery check · ' + type,
+        intro: 'This message checks the academy email configuration.',
+        rows: [
+          ['Sender', from],
+          ['Time (UTC)', now],
+        ],
+      },
+      'smoke/' + type + '/' + now
+    );
+    results.push({
+      type,
+      from,
+      ok: result.ok,
+      status: result.status,
+      id: result.id ?? undefined,
+    });
+    if (type !== 'updates') await wait(650);
   }
   const failed = results.filter((r) => !r.ok);
   if (failed.length > 0) {
     return json(502, {
       success: false,
-      
+
       failed: failed.length,
       results,
     });
@@ -89,7 +104,7 @@ Deno.serve(async (req) => {
 
   return json(200, {
     success: true,
-    
+
     sent: results.length,
     results,
   });

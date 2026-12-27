@@ -1,7 +1,12 @@
-import React, { useState, useCallback, memo, useEffect, useRef } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { z } from 'zod';
+import {
+  enrollSchema,
+  enrollmentRow,
+  hasContacts,
+  type EnrollFormData,
+} from '@/utils/enrollment';
 import {
   ArrowLeft,
   User,
@@ -41,29 +46,8 @@ import { toast } from '@/hooks/useToast';
 import { useDisciplines } from '@/hooks/useDisciplines';
 import { cn } from '@/lib/utils';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
-import { ACADEMY_CONTACT_EMAIL, ADMIN_CC_EMAIL } from '@/config/contact';
+import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 import { buildFaqStructuredData, enrollFaqs } from '@/utils/faqStructuredData';
-
-// --- Validation Logic ---
-const enrollSchema = z.object({
-  studentName: z.string().trim().min(2, 'Name required'),
-  age: z.string().min(1, 'Age required'),
-  gender: z.string().min(1, 'Gender required'),
-  studentEmail: z.string().trim().email().optional().or(z.literal('')),
-  studentPhone: z
-    .string()
-    .regex(/^[6-9]\d{9}$/)
-    .optional()
-    .or(z.literal('')),
-  parentName: z.string().trim().min(2, 'Parent name required'),
-  parentEmail: z.string().trim().email().optional().or(z.literal('')),
-  parentPhone: z.string().regex(/^[6-9]\d{9}$/, 'Invalid phone'),
-  program: z.string().min(1, 'Select a program'),
-  aadharNumber: z.string().regex(/^\d{12}$/, '12 digits required'),
-  message: z.string().max(500).optional(),
-});
-
-type EnrollFormData = z.infer<typeof enrollSchema>;
 
 const isStep1Ready = (form: Partial<EnrollFormData>) =>
   (form.studentName?.trim().length || 0) >= 2 && !!form.age && !!form.gender;
@@ -71,7 +55,7 @@ const isStep1Ready = (form: Partial<EnrollFormData>) =>
 const isStep2Ready = (form: Partial<EnrollFormData>) =>
   (form.aadharNumber?.length || 0) === 12 &&
   (form.parentName?.trim().length || 0) >= 2 &&
-  (form.parentPhone?.length || 0) === 10;
+  hasContacts(form);
 
 const isStep3Ready = (form: Partial<EnrollFormData>) => !!form.program;
 
@@ -206,7 +190,7 @@ export default function EnrollPage() {
   const hasQueryParams = searchParams.toString().length > 0;
   const [activeStep, setActiveStep] = useState<number>(1);
   const [expandAllSections, setExpandAllSections] = useState(false);
-  const readinessRef = useRef({ step1: false, step2: false });
+
   const [form, setForm] = useState<Partial<EnrollFormData>>({
     program: searchParams.get('program') || '',
   });
@@ -311,50 +295,30 @@ export default function EnrollPage() {
     ],
   };
 
-  // --- Auto-Expand Logic ---
-  useEffect(() => {
-    const step1Ready = isStep1Ready(form);
-    const step2Ready = isStep2Ready(form);
-
-    const step1BecameReady = !readinessRef.current.step1 && step1Ready;
-    const step2BecameReady = !readinessRef.current.step2 && step2Ready;
-
-    // Expand Step 2 if Step 1 basics are done
-    if (activeStep === 1 && step1BecameReady) {
-      setActiveStep(2);
-    }
-    // Expand Step 3 if Step 2 basics are done
-    if (activeStep === 2 && step2BecameReady) {
-      setActiveStep(3);
-    }
-
-    readinessRef.current = { step1: step1Ready, step2: step2Ready };
-  }, [
-    activeStep,
-    form.studentName,
-    form.age,
-    form.gender,
-    form.aadharNumber,
-    form.parentName,
-    form.parentPhone,
-  ]);
-
   const handleFieldChange = useCallback(
     (field: keyof EnrollFormData, value: string) => {
       setForm((prev) => ({ ...prev, [field]: value }));
-      if (errors[field]) {
-        setErrors((prev) => ({ ...prev, [field]: '' }));
-      }
+      setErrors((prev) => ({
+        ...prev,
+        [field]: '',
+        ...(field === 'studentEmail' && !form.parentEmail
+          ? { parentEmail: '' }
+          : {}),
+        ...(field === 'studentPhone' && !form.parentPhone
+          ? { parentPhone: '' }
+          : {}),
+      }));
 
       if (submitWarning) {
         setSubmitWarning('');
       }
     },
-    [errors, submitWarning]
+    [form.parentPhone, form.parentEmail, submitWarning]
   );
 
   const validateAndSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     const result = enrollSchema.safeParse(form);
     if (!result.success) {
       const flatErrors: Record<string, string> = {};
@@ -387,22 +351,10 @@ export default function EnrollPage() {
     };
 
     try {
-      // Resubmission is intentionally allowed when existing requests are only rejected.
+      const enrollmentId = crypto.randomUUID();
       const { error: insertError } = await supabase
-        .from('enrollment_requests' as any)
-        .insert({
-          student_name: d.studentName,
-          age: parseInt(d.age),
-          gender: d.gender,
-          student_email: d.studentEmail || null,
-          student_phone: d.studentPhone || null,
-          parent_name: d.parentName,
-          parent_email: d.parentEmail || null,
-          parent_phone: d.parentPhone,
-          program: d.program,
-          aadhar_number: d.aadharNumber,
-          message: d.message || null,
-        } as any);
+        .from('enrollment_requests')
+        .insert(enrollmentRow(d, enrollmentId));
 
       if (insertError) {
         const friendlyInsertError = mapSupabaseErrorToFriendly(insertError);
@@ -414,33 +366,14 @@ export default function EnrollPage() {
         throw insertError;
       }
 
+      // A failed notification must never cause a second insert.
       void supabase.functions
-        .invoke('send-enrollment-received-email', {
-          body: {
-            to: ACADEMY_CONTACT_EMAIL,
-            cc: ADMIN_CC_EMAIL,
-            studentName: d.studentName,
-            program: d.program,
-            parentName: d.parentName,
-            parentPhone: d.parentPhone,
-            notificationType: 'admin',
-          },
+        .invoke('send-enrollment-received-email', { body: { enrollmentId } })
+        .then(({ error }) => {
+          if (error)
+            console.warn('Enrollment saved. Academy notification unavailable.');
         })
-        .then(({ error: invokeError }) => {
-          if (invokeError) {
-            console.error(
-              'Enrollment admin email function returned error:',
-              invokeError
-            );
-          }
-        })
-        .catch((invokeError) => {
-          console.error(
-            'Failed to invoke enrollment admin email function:',
-            invokeError
-          );
-        });
-
+        .catch(() => console.warn('Academy notification unavailable.'));
       setIsSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
@@ -538,7 +471,7 @@ export default function EnrollPage() {
 
                 {/* Animated Form Sidebar */}
                 <div className="lg:col-span-7">
-                  <form onSubmit={validateAndSubmit}>
+                  <form noValidate onSubmit={validateAndSubmit}>
                     <div className="mb-4 flex justify-end">
                       <Button
                         type="button"
@@ -577,7 +510,11 @@ export default function EnrollPage() {
                       )}
                     </AnimatePresence>
                     <Card className="bg-ink/40 border-bone/[0.08] shadow-2xl rounded-xl backdrop-blur-xl overflow-hidden">
-                      {/* Step 1 */}
+                      <p className="px-5 pt-5 text-sm text-bone/75">
+                        Provide at least one mobile number and one email address
+                        for the student or parent. Both email addresses will
+                        receive account instructions if provided.
+                      </p>
                       <FormSection
                         step={1}
                         title="Candidate Profile"
@@ -672,6 +609,7 @@ export default function EnrollPage() {
                                 }
                               />
                             </div>
+                            <FieldError error={errors.studentEmail} />
                           </div>
                           <div>
                             <Label className={LABEL_CLASSES}>
@@ -681,6 +619,8 @@ export default function EnrollPage() {
                               <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
                               <Input
                                 placeholder="Optional"
+                                type="tel"
+                                inputMode="numeric"
                                 maxLength={10}
                                 className={cn(INPUT_CLASSES, 'pl-11')}
                                 value={form.studentPhone || ''}
@@ -692,6 +632,7 @@ export default function EnrollPage() {
                                 }
                               />
                             </div>
+                            <FieldError error={errors.studentPhone} />
                           </div>
                         </div>
                       </FormSection>
@@ -768,15 +709,18 @@ export default function EnrollPage() {
                                   )
                                 }
                               />
+                              <FieldError error={errors.parentEmail} />
                             </div>
                             <div>
                               <Label className={LABEL_CLASSES}>
-                                Primary Contact *
+                                Parent Mobile
                               </Label>
                               <div className="relative">
                                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
                                 <Input
                                   placeholder="10-digit number"
+                                  type="tel"
+                                  inputMode="numeric"
                                   maxLength={10}
                                   className={cn(INPUT_CLASSES, 'pl-11')}
                                   value={form.parentPhone || ''}
@@ -886,8 +830,9 @@ export default function EnrollPage() {
                     Application Logged
                   </h2>
                   <p className="text-bone/60">
-                    A consultant will contact you at {form.parentPhone} within
-                    24 hours for evaluation.
+                    A consultant will contact you at{' '}
+                    {form.parentPhone || form.studentPhone} within 24 hours for
+                    evaluation.
                   </p>
                   <Button
                     asChild

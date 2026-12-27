@@ -1,3 +1,7 @@
+import {
+  publishingGuide,
+  publishingRule,
+} from '../../../supabase/functions/_shared/academyRules';
 import { useDeviceNotifications } from '@/components/common/DevicePreferences';
 import { QueryActivity } from '@/components/common/QueryActivity';
 import { Suspense, useEffect, useRef, useState } from 'react';
@@ -251,6 +255,26 @@ function AdminWorkspace() {
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:ring-0"
           ref={main}
         >
+          {!isAdmin && (
+            <details className="mx-4 mt-4 rounded-lg border bg-card p-4 text-sm sm:mx-6">
+              <summary className="cursor-pointer font-semibold">
+                CMS access &amp; publishing guidelines
+              </summary>
+              <p className="mt-3">
+                Your workspace includes {pages.map((p) => p.title).join(', ')}.
+                Use only the actions available in these sections.
+              </p>
+              <p className="my-3 font-medium">{publishingRule}</p>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {publishingGuide.map(([title, description]) => (
+                  <div key={title}>
+                    <dt className="font-medium">{title}</dt>
+                    <dd className="text-muted-foreground">{description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
           <Suspense fallback={<AdminLoading label={'Loading ' + pageTitle} />}>
             <Outlet />
           </Suspense>
