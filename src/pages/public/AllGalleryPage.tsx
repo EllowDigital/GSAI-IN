@@ -1,4 +1,4 @@
-import {GalleryViewer} from '@/components/modals/GalleryViewer';
+import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
@@ -542,57 +542,64 @@ export default function AllGalleryPage() {
         </section>
 
         {/* Lightbox Modal */}
-        {selectedImage && <GalleryViewer index={currentIndex} total={filteredImages.length} onClose={closeLightbox} onNavigate={navigateImage}>{/* Image Container */}
-              <motion.div
-                className="mx-auto min-w-0 max-w-6xl"
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <img
-                  src={optimizeSupabaseImageUrl(selectedImage.image_url, {
-                    width: 2200,
-                    height: 1500,
-                    quality: 80,
-                    format: 'webp',
-                    resize: 'contain',
-                  })}
-                  alt={selectedImage.caption || 'Gallery image'}
-                  className="mx-auto max-w-full max-h-[max(5rem,calc(100dvh-12rem))] object-contain rounded-xl md:rounded-2xl shadow-2xl shadow-ink-deep/50 border border-bone/10"
-                  decoding="async"
-                />
+        {selectedImage && (
+          <GalleryViewer
+            index={currentIndex}
+            total={filteredImages.length}
+            onClose={closeLightbox}
+            onNavigate={navigateImage}
+          >
+            {/* Image Container */}
+            <motion.div
+              className="mx-auto min-w-0 max-w-6xl"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={optimizeSupabaseImageUrl(selectedImage.image_url, {
+                  width: 2200,
+                  height: 1500,
+                  quality: 80,
+                  format: 'webp',
+                  resize: 'contain',
+                })}
+                alt={selectedImage.caption || 'Gallery image'}
+                className="mx-auto max-w-full max-h-[max(5rem,calc(100dvh-12rem))] object-contain rounded-xl md:rounded-2xl shadow-2xl shadow-ink-deep/50 border border-bone/10"
+                decoding="async"
+              />
 
-                {/* Image Info Overlay */}
-                {(selectedImage.caption || selectedImage.tag) && (
-                  <div className="mt-2 max-h-20 overflow-auto px-2 [overflow-wrap:anywhere]">
-                    {selectedImage.caption && (
-                      <p className="text-bone text-sm sm:text-base font-medium leading-relaxed mb-1">
-                        {selectedImage.caption}
-                      </p>
+              {/* Image Info Overlay */}
+              {(selectedImage.caption || selectedImage.tag) && (
+                <div className="mt-2 max-h-20 overflow-auto px-2 [overflow-wrap:anywhere]">
+                  {selectedImage.caption && (
+                    <p className="text-bone text-sm sm:text-base font-medium leading-relaxed mb-1">
+                      {selectedImage.caption}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 text-bone/75 text-xs md:text-sm">
+                    {selectedImage.tag && (
+                      <div className="flex items-center px-2 py-1 rounded-md bg-bone/10 border border-bone/10">
+                        <Tag className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
+                        {selectedImage.tag}
+                      </div>
                     )}
-                    <div className="flex flex-wrap items-center gap-2 text-bone/75 text-xs md:text-sm">
-                      {selectedImage.tag && (
-                        <div className="flex items-center px-2 py-1 rounded-md bg-bone/10 border border-bone/10">
-                          <Tag className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
-                          {selectedImage.tag}
-                        </div>
-                      )}
-                      {selectedImage.created_at && (
-                        <div className="flex items-center">
-                          <Calendar className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
-                          {new Date(
-                            selectedImage.created_at
-                          ).toLocaleDateString()}
-                        </div>
-                      )}
-                    </div>
+                    {selectedImage.created_at && (
+                      <div className="flex items-center">
+                        <Calendar className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
+                        {new Date(
+                          selectedImage.created_at
+                        ).toLocaleDateString()}
+                      </div>
+                    )}
                   </div>
-                )}
-              </motion.div>
-
-              </GalleryViewer>}
+                </div>
+              )}
+            </motion.div>
+          </GalleryViewer>
+        )}
       </div>
     </>
   );
