@@ -91,7 +91,7 @@ interface EnrollmentRequest {
   created_at: string;
   reviewed_at: string | null;
   linked_student_id?: string | null;
-  students?:{student_portal_accounts?:{login_id:string}|null}|null;
+  students?: { student_portal_accounts?: { login_id: string } | null } | null;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
@@ -696,7 +696,12 @@ export default function EnrollmentRequestsManager() {
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-sm font-semibold text-foreground sm:text-base">
                             {req.student_name}
-                          </h3>{req.students?.student_portal_accounts?.login_id && <Badge variant="outline" className="font-mono">{req.students.student_portal_accounts.login_id.toUpperCase()}</Badge>}
+                          </h3>
+                          {req.students?.student_portal_accounts?.login_id && (
+                            <Badge variant="outline" className="font-mono">
+                              {req.students.student_portal_accounts.login_id.toUpperCase()}
+                            </Badge>
+                          )}
                           <Badge
                             variant="outline"
                             className={`text-xs ${config.className}`}
@@ -889,7 +894,15 @@ export default function EnrollmentRequestsManager() {
                   <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
                     {[
                       { label: 'Student', value: viewReq.student_name },
-                      ...(viewReq.students?.student_portal_accounts?.login_id?[{label:'Student ID',value:viewReq.students.student_portal_accounts.login_id.toUpperCase()}]:[]),
+                      ...(viewReq.students?.student_portal_accounts?.login_id
+                        ? [
+                            {
+                              label: 'Student ID',
+                              value:
+                                viewReq.students.student_portal_accounts.login_id.toUpperCase(),
+                            },
+                          ]
+                        : []),
                       {
                         label: 'Age / Gender',
                         value: `${viewReq.age} yrs • ${viewReq.gender}`,

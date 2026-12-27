@@ -70,19 +70,35 @@ function StudentSession({
     client
   );
 
-  async function signIn(loginId: string, password: string, pin?:string) {
-    if(pin){
-      const {data,error}=await studentSupabase.functions.invoke('reset-student-password',{
-        body:{action:'verify-pin',login_id:loginId.trim(),temporary_password:password,pin},
-        timeout:20000
-      });
-      if(error || !data?.access_token || !data?.refresh_token){
-        if(error?.context instanceof Response && error.context.status===429)
+  async function signIn(loginId: string, password: string, pin?: string) {
+    if (pin) {
+      const { data, error } = await studentSupabase.functions.invoke(
+        'reset-student-password',
+        {
+          body: {
+            action: 'verify-pin',
+            login_id: loginId.trim(),
+            temporary_password: password,
+            pin,
+          },
+          timeout: 20000,
+        }
+      );
+      if (error || !data?.access_token || !data?.refresh_token) {
+        if (error?.context instanceof Response && error.context.status === 429)
           throw new Error('Too many attempts. Wait one minute and try again.');
-        throw new Error('Check your ID, temporary password and PIN. If the PIN has expired or was already used, ask the academy for a new one.');
+        throw new Error(
+          'Check your ID, temporary password and PIN. If the PIN has expired or was already used, ask the academy for a new one.'
+        );
       }
-      const session=await studentSupabase.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
-      if(session.error || !session.data.session)throw new Error('Could not start your session. Ask the academy for a new PIN.');
+      const session = await studentSupabase.auth.setSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+      });
+      if (session.error || !session.data.session)
+        throw new Error(
+          'Could not start your session. Ask the academy for a new PIN.'
+        );
       return;
     }
     const email = loginId.trim().toLowerCase() + '@student.gsai.app';

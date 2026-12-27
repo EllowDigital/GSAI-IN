@@ -107,7 +107,8 @@ export function CreatedLoginDetails({ login }: { login: CreatedLogin }) {
       </dl>
       <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
         <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        The PIN works once for 15 minutes. The student must set a new password. If it expires, issue a fresh PIN in Portal accounts.
+        The PIN works once for 15 minutes. The student must set a new password.
+        If it expires, issue a fresh PIN in Portal accounts.
       </p>
     </div>
   );
