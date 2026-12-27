@@ -1,3 +1,4 @@
+import {useNoticeTime} from '@/hooks/useNoticeTime';
 import { useStudentAuth } from '@/pages/student/StudentAuthContext';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -65,6 +66,7 @@ export default function StudentAnnouncements() {
         .from('announcements')
         .select('id,title,content,created_at,priority,expires_at')
         .eq('is_active', true)
+        .or('expires_at.is.null,expires_at.gt.'+new Date().toISOString())
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
@@ -73,13 +75,14 @@ export default function StudentAnnouncements() {
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 20,
     refetchOnWindowFocus: true,
-    refetchInterval: 60000,
     refetchOnMount: true,
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
     placeholderData: (previousData) => previousData,
   });
 
+  const now=useNoticeTime(announcements);
+  const active=announcements.filter(row=>!row.expires_at||Date.parse(row.expires_at)>now);
   const handleDismiss = (id: string) => {
     const next = new Set(dismissedIds);
     next.add(id);
@@ -102,14 +105,14 @@ export default function StudentAnnouncements() {
       </div>
     );
 
-  const visible = announcements.filter((a) => !dismissedIds.has(a.id));
-  if (!announcements.length) return null;
+  const visible = active.filter((a) => !dismissedIds.has(a.id));
+  if (!active.length) return null;
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-bold">Academy notices</h2>
-        {visible.length < announcements.length && (
+        {visible.length < active.length && (
           <button
             type="button"
             className="min-h-9 text-sm font-semibold text-teal-700"
@@ -118,7 +121,7 @@ export default function StudentAnnouncements() {
               saveDismissedIds(key, new Set());
             }}
           >
-            Show dismissed ({announcements.length - visible.length})
+            Show dismissed ({active.length - visible.length})
           </button>
         )}
       </div>

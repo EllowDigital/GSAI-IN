@@ -1,3 +1,4 @@
+import {useNoticeTime} from '@/hooks/useNoticeTime';
 import {
   reportDelivery,
   deliveryCounts,
@@ -112,7 +113,6 @@ export default function AnnouncementsManager() {
   const {
     data: announcements = [],
     isLoading,
-    dataUpdatedAt,
     error,
     refetch,
   } = useQuery({
@@ -126,13 +126,16 @@ export default function AnnouncementsManager() {
       if (error) throw error;
       return data as Announcement[];
     },
-    staleTime: 1000 * 60 * 10,
+    staleTime: 60000,
     gcTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus:true,
+    refetchOnMount: true,
     placeholderData: (previousData) => previousData,
   });
 
+  const now=useNoticeTime(announcements);
+  const currentNotice=announcements.find(item=>item.id===pushTarget?.id);
+  const invalidMessage=!pushTarget?.title.trim()||!pushTarget?.content.trim()||pushTarget.title.trim().length>120||pushTarget.content.trim().length>300;
   const upsertMutation = useMutation({
     mutationFn: async (ann: Partial<Announcement>) => {
       if (ann.id) {
@@ -196,6 +199,7 @@ export default function AnnouncementsManager() {
   const sendPushMutation = useMutation({
     retry: false,
     mutationFn: async (announcement: Announcement) => {
+      if(!currentNotice?.is_active || (currentNotice.expires_at && Date.parse(currentNotice.expires_at)<=Date.now())||invalidLink||invalidMessage) throw new Error('Review the notice and its expiry date before sending.');
       const message = announcement.content.trim();
       const title = announcement.title.trim();
 
@@ -267,7 +271,7 @@ export default function AnnouncementsManager() {
   };
 
   const expired = (item: Announcement) =>
-    !!item.expires_at && new Date(item.expires_at).getTime() <= dataUpdatedAt;
+    !!item.expires_at && new Date(item.expires_at).getTime() <= now;
   const active = announcements.filter(
     (item) => item.is_active && !expired(item)
   );
@@ -276,7 +280,7 @@ export default function AnnouncementsManager() {
     (item) =>
       item.expires_at &&
       new Date(item.expires_at).getTime() <=
-        dataUpdatedAt + 3 * 24 * 60 * 60 * 1000
+        now + 3 * 24 * 60 * 60 * 1000
   );
   const groups = [
     { value: 'all', label: 'All notices', items: announcements },
@@ -433,7 +437,9 @@ export default function AnnouncementsManager() {
                       <Button
                         variant="outline"
                         className="flex-1 px-2"
-                        onClick={() => setPushTarget(ann)}
+                        onClick={() => {
+   setPushTarget({...ann});setPushScope('student');setPushUrl('/student/dashboard');
+ }}
                         disabled={sendPushMutation.isPending}
                       >
                         <BellRing />
@@ -529,16 +535,16 @@ export default function AnnouncementsManager() {
             <DialogHeader>
               <DialogTitle>Send push notification?</DialogTitle>
               <DialogDescription>
-                Check the message and audience before sending to subscribed
-                devices.
+                Check the audience and edit the notification below. Changes here leave the original notice intact. Each send targets up to 200 devices.
               </DialogDescription>
             </DialogHeader>
             <div className="rounded-xl bg-muted p-4 text-sm">
-              <p className="font-semibold">{pushTarget.title}</p>
-              <p className="mt-1 max-h-[26dvh] overflow-y-auto whitespace-pre-wrap">
-                {pushTarget.content}
-              </p>
-              {(!pushTarget.is_active || expired(pushTarget)) && (
+              <Label htmlFor="push-title">Notification title</Label>
+              <Input id="push-title" className="my-2 bg-white" disabled={sendPushMutation.isPending} value={pushTarget.title} onChange={event=>setPushTarget({...pushTarget,title:event.target.value})} />
+              <Label htmlFor="push-text">Message</Label>
+              <Textarea id="push-text" className="my-2 bg-white" rows={3} disabled={sendPushMutation.isPending} value={pushTarget.content} onChange={event=>setPushTarget({...pushTarget,content:event.target.value})}/>
+              <p role="status" className={invalidMessage?'text-sm text-destructive':'text-xs text-muted-foreground'}>Title {pushTarget.title.trim().length}/120  /  Message {pushTarget.content.trim().length}/300</p>
+              {(!currentNotice?.is_active || expired(currentNotice)) && (
                 <p className="mt-2 font-semibold text-amber-800">
                   This notice is inactive or expired. Activate it and check the
                   expiry date before sending.
@@ -594,8 +600,7 @@ export default function AnnouncementsManager() {
                 disabled={
                   sendPushMutation.isPending ||
                   invalidLink ||
-                  !pushTarget.is_active ||
-                  expired(pushTarget)
+                  invalidMessage || !currentNotice?.is_active || expired(currentNotice)
                 }
                 onClick={() => sendPushMutation.mutate(pushTarget)}
               >

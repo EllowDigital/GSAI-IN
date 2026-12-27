@@ -87,7 +87,6 @@ function FeedSection({ section }: { section: Section }) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['student-feed', section],
     queryFn: ({ signal }) => load(section, signal),
-    refetchInterval: 180000,
   });
   const gallery = section === 'gallery';
   return (
