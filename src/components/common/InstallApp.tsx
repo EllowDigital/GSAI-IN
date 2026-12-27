@@ -1,66 +1,74 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useSyncExternalStore,
   useState,
   type ReactNode,
 } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Download, Check } from 'lucide-react';
-import { getPortalPwaScope } from '@/utils/pwa';
+import { Download } from 'lucide-react';
+import { getManifestHrefForPath,getPortalPwaScope } from '@/utils/pwa';
 
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
-const InstallContext = createContext<{
-  installed: boolean;
-  prompt: InstallPrompt | null;
-  clear: () => void;
-} | null>(null);
-
-function standalone() {
-  return (
-    !!window.matchMedia?.('(display-mode: standalone)').matches ||
-    !!(navigator as Navigator & { standalone?: boolean }).standalone
-  );
+declare global {
+  interface Window {
+    gsaiInstall?: {
+      offers:Map<string,InstallPrompt>;
+      installed:Set<string>;
+      pending?:string|null;
+    };
+  }
 }
+const InstallContext=createContext<{
+  status:'installed'|'ready'|'waiting'|'manual';
+  install:()=>Promise<'accepted'|'dismissed'|'unavailable'>;
+}|null>(null);
 
-export function InstallProvider({ children }: { children: ReactNode }) {
-  const scope = getPortalPwaScope(useLocation().pathname);
-  const [installed, setInstalled] = useState(standalone);
-  const [offer, setOffer] = useState<{
-    scope: string;
-    prompt: InstallPrompt;
-  } | null>(null);
-  useEffect(() => {
-    const capture = (event: Event) => {
-      if (scope !== getPortalPwaScope(location.pathname)) return;
-      event.preventDefault();
-      setOffer({ scope, prompt: event as InstallPrompt });
-    };
-    const complete = () => {
-      setInstalled(true);
-      setOffer(null);
-    };
-    window.addEventListener('beforeinstallprompt', capture);
-    window.addEventListener('appinstalled', complete);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', capture);
-      window.removeEventListener('appinstalled', complete);
-    };
-  }, [scope]);
-  return (
-    <InstallContext.Provider
-      value={{
-        installed,
-        prompt: offer?.scope === scope ? offer.prompt : null,
-        clear: () => setOffer(null),
-      }}
-    >
-      {children}
-    </InstallContext.Provider>
-  );
+function subscribe(refresh:()=>void){
+  const standalone=window.matchMedia?.('(display-mode: standalone)');
+  window.addEventListener('gsai-install-change',refresh);
+  standalone?.addEventListener?.('change',refresh);
+  return ()=>{
+    window.removeEventListener('gsai-install-change',refresh);
+    standalone?.removeEventListener?.('change',refresh);
+  };
+}
+function refresh(){window.dispatchEvent(new Event('gsai-install-change'));}
+
+export function InstallProvider({children}:{children:ReactNode}) {
+  const manifest=getManifestHrefForPath(useLocation().pathname);
+  const state=window.gsaiInstall;
+  const status=useSyncExternalStore(subscribe,()=>{
+    if(window.matchMedia?.('(display-mode: standalone)').matches||
+        (navigator as Navigator & {standalone?:boolean}).standalone ||
+        state?.installed.has(manifest))return 'installed' as const;
+    if(state?.pending)return 'waiting' as const;
+    return state?.offers.has(manifest)?'ready' as const:'manual' as const;
+  });
+  async function install(){
+    const offer=state?.offers.get(manifest);
+    if(!state || state.pending || !offer || manifest!==getManifestHrefForPath(location.pathname))return 'unavailable' as const;
+    // prompt() must run on the original click stack, at most once per event.
+    state.offers.delete(manifest);
+    state.pending=manifest;
+    try{
+      const pending=offer.prompt();
+      refresh();
+      await pending;
+      const choice=await offer.userChoice;
+      if(choice.outcome==='accepted')state.installed.add(manifest);
+      return choice.outcome;
+    }catch{
+      return 'unavailable' as const;
+    }finally{
+      if(state.pending===manifest)state.pending=null;
+      refresh();
+    }
+  }
+  return <InstallContext.Provider value={{status,install}}>{children}</InstallContext.Provider>;
 }
 
 const labels = {
@@ -73,39 +81,18 @@ export function InstallApp() {
   const app = useContext(InstallContext);
   const scope = getPortalPwaScope(useLocation().pathname);
   const [help, setHelp] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [accepted, setAccepted] = useState(false);
-  if (!app || app.installed || !window.isSecureContext) return null;
+  if (!app || app.status==='installed' || !window.isSecureContext) return null;
+  const busy=app.status==='waiting';
   const ios =
     /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   async function install() {
-    if (!app?.prompt) {
-      setHelp((value) => !value);
-      return;
-    }
-    const prompt = app.prompt;
-    app.clear();
-    setBusy(true);
-    try {
-      await prompt.prompt();
-      const result = await prompt.userChoice;
-      setAccepted(result.outcome === 'accepted');
-      setHelp(result.outcome === 'dismissed');
-    } catch {
-      setHelp(true);
-    } finally {
-      setBusy(false);
-    }
+    if(!app || app.status==='manual'){setHelp(value=>!value);return;}
+    setHelp(false);
+    if(await app.install()==='unavailable')setHelp(true);
   }
   return (
     <div className="mt-4 text-sm">
-      {accepted ? (
-        <span role="status" className="inline-flex items-center gap-2">
-          <Check className="size-4" />
-          Installation requested
-        </span>
-      ) : (
         <button
           type="button"
           disabled={busy}
@@ -115,8 +102,7 @@ export function InstallApp() {
           <Download className="size-4" />
           {busy ? 'Waiting for browser…' : 'Install ' + labels[scope]}
         </button>
-      )}
-      {help && !accepted && (
+      {help && app.status==='manual' && (
         <p role="status" className="mt-2 max-w-sm text-xs leading-relaxed">
           {ios
             ? 'Open this page in Safari, tap Share, then choose Add to Home Screen.'

@@ -7,8 +7,10 @@ import {
 import { recipients } from './academyRules.ts';
 
 export const site = 'https://ghataksportsacademy.com';
-type Row = readonly [string, string | null | undefined];
+export type Row = readonly [string, string | null | undefined, string?];
 export interface Letter {
+  language?: string;
+  hi?: { subject: string; intro: string; notes?: string[] };
   subject: string;
   intro: string;
   rows?: readonly Row[];
@@ -25,55 +27,190 @@ function escape(value: string) {
     .replace(/'/g, '&#39;');
 }
 
+const labels: Record<string, string> = {
+  Student: 'विद्यार्थी',
+  Programme: 'प्रशिक्षण कार्यक्रम',
+  Parent: 'अभिभावक',
+  'Student mobile': 'विद्यार्थी का मोबाइल',
+  'Student email': 'विद्यार्थी का ईमेल',
+  'Parent mobile': 'अभिभावक का मोबाइल',
+  'Parent email': 'अभिभावक का ईमेल',
+  Age: 'आयु',
+  Gender: 'लिंग',
+  Message: 'संदेश',
+  'Student ID': 'छात्र आईडी',
+  'Temporary password': 'अस्थायी पासवर्ड',
+  'First-login PIN': 'पहली बार लॉग इन करने का पिन',
+  Role: 'भूमिका',
+  'Message from the academy': 'अकादमी का संदेश',
+  'Outstanding balance': 'बकाया राशि',
+  'Fee period': 'शुल्क की अवधि',
+  Details: 'विवरण',
+  Date: 'तारीख',
+  Venue: 'स्थान',
+  Sender: 'प्रेषक',
+  'Time (UTC)': 'समय (UTC)',
+  'Sign in to the student portal': 'छात्र पोर्टल पर लॉग इन करें',
+  'Review enrollment': 'आवेदन देखें',
+  'Open the CMS portal': 'सीएमएस पोर्टल खोलें',
+  'Contact the academy': 'अकादमी से संपर्क करें',
+  'View fee details': 'शुल्क का विवरण देखें',
+  'View event': 'कार्यक्रम देखें',
+  'View competition': 'प्रतियोगिता देखें',
+  Events: 'कार्यक्रम',
+  Competitions: 'प्रतियोगिताएँ',
+  Blogs: 'ब्लॉग',
+  News: 'समाचार',
+  Gallery: 'गैलरी',
+  Testimonials: 'समीक्षाएँ',
+  Announcements: 'सूचनाएँ',
+  'Sign-in details': 'लॉगिन विवरण',
+  'Student information': 'विद्यार्थी का विवरण',
+  'Parent information': 'अभिभावक का विवरण',
+  'Publishing guide': 'प्रकाशन मार्गदर्शिका',
+  'Your permissions': 'आपकी अनुमतियाँ',
+  'Academy update': 'अकादमी की जानकारी',
+};
+const guideHi: Record<string, string> = {
+  Events: 'अकादमियों और संगठनों की गतिविधियाँ।',
+  Competitions: 'चैंपियनशिप, भागीदारी की जानकारी और परिणाम।',
+  Blogs: 'जानकारी देने वाले और शिक्षाप्रद लेख।',
+  News: 'उपलब्धियाँ, नतीजों की घोषणाएँ और महत्वपूर्ण घटनाक्रम।',
+  Gallery: 'तस्वीरें और वीडियो।',
+  Testimonials: 'वास्तविक समीक्षाएँ और प्रतिक्रियाएँ।',
+  Announcements: 'भर्ती, प्रवेश, नोटिस और महत्वपूर्ण अपडेट।',
+};
+
 export function renderLetter(letter: Letter) {
-  const subject = letter.subject
+  const lang = (
+    letter.language ||
+    Deno.env.get('ACADEMY_EMAIL_LANGUAGE') ||
+    'both'
+  )
+    .toLowerCase()
+    .split('-')[0];
+  const pair = (en: string, hi?: string, separator = ' · ') =>
+    !hi || hi === en || lang === 'en'
+      ? en
+      : lang === 'hi'
+        ? hi
+        : en + separator + hi;
+  const label = (key: string) => pair(key, labels[key]);
+  const subject = pair(letter.subject, letter.hi?.subject)
     .replace(/[\r\n]+/g, ' ')
     .trim()
-    .slice(0, 160);
-  const toRows = (rows: readonly Row[] = []) =>
-    rows
-      .filter(([, v]) => v?.trim())
-      .map(([label, value]) => [label, value!.trim()] as const);
-  const rows = toRows(letter.rows);
-  const guide = toRows(letter.guide);
-  const notes = letter.notes?.filter((s) => s?.trim()) ?? [];
-  const link = letter.action;
-  if (link && !link[1].startsWith(site + '/'))
-    throw new Error('Invalid academy link');
-  const text = [
-    ACADEMY_NAME,
-    subject,
-    letter.intro,
-    ...rows.map((r) => r.join(' — ')),
-    ...notes,
-    ...guide.map((r) => r.join(' — ')),
-    link?.join(' — '),
-    'GSAI · Lucknow, India',
-    ACADEMY_CONTACT_EMAIL,
-  ]
-    .filter(Boolean)
-    .join('\n\n');
+    .slice(0, 200);
   const lines = (s: string) => escape(s).replace(/\n/g, '<br>');
-  const table = (entries: ReturnType<typeof toRows>) =>
-    entries.length
-      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8f6f1;border-collapse:collapse;font-size:14px;line-height:20px">${entries.map(([key, value]) => `<tr><td valign="top" width="36%" style="padding:8px 10px;border-bottom:1px solid #e4dfd5;color:#5b564f">${escape(key)}</td><td style="padding:8px 10px;border-bottom:1px solid #e4dfd5;font-weight:bold;color:#252522;overflow-wrap:anywhere;word-break:break-word">${lines(value)}</td></tr>`).join('')}</table>`
-      : '';
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(subject)}</title>
-  <style>@media(max-width:480px){.pad{padding:16px!important}h1{font-size:21px!important}}</style></head>
-  <body style="margin:0;background:#f1efe9;color:#2c2b28;font:15px/1.5 Arial,Helvetica,sans-serif">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:16px 8px">
+  const plain = [ACADEMY_NAME, subject];
+  const copy = (en: string, hi?: string) => {
+    const content = pair(en, hi, '\n');
+    plain.push(content);
+    return (
+      '<p style="margin:0 0 14px;line-height:1.55">' + lines(content) + '</p>'
+    );
+  };
+  const intro = copy(letter.intro, letter.hi?.intro);
+  const groups = new Map<string, Row[]>();
+  for (const row of letter.rows ?? []) {
+    const [key, value] = row;
+    if (!value?.trim()) continue;
+    const group = [
+      'Student ID',
+      'Temporary password',
+      'First-login PIN',
+    ].includes(key)
+      ? 'Sign-in details'
+      : key.startsWith('Parent')
+        ? 'Parent information'
+        : [
+              'Student',
+              'Student email',
+              'Student mobile',
+              'Age',
+              'Gender',
+              'Programme',
+            ].includes(key)
+          ? 'Student information'
+          : key === 'Role' || guideHi[key]
+            ? 'Your permissions'
+            : 'Academy update';
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group)!.push(row);
+  }
+  const card = (group: string, rows: readonly Row[]) => {
+    const credentials = group === 'Sign-in details';
+    const title = label(group);
+    plain.push(title);
+    const contents = rows
+      .map(([key, raw, translated]) => {
+        const value = raw!.trim();
+        const hi = group === 'Publishing guide' ? guideHi[key] : translated;
+        const pin = key === 'First-login PIN';
+        const emphasis = pin || key === 'Student ID';
+        plain.push(
+          pair(
+            key + ' — ' + value,
+            (labels[key] || key) + ' — ' + (hi || value),
+            '\n'
+          )
+        );
+        return `<tr><td style="padding:4px 16px 8px;overflow-wrap:anywhere;word-break:break-word">
+      <div style="font-size:13px;line-height:1.5;color:#58545a">${escape(label(key))}</div>
+      <div dir="auto" style="font-family:${credentials ? 'Consolas,monospace' : 'inherit'};font-size:${pin ? 26 : emphasis ? 21 : credentials ? 16 : 15}px;line-height:1.45;color:${emphasis ? '#901327' : '#18181b'};font-weight:${credentials ? 'bold' : 'normal'};${pin ? 'letter-spacing:5px;' : ''}">${lines(pair(value, hi, '\n'))}</div>
+      </td></tr>`;
+      })
+      .join('');
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${credentials ? '#fff5f5' : '#fafafa'}" style="table-layout:fixed;margin:0 0 16px;border:1px solid ${credentials ? '#f2c9ce' : '#e4e4e7'};border-radius:12px">
+      <tr><td style="padding:13px 16px 7px;font-size:14px;line-height:1.5;font-weight:bold;color:#901327">${escape(title)}</td></tr>${contents}</table>`;
+  };
+  const login = groups.get('Sign-in details');
+  const credentials = login ? card('Sign-in details', login) : '';
+  groups.delete('Sign-in details');
+  const details = () =>
+    Array.from(groups, ([group, rows]) => card(group, rows)).join('');
+  const before = login ? '' : details();
+  const notes = (letter.notes ?? [])
+    .map((note, i) => copy(note, letter.hi?.notes?.[i]))
+    .join('');
+  const guide = letter.guide?.length
+    ? card('Publishing guide', letter.guide)
+    : '';
+  let action = '';
+  if (letter.action) {
+    const [key, href] = letter.action;
+    if (
+      !href.startsWith(site + '/') ||
+      new URL(href).origin !== site ||
+      /[\r\n]/.test(href)
+    )
+      throw new Error('Invalid academy link');
+    plain.push(label(key) + ' — ' + href);
+    action = `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:4px 0 18px"><tr>
+      <td align="center" bgcolor="#97132a" style="border-radius:8px;mso-padding-alt:12px 18px">
+        <a style="display:inline-block;padding:12px 18px;font-size:15px;line-height:1.5;color:#fff;font-weight:bold;text-decoration:none" href="${escape(href)}">${escape(label(key))}</a>
+      </td></tr></table>`;
+  }
+  const after = login ? details() : '';
+  const footer = pair('GSAI · Lucknow, India', 'GSAI · लखनऊ, भारत');
+  plain.push(footer, ACADEMY_CONTACT_EMAIL);
+  const html = `<!doctype html><html lang="${lang === 'hi' ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>${escape(subject)}</title>
+  <style>@media only screen and (max-width:480px){.pad{padding:16px!important}.title{font-size:21px!important}.outer{padding:0!important}}</style></head>
+  <body style="margin:0;background:#f3f3f4;color:#242427;font:15px/1.5 Arial,'Nirmala UI',sans-serif">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" class="outer" style="padding:20px 8px">
   <!--[if mso]><table role="presentation" width="568"><tr><td><![endif]-->
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:568px;background:#fff;font-family:Arial,Helvetica,sans-serif;text-align:left">
-  <tr><td bgcolor="#20201f" style="padding:14px 22px;border-top:4px solid #e85324;color:#fff;font-weight:bold;font-size:15px">
-  <img width="40" height="40" style="vertical-align:middle;margin-right:10px" alt="GSAI" src="${site}/icons/android-chrome-192x192.png"> ${ACADEMY_NAME}</td></tr>
-  <tr><td class="pad" style="padding:22px;line-height:22px;font-size:15px">
-  <h1 style="font-size:23px;line-height:1.25;margin:0 0 12px;color:#20201f">${escape(subject)}</h1>
-  <p style="margin:0 0 14px">${lines(letter.intro)}</p>${table(rows)}
-  ${notes.map((n) => `<p style="margin:12px 0">${lines(n)}</p>`).join('')}${table(guide)}
-  ${link ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:18px"><tr><td bgcolor="#b63912" style="border-radius:6px;mso-padding-alt:12px 18px"><a href="${escape(link[1])}" style="display:inline-block;padding:12px 18px;color:#fff;font-weight:bold;text-decoration:none">${escape(link[0])}</a></td></tr></table>` : ''}
-  </td></tr><tr><td style="padding:14px 22px;border-top:1px solid #e4dfd5;font-size:12px;color:#625f59">GSAI · Lucknow, India &nbsp; <a style="color:#9a361b" href="mailto:${escape(ACADEMY_CONTACT_EMAIL)}">${escape(ACADEMY_CONTACT_EMAIL)}</a></td></tr></table>
+  <table role="presentation" bgcolor="#ffffff" width="100%" cellspacing="0" cellpadding="0" style="max-width:568px;table-layout:fixed;text-align:left;font-family:Arial,'Nirmala UI',sans-serif">
+  <tr><td bgcolor="#171719" class="pad" style="padding:15px 24px;border-top:5px solid #97132a;color:white">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td width="56">
+  <img width="44" height="44" style="display:block;background:#fff;border-radius:8px" alt="GSAI" src="${site}/icons/android-chrome-192x192.png"></td>
+  <td style="color:#ffffff;font-size:16px;font-weight:bold;line-height:1.4">${ACADEMY_NAME}</td></tr></table></td></tr>
+  <tr><td class="pad" style="padding:24px 24px 8px;font-size:15px;overflow-wrap:anywhere;word-break:break-word">
+  <h1 class="title" style="font-size:24px;line-height:1.35;margin:0 0 12px;color:#18181b">${lines(pair(letter.subject, letter.hi?.subject, '\n'))}</h1>
+  ${intro}${credentials}${before}${notes}${guide}${action}${after}
+  </td></tr><tr><td class="pad" style="padding:16px 24px;border-top:1px solid #e4e4e7;color:#52525b;font-size:13px;line-height:1.6;overflow-wrap:anywhere">
+  ${escape(footer)}<br><a style="color:#901327" href="mailto:${escape(ACADEMY_CONTACT_EMAIL)}">${escape(ACADEMY_CONTACT_EMAIL)}</a></td></tr></table>
   <!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`;
-  return { html, text, subject };
+  return { html, text: plain.join('\n\n'), subject };
 }
 
 export async function mailKey(input: string) {

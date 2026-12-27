@@ -75,6 +75,7 @@ export default function StudentLogin() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const temporary = /^GSAI-STUDENT-\d{4}$/.test(password);
+  const usePin=/^GSAI-\d{2}-\d{3,}$/i.test(loginId.trim());
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -89,6 +90,12 @@ export default function StudentLogin() {
     setSubmitting(true);
 
     try {
+      if (temporary && usePin) {
+        if(!/^\d{4}$/.test(code))throw new Error('Enter the four-digit PIN from your latest academy email.');
+        await signIn(loginId.trim(),password,code);
+        return;
+      }
+      // Existing accounts keep their original high-entropy activation codes.
       if (temporary && !/^[a-f0-9]{24}$/i.test(code.trim()))
         throw new Error('Enter the first-login code from your approval email.');
       await signIn(
@@ -149,7 +156,7 @@ export default function StudentLogin() {
                   id="loginId"
                   type="text"
                   value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
+                  onChange={(e) => {setLoginId(e.target.value);setCode('')}}
                   placeholder="Enter your student ID"
                   required
                   autoComplete="username"
@@ -200,20 +207,24 @@ export default function StudentLogin() {
               {temporary && (
                 <div className="space-y-2">
                   <label htmlFor="activation" className="text-sm font-semibold">
-                    First-login code
+                    {usePin?'First-login PIN':'First-login code'}
                   </label>
                   <Input
                     id="activation"
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
+                    onChange={(e) => setCode(usePin?e.target.value.replace(/\D/g,'').slice(0,4):e.target.value)}
+                    type={usePin?'password':'text'}
+                    disabled={isDisabled}
+                    inputMode={usePin?'numeric':'text'}
+                    aria-describedby="pin-hint"
+                    className={usePin?'h-12 rounded-xl font-mono text-xl tracking-[0.4em]':''}
                     autoComplete="one-time-code"
                     autoCapitalize="none"
                     required
-                    maxLength={24}
+                    maxLength={usePin?4:24}
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Copy the code from your approval email. You only need it
-                    until you set your own password.
+                  <p id="pin-hint" className="text-xs leading-5 text-muted-foreground">
+                    {usePin?'Use the latest four-digit PIN within 15 minutes. After five incorrect attempts, ask the academy for a fresh PIN.':'Copy the code from your original approval email. You only need it until you set your own password.'}
                   </p>
                 </div>
               )}

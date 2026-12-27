@@ -25,7 +25,7 @@ import { useStudentAuth } from './StudentAuthContext';
 import Seo from '@/components/seo/Seo';
 
 const SESSION_CHECK_TIMEOUT_MS = 10000;
-const PASSWORD_UPDATE_TIMEOUT_MS = 15000;
+const PASSWORD_UPDATE_TIMEOUT_MS = 35000;
 
 export default function StudentSetPassword() {
   const navigate = useNavigate();

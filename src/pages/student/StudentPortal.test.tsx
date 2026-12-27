@@ -9,7 +9,7 @@ import StudentPortal from './StudentPortal';
 const api = vi.hoisted(() => ({
   auth: {
     onAuthStateChange: vi.fn(),
-    signInWithPassword: vi.fn(),
+    signInWithPassword: vi.fn(),setSession:vi.fn(),
     getSession: vi.fn(),
     refreshSession: vi.fn(),
   },
@@ -172,7 +172,7 @@ it('requires first-time password setup before loading private records', async ()
   expect(api.from).toHaveBeenCalledWith('student_portal_accounts');
 });
 
-it('combines the admission year password and private code, then requires server-side setup before loading a profile', async () => {
+it.each([true,false])('requires server setup before profile access for PIN or legacy code (PIN %s)', async (pin) => {
   const fill = async (selector: string, value: string) => {
     const input = container.querySelector<HTMLInputElement>(selector)!;
     await act(async () => {
@@ -191,8 +191,12 @@ it('combines the admission year password and private code, then requires server-
           new Event('submit', { bubbles: true, cancelable: true })
         );
     });
-  const email = 'gsai-2027-0001@student.gsai.app';
-  const code = '0123456789abcdef01234567';
+  const id=pin?'GSAI-27-001':'GSAI-2027-0001';const email = id.toLowerCase()+'@student.gsai.app';
+  const code = pin?'6842':'0123456789abcdef01234567';
+  if(pin){
+    api.functions.invoke.mockResolvedValueOnce({data:{access_token:'access',refresh_token:'refresh'}});
+    api.auth.setSession.mockImplementationOnce(async()=>{changeAccount('New',false,true);return {data:{session:{user:{email}}}}});
+  }else
   api.auth.signInWithPassword.mockImplementationOnce(async () => {
     changeAccount('New', false, true);
     return { error: null };
@@ -214,14 +218,18 @@ it('combines the admission year password and private code, then requires server-
   });
   await openPortal();
   await see('Student ID');
-  await fill('#loginId', 'GSAI-2027-0001');
+  await fill('#loginId',id);
   await fill('#password', 'GSAI-STUDENT-2027');
-  await see('First-login code');
+  await see(pin?'First-login PIN':'First-login code');
   await submit();
   expect(api.auth.signInWithPassword).not.toHaveBeenCalled();
   await fill('#activation', code);
   await submit();
-  expect(api.auth.signInWithPassword).toHaveBeenCalledWith({
+  if(pin){
+    expect(api.auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(api.functions.invoke).toHaveBeenCalledWith('reset-student-password',expect.objectContaining({body:{action:'verify-pin',login_id:id,temporary_password:'GSAI-STUDENT-2027',pin:code}}));
+    expect(api.auth.setSession).toHaveBeenCalledWith({access_token:'access',refresh_token:'refresh'});
+  }else expect(api.auth.signInWithPassword).toHaveBeenCalledWith({
     email,
     password: 'GSAI-STUDENT-2027!' + code,
   });

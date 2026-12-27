@@ -19,7 +19,7 @@ export interface StudentAuthContextType {
   profile: StudentProfile | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  signIn: (loginId: string, password: string) => Promise<void>;
+  signIn: (loginId: string, password: string,pin?:string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 

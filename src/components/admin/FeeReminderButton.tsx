@@ -121,6 +121,7 @@ export default function FeeReminderButton({
         studentName,
         amount,
         message,
+        useDefaultMessage:message===defaultMessage,
         period: MONTH_NAMES[month - 1] + ' ' + year,
       });
 

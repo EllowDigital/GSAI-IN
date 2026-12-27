@@ -244,7 +244,7 @@ export default function StudentDashboard() {
             <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
               Welcome, {profile.studentName}
             </h1>
-            <p className="mt-1 text-sm text-slate-300">{profile.program}</p>
+            <p className="mt-1 text-sm text-slate-300">{profile.program} <span className="ml-1 inline-block rounded-md border border-white/20 px-2 py-0.5 font-mono text-xs text-white" aria-label="Student ID">{profile.loginId}</span></p>
           </div>
           <button
             type="button"

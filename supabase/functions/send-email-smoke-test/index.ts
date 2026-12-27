@@ -1,16 +1,10 @@
-﻿import { deliver } from '../_shared/mailer.ts';
+import { withCors } from '../_shared/cors.ts';
+import { deliver } from '../_shared/mailer.ts';
 import {
   ACADEMY_NAME,
   getResendSenderAddress,
 } from '../_shared/emailConfig.ts';
 import { verifyRequestJwt } from '../_shared/requestAuth.ts';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-test-key',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
 
 type SmokeResult = {
   type: 'automated' | 'onboarding' | 'updates';
@@ -28,84 +22,82 @@ async function wait(ms: number) {
 function json(status: number, payload: unknown) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   });
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+Deno.serve(
+  withCors(async (req) => {
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')?.trim();
+    const TEST_RECIPIENT = Deno.env.get('SMOKE_TEST_RECIPIENT')?.trim();
+    const expectedTestKey = Deno.env.get('EMAIL_SMOKE_TEST_KEY')?.trim();
 
-  if (req.method !== 'POST') {
-    return json(405, { error: 'Method not allowed' });
-  }
+    if (!RESEND_API_KEY || !TEST_RECIPIENT || !expectedTestKey) {
+      return json(500, {
+        error:
+          'Missing one or more required env vars: RESEND_API_KEY, SMOKE_TEST_RECIPIENT, EMAIL_SMOKE_TEST_KEY',
+      });
+    }
 
-  const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')?.trim();
-  const TEST_RECIPIENT = Deno.env.get('SMOKE_TEST_RECIPIENT')?.trim();
-  const expectedTestKey = Deno.env.get('EMAIL_SMOKE_TEST_KEY')?.trim();
+    try {
+      await verifyRequestJwt(req);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unauthorized request';
+      return json(401, { error: message });
+    }
 
-  if (!RESEND_API_KEY || !TEST_RECIPIENT || !expectedTestKey) {
-    return json(500, {
-      error:
-        'Missing one or more required env vars: RESEND_API_KEY, SMOKE_TEST_RECIPIENT, EMAIL_SMOKE_TEST_KEY',
-    });
-  }
+    const testKey = req.headers.get('x-test-key')?.trim();
+    if (!testKey || testKey !== expectedTestKey) {
+      return json(401, { error: 'Invalid test key' });
+    }
 
-  try {
-    await verifyRequestJwt(req);
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : 'Unauthorized request';
-    return json(401, { error: message });
-  }
+    const now = new Date().toISOString();
 
-  const testKey = req.headers.get('x-test-key')?.trim();
-  if (!testKey || testKey !== expectedTestKey) {
-    return json(401, { error: 'Invalid test key' });
-  }
+    const results: SmokeResult[] = [];
+    for (const type of ['automated', 'onboarding', 'updates'] as const) {
+      const from = getResendSenderAddress(type);
+      const result = await deliver(
+        type,
+        [TEST_RECIPIENT],
+        {
+          subject: 'GSAI delivery check · ' + type,
+          hi: {
+            subject: 'GSAI ईमेल की जाँच · ' + type,
+            intro: 'इस संदेश से अकादमी की ईमेल सेवा की जाँच की जा रही है।',
+          },
+          intro: 'This message checks the academy email configuration.',
+          rows: [
+            ['Sender', from],
+            ['Time (UTC)', now],
+          ],
+        },
+        'smoke/' + type + '/' + now
+      );
+      results.push({
+        type,
+        from,
+        ok: result.ok,
+        status: result.status,
+        id: result.id ?? undefined,
+      });
+      if (type !== 'updates') await wait(650);
+    }
+    const failed = results.filter((r) => !r.ok);
+    if (failed.length > 0) {
+      return json(502, {
+        success: false,
 
-  const now = new Date().toISOString();
+        failed: failed.length,
+        results,
+      });
+    }
 
-  const results: SmokeResult[] = [];
-  for (const type of ['automated', 'onboarding', 'updates'] as const) {
-    const from = getResendSenderAddress(type);
-    const result = await deliver(
-      type,
-      [TEST_RECIPIENT],
-      {
-        subject: 'GSAI delivery check · ' + type,
-        intro: 'This message checks the academy email configuration.',
-        rows: [
-          ['Sender', from],
-          ['Time (UTC)', now],
-        ],
-      },
-      'smoke/' + type + '/' + now
-    );
-    results.push({
-      type,
-      from,
-      ok: result.ok,
-      status: result.status,
-      id: result.id ?? undefined,
-    });
-    if (type !== 'updates') await wait(650);
-  }
-  const failed = results.filter((r) => !r.ok);
-  if (failed.length > 0) {
-    return json(502, {
-      success: false,
+    return json(200, {
+      success: true,
 
-      failed: failed.length,
+      sent: results.length,
       results,
     });
-  }
-
-  return json(200, {
-    success: true,
-
-    sent: results.length,
-    results,
-  });
-});
+  })
+);

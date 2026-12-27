@@ -1,7 +1,7 @@
 import { validateStrongPassword } from '@/utils/passwordPolicy';
 import { copyToClipboard } from '@/utils/copyText';
 import {
-  createStudentAccount,
+  createStudentAccount,reissueStudentPin,
   type CreatedLogin,
 } from '@/services/supabase/studentAccounts';
 import {
@@ -154,6 +154,11 @@ export default function StudentPortalManager() {
     onError: (error: Error) => toast.error(getErrorMessage(error)),
   });
 
+  const pinMutation=useMutation({
+    gcTime:0, retry:false,
+    mutationFn:reissueStudentPin,
+    onError:(error:Error)=>toast.error(error.message),
+  });
   const resetMutation = useMutation({
     mutationFn: async () => {
       if (!resetAccount || !newPassword.trim()) {
@@ -168,7 +173,7 @@ export default function StudentPortalManager() {
             new_password: newPassword.trim(),
           },
         }),
-        REQUEST_TIMEOUT_MS,
+        35000,
         'Resetting password timed out.'
       );
       if (error) throw error;
@@ -207,6 +212,8 @@ export default function StudentPortalManager() {
   };
 
   const handleResetClose = (val: boolean) => {
+    if(pinMutation.isPending||resetMutation.isPending)return;
+    pinMutation.reset();
     if (!val) {
       setResetAccount(null);
       setNewPassword('');
@@ -408,7 +415,7 @@ export default function StudentPortalManager() {
                 <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-xs text-muted-foreground">
                   The admission year determines the Student ID and temporary
-                  password. Registered contacts receive the first login code by
+                  password. Registered contacts receive the 15-minute first-login PIN by
                   email.
                 </p>
               </div>
@@ -451,17 +458,17 @@ export default function StudentPortalManager() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {resetSuccess ? 'Password updated' : 'Reset password'}
+              {pinMutation.data?'New first-login PIN':resetSuccess ? 'Password updated' : 'Manage sign-in'}
             </DialogTitle>
             <DialogDescription>
-              {resetSuccess
+              {pinMutation.data?'Updated sign-in details for ':resetSuccess
                 ? 'Temporary password for '
                 : 'Set a new password for '}
               <strong>{resetAccount?.students?.name}</strong> (
               {resetAccount?.login_id})
             </DialogDescription>
           </DialogHeader>
-          {resetSuccess ? (
+          {pinMutation.data ? <div className="space-y-4"><CreatedLoginDetails login={pinMutation.data}/><Button onClick={()=>handleResetClose(false)} className="w-full min-h-11">Done</Button></div>:resetSuccess ? (
             <div className="space-y-4">
               <dl className="rounded-xl border bg-muted/30">
                 <LoginDetail
@@ -483,6 +490,14 @@ export default function StudentPortalManager() {
             </div>
           ) : (
             <div className="space-y-4">
+              {resetAccount && /^GSAI-\d{2}-\d{3,}$/i.test(resetAccount.login_id) &&
+                <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
+                  <h3 className="font-semibold text-sm">First sign-in</h3>
+                  <p className="text-sm text-muted-foreground">For students still setting up their account. Replaces the previous PIN and emails the saved contacts.</p>
+                  <Button variant="outline" className="w-full min-h-11" disabled={resetMutation.isPending||pinMutation.isPending} onClick={()=>pinMutation.mutate(resetAccount.auth_user_id)}>
+                    <RefreshCw className="size-4"/>{pinMutation.isPending?'Issuing PIN…':'Issue fresh PIN'}
+                  </Button>
+                </div>}
               <div>
                 <label
                   htmlFor="new-portal-password"
@@ -506,7 +521,7 @@ export default function StudentPortalManager() {
               </div>
               <Button
                 onClick={() => resetMutation.mutate()}
-                disabled={resetMutation.isPending}
+                disabled={resetMutation.isPending||pinMutation.isPending}
                 className="w-full"
               >
                 {resetMutation.isPending ? (

@@ -175,7 +175,7 @@ export const buildEnrollmentPortalMessage = (
       'Student Portal Login Details',
       `• Portal: ${data.portalUrl}`,
       `• Login ID: ${data.loginId}`,
-      'Check your approval email for the temporary password and first login code. If it has not arrived, contact the academy.',
+      'Check your approval email for the temporary password and 15-minute first-login PIN. If it has not arrived, contact the academy.',
     ].join('\n'),
     `For security reasons, please log in and change the temporary password immediately.`,
     buildAcademyContactDetails(),
