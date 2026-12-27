@@ -57,7 +57,6 @@ export function useStudents() {
     placeholderData: (previousData) => previousData,
   });
 
-
   // Get unique programs for filter dropdown
   const programOptions = useMemo(() => {
     const programs = [...new Set(students.map((s) => s.program))]

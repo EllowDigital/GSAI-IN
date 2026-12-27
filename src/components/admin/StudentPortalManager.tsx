@@ -1,6 +1,9 @@
-import {validateStrongPassword} from '@/utils/passwordPolicy';
-import {copyToClipboard} from '@/utils/copyText';
-import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
+import { validateStrongPassword } from '@/utils/passwordPolicy';
+import { copyToClipboard } from '@/utils/copyText';
+import {
+  createStudentAccount,
+  suggestLoginId,
+} from '@/services/supabase/studentAccounts';
 import { Link } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -56,7 +59,11 @@ export default function StudentPortalManager() {
   } | null>(null);
 
   const [resetOpen, setResetOpen] = useState(false);
-  const [resetAccount, setResetAccount] = useState<{auth_user_id:string;login_id:string;students:{name:string}} | null>(null);
+  const [resetAccount, setResetAccount] = useState<{
+    auth_user_id: string;
+    login_id: string;
+    students: { name: string };
+  } | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [resetSuccess, setResetSuccess] = useState(false);
 
@@ -68,14 +75,14 @@ export default function StudentPortalManager() {
   } = useQuery({
     queryKey: ['portal-accounts'],
     queryFn: async () => {
-      const { data, error } = (await withTimeout(
+      const { data, error } = await withTimeout(
         supabase
           .from('student_portal_accounts')
           .select('*, students(name, program)')
           .order('created_at', { ascending: false }),
         REQUEST_TIMEOUT_MS,
         'Loading portal accounts timed out.'
-      )) ;
+      );
       if (error) throw error;
       return data || [];
     },
@@ -86,24 +93,32 @@ export default function StudentPortalManager() {
     placeholderData: (prev) => prev,
   });
 
-  const { data: availableStudents = [], isLoading: loadingStudents,isError:studentError,refetch:retryStudents } = useQuery(
-    {
-      queryKey: ['students-without-portal'],
-      queryFn: async () => {
-        const {data,error}=await withTimeout(
-          supabase.from('students').select('id,name,program,student_portal_accounts()').is('student_portal_accounts',null).order('name'),
-          REQUEST_TIMEOUT_MS,'Loading students timed out.'
-        );
-        if(error) throw error;
-        return data ?? [];
-      },
-      staleTime: 1000 * 60 * 5,
-      gcTime: 1000 * 60 * 30,
-      refetchOnWindowFocus: false,
-      refetchOnMount: true,
-      placeholderData: (prev) => prev,
-    }
-  );
+  const {
+    data: availableStudents = [],
+    isLoading: loadingStudents,
+    isError: studentError,
+    refetch: retryStudents,
+  } = useQuery({
+    queryKey: ['students-without-portal'],
+    queryFn: async () => {
+      const { data, error } = await withTimeout(
+        supabase
+          .from('students')
+          .select('id,name,program,student_portal_accounts()')
+          .is('student_portal_accounts', null)
+          .order('name'),
+        REQUEST_TIMEOUT_MS,
+        'Loading students timed out.'
+      );
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 30,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    placeholderData: (prev) => prev,
+  });
 
   const handleStudentSelect = (studentId: string) => {
     setSelectedStudent(studentId);
@@ -119,7 +134,7 @@ export default function StudentPortalManager() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      return createStudentAccount(selectedStudent,loginId,password);
+      return createStudentAccount(selectedStudent, loginId, password);
     },
     onSuccess: (creds) => {
       queryClient.invalidateQueries({ queryKey: ['portal-accounts'] });
@@ -133,11 +148,11 @@ export default function StudentPortalManager() {
 
   const deleteMutation = useMutation({
     mutationFn: async (accountId: string) => {
-      const { error } = (await withTimeout(
+      const { error } = await withTimeout(
         supabase.from('student_portal_accounts').delete().eq('id', accountId),
         REQUEST_TIMEOUT_MS,
         'Deleting portal account timed out.'
-      )) ;
+      );
       if (error) throw error;
     },
     onSuccess: () => {
@@ -154,8 +169,8 @@ export default function StudentPortalManager() {
       if (!resetAccount || !newPassword.trim()) {
         throw new Error('Password is required');
       }
-      const issue=validateStrongPassword(newPassword.trim());
-      if(issue)throw new Error(issue);
+      const issue = validateStrongPassword(newPassword.trim());
+      if (issue) throw new Error(issue);
       const { data, error } = await withTimeout(
         supabase.functions.invoke('reset-student-password', {
           body: {
@@ -167,10 +182,11 @@ export default function StudentPortalManager() {
         'Resetting password timed out.'
       );
       if (error) throw error;
-      if ((data )?.error) throw new Error((data ).error);
+      if (data?.error) throw new Error(data.error);
     },
     onSuccess: () => {
-      setNewPassword(newPassword.trim()); setResetSuccess(true);
+      setNewPassword(newPassword.trim());
+      setResetSuccess(true);
       toast.success('Password reset successfully!');
     },
     onError: (error: Error) => toast.error(getErrorMessage(error)),
@@ -213,7 +229,7 @@ export default function StudentPortalManager() {
   const searchTerm = search.trim().toLowerCase();
   const filtered = useMemo(
     () =>
-      (accounts ).filter(
+      accounts.filter(
         (a) =>
           a.students?.name?.toLowerCase().includes(searchTerm) ||
           a.login_id?.toLowerCase().includes(searchTerm)
@@ -255,12 +271,18 @@ export default function StudentPortalManager() {
                 {accounts.length === 1 ? 'account' : 'accounts'}
               </span>
             )}
-            {studentError?<Button variant="link" onClick={()=>void retryStudents()}>Retry student list</Button>: !loadingStudents && (
-              <span>
-                {availableStudents.length}{' '}
-                {availableStudents.length === 1 ? 'student' : 'students'}{' '}
-                without a login
-              </span>
+            {studentError ? (
+              <Button variant="link" onClick={() => void retryStudents()}>
+                Retry student list
+              </Button>
+            ) : (
+              !loadingStudents && (
+                <span>
+                  {availableStudents.length}{' '}
+                  {availableStudents.length === 1 ? 'student' : 'students'}{' '}
+                  without a login
+                </span>
+              )
             )}
           </div>
         </div>
@@ -437,7 +459,9 @@ export default function StudentPortalManager() {
               <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-start gap-2">
                 <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-xs text-muted-foreground">
-                  A unique temporary password will be generated unless you enter one. The student sets a new password at first login.</p>
+                  A unique temporary password will be generated unless you enter
+                  one. The student sets a new password at first login.
+                </p>
               </div>
               <div>
                 <label htmlFor="portal-student" className="text-sm font-medium">
@@ -477,7 +501,11 @@ export default function StudentPortalManager() {
                   htmlFor="portal-password"
                   className="text-sm font-medium"
                 >
-                  Temporary password (optional)</label><Input type="password" autoComplete="new-password"
+                  Temporary password (optional)
+                </label>
+                <Input
+                  type="password"
+                  autoComplete="new-password"
                   id="portal-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -485,7 +513,8 @@ export default function StudentPortalManager() {
                   className="mt-1 font-mono"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Leave blank to generate a unique password, or enter at least 12 characters.
+                  Leave blank to generate a unique password, or enter at least
+                  12 characters.
                 </p>
               </div>
               <Button
@@ -562,14 +591,17 @@ export default function StudentPortalManager() {
                   New password *
                 </label>
                 <Input
-                  type="password" autoComplete="new-password" id="new-portal-password"
+                  type="password"
+                  autoComplete="new-password"
+                  id="new-portal-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 8 characters"
                   className="mt-1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Include upper and lowercase letters, a number and a symbol. The student must change it on first login.
+                  Include upper and lowercase letters, a number and a symbol.
+                  The student must change it on first login.
                 </p>
               </div>
               <Button

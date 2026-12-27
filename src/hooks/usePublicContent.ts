@@ -70,7 +70,8 @@ export function useEventsQuery(limit?: number) {
       const request = supabase
         .from('events')
         .select('*')
-        .order('from_date', { ascending: false }).order('id',{ascending:false});
+        .order('from_date', { ascending: false })
+        .order('id', { ascending: false });
       const { data, error } = await (size ? request.limit(size) : request);
       if (error) throw error;
       return data;

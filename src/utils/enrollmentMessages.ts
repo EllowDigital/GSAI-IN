@@ -176,9 +176,7 @@ export const buildEnrollmentPortalMessage = (
       'Student Portal Login Details',
       `• Portal: ${data.portalUrl}`,
       `• Login ID: ${data.loginId}`,
-      `• Temporary password: ${
-        data.defaultPassword
-      }`,
+      `• Temporary password: ${data.defaultPassword}`,
     ].join('\n'),
     `For security reasons, please log in and change the temporary password immediately.`,
     buildAcademyContactDetails(),

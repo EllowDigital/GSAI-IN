@@ -24,7 +24,7 @@ const Logger = {
   timer: (label, start) => {
     const duration = (performance.now() - start).toFixed(2);
     console.log(`\x1b[90m   ↳ ${label}: ${duration}ms\x1b[0m`);
-  }
+  },
 };
 
 // ---------------------- Hostname Logic --------------------
@@ -34,23 +34,34 @@ const FALLBACK_HOSTS = [PRIMARY_HOST];
 
 // Keep simple hostnames here (no protocol, no trailing slash)
 const placeholderHosts = new Set([
-  'yourdomain.com', 'example.com', 'localhost', '127.0.0.1',
+  'yourdomain.com',
+  'example.com',
+  'localhost',
+  '127.0.0.1',
 ]);
 
 const ensureAbsolute = (value) => {
   if (!value || !value.trim()) return FALLBACK_HOSTS[0];
   const trimmed = value.trim();
-  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const withProto = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
   return withProto.replace(/\/$/, '');
 };
 
 const candidateHost = ensureAbsolute(
-  process.env.SITE_URL || process.env.CANONICAL_URL || process.env.URL ||
-  process.env.DEPLOY_PRIME_URL || process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_HOSTS[0]
+  process.env.SITE_URL ||
+    process.env.CANONICAL_URL ||
+    process.env.URL ||
+    process.env.DEPLOY_PRIME_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    FALLBACK_HOSTS[0]
 ).toLowerCase();
 
 const normalizedHost = candidateHost; // already lowercased and trimmed
-const allowedHosts = new Set(FALLBACK_HOSTS.map((host) => host.toLowerCase().replace(/\/$/, '')));
+const allowedHosts = new Set(
+  FALLBACK_HOSTS.map((host) => host.toLowerCase().replace(/\/$/, ''))
+);
 const hostWithoutProtocol = normalizedHost.replace(/^https?:\/\//, '');
 
 const hostname =
@@ -60,8 +71,10 @@ const hostname =
 
 // ---------------------- Supabase Setup --------------------
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY ||
-  process.env.VITE_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const SUPABASE_KEY =
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 let supabase = null;
 
@@ -70,13 +83,17 @@ const initSupabase = async () => {
   Logger.info('Initializing Supabase connection...');
 
   try {
-    if (!SUPABASE_URL || !SUPABASE_KEY || /example\.supabase\.co/i.test(SUPABASE_URL)) {
+    if (
+      !SUPABASE_URL ||
+      !SUPABASE_KEY ||
+      /example\.supabase\.co/i.test(SUPABASE_URL)
+    ) {
       throw new Error('Missing or Invalid Supabase Credentials');
     }
 
     supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
       db: { schema: 'public' },
-      auth: { persistSession: false } // Optimization for server-side scripts
+      auth: { persistSession: false }, // Optimization for server-side scripts
     });
 
     Logger.success('Supabase client configured');
@@ -92,20 +109,23 @@ const initSupabase = async () => {
 // Note: Fragment identifiers (e.g. /#about) are removed as they're not separate crawlable resources
 // Note: The sitemap library rounds priorities to 1 decimal place
 
-
-const defaultImageMeta = [{
-  url: `${hostname}/assets/images/social-preview.png`,
-  caption: 'Ghatak Sports Academy India - Martial Arts Training',
-  title: 'Ghatak Sports Academy India - Premier Martial Arts Academy',
-  geoLocation: 'Lucknow, Uttar Pradesh, India',
-  license: `${hostname}/terms`,
-}];
+const defaultImageMeta = [
+  {
+    url: `${hostname}/assets/images/social-preview.png`,
+    caption: 'Ghatak Sports Academy India - Martial Arts Training',
+    title: 'Ghatak Sports Academy India - Premier Martial Arts Academy',
+    geoLocation: 'Lucknow, Uttar Pradesh, India',
+    license: `${hostname}/terms`,
+  },
+];
 
 // ---------------------- Helpers ---------------------------
 const toISODate = (val) => {
   try {
     const d = val ? new Date(val) : new Date();
-    return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+    return Number.isNaN(d.getTime())
+      ? new Date().toISOString()
+      : d.toISOString();
   } catch {
     return new Date().toISOString();
   }
@@ -116,7 +136,13 @@ const resolveImage = (row) => {
   const candidates = ['image_url'];
   for (const c of candidates) {
     if (row[c]) {
-      return [{ url: row[c], caption: row.title || 'GSAI Image', title: row.title || 'GSAI' }];
+      return [
+        {
+          url: row[c],
+          caption: row.title || 'GSAI Image',
+          title: row.title || 'GSAI',
+        },
+      ];
     }
   }
   return defaultImageMeta;
@@ -145,8 +171,8 @@ const staticRouteOverrides = {
   '/competitions': { changefreq: 'weekly', priority: 0.7 },
   '/locations/lucknow': { changefreq: 'monthly', priority: 0.5 },
   '/enroll': { changefreq: 'weekly', priority: 1.0 },
-  '/contact': { changefreq:'weekly', priority:0.6 },
-  '/corporate': { changefreq:'weekly', priority:0.5 },
+  '/contact': { changefreq: 'weekly', priority: 0.6 },
+  '/corporate': { changefreq: 'weekly', priority: 0.5 },
   '/privacy': { changefreq: 'yearly', priority: 0.3 },
   '/terms': { changefreq: 'yearly', priority: 0.3 },
 };
@@ -155,7 +181,12 @@ const shouldIncludeStaticRoute = (url) => {
   if (!url || !url.startsWith('/')) return false;
   if (url.includes('*') || url.includes(':')) return false;
   if (/^\/(admin|student|cms)(\/|$)/.test(url)) return false;
-  if (['/event','/event/','/pages/privacy.html','/pages/terms.html'].includes(url))return false;
+  if (
+    ['/event', '/event/', '/pages/privacy.html', '/pages/terms.html'].includes(
+      url
+    )
+  )
+    return false;
   return true;
 };
 
@@ -176,7 +207,9 @@ const getAppStaticRouteEntries = () => {
       ...(staticRouteOverrides[url] || {}),
     }));
   } catch (err) {
-    Logger.warn(`Could not auto-discover routes from ${appRoutesPath}: ${err.message}`);
+    Logger.warn(
+      `Could not auto-discover routes from ${appRoutesPath}: ${err.message}`
+    );
     return [];
   }
 };
@@ -186,9 +219,13 @@ const getPublicHtmlPageEntries = () => {
 
   try {
     const pages = readdirSync(publicPagesPath, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html'))
+      .filter(
+        (entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html')
+      )
       .map((entry) => `/pages/${entry.name}`)
-      .filter((url) => url !== '/pages/success.html' && shouldIncludeStaticRoute(url));
+      .filter(
+        (url) => url !== '/pages/success.html' && shouldIncludeStaticRoute(url)
+      );
 
     const uniquePages = [...new Set(pages)];
     return uniquePages.map((url) => ({
@@ -197,7 +234,9 @@ const getPublicHtmlPageEntries = () => {
       priority: 0.3,
     }));
   } catch (err) {
-    Logger.warn(`Could not auto-discover public HTML pages from ${publicPagesPath}: ${err.message}`);
+    Logger.warn(
+      `Could not auto-discover public HTML pages from ${publicPagesPath}: ${err.message}`
+    );
     return [];
   }
 };
@@ -219,13 +258,20 @@ const getProgramPageEntries = () => {
       priority: 0.7,
     }));
   } catch (err) {
-    Logger.warn(`Could not read program slugs from ${programsDataPath}: ${err.message}`);
+    Logger.warn(
+      `Could not read program slugs from ${programsDataPath}: ${err.message}`
+    );
     return [];
   }
 };
 
 // ---------------------- Smart Fetch (Silent Retry) --------
-const fetchCollection = async ({ table, select = '*', filters = [], orderBy }) => {
+const fetchCollection = async ({
+  table,
+  select = '*',
+  filters = [],
+  orderBy,
+}) => {
   if (!supabase) return [];
 
   const startFetch = performance.now();
@@ -235,12 +281,16 @@ const fetchCollection = async ({ table, select = '*', filters = [], orderBy }) =
     let query = supabase.from(table).select(columns.join(', '));
 
     filters.forEach(({ column, value, operator = 'eq' }) => {
-      query = operator && typeof query[operator] === 'function'
-        ? query[operator](column, value)
-        : query.eq(column, value);
+      query =
+        operator && typeof query[operator] === 'function'
+          ? query[operator](column, value)
+          : query.eq(column, value);
     });
 
-    if (orderBy) query = query.order(orderBy.column, { ascending: orderBy.ascending ?? false });
+    if (orderBy)
+      query = query.order(orderBy.column, {
+        ascending: orderBy.ascending ?? false,
+      });
 
     try {
       const { data, error } = await query;
@@ -248,12 +298,18 @@ const fetchCollection = async ({ table, select = '*', filters = [], orderBy }) =
       if (error) {
         // Logic: Recursively remove missing columns
         const msg = error.message || '';
-        const match = msg.match(/column\s+(?:[\w]+\.)?([\w]+)\s+does not exist/i);
+        const match = msg.match(
+          /column\s+(?:[\w]+\.)?([\w]+)\s+does not exist/i
+        );
 
         if (match) {
           const missing = match[1];
-          Logger.warn(`Table '${table}' missing column '${missing}'. Retrying...`);
-          const reduced = columns.filter((c) => c !== missing && !c.includes(missing));
+          Logger.warn(
+            `Table '${table}' missing column '${missing}'. Retrying...`
+          );
+          const reduced = columns.filter(
+            (c) => c !== missing && !c.includes(missing)
+          );
           if (reduced.length !== columns.length) return execute(reduced);
         }
         Logger.error(`Fetch error on ${table}: ${msg}`);
@@ -267,7 +323,12 @@ const fetchCollection = async ({ table, select = '*', filters = [], orderBy }) =
   };
 
   // Normalized Select
-  let cols = Array.isArray(select) ? select : select.split(',').map(s => s.trim()).filter(Boolean);
+  let cols = Array.isArray(select)
+    ? select
+    : select
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
 
   const result = await execute(cols);
   Logger.timer(`Fetched ${result.length} items from '${table}'`, startFetch);
@@ -283,7 +344,9 @@ async function generateSitemap() {
   // 1. Connect
   const isConnected = await initSupabase();
   if (!isConnected) {
-    Logger.warn('Supabase unavailable. Continuing with static and program pages only.');
+    Logger.warn(
+      'Supabase unavailable. Continuing with static and program pages only.'
+    );
   }
 
   try {
@@ -291,32 +354,41 @@ async function generateSitemap() {
 
     const appStaticPages = getAppStaticRouteEntries();
     const publicHtmlPages = getPublicHtmlPageEntries();
-    const staticPages = [
-      ...appStaticPages,
-      ...publicHtmlPages,
-    ].filter((page, index, arr) => index === arr.findIndex((p) => p.url === page.url));
+    const staticPages = [...appStaticPages, ...publicHtmlPages].filter(
+      (page, index, arr) => index === arr.findIndex((p) => p.url === page.url)
+    );
 
     // 2. Static Pages
-    staticPages.forEach((p) => sitemap.write({
-      ...p,
-      lastmod: toISODate(),
-      img: defaultImageMeta,
-    }));
+    staticPages.forEach((p) =>
+      sitemap.write({
+        ...p,
+        lastmod: toISODate(),
+        img: defaultImageMeta,
+      })
+    );
 
     // Program detail pages (/programs/:slug)
     const programPages = getProgramPageEntries();
-    programPages.forEach((p) => sitemap.write({
-      ...p,
-      lastmod: toISODate(),
-      img: defaultImageMeta,
-    }));
+    programPages.forEach((p) =>
+      sitemap.write({
+        ...p,
+        lastmod: toISODate(),
+        img: defaultImageMeta,
+      })
+    );
 
     // 3. Dynamic Content Fetch
     const [blogs, news, events] = await Promise.all([
       fetchCollection({
         table: 'blogs',
         select: 'id, published_at, title, image_url',
-        filters: [{column:'published_at',operator:'lte',value:new Date().toISOString()}],
+        filters: [
+          {
+            column: 'published_at',
+            operator: 'lte',
+            value: new Date().toISOString(),
+          },
+        ],
         orderBy: { column: 'published_at', ascending: false },
       }),
       fetchCollection({
@@ -337,37 +409,42 @@ async function generateSitemap() {
     // Blogs
     blogs.forEach((b) => {
       const url = b.id;
-      if (url) sitemap.write({
-        url: `/blog/${url}`,
-        changefreq: 'weekly',
-        priority: 0.8,
-        lastmod: toISODate(resolveTimestamp(b, ['published_at'])),
-        img: resolveImage(b),
-      });
+      if (url)
+        sitemap.write({
+          url: `/blog/${url}`,
+          changefreq: 'weekly',
+          priority: 0.8,
+          lastmod: toISODate(resolveTimestamp(b, ['published_at'])),
+          img: resolveImage(b),
+        });
     });
 
     // News
     news.forEach((n) => {
       const url = n.id;
-      if (url) sitemap.write({
-        url: `/news/${url}`,
-        changefreq: 'weekly',
-        priority: 0.8,
-        lastmod: toISODate(resolveTimestamp(n, ['date'])),
-        img: resolveImage(n),
-      });
+      if (url)
+        sitemap.write({
+          url: `/news/${url}`,
+          changefreq: 'weekly',
+          priority: 0.8,
+          lastmod: toISODate(resolveTimestamp(n, ['date'])),
+          img: resolveImage(n),
+        });
     });
 
     // Events
     events.forEach((e) => {
       const url = e.id;
-      if (url) sitemap.write({
-        url: `/event/${url}`,
-        changefreq: 'daily',
-        priority: 0.9,
-        lastmod: toISODate(resolveTimestamp(e, ['from_date', 'date', 'end_date'])),
-        img: resolveImage(e),
-      });
+      if (url)
+        sitemap.write({
+          url: `/event/${url}`,
+          changefreq: 'daily',
+          priority: 0.9,
+          lastmod: toISODate(
+            resolveTimestamp(e, ['from_date', 'date', 'end_date'])
+          ),
+          img: resolveImage(e),
+        });
     });
 
     sitemap.end();
@@ -379,7 +456,8 @@ async function generateSitemap() {
 
     const staticCount = staticPages.length;
     const programCount = programPages.length;
-    const totalUrls = staticCount + programCount + blogs.length + news.length + events.length;
+    const totalUrls =
+      staticCount + programCount + blogs.length + news.length + events.length;
 
     console.log(`----------------------------------------`);
     console.log(`   • Total URLs     : ${totalUrls}`);
@@ -390,7 +468,6 @@ async function generateSitemap() {
     console.log(`   • Dynamic Events : ${events.length}`);
     Logger.timer('Total Execution Time', scriptStart);
     console.log(`----------------------------------------`);
-
   } catch (err) {
     Logger.error(`Critical Error: ${err?.message || err}`);
     process.exit(1);

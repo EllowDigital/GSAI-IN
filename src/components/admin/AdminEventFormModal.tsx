@@ -1,4 +1,7 @@
-import {imageFileError,imageFileName} from '@/components/admin/publishingImages';
+import {
+  imageFileError,
+  imageFileName,
+} from '@/components/admin/publishingImages';
 import { isDateRangeValid } from '@/utils/adminDates';
 import React, { useState, useEffect } from 'react';
 import {
@@ -133,9 +136,9 @@ const AdminEventFormModal: React.FC<ModalProps> = ({
 
       // If new image selected, upload
       if (imageFile) {
-        const issue=imageFileError(imageFile);
-        if(issue)throw new Error(issue);
-        const filename=imageFileName(imageFile);
+        const issue = imageFileError(imageFile);
+        if (issue) throw new Error(issue);
+        const filename = imageFileName(imageFile);
         const { error } = await supabase.storage
           .from('events')
           .upload(filename, imageFile, { upsert: false });

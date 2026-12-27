@@ -1,6 +1,13 @@
-import {copyToClipboard} from '@/utils/copyText';
-import {createStudentAccount,suggestLoginId} from '@/services/supabase/studentAccounts';
-import {claimEnrollmentEmailEvent,deliverClaimedEmail,type EnrollmentActionEmailType} from '@/services/supabase/enrollmentEmail';
+import { copyToClipboard } from '@/utils/copyText';
+import {
+  createStudentAccount,
+  suggestLoginId,
+} from '@/services/supabase/studentAccounts';
+import {
+  claimEnrollmentEmailEvent,
+  deliverClaimedEmail,
+  type EnrollmentActionEmailType,
+} from '@/services/supabase/enrollmentEmail';
 import { dateInputValue, isCalendarDate } from '@/utils/adminDates';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -85,8 +92,6 @@ interface EnrollmentRequest {
   reviewed_at: string | null;
   linked_student_id?: string | null;
 }
-
-
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   pending: {
@@ -187,11 +192,14 @@ export default function EnrollmentRequestsManager() {
     refetch,
   } = useQuery({
     queryKey: ['enrollment-requests'],
-    queryFn: async ({signal}) => {
-      const { data, error } = (await supabase
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
         .from('enrollment_requests')
-        .select('id,student_name,age,gender,parent_name,parent_email,parent_phone,program,aadhar_number,student_email,student_phone,message,status,admin_notes,created_at,reviewed_at,linked_student_id')
-        .order('created_at', { ascending: false }).abortSignal(signal));
+        .select(
+          'id,student_name,age,gender,parent_name,parent_email,parent_phone,program,aadhar_number,student_email,student_phone,message,status,admin_notes,created_at,reviewed_at,linked_student_id'
+        )
+        .order('created_at', { ascending: false })
+        .abortSignal(signal);
       if (error) throw error;
       return (data || []) as EnrollmentRequest[];
     },
@@ -281,10 +289,14 @@ export default function EnrollmentRequestsManager() {
       return;
     }
 
-    const sent = await deliverClaimedEmail(claim.eventId,()=>sendEmail({
-        ...emailPayload,to:recipientEmail,senderPurpose:'onboarding',
-    }));
-    if(!sent)toast.warning('Action saved, but email could not be delivered.');
+    const sent = await deliverClaimedEmail(claim.eventId, () =>
+      sendEmail({
+        ...emailPayload,
+        to: recipientEmail,
+        senderPurpose: 'onboarding',
+      })
+    );
+    if (!sent) toast.warning('Action saved, but email could not be delivered.');
   };
 
   // Send rejection notification via WhatsApp + idempotent email
@@ -332,14 +344,14 @@ export default function EnrollmentRequestsManager() {
       status: string;
       notes?: string;
     }) => {
-      const { error } = (await supabase
+      const { error } = await supabase
         .from('enrollment_requests')
         .update({
           status,
           admin_notes: notes || null,
           reviewed_at: new Date().toISOString(),
         })
-        .eq('id', id));
+        .eq('id', id);
       if (error) throw error;
       return { id, status, notes };
     },
@@ -354,10 +366,10 @@ export default function EnrollmentRequestsManager() {
   const deleteMutation = useMutation({
     mutationFn: async (req: EnrollmentRequest) => {
       if (req.status !== 'approved') {
-        const { error } = (await supabase
+        const { error } = await supabase
           .from('enrollment_requests')
           .delete()
-          .eq('id', req.id));
+          .eq('id', req.id);
         if (error) throw error;
         return;
       }
@@ -475,7 +487,7 @@ export default function EnrollmentRequestsManager() {
         .single();
       if (error) throw error;
 
-      const { error: updateError } = (await supabase
+      const { error: updateError } = await supabase
         .from('enrollment_requests')
         .update({
           status: 'approved',
@@ -483,7 +495,7 @@ export default function EnrollmentRequestsManager() {
           linked_student_id: student.id,
           reviewed_at: new Date().toISOString(),
         })
-        .eq('id', approveReq.id));
+        .eq('id', approveReq.id);
       if (updateError) {
         console.error('Failed to update enrollment status:', updateError);
         toast.error(
@@ -518,7 +530,7 @@ export default function EnrollmentRequestsManager() {
     setApproving(true);
     try {
       const portalUrl = `${window.location.origin}/student/login`;
-      const credentials=await createStudentAccount(createdStudentId,loginId);
+      const credentials = await createStudentAccount(createdStudentId, loginId);
       setCreatedCreds({
         loginId: credentials.loginId,
         defaultPassword: credentials.password,
@@ -554,9 +566,13 @@ export default function EnrollmentRequestsManager() {
           });
 
           if (claim.shouldSend) {
-            const sent = await deliverClaimedEmail(claim.eventId,()=>sendEmail({
-              ...emailPayload,to:recipientEmail,senderPurpose:'onboarding',
-            }));
+            const sent = await deliverClaimedEmail(claim.eventId, () =>
+              sendEmail({
+                ...emailPayload,
+                to: recipientEmail,
+                senderPurpose: 'onboarding',
+              })
+            );
 
             if (!sent) {
               toast.warning(
@@ -592,8 +608,6 @@ export default function EnrollmentRequestsManager() {
     setCreatedStudentId(null);
     setCreatedCreds(null);
   };
-
-
 
   const handleRejectWithNotes = (req: EnrollmentRequest) => {
     if (!adminNotes.trim()) {
@@ -1419,7 +1433,8 @@ export default function EnrollmentRequestsManager() {
                 />
               </div>
               <p className="text-[11px] leading-4 text-muted-foreground sm:text-xs">
-                A unique temporary password will be generated for this student. They will set their own password on first login.
+                A unique temporary password will be generated for this student.
+                They will set their own password on first login.
               </p>
               <Button
                 onClick={handleCreatePortal}
@@ -1455,7 +1470,10 @@ export default function EnrollmentRequestsManager() {
                       <code className="font-mono text-foreground break-all">
                         {createdCreds.loginId}
                       </code>
-                      <button type="button" aria-label="Copy loginId" onClick={()=>copyToClipboard(createdCreds.loginId)}
+                      <button
+                        type="button"
+                        aria-label="Copy loginId"
+                        onClick={() => copyToClipboard(createdCreds.loginId)}
                         className="text-muted-foreground hover:text-foreground"
                       >
                         <Copy className="w-3.5 h-3.5" />

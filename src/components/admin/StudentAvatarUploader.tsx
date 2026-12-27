@@ -1,4 +1,4 @@
-import {photoTypes,studentMediaExtension} from '@/utils/studentMedia';
+import { photoTypes, studentMediaExtension } from '@/utils/studentMedia';
 import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { User, Plus } from 'lucide-react';
@@ -23,14 +23,17 @@ export default function StudentAvatarUploader({
       return;
     }
     const file = e.target.files[0];
-    e.target.value='';
+    e.target.value = '';
     setUploading(true);
     try {
-      const ext=await studentMediaExtension(file,'avatar');
-      const path='admin/'+crypto.randomUUID()+'.'+ext;
-      const bucket=supabase.storage.from('student-avatars');
-      const {error}=await bucket.upload(path,file,{cacheControl:'3600',upsert:false});
-      if(error)throw error;
+      const ext = await studentMediaExtension(file, 'avatar');
+      const path = 'admin/' + crypto.randomUUID() + '.' + ext;
+      const bucket = supabase.storage.from('student-avatars');
+      const { error } = await bucket.upload(path, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+      if (error) throw error;
       onUploaded(bucket.getPublicUrl(path).data.publicUrl);
     } catch (err: any) {
       const friendly = mapSupabaseErrorToFriendly(err);

@@ -1,2 +1,2 @@
-import {portalClient} from './portalClient';
-export const supabase=portalClient('admin');
+import { portalClient } from './portalClient';
+export const supabase = portalClient('admin');

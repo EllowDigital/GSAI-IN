@@ -249,13 +249,13 @@ export default function AnnouncementsManager() {
 
   const cleanupSubscriptionsMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await (supabase.rpc(
+      const { data, error } = await supabase.rpc(
         'clean_stale_push_subscriptions',
         {
           p_inactive_days: 60,
           p_max_fail_count: 3,
         }
-      ));
+      );
 
       if (error) throw error;
       return Number(data || 0);

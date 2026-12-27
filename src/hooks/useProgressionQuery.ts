@@ -130,7 +130,6 @@ export function useProgressionQuery(filters: ProgressionFilters = {}) {
     refetchOnWindowFocus: true,
   });
 
-
   const updateMutation = useMutation({
     mutationFn: async ({
       id,

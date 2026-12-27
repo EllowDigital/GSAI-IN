@@ -67,7 +67,9 @@ const queryClient = new QueryClient({
         if (
           error?.message?.includes('refresh_token_not_found') ||
           error?.message?.includes('Invalid Refresh Token') ||
-          (error && 'status' in error && [400,401,403,404,422].includes(Number(error.status)))
+          (error &&
+            'status' in error &&
+            [400, 401, 403, 404, 422].includes(Number(error.status)))
         ) {
           return false;
         }

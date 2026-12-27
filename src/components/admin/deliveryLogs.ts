@@ -1,4 +1,4 @@
-export {supabase as deliveryClient} from '@/services/supabase/client';
+export { supabase as deliveryClient } from '@/services/supabase/client';
 export type DeliveryScope = 'push' | 'event' | 'competition';
 
 export function deliveryQueryKey(scope: DeliveryScope) {

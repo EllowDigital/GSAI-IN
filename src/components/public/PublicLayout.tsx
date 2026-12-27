@@ -1,4 +1,4 @@
-import {Suspense,useEffect,useRef} from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import Preloader from '@/components/common/Preloader';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
@@ -8,11 +8,12 @@ import FooterSection from '@/components/layout/FooterSection';
 export default function PublicLayout() {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
-  const previous=useRef(pathname);
-  useEffect(()=>{
-    if(previous.current!==pathname && !window.location.hash) main.current?.focus({preventScroll:true});
-    previous.current=pathname;
-  },[pathname]);
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (previous.current !== pathname && !window.location.hash)
+      main.current?.focus({ preventScroll: true });
+    previous.current = pathname;
+  }, [pathname]);
   const isHome = pathname === '/' || pathname === '/corporate';
 
   return (
@@ -25,13 +26,16 @@ export default function PublicLayout() {
       </a>
       <Navbar />
       <main
-        ref={main} id="public-content"
+        ref={main}
+        id="public-content"
         tabIndex={-1}
         className={
           isHome ? 'public-content public-content-home' : 'public-content'
         }
       >
-        <Suspense fallback={<Preloader inline />}><Outlet /></Suspense>
+        <Suspense fallback={<Preloader inline />}>
+          <Outlet />
+        </Suspense>
       </main>
       <FooterSection />
     </div>

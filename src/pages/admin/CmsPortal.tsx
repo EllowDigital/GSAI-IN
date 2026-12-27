@@ -1,4 +1,4 @@
-import {portalClient} from '@/services/supabase/portalClient';
+import { portalClient } from '@/services/supabase/portalClient';
 import AdminArea from './AdminArea';
 
 export default function CmsPortal() {

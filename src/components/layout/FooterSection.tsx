@@ -33,7 +33,10 @@ const legalLinks = [
   { name: 'Terms of Service', href: '/terms' },
 ];
 
-const programs = catalog.map(({slug,title})=>({name:title,href:'/programs/'+slug}));
+const programs = catalog.map(({ slug, title }) => ({
+  name: title,
+  href: '/programs/' + slug,
+}));
 
 const containerVariants = {
   hidden: {},
@@ -214,7 +217,8 @@ export default function FooterSection() {
               <ul className="space-y-3">
                 {programs.map((program) => (
                   <li key={program.name}>
-                    <Link to={program.href}
+                    <Link
+                      to={program.href}
                       className="group text-bone/60 hover:text-ember transition-colors duration-300 text-sm flex items-center gap-2"
                     >
                       <ArrowRight className="w-3 h-3 text-bone/60 group-hover:text-ember transition-colors" />
@@ -279,7 +283,8 @@ export default function FooterSection() {
                     <Phone className="w-4 h-4" />
                     <span>Call Now</span>
                   </a>
-                  <Link to="/contact"
+                  <Link
+                    to="/contact"
                     className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-elevated text-bone font-semibold rounded-sm  hover:bg-ink-elevated transition-all duration-300 text-sm hover:-translate-y-0.5"
                   >
                     <span>Contact Us</span>
@@ -332,7 +337,8 @@ export default function FooterSection() {
             <div className="flex items-center gap-6 order-1 md:order-2">
               {legalLinks.map((link, index) => (
                 <React.Fragment key={link.name}>
-                  <Link to={link.href}
+                  <Link
+                    to={link.href}
                     className="text-bone/60 hover:text-ember transition-colors duration-300 text-xs sm:text-sm"
                   >
                     {link.name}

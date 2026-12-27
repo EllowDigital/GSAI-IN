@@ -1,4 +1,4 @@
-import {studentMediaExtension} from '@/utils/studentMedia';
+import { studentMediaExtension } from '@/utils/studentMedia';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -38,41 +38,51 @@ export default function CompetitionCertificates({
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState<string | null>(null);
 
-  const { data: registrations = [], isLoading, isError,refetch } = useQuery({
+  const {
+    data: registrations = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['competition-registrations', competition.id],
-    enabled:open, queryFn: async () => {
-      const { data, error } = (await supabase
+    enabled: open,
+    queryFn: async () => {
+      const { data, error } = await supabase
         .from('competition_registrations')
         .select('id, student_id, status, students(id, name, program)')
-        .eq('competition_id', competition.id));
+        .eq('competition_id', competition.id);
       if (error) throw error;
       return data || [];
     },
   });
 
-  const { data: certificates = [],isLoading:loadingCertificates,isError:certificateError,refetch:refetchCertificates } = useQuery({
+  const {
+    data: certificates = [],
+    isLoading: loadingCertificates,
+    isError: certificateError,
+    refetch: refetchCertificates,
+  } = useQuery({
     queryKey: ['competition-certificates', competition.id],
-    enabled:open, queryFn: async () => {
-      const { data, error } = (await supabase
+    enabled: open,
+    queryFn: async () => {
+      const { data, error } = await supabase
         .from('competition_certificates')
         .select('*')
-        .eq('competition_id', competition.id));
+        .eq('competition_id', competition.id);
       if (error) throw error;
       return data || [];
     },
   });
 
-  const certMap = new Map(
-    (certificates).map((c) => [c.student_id, c])
-  );
+  const certMap = new Map(certificates.map((c) => [c.student_id, c]));
   const certCount = certificates.length;
   const totalStudents = registrations.length;
 
   const handleUploadCert = async (studentId: string, file: File) => {
     setUploading(studentId);
     try {
-      const ext=await studentMediaExtension(file,'certificate');
-      const filename=competition.id+'/'+crypto.randomUUID()+'.'+ext;
+      const ext = await studentMediaExtension(file, 'certificate');
+      const filename = competition.id + '/' + crypto.randomUUID() + '.' + ext;
       const { error: uploadErr } = await supabase.storage
         .from('certificates')
         .upload(filename, file, { upsert: false });
@@ -88,24 +98,24 @@ export default function CompetitionCertificates({
       const existing = certMap.get(studentId);
       if (existing) {
         // Update existing
-        const { error } = (await supabase
+        const { error } = await supabase
           .from('competition_certificates')
           .update({
             certificate_url: urlData.publicUrl,
             uploaded_by: userEmail,
           })
-          .eq('id', (existing).id));
+          .eq('id', existing.id);
         if (error) throw error;
       } else {
         // Insert new
-        const { error } = (await supabase
+        const { error } = await supabase
           .from('competition_certificates')
           .insert({
             competition_id: competition.id,
             student_id: studentId,
             certificate_url: urlData.publicUrl,
             uploaded_by: userEmail,
-          }));
+          });
         if (error) throw error;
       }
 
@@ -124,10 +134,10 @@ export default function CompetitionCertificates({
   };
 
   const handleDelete = async (certId: string) => {
-    const { error } = (await supabase
+    const { error } = await supabase
       .from('competition_certificates')
       .delete()
-      .eq('id', certId));
+      .eq('id', certId);
     if (error) {
       toast.error(
         getFriendlySupabaseMessage(error, 'Failed to remove certificate')
@@ -169,7 +179,20 @@ export default function CompetitionCertificates({
           )}
         </div>
 
-        {isError||certificateError ? <div role="alert">Could not load student certificates. <Button variant="link" onClick={()=>{void refetch(); void refetchCertificates();}}>Try again</Button></div> : isLoading || loadingCertificates ? (
+        {isError || certificateError ? (
+          <div role="alert">
+            Could not load student certificates.{' '}
+            <Button
+              variant="link"
+              onClick={() => {
+                void refetch();
+                void refetchCertificates();
+              }}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : isLoading || loadingCertificates ? (
           <div className="flex justify-center py-8">
             <Spinner size={20} />
           </div>
@@ -182,7 +205,7 @@ export default function CompetitionCertificates({
           </div>
         ) : (
           <div className="space-y-2">
-            {(registrations).map((reg) => {
+            {registrations.map((reg) => {
               const cert = certMap.get(reg.student_id);
               return (
                 <div
@@ -213,7 +236,7 @@ export default function CompetitionCertificates({
                         onClick={async () => {
                           try {
                             await downloadCertificateFile({
-                              certificateUrl: (cert).certificate_url,
+                              certificateUrl: cert.certificate_url,
                               fileName: `${reg.students?.name || 'student'}-${competition.name}-certificate.pdf`,
                             });
                           } catch (error) {
@@ -230,7 +253,17 @@ export default function CompetitionCertificates({
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-destructive hover:text-destructive"
-                        aria-label={'Remove certificate for '+reg.students?.name} onClick={() => {if(window.confirm('Remove this certificate from the student portal?'))void handleDelete(cert.id)}}
+                        aria-label={
+                          'Remove certificate for ' + reg.students?.name
+                        }
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              'Remove this certificate from the student portal?'
+                            )
+                          )
+                            void handleDelete(cert.id);
+                        }}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
@@ -240,18 +273,24 @@ export default function CompetitionCertificates({
                       <input
                         type="file"
                         accept=".pdf,.jpg,.jpeg,.png,.webp"
-                        disabled={!!uploading} aria-label={'Upload certificate for '+reg.students?.name} className="absolute inset-0 w-full cursor-pointer opacity-0"
+                        disabled={!!uploading}
+                        aria-label={
+                          'Upload certificate for ' + reg.students?.name
+                        }
+                        className="absolute inset-0 w-full cursor-pointer opacity-0"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          e.target.value=''; if(file) void handleUploadCert(reg.student_id,file);
+                          e.target.value = '';
+                          if (file) void handleUploadCert(reg.student_id, file);
                         }}
                       />
                       {uploading === reg.student_id ? (
-                          <Spinner size={12} />
-                        ) : (
-                          <Upload className="w-3 h-3" />
-                        )}
-                        Upload</label>
+                        <Spinner size={12} />
+                      ) : (
+                        <Upload className="w-3 h-3" />
+                      )}
+                      Upload
+                    </label>
                   )}
                 </div>
               );
