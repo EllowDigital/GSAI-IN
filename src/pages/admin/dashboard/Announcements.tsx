@@ -1,4 +1,9 @@
 import {
+  reportDelivery,
+  deliveryCounts,
+  validNotificationPath,
+} from '@/utils/studentCommunication';
+import {
   dateInputValue,
   dateInputTimestamp,
   isCalendarDate,
@@ -88,6 +93,7 @@ export default function AnnouncementsManager() {
   const [modalOpen, setModalOpen] = useState(false);
   const [pushScope, setPushScope] = useState<'admin' | 'student'>('student');
   const [pushUrl, setPushUrl] = useState('/student/dashboard');
+  const invalidLink = !validNotificationPath(pushUrl, pushScope);
   const [pushTarget, setPushTarget] = useState<Announcement | null>(null);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
@@ -188,6 +194,7 @@ export default function AnnouncementsManager() {
   });
 
   const sendPushMutation = useMutation({
+    retry: false,
     mutationFn: async (announcement: Announcement) => {
       const message = announcement.content.trim();
       const title = announcement.title.trim();
@@ -199,18 +206,13 @@ export default function AnnouncementsManager() {
             title,
             message,
             portal_scope: pushScope,
-            url: pushUrl.trim() || undefined,
+            url: pushUrl.trim() || '/' + pushScope + '/dashboard',
           },
         }
       );
 
       if (error) throw error;
-      return data as {
-        total?: number;
-        sent?: number;
-        failed?: number;
-        deactivated?: number;
-      };
+      return deliveryCounts(data);
     },
     onSuccess: (data) => {
       setPushTarget(null);
@@ -218,15 +220,7 @@ export default function AnnouncementsManager() {
         queryKey: ['push-notification-delivery-logs'],
       });
 
-      const sent = data?.sent ?? 0;
-      const failed = data?.failed ?? 0;
-      const total = data?.total ?? 0;
-      const deactivated = data?.deactivated ?? 0;
-
-      toast.success(
-        'Push notification sent',
-        `Sent ${sent}/${total}, failed ${failed}${deactivated ? `, deactivated ${deactivated}` : ''}`
-      );
+      reportDelivery('Push', data);
     },
     onError: (e) =>
       toast.error(
@@ -546,8 +540,8 @@ export default function AnnouncementsManager() {
               </p>
               {(!pushTarget.is_active || expired(pushTarget)) && (
                 <p className="mt-2 font-semibold text-amber-800">
-                  This notice is inactive or expired. Sending will still notify
-                  subscribers.
+                  This notice is inactive or expired. Activate it and check the
+                  expiry date before sending.
                 </p>
               )}
             </div>
@@ -576,10 +570,17 @@ export default function AnnouncementsManager() {
               <Input
                 id="push-url"
                 disabled={sendPushMutation.isPending}
+                aria-invalid={invalidLink}
                 value={pushUrl}
                 onChange={(e) => setPushUrl(e.target.value)}
                 placeholder={'/' + pushScope + '/dashboard'}
               />
+              {invalidLink && (
+                <p role="alert" className="text-sm text-destructive">
+                  Use a website path starting with / that this audience can
+                  open.
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <Button
@@ -590,7 +591,12 @@ export default function AnnouncementsManager() {
                 Cancel
               </Button>
               <Button
-                disabled={sendPushMutation.isPending}
+                disabled={
+                  sendPushMutation.isPending ||
+                  invalidLink ||
+                  !pushTarget.is_active ||
+                  expired(pushTarget)
+                }
                 onClick={() => sendPushMutation.mutate(pushTarget)}
               >
                 {sendPushMutation.isPending ? (

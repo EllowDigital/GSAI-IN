@@ -17,7 +17,7 @@ import EventCard, {
 import AdminEventFormModal from '@/components/admin/AdminEventFormModal';
 import EventDeleteDialog from '@/components/admin/EventDeleteDialog';
 import { AdminRecordsSkeleton } from '@/components/admin/AdminRecords';
-import { openManualWhatsAppBroadcast } from '@/utils/studentCommunication';
+import { shareWhatsApp } from '@/utils/studentCommunication';
 import AnnouncementDeliveryLogs from '@/components/admin/AnnouncementDeliveryLogs';
 import { useAdminView } from '@/hooks/useAdminView';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
@@ -75,21 +75,8 @@ export default function Events() {
     void queryClient.invalidateQueries({ queryKey: ['belt-tests'] });
   };
 
-  const share = async (event: EventRow) => {
-    const message = buildEventWhatsAppMessage(event);
-    try {
-      await navigator.clipboard.writeText(message);
-    } catch {
-      // WhatsApp can still open with the message prefilled.
-    }
-    const opened = openManualWhatsAppBroadcast(message);
-    toast({
-      title: opened ? 'WhatsApp opened' : 'Message ready',
-      description: opened
-        ? 'Choose recipients in WhatsApp.'
-        : 'Share the event manually in WhatsApp.',
-    });
-  };
+  const share = (event: EventRow) =>
+    void shareWhatsApp(buildEventWhatsAppMessage(event));
 
   const eventActions = (event: EventRow) => ({
     event,

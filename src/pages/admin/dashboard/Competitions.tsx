@@ -47,7 +47,7 @@ import CompetitionCertificates from '@/components/admin/CompetitionCertificates'
 import CompetitionRegistrations from '@/components/admin/CompetitionRegistrations';
 import { isTimeoutError, withTimeout } from '@/utils/withTimeout';
 import {
-  openManualWhatsAppBroadcast,
+  shareWhatsApp,
   sendQueuedAnnouncement,
 } from '@/utils/studentCommunication';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -218,41 +218,37 @@ export default function Competitions() {
 
         // Auto-create portal announcement for students
         try {
-          await supabase.from('announcements').insert({
-            title: `New Competition: ${payload.name}`,
-            content: `${payload.description || ''}${payload.location_text ? `\nLocation: ${payload.location_text}` : ''}\nDate: ${payload.date}${payload.end_date ? ` to ${payload.end_date}` : ''}`,
-            priority: 'normal',
-            is_active: true,
-          });
+          const { error: noticeError } = await supabase
+            .from('announcements')
+            .insert({
+              title: `New Competition: ${payload.name}`,
+              content: `${payload.description || ''}${payload.location_text ? `\nLocation: ${payload.location_text}` : ''}\nDate: ${payload.date}${payload.end_date ? ` to ${payload.end_date}` : ''}`,
+              priority: 'normal',
+              is_active: true,
+            });
+          if (noticeError) throw noticeError;
         } catch {
-          // Non-critical
+          toast.warning(
+            'Competition saved, but the student notice could not be posted.'
+          );
         }
       }
 
-      let emailStats = { total: 0, sent: 0, failed: 0 };
       if (sendEmailNotification) {
-        emailStats = await sendQueuedAnnouncement({
+        await sendQueuedAnnouncement({
           type: 'competition',
           title: payload.name,
           date: payload.date,
           endDate: payload.end_date,
           location: payload.location_text,
           description: payload.description,
-          pageUrl: `${window.location.origin}/student/dashboard`,
+          pageUrl: `${window.location.origin}/student/dashboard?tab=competitions`,
         });
       }
-
-      return emailStats;
     },
-    onSuccess: (emailStats) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['competitions'] });
       toast.success(editing ? 'Competition updated.' : 'Competition created.');
-      if (emailStats.total > 0) {
-        toast.success(
-          `Competition email sent to ${emailStats.sent}/${emailStats.total} students${emailStats.failed ? ` (${emailStats.failed} failed)` : ''}.`
-        );
-      }
-
       if (prepareWhatsAppMessage) {
         const msg = buildCompetitionWhatsAppMessage({
           id: editing?.id || 'new',
@@ -270,8 +266,7 @@ export default function Competitions() {
           status: form.status,
           created_at: '',
         });
-        navigator.clipboard?.writeText(msg).catch(() => undefined);
-        openManualWhatsAppBroadcast(msg);
+        void shareWhatsApp(msg);
       }
 
       closeForm();
@@ -377,22 +372,8 @@ export default function Competitions() {
     [competitions, search, statusFilter]
   );
 
-  const handleManualWhatsApp = async (competition: Competition) => {
-    const message = buildCompetitionWhatsAppMessage(competition);
-    try {
-      await navigator.clipboard.writeText(message);
-    } catch {
-      // Continue even if clipboard write fails.
-    }
-
-    const opened = openManualWhatsAppBroadcast(message);
-    toast.success(
-      opened
-        ? 'WhatsApp opened. Message copied, choose recipients manually.'
-        : 'Message copied. Send manually in WhatsApp.'
-    );
-  };
-
+  const handleManualWhatsApp = (competition: Competition) =>
+    void shareWhatsApp(buildCompetitionWhatsAppMessage(competition));
   const {
     data: regCounts = {},
     isLoading: loadingCounts,
