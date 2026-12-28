@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { useBlogPreview } from '@/hooks/useBlogPreview';
 import { useBlogsQuery } from '@/hooks/usePublicContent';
@@ -160,7 +161,7 @@ export default function BlogNewsSection() {
                   </div>
 
                   <h3 className="text-lg sm:text-xl gs-display text-bone mb-2 sm:mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
-                    {post.title}
+                    <Link className="hover:underline underline-offset-4 focus-visible:underline" to={"/blog/" + post.id}>{post.title}</Link>
                   </h3>
 
                   <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-4 flex-grow">

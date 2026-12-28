@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,17 +10,7 @@ import { useEventsQuery } from '@/hooks/usePublicContent';
 import { formatErrorForDisplay } from '@/utils/errorHandling';
 import Spinner from '@/components/ui/spinner';
 
-type EventRow = {
-  id: string;
-  title: string;
-  description: string | null;
-  from_date: string | null;
-  end_date: string | null;
-  date: string;
-  image_url: string | null;
-  tag: string | null;
-};
-
+import type { EventRow } from '@/hooks/usePublicContent';
 const AllEventsPage: React.FC = () => {
   const navigate = useNavigate();
   const [selectedEvent, setSelectedEvent] = React.useState<EventRow | null>(
@@ -199,7 +190,7 @@ const AllEventsPage: React.FC = () => {
                           Academy event
                         </div>
                         <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors">
-                          {event.title}
+                          <Link className="hover:underline underline-offset-4 focus-visible:underline" to={"/event/" + event.id}>{event.title}</Link>
                         </h2>
                         <p className="text-bone/60 text-sm line-clamp-3 mb-6 leading-relaxed">
                           {event.description}
@@ -208,7 +199,7 @@ const AllEventsPage: React.FC = () => {
                           <div className="flex items-center text-bone/60 text-sm">
                             <MapPin className="w-4 h-4 mr-2 text-bone/65" />
                             <span className="truncate max-w-[140px]">
-                              Ghatak Sports Academy
+                              {event.location || 'Ghatak Sports Academy'}
                             </span>
                           </div>
                           <button

@@ -56,7 +56,7 @@ export function NewsModal({
   const content = (
     <div className="space-y-6">
       {news.image_url && (
-        <div className="aspect-video w-full overflow-hidden rounded-lg border border-white/10">
+        <div className="aspect-video w-full overflow-hidden rounded-2xl border border-white/10">
           <img
             src={news.image_url}
             alt={news.title}
@@ -68,33 +68,33 @@ export function NewsModal({
       <div className="space-y-4">
         <div>
           <div className="flex items-start justify-between gap-4 mb-3">
-            <h2 className="text-2xl font-bold text-white">{news.title}</h2>
+            <h2 className="text-2xl font-bold text-bone">{news.title}</h2>
             {news.status && (
               <Badge
                 variant={news.status === 'published' ? 'default' : 'secondary'}
-                className="shrink-0 bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
+                className="shrink-0 bg-ember/10 text-ember border-ember/20"
               >
                 {news.status}
               </Badge>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-gray-400">
-            <Calendar className="h-4 w-4 text-yellow-500" />
+          <div className="flex items-center gap-2 text-bone/70">
+            <Calendar className="h-4 w-4 text-ember" />
             <span className="text-sm">{formatDate(news.date)}</span>
           </div>
         </div>
 
         {news.short_description && (
-          <div className="p-4 bg-white/5 rounded-lg border-l-4 border-yellow-500">
-            <p className="text-gray-300 leading-relaxed">
+          <div className="p-4 bg-white/5 rounded-2xl border-l-4 border-ember">
+            <p className="text-bone/80 leading-relaxed">
               {news.short_description}
             </p>
           </div>
         )}
 
-        <div className="p-4 bg-blue-900/20 rounded-lg border border-blue-800/50">
-          <p className="text-sm text-blue-200">
+        <div className="p-4 bg-ember/5 rounded-2xl border border-ember/25">
+          <p className="text-sm text-bone/75">
             <strong>Stay Updated:</strong> Follow our latest news and
             announcements to never miss important updates from Ghatak Sports
             Academy India.
@@ -102,7 +102,7 @@ export function NewsModal({
         </div>
 
         {news.created_by && (
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-bone/65">
             Published by: {news.created_by}
           </div>
         )}
@@ -110,7 +110,7 @@ export function NewsModal({
         <div className="pt-4 border-t border-white/10">
           <Button
             onClick={() => onViewFullPage(news.id)}
-            className="w-full sm:w-auto bg-gradient-to-r from-yellow-500 to-red-600 text-white border-0 hover:from-yellow-600 hover:to-red-700"
+            className="w-full sm:w-auto min-h-12 rounded-full bg-ember px-5 text-ember-foreground border-0 hover:bg-ember-strong"
           >
             View Full News Article
           </Button>
@@ -124,13 +124,13 @@ export function NewsModal({
       <Drawer open={isOpen} onOpenChange={onClose}>
         <DrawerContent
           aria-describedby={undefined}
-          className="max-h-[90dvh] bg-[#0a0a0a] border-white/10 text-white"
+          className="max-h-[90dvh] bg-ink border-white/10 text-bone"
         >
           <DrawerHeader className="text-left">
             <DrawerTitle className="sr-only">{news.title}</DrawerTitle>
             <DrawerClose
               aria-label="Close"
-              className="absolute right-2 top-1 grid size-11 place-items-center rounded-full text-gray-300 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-ember"
+              className="absolute right-2 top-1 grid size-11 place-items-center rounded-full text-bone/80 hover:bg-white/10 hover:text-bone focus-visible:ring-2 focus-visible:ring-ember"
             >
               <X className="h-4 w-4" />
             </DrawerClose>
@@ -145,7 +145,7 @@ export function NewsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl pt-12 overflow-y-auto bg-[#0a0a0a] border-white/10 text-white">
+      <DialogContent className="max-w-4xl pt-12 overflow-y-auto bg-ink border-white/10 text-bone">
         <DialogHeader className="sr-only">
           <DialogTitle>{news.title}</DialogTitle>
           <DialogDescription>

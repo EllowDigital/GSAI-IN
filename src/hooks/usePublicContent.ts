@@ -5,7 +5,10 @@ import { supabase } from '@/services/supabase/client';
 import { IS_SUPABASE_CONFIGURED } from '@/services/supabase/constants';
 import type { Tables } from '@/services/supabase/types';
 
-export type EventRow = Tables<'events'>;
+export type EventRow = Pick<Tables<'events'>,'id'|'title'|'description'|'date'|'from_date'|'end_date'|'image_url'|'tag'|'location'>;
+type NewsRow = Pick<Tables<'news'>,'id'|'title'|'short_description'|'date'|'image_url'|'status'|'created_by'>;
+const eventFields='id,title,description,date,from_date,end_date,image_url,tag,location';
+const newsFields='id,title,short_description,date,image_url,status,created_by';
 type PublicTable =
   'news' | 'events' | 'blogs' | 'gallery_images' | 'competitions';
 
@@ -90,7 +93,7 @@ export function useEventsQuery(limit?: number) {
     async (size, signal) => {
       const request = supabase
         .from('events')
-        .select('*')
+        .select(eventFields)
         .order('from_date', { ascending: false })
         .order('id', { ascending: false });
       const { data, error } = await (size ? request.limit(size) : request)
@@ -109,7 +112,7 @@ export function useNewsQuery(limit?: number) {
     async (size, signal) => {
       const request = supabase
         .from('news')
-        .select('id,title,short_description,date,image_url,status,created_by')
+        .select(newsFields)
         .ilike('status', 'published')
         .order('date', { ascending: false });
       const { data, error } = await (size ? request.limit(size) : request)
@@ -162,8 +165,22 @@ const detailOptions = {
   retry: retryRead,
 } as const;
 
+// News and events use exactly the same public columns in lists and details.
+ // Keep the original freshness timestamp. Blog lists omit the article body.
+function useListedRow<T extends {id:string}>(table:'news'|'events', id: string) {
+  const client = useQueryClient();
+  const state = client.getQueryState<T[]>([table,'public','all']);
+  if(!state?.data || state.isInvalidated || Date.now()-state.dataUpdatedAt >= detailOptions.staleTime) return {};
+  return {
+    initialData: () => state.data?.find(row=>row.id===id),
+    initialDataUpdatedAt: state.dataUpdatedAt,
+  };
+}
+
 export function usePublicEvent(id: string) {
+  const listed=useListedRow<EventRow>('events',id);
   return useQuery({
+    ...listed,
     ...detailOptions,
     enabled: !!id && IS_SUPABASE_CONFIGURED,
     queryKey: ['events', 'public', 'detail', id],
@@ -172,9 +189,7 @@ export function usePublicEvent(id: string) {
         readDetail(
           supabase
             .from('events')
-            .select(
-              'id,title,description,date,from_date,end_date,image_url,tag,location'
-            )
+            .select(eventFields)
             .eq('id', id)
             .abortSignal(request)
             .maybeSingle()
@@ -185,7 +200,9 @@ export function usePublicEvent(id: string) {
 }
 
 export function usePublicNews(id: string) {
+  const listed=useListedRow<NewsRow>('news',id);
   return useQuery({
+    ...listed,
     ...detailOptions,
     enabled: !!id && IS_SUPABASE_CONFIGURED,
     queryKey: ['news', 'public', 'detail', id],
@@ -194,9 +211,7 @@ export function usePublicNews(id: string) {
         readDetail(
           supabase
             .from('news')
-            .select(
-              'id,title,short_description,date,image_url,status,created_by'
-            )
+            .select(newsFields)
             .ilike('status', 'published')
             .eq('id', id)
             .abortSignal(request)

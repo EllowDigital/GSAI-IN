@@ -92,20 +92,37 @@ export default function ProgramCompareDrawer({
             aria-label="Compare programs"
             className="min-h-0 overflow-auto overscroll-contain focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-ember"
           >
-            <table className="w-full text-sm">
+            <div className="divide-y divide-bone/15 px-4 sm:hidden">
+{([
+['Category','category'], ['Level','level'],['Duration','duration'],['Age group','ageGroup'],['Schedule','schedule'],['Benefits','benefits']
+] as const).map(([label,key])=>(
+<section className="py-5" key={key}>
+  <h3 className="mb-3 font-semibold text-ember">{label}</h3>
+  <dl className="space-y-3 text-sm">
+    {selectedPrograms.map(p=>
+     <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3" key={p.slug}>
+       <dt className="font-medium">{p.title}</dt>
+       <dd className="text-bone/75">{key==='benefits'? <ul className="list-disc space-y-1 pl-3">{p.benefits.map(b=><li key={b}>{b}</li>)}</ul>: p[key]}</dd>
+     </div>
+    )}
+  </dl>
+</section>
+))}
+</div>
+<table className="hidden w-full text-sm sm:table">
               <caption className="sr-only">
                 Program details side by side
               </caption>
               <thead>
                 <tr className="border-b border-white/10">
-                  <th className="text-left text-bone/70 font-medium p-4 min-w-[100px]">
+                  <th className="text-left text-bone/70 font-medium p-4 min-w-[138px]">
                     Feature
                   </th>
                   {selectedPrograms.map((p) => (
                     <th
                       scope="col"
                       key={p.slug}
-                      className="text-center p-4 min-w-[140px]"
+                      className="text-center px-2 py-4 min-w-[120px]"
                     >
                       <ProgramIcon
                         slug={p.slug}
@@ -143,9 +160,8 @@ export default function ProgramCompareDrawer({
                   values={selectedPrograms.map((p) => p.schedule)}
                 />
                 <tr className="border-b border-white/5">
-                  <td className="p-4 text-bone/75 font-medium align-top">
-                    Benefits
-                  </td>
+                  <th scope="row" className="p-4 text-left text-bone/75 font-medium align-top">
+                    Benefits</th>
                   {selectedPrograms.map((p) => (
                     <td key={p.slug} className="p-4 align-top">
                       <ul className="space-y-1.5">
@@ -183,13 +199,11 @@ function CompareRow({
   const allSame = values.every((v) => v === values[0]);
   return (
     <tr className="border-b border-white/5">
-      <td className="p-4 text-bone/75 font-medium">
+      <th scope="row" className="p-4 text-left text-bone/75 font-medium">
         <span className="inline-flex items-center gap-1.5">
           {icon}
           {label}
-        </span>
-      </td>
-      {values.map((v, i) => (
+        </span></th>{values.map((v, i) => (
         <td
           key={i}
           className={`p-4 text-center ${allSame ? 'text-bone/75' : 'text-ember font-semibold'}`}

@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom';
 import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
@@ -166,7 +167,7 @@ export default function EventsSection() {
                         Upcoming Event
                       </div>
                       <h3 className="text-lg sm:text-xl gs-display text-bone mb-2 line-clamp-2 group-hover:text-ember transition-colors">
-                        {event.title}
+                        <Link className="hover:underline underline-offset-4 focus-visible:underline" to={"/event/" + event.id}>{event.title}</Link>
                       </h3>
                       <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-4 flex-grow">
                         {event.description}

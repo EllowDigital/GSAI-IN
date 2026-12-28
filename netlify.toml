@@ -52,3 +52,24 @@ for = "/assets/hero/intro.mp4"
 
 [headers.values]
 X-Robots-Tag = "noindex"
+
+# Keep public photos warm on repeat visits while allowing regular edits.
+[[headers]]
+for = "/assets/hero/*"
+[headers.values]
+Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+for = "/assets/training/*"
+[headers.values]
+Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+for = "/assets/affiliations/*"
+[headers.values]
+Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+for = "/assets/images/*"
+[headers.values]
+Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

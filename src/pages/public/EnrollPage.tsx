@@ -89,7 +89,7 @@ type FormSectionProps = {
   completed: boolean;
   expandAll: boolean;
   activeStep: number;
-  onStepChange: (step: number) => void;
+  onStepChange: (step: number, validatePrevious?:boolean) => void;
   children: React.ReactNode;
 };
 
@@ -159,8 +159,7 @@ const FormSection = ({
           )}
         />
       </button>
-      <>
-        {isOpen && (
+      {isOpen && (
           <div
             id={panelId}
             role="region"
@@ -174,7 +173,7 @@ const FormSection = ({
                 <button
                   type="button"
                   className="gs-btn w-full"
-                  onClick={() => onStepChange(step + 1)}
+                  onClick={() => onStepChange(step + 1,true)}
                 >
                   {step === 1
                     ? 'Continue to parent details'
@@ -184,12 +183,10 @@ const FormSection = ({
               )}
             </div>
           </div>
-        )}
-      </>
-    </div>
-  );
+         )}
+</div>
+);
 };
-
 export default function EnrollPage() {
   const [searchParams] = useSearchParams();
 
@@ -214,7 +211,19 @@ export default function EnrollPage() {
     isError: programError,
     refetch: reloadPrograms,
   } = useDisciplines();
-  function selectStep(step: number) {
+  function selectStep(step: number,validatePrevious=false) {
+    // Section headers still allow free navigation. A Continue button validates only the current section.
+    if(validatePrevious) {
+      const visible = step===2 ? ['studentName','age','gender','studentEmail','studentPhone'] : ['aadharNumber','parentName','parentEmail','parentPhone'];
+      const parsed = enrollSchema.safeParse(form);
+      const issues = parsed.success ? [] : parsed.error.issues.filter(issue => visible.includes(String(issue.path[0])));
+      if (issues.length) {
+        setErrors(Object.fromEntries(issues.map(issue=>[String(issue.path[0]),issue.message])));
+        focusFirstError();
+        return;
+      }
+    }
+
     setActiveStep(step);
     setExpandAllSections(false);
     if (step)
