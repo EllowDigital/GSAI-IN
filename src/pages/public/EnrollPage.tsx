@@ -9,7 +9,6 @@ import {
   type EnrollFormData,
 } from '@/utils/enrollment';
 import {
-  ArrowLeft,
   User,
   Phone,
   BookOpen,
@@ -26,13 +25,12 @@ import {
   ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
-  Lock,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+
 import {
   Select,
   SelectContent,
@@ -69,17 +67,14 @@ const HIGHLIGHTS = [
 
 const INPUT_CLASSES =
   'bg-bone/[0.03] border-bone/[0.1] text-bone placeholder:text-bone/65 focus-visible:ring-ember/30 focus-visible:border-ember/50 h-12 rounded-xl transition-all';
-const LABEL_CLASSES =
-  'text-bone/60 text-[11px] font-bold uppercase tracking-wider mb-1.5 ml-1';
+const LABEL_CLASSES = 'mb-2 block text-sm font-medium text-bone/85';
 
-const FieldError = memo(({ error }: { error?: string }) => (
+const FieldError = memo(({ error, id }: { error?: string; id: string }) => (
   <>
     {error && (
       <p
-        
-        
-        
-        className="text-ember text-[10px] font-bold mt-1.5 flex items-center gap-1 ml-1"
+        id={id}
+        className="text-ember text-sm font-medium mt-1.5 flex items-center gap-1 ml-1"
       >
         <Info className="w-3.5 h-3.5" /> {error}
       </p>
@@ -115,22 +110,22 @@ const FormSection = ({
   return (
     <div
       className={cn(
-        'border-b border-bone/5 last:border-0 transition-all duration-500',
-        !isOpen && 'opacity-60'
+        'border-b border-bone/10 last:border-0',
+        isOpen && 'bg-bone/[0.015]'
       )}
     >
       <button
         id={buttonId}
         type="button"
-        onClick={() => onStepChange(step)}
+        onClick={() => onStepChange(isOpen && !expandAll ? 0 : step)}
         aria-expanded={isOpen}
-        aria-controls={panelId}
-        className="w-full flex items-center justify-between p-6 sm:p-8 hover:bg-bone/[0.02] transition-colors"
+        aria-controls={isOpen ? panelId : undefined}
+        className="w-full flex items-center justify-between gap-2 p-4 sm:p-6 hover:bg-bone/[0.02] transition-colors"
       >
         <div className="flex items-center gap-4">
           <div
             className={cn(
-              'w-10 h-10 rounded-xl flex items-center justify-center transition-all',
+              'shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all',
               isOpen
                 ? 'bg-ember text-ember-foreground shadow-none'
                 : 'bg-ink text-bone/65'
@@ -140,11 +135,11 @@ const FormSection = ({
           </div>
           <div className="text-left">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-ember">
-              Step 0{step}
+              Step {step}
             </span>
-            <h3 className="text-lg font-bold text-bone leading-none mt-1">
+            <span className="block text-lg font-semibold text-bone leading-tight mt-1">
               {title}
-            </h3>
+            </span>
             <span
               className={cn(
                 'mt-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
@@ -159,7 +154,7 @@ const FormSection = ({
         </div>
         <ChevronDown
           className={cn(
-            'w-5 h-5 text-bone/65 transition-transform duration-500',
+            'shrink-0 w-5 h-5 text-bone/65 transition-transform duration-500',
             isOpen && 'rotate-180'
           )}
         />
@@ -170,14 +165,23 @@ const FormSection = ({
             id={panelId}
             role="region"
             aria-labelledby={buttonId}
-            
-            
-            
-            
+
             className="overflow-hidden"
           >
-            <div className="px-6 pb-8 sm:px-8 sm:pb-10 space-y-6">
+            <div className="px-4 pb-6 sm:px-6 sm:pb-8 space-y-6">
               {children}
+              {!expandAll && step < 3 && (
+                <button
+                  type="button"
+                  className="gs-btn w-full"
+                  onClick={() => onStepChange(step + 1)}
+                >
+                  {step === 1
+                    ? 'Continue to parent details'
+                    : 'Choose your program'}
+                  <ChevronRight className="size-4" aria-hidden />
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -188,7 +192,7 @@ const FormSection = ({
 
 export default function EnrollPage() {
   const [searchParams] = useSearchParams();
-  const hasQueryParams = searchParams.toString().length > 0;
+
   const [activeStep, setActiveStep] = useState<number>(1);
   const [expandAllSections, setExpandAllSections] = useState(false);
 
@@ -204,7 +208,29 @@ export default function EnrollPage() {
   const [submitWarning, setSubmitWarning] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const { disciplineOptions } = useDisciplines();
+  const {
+    disciplineOptions,
+    isLoading: loadingPrograms,
+    isError: programError,
+    refetch: reloadPrograms,
+  } = useDisciplines();
+  function selectStep(step: number) {
+    setActiveStep(step);
+    setExpandAllSections(false);
+    if (step)
+      requestAnimationFrame(() => {
+        const trigger = document.getElementById('enroll-step-button-' + step);
+        trigger?.focus({ preventScroll: true });
+        trigger?.scrollIntoView({ block: 'start' });
+      });
+  }
+  function focusFirstError() {
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>('#admission-form [aria-invalid=true]')
+        ?.focus()
+    );
+  }
   const step1Completed = isStep1Ready(form);
   const step2Completed = isStep2Ready(form);
   const step3Completed = isStep3Ready(form);
@@ -332,6 +358,7 @@ export default function EnrollPage() {
         if (err.path[0]) flatErrors[err.path[0] as string] = err.message;
       });
       setErrors(flatErrors);
+      focusFirstError();
       setExpandAllSections(true);
       setSubmitWarning(
         `Please fix ${Object.keys(flatErrors).length} highlighted field(s) before submitting.`
@@ -353,6 +380,7 @@ export default function EnrollPage() {
         'Please review the highlighted field before submitting.'
       );
       setActiveStep(2);
+      focusFirstError();
       toast.error(message);
     };
 
@@ -381,7 +409,9 @@ export default function EnrollPage() {
         })
         .catch(() => console.warn('Academy notification unavailable.'));
       setIsSubmitted(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(() =>
+        document.getElementById('admission-confirmation')?.focus()
+      );
     } catch (err: any) {
       const friendlyError = mapSupabaseErrorToFriendly(err);
       toast.error(
@@ -406,24 +436,23 @@ export default function EnrollPage() {
         ]}
       />
 
-      <div className="public-page-container relative pb-20 pt-9 sm:pt-14 font-body text-bone">
+      <div className="public-page-container relative pb-20 pt-4 sm:pt-7 font-body text-bone">
         <div className="max-w-7xl mx-auto">
           <>
             {!isSubmitted ? (
               <div
                 key="form"
-                
-                
-                className="grid lg:grid-cols-12 gap-12 items-start"
+
+                className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start"
               >
                 {/* Left Side Content */}
-                <div className="lg:col-span-5 space-y-8 lg:sticky lg:top-32">
+                <div className="lg:col-span-5 space-y-4">
                   <PublicPageIntro
                     embedded
                     eyebrow="Academy admissions"
-                    title="Begin your"
-                    accent="elite legacy."
-                    description="Start your Ghatak sports enrollment through our official admission portal. Apply for martial arts and fitness training for kids, teens and adults."
+                    title="Apply for"
+                    accent="admission."
+                    description="Apply for martial arts and fitness training for kids, teens and adults. Have your contact details and Aadhaar number ready."
                     ctaTo="/faq"
                     ctaLabel="Admissions questions"
                   />
@@ -453,15 +482,33 @@ export default function EnrollPage() {
                   </div>
                 </div>
 
-                {/* Animated Form Sidebar */}
                 <div className="lg:col-span-7">
-                  <form noValidate onSubmit={validateAndSubmit}>
-                    <div className="mb-4 flex justify-end">
+                  <form
+                    id="admission-form"
+                    aria-label="Academy admission"
+                    noValidate
+                    onSubmit={validateAndSubmit}
+                  >
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-lg" aria-live="polite">
+                        {
+                          [
+                            step1Completed,
+                            step2Completed,
+                            step3Completed,
+                          ].filter(Boolean).length
+                        }{' '}
+                        of 3 steps complete
+                      </h2>
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setExpandAllSections((prev) => !prev)}
-                        className="h-9 rounded-xl border-bone/15 bg-bone/[0.03] text-bone/75 hover:bg-bone/[0.07]"
+                        onClick={() => {
+                          setActiveStep(0);
+                          setExpandAllSections(!expandAllSections);
+                        }}
+                        aria-pressed={expandAllSections}
+                        className="min-h-11 rounded-xl border-bone/15 bg-bone/[0.03] text-bone/75 hover:bg-bone/[0.07] hover:text-bone"
                       >
                         {expandAllSections ? (
                           <>
@@ -479,9 +526,7 @@ export default function EnrollPage() {
                     <>
                       {submitWarning && (
                         <div
-                          
-                          
-                          
+                          role="alert"
                           className="mb-4 rounded-lg border border-ember/30 bg-ember/10 px-4 py-3"
                         >
                           <p className="text-sm font-semibold text-ember">
@@ -493,8 +538,8 @@ export default function EnrollPage() {
                         </div>
                       )}
                     </>
-                    <Card className="bg-ink/40 border-bone/[0.08] shadow-2xl rounded-xl backdrop-blur-xl overflow-hidden">
-                      <p className="px-5 pt-5 text-sm text-bone/75">
+                    <Card className="bg-ink text-bone border-bone/10 shadow-none rounded-2xl overflow-hidden">
+                      <p className="border-b border-bone/10 p-5 text-sm leading-relaxed text-bone/75">
                         Provide at least one mobile number and one email address
                         for the student or parent. Both email addresses will
                         receive account instructions if provided.
@@ -506,17 +551,26 @@ export default function EnrollPage() {
                         completed={step1Completed}
                         expandAll={expandAllSections}
                         activeStep={activeStep}
-                        onStepChange={(step) => {
-                          setExpandAllSections(false);
-                          setActiveStep(step);
-                        }}
+                        onStepChange={selectStep}
                       >
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                           <div className="md:col-span-2">
-                            <Label className={LABEL_CLASSES}>
+                            <Label
+                              htmlFor="enroll-studentName"
+                              className={LABEL_CLASSES}
+                            >
                               Full Legal Name *
                             </Label>
                             <Input
+                              id="enroll-studentName"
+                              autoComplete="section-student name"
+                              aria-required="true"
+                              aria-invalid={!!errors.studentName}
+                              aria-describedby={
+                                errors.studentName
+                                  ? 'error-studentName'
+                                  : undefined
+                              }
                               placeholder="Enter student name"
                               className={cn(
                                 INPUT_CLASSES,
@@ -527,18 +581,34 @@ export default function EnrollPage() {
                                 handleFieldChange('studentName', e.target.value)
                               }
                             />
-                            <FieldError error={errors.studentName} />
+                            <FieldError
+                              id="error-studentName"
+                              error={errors.studentName}
+                            />
                           </div>
-                          <div className="flex gap-4 md:col-span-2">
+                          <div className="grid grid-cols-2 gap-3 md:col-span-2 max-[359px]:grid-cols-1">
                             <div className="flex-1">
-                              <Label className={LABEL_CLASSES}>Age *</Label>
+                              <Label
+                                htmlFor="enroll-age"
+                                className={LABEL_CLASSES}
+                              >
+                                Age *
+                              </Label>
                               <Select
                                 onValueChange={(v) =>
                                   handleFieldChange('age', v)
                                 }
                                 value={form.age}
                               >
-                                <SelectTrigger className={INPUT_CLASSES}>
+                                <SelectTrigger
+                                  id="enroll-age"
+                                  aria-required="true"
+                                  aria-invalid={!!errors.age}
+                                  aria-describedby={
+                                    errors.age ? 'error-age' : undefined
+                                  }
+                                  className={INPUT_CLASSES}
+                                >
                                   <SelectValue placeholder="Age" />
                                 </SelectTrigger>
                                 <SelectContent className="bg-ink border-ink-line text-bone">
@@ -552,17 +622,30 @@ export default function EnrollPage() {
                                   ))}
                                 </SelectContent>
                               </Select>
-                              <FieldError error={errors.age} />
+                              <FieldError id="error-age" error={errors.age} />
                             </div>
                             <div className="flex-1">
-                              <Label className={LABEL_CLASSES}>Gender *</Label>
+                              <Label
+                                htmlFor="enroll-gender"
+                                className={LABEL_CLASSES}
+                              >
+                                Gender *
+                              </Label>
                               <Select
                                 onValueChange={(v) =>
                                   handleFieldChange('gender', v)
                                 }
                                 value={form.gender}
                               >
-                                <SelectTrigger className={INPUT_CLASSES}>
+                                <SelectTrigger
+                                  id="enroll-gender"
+                                  aria-required="true"
+                                  aria-invalid={!!errors.gender}
+                                  aria-describedby={
+                                    errors.gender ? 'error-gender' : undefined
+                                  }
+                                  className={INPUT_CLASSES}
+                                >
                                   <SelectValue placeholder="Gender" />
                                 </SelectTrigger>
                                 <SelectContent className="bg-ink border-ink-line text-bone">
@@ -571,16 +654,30 @@ export default function EnrollPage() {
                                   <SelectItem value="Other">Other</SelectItem>
                                 </SelectContent>
                               </Select>
-                              <FieldError error={errors.gender} />
+                              <FieldError
+                                id="error-gender"
+                                error={errors.gender}
+                              />
                             </div>
                           </div>
                           <div>
-                            <Label className={LABEL_CLASSES}>
+                            <Label
+                              htmlFor="enroll-studentEmail"
+                              className={LABEL_CLASSES}
+                            >
                               Student Email
                             </Label>
                             <div className="relative">
                               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                               <Input
+                                id="enroll-studentEmail"
+                                autoComplete="section-student email"
+                                aria-invalid={!!errors.studentEmail}
+                                aria-describedby={
+                                  errors.studentEmail
+                                    ? 'error-studentEmail'
+                                    : undefined
+                                }
                                 type="email"
                                 placeholder="Optional"
                                 className={cn(INPUT_CLASSES, 'pl-11')}
@@ -593,15 +690,29 @@ export default function EnrollPage() {
                                 }
                               />
                             </div>
-                            <FieldError error={errors.studentEmail} />
+                            <FieldError
+                              id="error-studentEmail"
+                              error={errors.studentEmail}
+                            />
                           </div>
                           <div>
-                            <Label className={LABEL_CLASSES}>
+                            <Label
+                              htmlFor="enroll-studentPhone"
+                              className={LABEL_CLASSES}
+                            >
                               Student Phone
                             </Label>
                             <div className="relative">
                               <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                               <Input
+                                id="enroll-studentPhone"
+                                autoComplete="section-student tel-national"
+                                aria-invalid={!!errors.studentPhone}
+                                aria-describedby={
+                                  errors.studentPhone
+                                    ? 'error-studentPhone'
+                                    : undefined
+                                }
                                 placeholder="Optional"
                                 type="tel"
                                 inputMode="numeric"
@@ -616,7 +727,10 @@ export default function EnrollPage() {
                                 }
                               />
                             </div>
-                            <FieldError error={errors.studentPhone} />
+                            <FieldError
+                              id="error-studentPhone"
+                              error={errors.studentPhone}
+                            />
                           </div>
                         </div>
                       </FormSection>
@@ -629,19 +743,29 @@ export default function EnrollPage() {
                         completed={step2Completed}
                         expandAll={expandAllSections}
                         activeStep={activeStep}
-                        onStepChange={(step) => {
-                          setExpandAllSections(false);
-                          setActiveStep(step);
-                        }}
+                        onStepChange={selectStep}
                       >
                         <div className="space-y-5">
                           <div>
-                            <Label className={LABEL_CLASSES}>
+                            <Label
+                              htmlFor="enroll-aadharNumber"
+                              className={LABEL_CLASSES}
+                            >
                               Aadhaar Card Number *
                             </Label>
                             <div className="relative">
                               <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                               <Input
+                                id="enroll-aadharNumber"
+                                autoComplete="off"
+                                aria-required="true"
+                                aria-invalid={!!errors.aadharNumber}
+                                aria-describedby={
+                                  errors.aadharNumber
+                                    ? 'error-aadharNumber'
+                                    : undefined
+                                }
+                                inputMode="numeric"
                                 placeholder="12-digit number"
                                 maxLength={12}
                                 className={cn(
@@ -657,14 +781,29 @@ export default function EnrollPage() {
                                 }
                               />
                             </div>
-                            <FieldError error={errors.aadharNumber} />
+                            <FieldError
+                              id="error-aadharNumber"
+                              error={errors.aadharNumber}
+                            />
                           </div>
                           <div className="grid md:grid-cols-2 gap-5">
                             <div className="md:col-span-2">
-                              <Label className={LABEL_CLASSES}>
+                              <Label
+                                htmlFor="enroll-parentName"
+                                className={LABEL_CLASSES}
+                              >
                                 Parent/Guardian Name *
                               </Label>
                               <Input
+                                id="enroll-parentName"
+                                autoComplete="section-parent name"
+                                aria-required="true"
+                                aria-invalid={!!errors.parentName}
+                                aria-describedby={
+                                  errors.parentName
+                                    ? 'error-parentName'
+                                    : undefined
+                                }
                                 placeholder="Enter guardian name"
                                 className={INPUT_CLASSES}
                                 value={form.parentName || ''}
@@ -675,13 +814,27 @@ export default function EnrollPage() {
                                   )
                                 }
                               />
-                              <FieldError error={errors.parentName} />
+                              <FieldError
+                                id="error-parentName"
+                                error={errors.parentName}
+                              />
                             </div>
                             <div>
-                              <Label className={LABEL_CLASSES}>
+                              <Label
+                                htmlFor="enroll-parentEmail"
+                                className={LABEL_CLASSES}
+                              >
                                 Parent Email
                               </Label>
                               <Input
+                                id="enroll-parentEmail"
+                                autoComplete="section-parent email"
+                                aria-invalid={!!errors.parentEmail}
+                                aria-describedby={
+                                  errors.parentEmail
+                                    ? 'error-parentEmail'
+                                    : undefined
+                                }
                                 type="email"
                                 placeholder="Optional"
                                 className={INPUT_CLASSES}
@@ -693,15 +846,29 @@ export default function EnrollPage() {
                                   )
                                 }
                               />
-                              <FieldError error={errors.parentEmail} />
+                              <FieldError
+                                id="error-parentEmail"
+                                error={errors.parentEmail}
+                              />
                             </div>
                             <div>
-                              <Label className={LABEL_CLASSES}>
+                              <Label
+                                htmlFor="enroll-parentPhone"
+                                className={LABEL_CLASSES}
+                              >
                                 Parent Mobile
                               </Label>
                               <div className="relative">
                                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                                 <Input
+                                  id="enroll-parentPhone"
+                                  autoComplete="section-parent tel-national"
+                                  aria-invalid={!!errors.parentPhone}
+                                  aria-describedby={
+                                    errors.parentPhone
+                                      ? 'error-parentPhone'
+                                      : undefined
+                                  }
                                   placeholder="10-digit number"
                                   type="tel"
                                   inputMode="numeric"
@@ -716,7 +883,10 @@ export default function EnrollPage() {
                                   }
                                 />
                               </div>
-                              <FieldError error={errors.parentPhone} />
+                              <FieldError
+                                id="error-parentPhone"
+                                error={errors.parentPhone}
+                              />
                             </div>
                           </div>
                         </div>
@@ -730,14 +900,14 @@ export default function EnrollPage() {
                         completed={step3Completed}
                         expandAll={expandAllSections}
                         activeStep={activeStep}
-                        onStepChange={(step) => {
-                          setExpandAllSections(false);
-                          setActiveStep(step);
-                        }}
+                        onStepChange={selectStep}
                       >
                         <div className="space-y-5">
                           <div>
-                            <Label className={LABEL_CLASSES}>
+                            <Label
+                              htmlFor="enroll-program"
+                              className={LABEL_CLASSES}
+                            >
                               Desired Discipline *
                             </Label>
                             <Select
@@ -746,8 +916,22 @@ export default function EnrollPage() {
                               }
                               value={form.program}
                             >
-                              <SelectTrigger className={INPUT_CLASSES}>
-                                <SelectValue placeholder="Choose discipline" />
+                              <SelectTrigger
+                                id="enroll-program"
+                                aria-required="true"
+                                aria-invalid={!!errors.program}
+                                aria-describedby={
+                                  errors.program ? 'error-program' : undefined
+                                }
+                                className={INPUT_CLASSES}
+                              >
+                                <SelectValue
+                                  placeholder={
+                                    loadingPrograms
+                                      ? 'Loading programs…'
+                                      : 'Choose discipline'
+                                  }
+                                />
                               </SelectTrigger>
                               <SelectContent className="bg-ink border-ink-line text-bone">
                                 {disciplineOptions.map((d) => (
@@ -757,13 +941,46 @@ export default function EnrollPage() {
                                 ))}
                               </SelectContent>
                             </Select>
-                            <FieldError error={errors.program} />
+                            <FieldError
+                              id="error-program"
+                              error={errors.program}
+                            />
+                            {!loadingPrograms &&
+                              (programError || !disciplineOptions.length) && (
+                                <p
+                                  role="status"
+                                  className="text-sm text-bone/75"
+                                >
+                                  Programs are unavailable.{' '}
+                                  <button
+                                    type="button"
+                                    className="gs-link"
+                                    onClick={() => void reloadPrograms()}
+                                  >
+                                    Try again
+                                  </button>{' '}
+                                  or{' '}
+                                  <Link className="gs-link" to="/contact">
+                                    contact us
+                                  </Link>
+                                  .
+                                </p>
+                              )}
                           </div>
                           <div>
-                            <Label className={LABEL_CLASSES}>
+                            <Label
+                              htmlFor="enroll-message"
+                              className={LABEL_CLASSES}
+                            >
                               Additional Notes / Experience
                             </Label>
                             <Textarea
+                              id="enroll-message"
+                              aria-invalid={!!errors.message}
+                              aria-describedby={
+                                errors.message ? 'error-message' : undefined
+                              }
+                              maxLength={500}
                               placeholder="Specific goals or requirements..."
                               className={cn(
                                 INPUT_CLASSES,
@@ -774,24 +991,34 @@ export default function EnrollPage() {
                                 handleFieldChange('message', e.target.value)
                               }
                             />
+                            <FieldError
+                              id="error-message"
+                              error={errors.message}
+                            />
                           </div>
 
                           <div className="pt-4">
                             <Button
                               type="submit"
                               disabled={isSaving}
-                              className="w-full h-14 rounded-lg bg-ember hover:bg-ember-strong text-ember-foreground font-black text-lg  group transition-all duration-500"
+                              className="gs-btn group w-full hover:bg-ember-strong"
                             >
-                              {isSaving
-                                ? 'LOGGING DATA...'
-                                : 'SECURE ADMISSION'}
+                              {isSaving ? 'Submitting…' : 'Submit application'}
                               {!isSaving && (
                                 <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                               )}
                             </Button>
-                            <p className="text-center text-[10px] text-bone/65 font-bold uppercase tracking-widest mt-4 flex items-center justify-center gap-2">
-                              <Lock className="w-3 h-3" /> End-to-End Encrypted
-                              Admission
+                            <p className="mt-4 text-center text-sm text-bone/70">
+                              Read our{' '}
+                              <Link
+                                className="text-ember underline underline-offset-4"
+                                to="/privacy"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                privacy policy
+                              </Link>{' '}
+                              to see how we handle your details.
                             </p>
                           </div>
                         </div>
@@ -801,18 +1028,14 @@ export default function EnrollPage() {
                 </div>
               </div>
             ) : (
-              <div
-                
-                
-                className="flex items-center justify-center min-h-[60vh]"
-              >
-                <div className="max-w-md w-full text-center space-y-8 p-12 rounded-xl bg-ink/50 border border-bone/10 backdrop-blur-3xl shadow-2xl">
+              <div className="flex items-center justify-center min-h-[60vh]">
+                <div className="max-w-md w-full text-center gs-card space-y-6 p-6 sm:p-10">
                   <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto border border-ember/20">
                     <CheckCircle2 className="w-10 h-10 text-ember" />
                   </div>
-                  <h2 className="text-3xl font-black text-bone">
-                    Application Logged
-                  </h2>
+                  <h1 id="admission-confirmation" tabIndex={-1}>
+                    Application received
+                  </h1>
                   <p className="text-bone/60">
                     A consultant will contact you at{' '}
                     {form.parentPhone || form.studentPhone} within 24 hours for
@@ -820,7 +1043,7 @@ export default function EnrollPage() {
                   </p>
                   <Button
                     asChild
-                    className="w-full h-14 rounded-lg bg-ember font-bold text-lg"
+                    className="w-full h-14 rounded-full bg-ember text-ember-foreground hover:bg-ember-strong font-bold text-lg"
                   >
                     <Link to="/">Back to home</Link>
                   </Button>
@@ -830,7 +1053,7 @@ export default function EnrollPage() {
           </>
 
           {/* Internal link to Programs & Admissions FAQ for SEO + UX */}
-          <section className="mt-16 rounded-lg border border-ember/30 bg-gradient-to-br from-ember/10 to-ember/10 p-6 md:p-8 text-center">
+          <section className="mt-16 rounded-lg border border-ember/30 bg-ink p-6 md:p-8 text-center">
             <h2 className="text-xl md:text-2xl font-bold text-bone">
               Have questions before enrolling?
             </h2>
@@ -838,10 +1061,7 @@ export default function EnrollPage() {
               Browse our Programs &amp; Admissions FAQ for details on fees, age
               groups, trial classes, schedules and women-only batches.
             </p>
-            <Link
-              to="/faq"
-              className="inline-flex mt-4 px-6 py-3 rounded-full bg-ember text-ember-foreground font-semibold"
-            >
+            <Link to="/faq" className="gs-btn mt-4">
               Read the Programs &amp; Admissions FAQ
             </Link>
           </section>

@@ -37,53 +37,45 @@ export default function ProgramCompareDrawer({
 
   return (
     <>
-      {/* Sticky bottom bar */}
-      <div
-        
-        
-        
-        className="fixed bottom-0 left-0 right-0 z-50 bg-[#111] border-t border-white/10 px-4 py-3 shadow-2xl"
-      >
-        <div className="container mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <ArrowLeftRight className="w-4 h-4 text-yellow-400 flex-shrink-0" />
-            <span className="text-sm text-gray-300 flex-shrink-0">
-              Compare:
-            </span>
+      <div className="compare-bar fixed inset-x-0 bottom-0 z-50 border-t border-bone/15 bg-ink pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="public-page-container flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div
+            className="flex gap-2 overflow-x-auto py-1 px-1"
+            role="group"
+            aria-label="Selected programs"
+          >
             {selectedPrograms.map((p) => (
-              <span
+              <button
                 key={p.slug}
-                className="inline-flex items-center gap-1 px-2.5 py-1 bg-yellow-500/10 text-yellow-400 text-xs font-semibold rounded-full border border-yellow-500/20"
+                type="button"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ember/10 px-3 text-sm text-ember hover:bg-ember/20"
+                aria-label={'Remove ' + p.title + ' from comparison'}
+                onClick={() => onRemove(p.slug)}
               >
-                <ProgramIcon slug={p.slug} className="h-4 w-4 text-ember" />{' '}
                 {p.title}
-                <button
-                  onClick={() => onRemove(p.slug)}
-                  className="ml-0.5 hover:text-white"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
+                <X aria-hidden className="size-4" />
+              </button>
             ))}
           </div>
-          <div className="flex gap-2 flex-shrink-0">
+          <div className="flex shrink-0 items-center justify-between gap-3">
             <button
+              type="button"
+              className="min-h-11 px-3 text-sm text-bone/80 hover:text-bone"
               onClick={onClear}
-              className="px-3 py-1.5 text-xs rounded-lg bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 transition-colors"
             >
               Clear
             </button>
             <button
+              type="button"
+              className="gs-btn"
               onClick={() => setShowFull(true)}
               disabled={selected.length < 2}
-              className="px-4 py-1.5 text-xs rounded-lg bg-gradient-to-r from-yellow-500 to-red-600 text-white font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-yellow-500/20 transition-all"
             >
               Compare ({selected.length}/3)
             </button>
           </div>
         </div>
       </div>
-
       {/* Full comparison modal */}
       <Dialog open={showFull} onOpenChange={setShowFull}>
         <DialogContent
@@ -101,13 +93,20 @@ export default function ProgramCompareDrawer({
             className="min-h-0 overflow-auto overscroll-contain focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-ember"
           >
             <table className="w-full text-sm">
+              <caption className="sr-only">
+                Program details side by side
+              </caption>
               <thead>
                 <tr className="border-b border-white/10">
-                  <th className="text-left text-gray-500 font-medium p-4 min-w-[120px]">
+                  <th className="text-left text-bone/70 font-medium p-4 min-w-[100px]">
                     Feature
                   </th>
                   {selectedPrograms.map((p) => (
-                    <th key={p.slug} className="text-center p-4 min-w-[180px]">
+                    <th
+                      scope="col"
+                      key={p.slug}
+                      className="text-center p-4 min-w-[140px]"
+                    >
                       <ProgramIcon
                         slug={p.slug}
                         className="mx-auto mb-1 h-10 w-10 text-ember"
@@ -144,7 +143,7 @@ export default function ProgramCompareDrawer({
                   values={selectedPrograms.map((p) => p.schedule)}
                 />
                 <tr className="border-b border-white/5">
-                  <td className="p-4 text-gray-400 font-medium align-top">
+                  <td className="p-4 text-bone/75 font-medium align-top">
                     Benefits
                   </td>
                   {selectedPrograms.map((p) => (
@@ -155,7 +154,7 @@ export default function ProgramCompareDrawer({
                             key={b}
                             className="flex items-start gap-1.5 text-gray-300 text-xs"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-ember flex-shrink-0 mt-0.5" />
                             {b}
                           </li>
                         ))}
@@ -184,7 +183,7 @@ function CompareRow({
   const allSame = values.every((v) => v === values[0]);
   return (
     <tr className="border-b border-white/5">
-      <td className="p-4 text-gray-400 font-medium">
+      <td className="p-4 text-bone/75 font-medium">
         <span className="inline-flex items-center gap-1.5">
           {icon}
           {label}
@@ -193,7 +192,7 @@ function CompareRow({
       {values.map((v, i) => (
         <td
           key={i}
-          className={`p-4 text-center ${allSame ? 'text-gray-400' : 'text-yellow-400 font-semibold'}`}
+          className={`p-4 text-center ${allSame ? 'text-bone/75' : 'text-ember font-semibold'}`}
         >
           {v}
         </td>

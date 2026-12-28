@@ -3,13 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { z } from 'zod';
-import {
-  ArrowRight,
-  Sparkles,
-  ShieldCheck,
-  Target,
-  ChevronRight,
-} from 'lucide-react';
+import { ArrowRight, Sparkles, ShieldCheck, Target } from 'lucide-react';
 import Seo from '@/components/seo/Seo';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import {
@@ -98,6 +92,9 @@ export default function ProgramFinderPage() {
     setAdvice(null);
     busy.current = true;
     mutation.mutate();
+    requestAnimationFrame(() =>
+      document.getElementById('program-guidance')?.focus()
+    );
   }
   return (
     <>
@@ -106,11 +103,13 @@ export default function ProgramFinderPage() {
         description="Get personalised AI program guidance at Ghatak Sports Academy. Share your age, goals and experience to find a suitable starting point."
         canonical="/program-finder"
       />
-      <div className="public-page-container bg-ink-deep pb-20 pt-9 sm:pt-14 font-body text-bone">
+      <div className="public-page-container bg-ink-deep pb-20 pt-4 sm:pt-7 font-body text-bone">
         <div className="mx-auto max-w-7xl">
           <PublicPageIntro
             embedded
-            eyebrow="Your journey, your discipline"
+            eyebrow="AI program finder"
+            ctaTo="/programs"
+            ctaLabel="Compare all programs"
             title="Find your"
             accent="fighting form."
             description="New to martial arts or ready for your next challenge? Share a little about yourself and let our AI guide suggest an academy program that fits."
@@ -120,8 +119,8 @@ export default function ProgramFinderPage() {
               onSubmit={submit}
               className="rounded-xl border border-ink-line/50 bg-ink p-5 sm:p-7"
             >
-              <div className="mb-6 flex items-center justify-between">
-                <h2 className="font-display text-3xl">YOUR STARTING POINT</h2>
+              <div className="mb-6 flex flex-wrap gap-2 items-center justify-between">
+                <h2 className="font-display text-2xl">Your starting point</h2>
                 <span className="text-xs text-bone/65">3 quick questions</span>
               </div>
               <fieldset
@@ -169,7 +168,7 @@ export default function ProgramFinderPage() {
                     >
                       <SelectValue placeholder="Choose your experience" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-ink border-ink-line text-bone">
                       <SelectItem value="beginner">
                         New to martial arts
                       </SelectItem>
@@ -190,7 +189,7 @@ export default function ProgramFinderPage() {
                     {interestsList.map((interest) => (
                       <label
                         key={interest}
-                        className={`cursor-pointer rounded-lg border px-3 py-2.5 text-sm transition-colors ${interests.includes(interest) ? 'border-ember bg-ember/10 text-bone' : 'border-ink-line/50 text-bone/60 hover:border-bone/40'}`}
+                        className={`inline-flex min-h-11 items-center cursor-pointer rounded-lg border px-3 py-2.5 text-sm transition-colors ${interests.includes(interest) ? 'border-ember bg-ember/10 text-bone' : 'border-ink-line/50 text-bone/60 hover:border-bone/40'}`}
                       >
                         <input
                           type="checkbox"
@@ -202,14 +201,14 @@ export default function ProgramFinderPage() {
                                 : prev.filter((i) => i !== interest)
                             )
                           }
-                          className="mr-2 accent-ember"
+                          className="mr-2 size-4 shrink-0 accent-ember"
                         />
                         {interest}
                       </label>
                     ))}
                   </div>
                 </fieldset>
-                <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-bone/60">
+                <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-bone/70">
                   <input
                     type="checkbox"
                     checked={consent}
@@ -244,6 +243,8 @@ export default function ProgramFinderPage() {
               </p>
             </form>
             <section
+              id="program-guidance"
+              tabIndex={-1}
               aria-label="Your program guidance"
               aria-live="polite"
               aria-busy={mutation.isPending}
@@ -274,7 +275,7 @@ export default function ProgramFinderPage() {
                   className="rounded-xl border border-ember/40 bg-ink p-6"
                 >
                   <h2 className="font-display text-3xl">
-                    GUIDANCE UNAVAILABLE
+                    Guidance unavailable
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-bone/65">
                     {mutation.error.message}
@@ -294,7 +295,7 @@ export default function ProgramFinderPage() {
                       AI program guidance
                     </span>
                     <h2 className="mt-2 font-display text-3xl">
-                      YOUR RECOMMENDED PROGRAMS
+                      Your recommended programs
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-bone/65">
                       {advice.summary}
@@ -351,7 +352,7 @@ export default function ProgramFinderPage() {
                   </div>
                   <div className="mt-5 rounded-xl border border-ink-line/40 p-5">
                     <h3 className="font-display text-2xl">
-                      WHAT HAPPENS NEXT?
+                      What happens next?
                     </h3>
                     <ol className="mt-3 space-y-3 text-sm text-bone/65">
                       <li>
@@ -383,7 +384,7 @@ export default function ProgramFinderPage() {
                 <div className="rounded-xl border border-dashed border-ink-line/60 bg-ink/50 p-8 sm:p-10">
                   <Target className="mb-6 h-12 w-12 text-ember" />
                   <h2 className="font-display text-4xl">
-                    ONE GOAL. MANY PATHS.
+                    One goal. Many paths.
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-bone/60">
                     Your guidance will appear here, with reasons for each
