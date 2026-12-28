@@ -10,7 +10,7 @@ import Seo from '@/components/seo/Seo';
 
 import HeroSection from '@/components/home/HeroSection';
 import AboutSection from '@/components/home/AboutSection';
-import FloatingEnrollButton from '@/components/common/FloatingEnrollButton';
+
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 import { faqs as faqData } from '@/components/home/faqData';
 
@@ -114,7 +114,7 @@ function DeferredSection({
       ref={hostRef}
       data-section={id}
       style={{
-        minHeight: shouldRender ? undefined : Math.max(350, minHeight),
+        minHeight: shouldRender ? undefined : minHeight,
         scrollMarginTop: 'calc(var(--nav-height) + 1.5rem)',
       }}
       className="w-full"
@@ -686,57 +686,57 @@ export default function Index() {
       <div className="flex-1 flex flex-col gap-0">
         <HeroSection />
         <AboutSection />
-        <DeferredSection id="programs" minHeight={280}>
+        <DeferredSection id="programs" minHeight={1250}>
           <ProgramsSection />
         </DeferredSection>
-        <DeferredSection id="achievements" minHeight={260}>
+        <DeferredSection id="achievements" minHeight={560}>
           <AchievementSection />
         </DeferredSection>
-        <DeferredSection id="results" minHeight={260}>
+        <DeferredSection id="results" minHeight={320}>
           <CompetitionResultsSection />
         </DeferredSection>
-        <DeferredSection id="competitions" minHeight={260}>
+        <DeferredSection id="competitions" minHeight={560}>
           <UpcomingCompetitionsSection />
         </DeferredSection>
-        <DeferredSection id="gallery" minHeight={320}>
+        <DeferredSection id="gallery" minHeight={560}>
           <GallerySection />
         </DeferredSection>
-        <DeferredSection id="testimonials" minHeight={260}>
+        <DeferredSection id="testimonials" minHeight={560}>
           <TestimonialSection />
         </DeferredSection>
-        <DeferredSection id="events" minHeight={280}>
+        <DeferredSection id="events" minHeight={560}>
           <EventsSection />
         </DeferredSection>
-        <DeferredSection id="news" minHeight={280}>
+        <DeferredSection id="news" minHeight={560}>
           <NewsSection />
         </DeferredSection>
-        <DeferredSection id="blog" minHeight={280}>
+        <DeferredSection id="blog" minHeight={560}>
           <BlogNewsSection />
         </DeferredSection>
-        <DeferredSection id="about-academy" minHeight={400}>
+        <DeferredSection id="about-academy" minHeight={560}>
           <SeoContentSection />
         </DeferredSection>
-        <DeferredSection id="programs-admissions-faq" minHeight={320}>
+        <DeferredSection id="programs-admissions-faq" minHeight={560}>
           <ProgramsAdmissionsFaqSection />
         </DeferredSection>
-        <DeferredSection id="faq" minHeight={260}>
+        <DeferredSection id="faq" minHeight={560}>
           <FaqSection />
         </DeferredSection>
-        <DeferredSection id="location" minHeight={280}>
+        <DeferredSection id="location" minHeight={560}>
           <LocationSection />
         </DeferredSection>
-        <DeferredSection id="corporate" minHeight={320}>
+        <DeferredSection id="corporate" minHeight={560}>
           <CorporateSection />
         </DeferredSection>
-        <DeferredSection id="contact" minHeight={320}>
+        <DeferredSection id="contact" minHeight={560}>
           <ContactSection />
         </DeferredSection>
-        <DeferredSection id="recognitions" minHeight={260}>
+        <DeferredSection id="recognitions" minHeight={560}>
           <RecognitionAffiliationsSection />
         </DeferredSection>
       </div>
 
-      <FloatingEnrollButton />
+      
     </div>
   );
 }

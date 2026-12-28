@@ -10,7 +10,7 @@ import { NavLinkItem } from './NavLinkItem';
 import { navLinks, academyLinks } from '@/constants/navLinks';
 
 const itemClass =
-  'inline-flex min-h-11 items-center justify-center rounded-lg px-2.5 text-sm font-medium text-bone/80 transition-colors hover:bg-bone/10 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember';
+  'inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-[13px] min-[1380px]:px-2.5 min-[1380px]:text-sm font-medium text-bone/80 transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember';
 
 export function DesktopNavbar() {
   const { pathname } = useLocation();
@@ -18,20 +18,20 @@ export function DesktopNavbar() {
     academyLinks.some((link) => link.href === pathname) ||
     pathname === '/program-finder';
   return (
-    <div className="hidden xl:flex min-h-16 w-full items-center justify-between gap-3 px-4 py-2 font-body text-bone">
+    <div className="hidden xl:flex h-[var(--nav-height)] w-full items-center justify-between gap-2 font-body text-bone">
       <Link
         to="/"
         className="flex shrink-0 items-center gap-2 rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
         aria-label="GSAI home"
       >
         <img
-          src="/icons/android-chrome-192x192.png"
+          src="/assets/images/crest.webp"
           alt=""
-          width={36}
-          height={36}
-          className="size-9"
+          width={44}
+          height={44}
+          className="size-11"
         />
-        <span className="font-display text-2xl leading-none tracking-wide">
+        <span className="font-display text-xl leading-none">
           GSAI<span className="text-ember">.</span>
         </span>
       </Link>
@@ -53,7 +53,7 @@ export function DesktopNavbar() {
           <DropdownMenuContent
             align="end"
             sideOffset={12}
-            className="z-[80] w-56 rounded-xl border-ink-line bg-ink p-1.5 text-bone"
+            className="z-[80] w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-2xl border-ink-line bg-ink p-1.5 text-bone"
           >
             {[
               { name: 'Find your program', href: '/program-finder' },

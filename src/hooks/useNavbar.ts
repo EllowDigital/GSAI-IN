@@ -2,18 +2,6 @@ import { useState, useEffect } from 'react';
 
 export function useNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   // Close mobile menu when screen size changes to desktop
   useEffect(() => {
     const handleResize = () => {
@@ -32,5 +20,5 @@ export function useNavbar() {
     };
   }, [mobileOpen]);
 
-  return { mobileOpen, setMobileOpen, scrolled };
+  return { mobileOpen, setMobileOpen };
 }

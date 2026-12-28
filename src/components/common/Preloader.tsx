@@ -5,12 +5,12 @@ export default function Preloader({ inline = false }: { inline?: boolean }) {
       aria-live="polite"
       className={
         'grid place-content-center justify-items-center gap-4 bg-ink-deep text-bone ' +
-        (inline ? 'min-h-[65dvh]' : 'min-h-dvh')
+        (inline ? 'min-h-[85svh]' : 'min-h-dvh')
       }
     >
       <img
         alt=""
-        src="/assets/images/logo.webp"
+        src="/assets/images/crest.webp"
         width="72"
         height="72"
         className="h-16 w-16 object-contain"

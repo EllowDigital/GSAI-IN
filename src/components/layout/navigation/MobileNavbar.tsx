@@ -50,7 +50,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
   return (
     <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
       <div className="xl:hidden w-full font-body text-bone">
-        <div className="flex min-h-16 items-center justify-between gap-2 px-3 sm:px-5 py-2">
+        <div className="flex h-[var(--nav-height)] items-center justify-between gap-1">
           <Link
             to="/"
             className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
@@ -58,19 +58,19 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
             onClick={closeMenu}
           >
             <img
-              src="/icons/android-chrome-192x192.png"
+              src="/assets/images/crest.webp"
               alt="Ghatak Sports Academy India Logo"
               width={36}
               height={36}
-              className="h-9 w-9 shrink-0 object-contain"
+              className="h-10 w-10 shrink-0 object-contain"
               loading="eager"
               decoding="async"
             />
             <span className="flex min-w-0 flex-col">
-              <span className="font-display text-2xl leading-none tracking-wide">
+              <span className="font-display text-xl leading-none">
                 GSAI<span className="text-ember">.</span>
               </span>
-              <span className="mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-bone/60">
+              <span className="hidden min-[430px]:block mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-bone/60">
                 Ghatak Sports Academy
               </span>
             </span>
@@ -104,7 +104,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ember">
             Ghatak Sports Academy India
           </p>
-          <DialogTitle className="font-display text-4xl font-normal uppercase tracking-wide">
+          <DialogTitle className="text-3xl font-semibold tracking-tight">
             Explore GSAI
           </DialogTitle>
           <DialogDescription className="mt-1 text-xs text-bone/60">
@@ -132,7 +132,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
             </span>
             <ArrowUpRight className="h-4 w-4 text-ember" aria-hidden="true" />
           </Link>
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/50">
+          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/70">
             Quick links
           </p>
           <nav
@@ -147,13 +147,13 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
                   name={link.name}
                   href={link.href}
                   onClick={closeMenu}
-                  className="group flex min-h-12 items-center gap-2 rounded-xl border border-ink-line bg-ink-elevated/60 px-3 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                  className="group flex min-h-12 items-center gap-2 rounded-xl border border-ink-line bg-ink-elevated/60 px-2.5 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                 >
                   <Icon
                     className="h-[18px] w-[18px] shrink-0 text-ember"
                     aria-hidden="true"
                   />
-                  <span className="min-w-0 text-[13px] font-medium">
+                  <span className="min-w-0 text-[13px] sm:text-sm font-medium">
                     {link.name}
                   </span>
                 </NavLinkItem>

@@ -23,13 +23,14 @@ export function NavLinkItem({
   return (
     <NavLink
       to={href}
+      aria-current={isDetail ? 'page' : undefined}
       end={href === '/'}
       onClick={onClick}
       className={({ isActive }) =>
         cn(
           className,
           (isActive || isDetail) &&
-            'bg-ember/15 text-ember ring-1 ring-inset ring-ember/30'
+            'bg-ember/10 text-ember'
         )
       }
     >

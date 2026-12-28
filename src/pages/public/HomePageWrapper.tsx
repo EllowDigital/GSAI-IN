@@ -16,12 +16,12 @@ const HomePageWrapper: React.FC = () => {
   }, [success, pathname, hash, search, navigate]);
 
   return (
-    <div className="dark bg-black min-h-screen">
+    <div className="dark bg-ink-deep min-h-screen">
       {showSuccessBanner && (
-        <div className="fixed top-24 left-0 right-0 z-[60] px-4">
+        <div role="status" className="fixed top-24 left-0 right-0 z-[60] px-4">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-xl border border-ember/20 bg-ink-deep/95 p-4 shadow-lg shadow-ember/10 backdrop-blur-md">
             <div className="flex items-center gap-3 text-sm sm:text-base text-bone">
-              <div className="p-2 bg-yellow-500/10 rounded-full">
+              <div className="p-2 bg-ember/10 rounded-full">
                 <svg
                   className="w-5 h-5 text-ember"
                   viewBox="0 0 24 24"
@@ -42,7 +42,7 @@ const HomePageWrapper: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowSuccessBanner(false)}
-                className="rounded-full p-2 text-bone/60 hover:bg-bone/10 hover:text-bone transition-colors"
+                className="grid size-11 place-items-center rounded-full text-bone/60 hover:bg-bone/10 hover:text-bone transition-colors"
                 aria-label="Dismiss success banner"
               >
                 ✕
