@@ -85,7 +85,7 @@ const AllBlogsPage: React.FC = () => {
 
       <div className="min-h-dvh bg-ink-deep font-body text-bone">
         {/* Header Section */}
-        <section className="relative pt-28 pb-8 lg:pt-32 lg:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <section className="relative pt-9 pb-0 sm:pt-14 px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-20 left-10 w-96 h-96 bg-ember/10 rounded-full blur-[120px]" />
             <div className="absolute bottom-20 right-10 w-80 h-80 bg-ember/10 rounded-full blur-[120px]" />

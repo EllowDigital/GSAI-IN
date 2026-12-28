@@ -181,7 +181,7 @@ const AllCompetitionsPage: React.FC = () => {
         />
 
         {/* Header */}
-        <section className="relative pt-28 pb-8 px-4 sm:px-6 lg:px-8">
+        <section className="relative pt-9 sm:pt-14 pb-0 px-4 sm:px-6 lg:px-8">
           <div className="relative z-10 max-w-7xl mx-auto">
             <motion.button
               onClick={() => navigate('/')}

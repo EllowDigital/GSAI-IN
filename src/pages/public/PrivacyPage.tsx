@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -124,43 +125,14 @@ const PrivacyPage: React.FC = () => (
       canonical="/privacy"
     />
 
-    {/* Decorative Elements */}
-    <div className="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-ember/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-ember/10 rounded-full blur-[120px]" />
-    </div>
-
-    <div className="relative z-10 max-w-4xl mx-auto px-4 py-20">
-      <motion.div
-        className="mb-8"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="bg-transparent border-bone/10 text-bone/75 hover:bg-bone/10 hover:text-bone transition-colors"
-        >
-          <Link to="/">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
-          </Link>
-        </Button>
-      </motion.div>
-
+    <PublicPageIntro eyebrow="Academy policies" title="Privacy" accent="Policy" description="How we collect, use and safeguard your information." />
+    <div className="public-page-container pb-20">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl bg-bone/5 backdrop-blur-xl border border-bone/10 p-8 md:p-12 shadow-2xl"
+        className="gs-card p-5 sm:p-8 md:p-12"
       >
-        <header className="border-b border-bone/10 pb-8 mb-8 text-center">
-          <h1 className="text-4xl md:text-5xl font-normal text-ember mb-4 font-display uppercase">
-            Privacy Policy
-          </h1>
-          <p className="text-bone/60">Last updated: 12 February 2025</p>
-        </header>
+        <p className="mb-8 border-b border-ink-line/50 pb-6 text-sm text-bone/60">Last updated: 12 February 2025</p>
 
         <div className="space-y-8">
           {privacySections.map((s) => (

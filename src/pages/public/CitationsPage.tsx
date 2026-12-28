@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -204,43 +205,14 @@ export default function CitationsPage() {
         structuredData={[napStructured]}
       />
 
-      <div className="relative pt-28 pb-20 font-body text-bone">
+      <div className="relative pt-9 sm:pt-14 pb-20 font-body text-bone">
         <div className="absolute inset-0 pointer-events-none opacity-30">
           <div className="absolute top-10 left-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
           <div className="absolute bottom-10 right-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
         </div>
 
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="bg-transparent border-bone/10 text-bone/75 hover:bg-bone/10 hover:text-bone mb-8"
-          >
-            <Link to="/">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Link>
-          </Button>
-
-          <motion.header
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-12"
-          >
-            <span className="text-sm font-semibold text-ember tracking-widest uppercase">
-              Local SEO • Verified Listings
-            </span>
-            <h1 className="text-4xl md:text-6xl font-normal mt-3 mb-4 text-ember font-display uppercase">
-              Citations & Directory Listings
-            </h1>
-            <p className="text-bone/60 max-w-2xl mx-auto text-base md:text-lg">
-              Our verified presence across business directories, map services
-              and sports listings. Use the canonical NAP details below when
-              citing or linking to us.
-            </p>
-          </motion.header>
+        <div className="relative z-10 public-page-container">
+          <PublicPageIntro embedded eyebrow="Directory listings" title="Citations &" accent="Directory listings" description="Our verified presence across business directories, map services and sports listings. Use the canonical NAP details below when citing or linking to us." />
 
           {/* Canonical NAP card */}
           <motion.section

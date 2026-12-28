@@ -7,12 +7,16 @@ export default function PublicPageIntro({
   accent,
   description,
   embedded = false,
+  ctaTo = '/enroll',
+  ctaLabel = 'Start your journey',
 }: {
   eyebrow: string;
   title: string;
   accent: string;
   description: string;
   embedded?: boolean;
+  ctaTo?: string;
+  ctaLabel?: string;
 }) {
   return (
     <header
@@ -47,8 +51,8 @@ export default function PublicPageIntro({
           <p className="max-w-xl text-base leading-relaxed text-bone/60">
             {description}
           </p>
-          <Link to="/enroll" className="gs-link mt-5">
-            Start your journey <ArrowRight className="h-4 w-4" />
+          <Link to={ctaTo} className="gs-link mt-5">
+            {ctaLabel} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

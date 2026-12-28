@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import Seo from '@/components/seo/Seo';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
@@ -98,14 +99,9 @@ export default function LocationLucknow() {
         ]}
       />
 
-      <div className="mx-auto max-w-5xl px-4 py-16 sm:py-20 font-body text-bone">
-        <section className="rounded-3xl border border-bone/10 bg-bone/5 p-8 sm:p-12 shadow-xl">
-          <p className="text-xs uppercase tracking-widest text-ember">
-            Lucknow, Uttar Pradesh
-          </p>
-          <h1 className="mt-3 text-3xl sm:text-4xl font-normal text-bone font-display uppercase">
-            Ghatak Sports Academy India - Lucknow
-          </h1>
+      <div className="public-page-container pt-9 sm:pt-14 pb-20 font-body text-bone">
+        <PublicPageIntro embedded eyebrow="Lucknow, Uttar Pradesh" title="Ghatak Sports Academy" accent="Lucknow." description="Explore our Lucknow training centre, programs and opening hours." />
+        <section className="gs-card p-5 sm:p-8">
           <p className="mt-4 text-bone/75 leading-relaxed">
             Train at our flagship Lucknow academy in Indira Nagar, Takrohi. We
             offer structured martial arts and fitness programs led by certified

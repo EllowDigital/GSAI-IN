@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
@@ -105,24 +106,9 @@ export default function ProgramFinderPage() {
         description="Get personalised AI program guidance at Ghatak Sports Academy. Share your age, goals and experience to find a suitable starting point."
         canonical="/program-finder"
       />
-      <div className="min-h-dvh bg-ink-deep px-4 pb-20 pt-28 font-body text-bone sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          <Link to="/programs" className="gs-link text-sm">
-            Programs <ChevronRight className="h-3 w-3" /> Program finder
-          </Link>
-          <header className="mb-10 mt-8 max-w-3xl">
-            <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ember">
-              <Sparkles className="h-4 w-4" /> Your journey, your discipline
-            </div>
-            <h1 className="font-display text-5xl leading-none sm:text-7xl">
-              FIND YOUR <span className="text-ember">FIGHTING FORM.</span>
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-bone/65 sm:text-lg">
-              New to martial arts or ready for your next challenge? Share a
-              little about yourself and let our AI guide suggest an academy
-              program that fits.
-            </p>
-          </header>
+      <div className="public-page-container bg-ink-deep pb-20 pt-9 sm:pt-14 font-body text-bone">
+        <div className="mx-auto max-w-7xl">
+          <PublicPageIntro embedded eyebrow="Your journey, your discipline" title="Find your" accent="fighting form." description="New to martial arts or ready for your next challenge? Share a little about yourself and let our AI guide suggest an academy program that fits." />
           <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <form
               onSubmit={submit}

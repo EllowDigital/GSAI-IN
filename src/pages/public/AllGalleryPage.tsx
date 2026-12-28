@@ -150,7 +150,7 @@ export default function AllGalleryPage() {
 
       <div className="min-h-dvh bg-ink-deep text-bone">
         {/* Header Section */}
-        <section className="pt-28 md:pt-32 pb-8 md:pb-10 px-4 md:px-6 lg:px-8 relative overflow-hidden">
+        <section className="pt-9 sm:pt-14 pb-0 px-4 md:px-6 lg:px-8 relative overflow-hidden">
           {/* Background elements */}
           <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
             <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-ember/10 rounded-full blur-[120px]" />
@@ -159,24 +159,7 @@ export default function AllGalleryPage() {
 
           <div className="max-w-7xl mx-auto relative z-10">
             {/* Back Button */}
-            <motion.div
-              className="mb-8 md:mb-12"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="bg-bone/5 border-bone/10 hover:bg-bone/10 text-bone/75 hover:text-bone transition-colors"
-              >
-                <Link to="/#gallery">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Home
-                </Link>
-              </Button>
-            </motion.div>
+            
 
             {/* Header Content */}
             <PublicPageIntro

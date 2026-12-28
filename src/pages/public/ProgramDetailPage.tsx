@@ -85,9 +85,9 @@ export default function ProgramDetail() {
         ]}
       />
 
-      <div className="bg-ink-deep min-h-dvh pt-20 font-body text-bone">
+      <div className="bg-ink-deep font-body text-bone">
         {/* Hero Banner */}
-        <section className="relative overflow-hidden py-16 md:py-24 lg:py-32">
+        <section className="relative overflow-hidden pt-9 sm:pt-14 pb-8 sm:pb-12">
           <div className="absolute inset-0 opacity-20 pointer-events-none">
             <div className="absolute top-10 left-10 w-64 h-64 bg-ember/20 rounded-full blur-3xl" />
             <div className="absolute bottom-10 right-10 w-72 h-72 bg-ember/20 rounded-full blur-3xl" />

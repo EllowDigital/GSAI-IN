@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { useState, useCallback, memo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -406,7 +407,7 @@ export default function EnrollPage() {
       />
 
       <div className="public-page-container relative pb-20 pt-9 sm:pt-14 font-body text-bone">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <AnimatePresence mode="wait">
             {!isSubmitted ? (
               <motion.div
@@ -417,37 +418,7 @@ export default function EnrollPage() {
               >
                 {/* Left Side Content */}
                 <div className="lg:col-span-5 space-y-8 lg:sticky lg:top-32">
-                  <Link
-                    to="/"
-                    className="inline-flex items-center gap-2 text-bone/45 hover:text-ember transition-colors text-sm font-bold group"
-                  >
-                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                    Return to Portal
-                  </Link>
-                  <div className="space-y-4">
-                    <Badge
-                      variant="outline"
-                      className="border-ember/30 bg-ember/5 text-ember rounded-full px-4 py-1.5 font-black text-[10px]"
-                    >
-                      ADMISSION OPEN 2026
-                    </Badge>
-                    <h1 className="text-xs sm:text-sm font-semibold tracking-[0.16em] text-bone/55 uppercase leading-relaxed">
-                      Ghatak Sports Admission & Enroll Now Online
-                    </h1>
-                    <h2 className="font-display text-6xl lg:text-7xl font-normal uppercase text-bone leading-[0.95]">
-                      Begin Your <span className="text-ember">Elite</span>{' '}
-                      Legacy
-                    </h2>
-                    <p className="text-bone/60 text-lg leading-relaxed max-w-md">
-                      Start your Ghatak sports enrollment today through our
-                      official admission portal. Ghatak Sports Academy India
-                      welcomes aspiring martial artists for Boxing, Grappling,
-                      Self Defense, and more. Whether you searched for
-                      &quot;ghatak sports admission,&quot; &quot;ghatak sports
-                      enroll,&quot; or &quot;ghatak admission,&quot; this is the
-                      official page to apply now.
-                    </p>
-                  </div>
+                  <PublicPageIntro embedded eyebrow="Academy admissions" title="Begin your" accent="elite legacy." description="Start your Ghatak sports enrollment through our official admission portal. Apply for martial arts and fitness training for kids, teens and adults." ctaTo="/faq" ctaLabel="Admissions questions" />
                   <Link
                     to="/program-finder"
                     className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"

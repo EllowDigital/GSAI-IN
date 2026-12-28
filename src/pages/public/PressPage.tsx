@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -160,43 +161,14 @@ export default function PressPage() {
         structuredData={[reviewSchema]}
       />
 
-      <div className="relative pt-28 pb-20 font-body text-bone">
+      <div className="relative pt-9 sm:pt-14 pb-20 font-body text-bone">
         <div className="absolute inset-0 pointer-events-none opacity-30">
           <div className="absolute top-10 right-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
           <div className="absolute bottom-10 left-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
         </div>
 
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="bg-transparent border-bone/10 text-bone/75 hover:bg-bone/10 hover:text-bone mb-8"
-          >
-            <Link to="/">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Link>
-          </Button>
-
-          <motion.header
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-14"
-          >
-            <span className="text-sm font-semibold text-ember tracking-widest uppercase">
-              For Media, Schools & Partners
-            </span>
-            <h1 className="text-4xl md:text-6xl font-normal mt-3 mb-4 text-ember font-display uppercase">
-              GSAI Press Kit & Testimonials
-            </h1>
-            <p className="text-bone/60 max-w-2xl mx-auto text-base md:text-lg">
-              Everything journalists, schools, sponsors and corporate partners
-              need to feature, partner with or write about Ghatak Sports Academy
-              India.
-            </p>
-          </motion.header>
+        <div className="relative z-10 public-page-container">
+          <PublicPageIntro embedded eyebrow="For media & partners" title="Press kit &" accent="Testimonials" description="Everything journalists, schools, sponsors and corporate partners need to feature, partner with or write about Ghatak Sports Academy India." />
 
           {/* Press Kit Downloads */}
           <section aria-labelledby="press-kit-heading" className="mb-16">
