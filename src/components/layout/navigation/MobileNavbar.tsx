@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Menu,
+  Menu, X,
   Home,
   Info,
   Trophy,
@@ -17,7 +17,7 @@ import {
 import { Link } from 'react-router-dom';
 import {
   Dialog,
-  DialogTrigger,
+  DialogTrigger,DialogClose,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -70,7 +70,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
               <span className="font-display text-xl leading-none">
                 GSAI<span className="text-ember">.</span>
               </span>
-              <span className="hidden min-[430px]:block mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-bone/60">
+              <span className="hidden min-[480px]:block mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-bone/60">
                 Ghatak Sports Academy
               </span>
             </span>
@@ -98,9 +98,10 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
 
       <DialogContent
         data-surface="navigation"
-        className="left-auto right-0 top-0 flex h-dvh max-h-dvh w-full max-w-md translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto overscroll-contain rounded-none border-0 border-l border-ink-line bg-ink p-0 font-body text-bone sm:rounded-none data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 motion-reduce:animate-none [&>button]:right-5 [&>button]:top-6 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:border [&>button]:border-ink-line [&>button]:bg-ink-elevated [&>button]:opacity-100 [&>button]:focus:ring-ember [&>button>svg]:h-5 [&>button>svg]:w-5"
+        className="flex flex-col gap-0 overflow-y-auto overscroll-contain p-0 font-body text-bone [&>button]:hidden"
       >
-        <header className="shrink-0 border-b border-ink-line px-5 pb-5 pt-[max(1.5rem,env(safe-area-inset-top))] pr-20">
+        <header className="shrink-0 border-b border-ink-line px-5 pb-5 pt-5 pr-20">
+          <DialogClose aria-label="Close navigation" className="absolute right-4 top-5 grid size-11 place-items-center rounded-full border border-bone/15"><X className="size-5" aria-hidden /></DialogClose>
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ember">
             Ghatak Sports Academy India
           </p>
@@ -137,7 +138,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
           </p>
           <nav
             aria-label="Mobile navigation"
-            className="grid grid-cols-2 gap-2 max-[359px]:grid-cols-1"
+            className="grid grid-cols-2 gap-2 max-[384px]:grid-cols-1"
           >
             {navLinks.map((link) => {
               const Icon = iconMap[link.name] || Home;
@@ -147,7 +148,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
                   name={link.name}
                   href={link.href}
                   onClick={closeMenu}
-                  className="group flex min-h-12 items-center gap-2 rounded-xl border border-ink-line bg-ink-elevated/60 px-2.5 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                  className="group flex min-h-12 items-center gap-2 rounded-2xl border border-bone/10 bg-bone/5 px-2.5 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                 >
                   <Icon
                     className="h-[18px] w-[18px] shrink-0 text-ember"
@@ -170,7 +171,7 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
                 href={href}
                 name={name}
                 onClick={closeMenu}
-                className="flex min-h-11 items-center justify-between rounded-lg border border-ink-line px-3 text-sm text-bone hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                className="flex min-h-11 items-center justify-between rounded-xl hover:bg-bone/5 px-3 text-sm text-bone hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               >
                 {name}{' '}
                 <ArrowUpRight className="size-4 text-ember" aria-hidden />
@@ -194,11 +195,11 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
           </div>
         </div>
 
-        <footer className="shrink-0 space-y-2 border-t border-ink-line bg-ink px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <footer className="shrink-0 space-y-2 border-t border-ink-line bg-bone/5 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Link
             to="/enroll"
             onClick={closeMenu}
-            className="flex min-h-12 items-center justify-between rounded-lg bg-ember px-4 text-sm font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
+            className="flex min-h-12 items-center justify-between rounded-full bg-ember px-4 text-sm font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
           >
             Start your journey{' '}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

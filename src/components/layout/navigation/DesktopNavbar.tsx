@@ -10,7 +10,7 @@ import { NavLinkItem } from './NavLinkItem';
 import { navLinks, academyLinks } from '@/constants/navLinks';
 
 const itemClass =
-  'inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-[13px] min-[1380px]:px-2.5 min-[1380px]:text-sm font-medium text-bone/80 transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember';
+  'nav-link inline-flex min-h-11 items-center justify-center rounded-full px-2 text-[13px] min-[1380px]:px-2.5 min-[1380px]:text-sm font-medium text-bone/80 transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember';
 
 export function DesktopNavbar() {
   const { pathname } = useLocation();
@@ -35,7 +35,7 @@ export function DesktopNavbar() {
           GSAI<span className="text-ember">.</span>
         </span>
       </Link>
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-px">
         {navLinks.map(({ name, href }) => (
           <NavLinkItem
             key={href}
@@ -46,14 +46,14 @@ export function DesktopNavbar() {
         ))}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
-            className={itemClass + (inMore ? ' text-ember' : '')}
+            data-current={inMore || undefined} className={itemClass + (inMore ? ' text-ember' : '')}
           >
             More <ChevronDown className="ml-1 size-4" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            sideOffset={12}
-            className="z-[80] w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-2xl border-ink-line bg-ink p-1.5 text-bone"
+            sideOffset={20} collisionPadding={18}
+            className="academy-popover z-[80] w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-3xl border-ink-line bg-ink p-2 text-bone"
           >
             {[
               { name: 'Find your program', href: '/program-finder' },
@@ -62,13 +62,13 @@ export function DesktopNavbar() {
               <DropdownMenuItem
                 key={href}
                 asChild
-                className="min-h-11 rounded-lg px-3 cursor-pointer focus:bg-ink-elevated focus:text-ember"
+                className="min-h-11 justify-between rounded-2xl px-3 cursor-pointer focus:bg-ink-elevated focus:text-ember"
               >
                 <Link
                   to={href}
                   aria-current={pathname === href ? 'page' : undefined}
                 >
-                  {name}
+                  {name} <ArrowUpRight className="size-4 opacity-60" aria-hidden />
                 </Link>
               </DropdownMenuItem>
             ))}

@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import { NavLink, useMatch } from 'react-router-dom';
+import { Link, useMatch } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 type NavLinkItemProps = PropsWithChildren<{
@@ -20,17 +20,15 @@ export function NavLinkItem({
   const event = useMatch('/event/:id');
   const isDetail =
     (href === '/blogs' && !!article) || (href === '/events' && !!event);
+  const match=useMatch({path:href, end:href === '/'});
   return (
-    <NavLink
+    <Link
       to={href}
-      aria-current={isDetail ? 'page' : undefined}
-      end={href === '/'}
+      aria-current={isDetail || match ? 'page' : undefined}
       onClick={onClick}
-      className={({ isActive }) =>
-        cn(className, (isActive || isDetail) && 'bg-ember/10 text-ember')
-      }
+      className={cn(className, (match || isDetail) && 'bg-ember/10 text-ember')}
     >
       {children ?? name}
-    </NavLink>
+    </Link>
   );
 }

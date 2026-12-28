@@ -18,7 +18,7 @@ import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
 const pressKitAssets = [
   {
-    label: 'GSAI Logo (PNG, transparent)',
+    label: 'GSAI Logo (WebP)',
     href: '/assets/images/logo.webp',
     icon: ImageIcon,
     type: 'Logo',
@@ -108,10 +108,10 @@ const reviewSchema = {
   priceRange: '₹₹',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Naubasta Kala, Sector-H, Jankipuram',
+    streetAddress: 'Badshah Kheda, Takrohi Road, near Balaji Chauraha, Indira Nagar',
     addressLocality: 'Lucknow',
     addressRegion: 'Uttar Pradesh',
-    postalCode: '226021',
+    postalCode: '226028',
     addressCountry: 'IN',
   },
   aggregateRating: {
@@ -183,6 +183,7 @@ export default function PressPage() {
               {pressKitAssets.map((asset) => {
                 const Icon = asset.icon;
                 const isMail = asset.href.startsWith('mailto:');
+ const ActionIcon = isMail ? Mail : Download;
                 return (
                   <a
                     key={asset.label}
@@ -203,9 +204,9 @@ export default function PressPage() {
                       <p className="text-bone font-semibold group-hover:text-ember">
                         {asset.label}
                       </p>
-                      <p className="text-bone/65 text-sm">{asset.type}</p>
+                      <p className="text-bone/65 text-sm">{isMail ? 'Request by email' : asset.type}</p>
                     </div>
-                    <Download className="w-5 h-5 text-bone/60 group-hover:text-ember" />
+                    <ActionIcon aria-hidden className="w-5 h-5 text-bone/60 group-hover:text-ember" />
                   </a>
                 );
               })}

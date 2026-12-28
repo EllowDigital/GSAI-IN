@@ -13,7 +13,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% 32%;
+  object-position: 62% 14%;
   z-index: -2;
 }
 .hero-scene::after {
@@ -25,7 +25,7 @@
       rgba(6, 6, 6, 0.46) 38%,
       transparent 67%
     ),
-    linear-gradient(0deg, rgba(6, 6, 6, 0.88), transparent 30%);
+    linear-gradient(0deg, rgba(6, 6, 6, 0.88), transparent 30%, transparent 80%, rgb(0 0 0 / .45));
   z-index: -1;
 }
 .hero-copy {
@@ -34,8 +34,8 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-height: clamp(40rem, 51vw, 51rem);
-  padding-block: clamp(3.25rem, 4.5vw, 6rem) 6.2rem;
+  min-height: calc(clamp(40rem, 51vw, 51rem) + var(--nav-height));
+  padding-block: calc(var(--nav-clearance) + clamp(2rem, 2.7vw, 4rem)) 6.2rem;
 }
 .public-content .hero-copy h1 {
   font-size: clamp(4.25rem, 6.5vw, 6.8rem);
@@ -171,8 +171,9 @@
 }
 @media (max-width: 1000px) {
   .hero-scene > img {
-    object-position: 65% top;
+    object-position: 68% top;
   }
+  .hero-scene::after {background:linear-gradient(90deg, #070605d9, #0807058c 48%,transparent 79%),linear-gradient(0deg, #060606aa, transparent 40%);}
   .hero-paths a {
     gap: 0.7rem;
   }
@@ -185,17 +186,19 @@
 @media (max-width: 760px) {
   .hero-copy {
     min-height: auto;
-    padding-block: clamp(13rem, 54vw, 20rem) 1.1rem;
+    padding-block: calc(var(--nav-clearance) + clamp(12rem, 50vw, 20rem)) 1.1rem;
   }
   .hero-scene > img {
     object-position: 88% top;
+    top: calc(var(--nav-clearance) - 1.6rem);
+    mask-image: linear-gradient(transparent, black 12%);
     height: clamp(21rem, 90vw, 34rem);
   }
   .hero-scene::after {
     background: linear-gradient(
       0deg,
-      #0b0a09 calc(100% - clamp(21rem, 90vw, 34rem)),
-      rgba(11, 10, 9, 0.84) calc(100% - clamp(13rem, 51vw, 19rem)),
+      #0b0a09 calc(100% - var(--nav-clearance) + 1.6rem - clamp(21rem, 90vw, 34rem)),
+      rgba(11, 10, 9, 0.84) calc(100% - var(--nav-clearance) + 1.6rem - clamp(13rem, 51vw, 19rem)),
       transparent 92%
     );
   }
@@ -235,7 +238,7 @@
     padding-left: 0.65rem;
   }
   .academy-film {
-    top: 1.2rem;
+    top: calc(var(--nav-clearance) + .25rem);
     left: var(--gutter);
     right: auto;
     bottom: auto;

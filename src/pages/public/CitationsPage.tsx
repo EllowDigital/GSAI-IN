@@ -159,8 +159,8 @@ const napStructured = {
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 26.8924,
-    longitude: 81.0086,
+    latitude: 26.9051619,
+    longitude: 81.0177244,
   },
   telephone: NAP.phone,
   email: NAP.email,
