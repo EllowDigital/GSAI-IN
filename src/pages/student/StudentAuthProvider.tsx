@@ -1,3 +1,4 @@
+import { studentPath } from './navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import {
@@ -35,7 +36,7 @@ function StudentSession({
       })
   );
   useEffect(() => () => client.clear(), [client]);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const setup = !!(
     session?.user.app_metadata?.gsai_setup ||
     session?.user.user_metadata?.require_password_setup
@@ -118,8 +119,10 @@ function StudentSession({
     }
   }
 
+  if (!session && /^\/student\/(dashboard|set-password)\/?$/i.test(pathname))
+    return <Navigate to={studentPath('login', search)} replace />;
   if (setup && pathname !== '/student/set-password')
-    return <Navigate to="/student/set-password" replace />;
+    return <Navigate to={studentPath('set-password', search)} replace />;
   if (session && !setup) {
     if (profile.isPending) return <LoadingStudent />;
     if (profile.isError || !profile.data)
@@ -151,7 +154,7 @@ function StudentSession({
         </main>
       );
     if (pathname !== '/student/dashboard')
-      return <Navigate to="/student/dashboard" replace />;
+      return <Navigate to={studentPath('dashboard', search)} replace />;
   }
   return (
     <StudentAuthContext.Provider

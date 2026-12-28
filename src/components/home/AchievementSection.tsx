@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React from 'react';
 import { Award, Medal, Trophy, Star, Target, Crown } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
@@ -140,9 +141,9 @@ export default function AchievementSection() {
         </motion.ul>
 
         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center md:mt-14">
-          <a href="#contact" className="gs-btn">
+          <Link to="/contact" className="gs-btn">
             Join Our Champions
-          </a>
+          </Link>
           <span className="text-sm text-bone/60 sm:text-base">
             Start your journey to excellence today
           </span>

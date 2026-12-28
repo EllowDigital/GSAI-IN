@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { studentPath } from './navigation';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,7 +30,8 @@ const PASSWORD_UPDATE_TIMEOUT_MS = 35000;
 
 export default function StudentSetPassword() {
   const navigate = useNavigate();
-  const { session, isLoading: authLoading } = useStudentAuth();
+  const { search } = useLocation();
+  const { session, signOut, isLoading: authLoading } = useStudentAuth();
 
   // State
   const [password, setPassword] = useState('');
@@ -46,7 +48,7 @@ export default function StudentSetPassword() {
 
     if (!session) {
       toast.error('Please sign in first to update your password.');
-      navigate('/student/login', { replace: true });
+      navigate(studentPath('login', search), { replace: true });
       return;
     }
 
@@ -54,9 +56,9 @@ export default function StudentSetPassword() {
       !session.user?.app_metadata?.gsai_setup &&
       !session.user?.user_metadata?.require_password_setup
     ) {
-      navigate('/student/dashboard', { replace: true });
+      navigate(studentPath('dashboard', search), { replace: true });
     }
-  }, [authLoading, session, navigate]);
+  }, [authLoading, session, navigate, search]);
 
   // Prefetch dashboard route chunk so post-save navigation feels instant.
   useEffect(() => {
@@ -133,7 +135,7 @@ export default function StudentSetPassword() {
               .signOut({ scope: 'local' })
               .catch(() => undefined);
             toast.success('Password changed. Sign in with your new password.');
-            navigate('/student/login', { replace: true });
+            navigate(studentPath('login', search), { replace: true });
             return;
           }
         }
@@ -158,7 +160,7 @@ export default function StudentSetPassword() {
       console.info('[student-set-password] submit-to-redirect-ms', totalMs);
 
       toast.success('Password updated successfully. Redirecting...');
-      navigate('/student/dashboard', { replace: true });
+      navigate(studentPath('dashboard', search), { replace: true });
     } catch (error: unknown) {
       if (isTimeoutError(error)) {
         const message = 'Request timed out. Please check your connection.';
@@ -346,12 +348,14 @@ export default function StudentSetPassword() {
 
           {/* Footer Link */}
           <div className="mt-8 text-center border-t border-border/50 pt-6">
-            <Link
-              to="/student/login"
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void signOut()}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              <ArrowLeft className="h-4 w-4" /> Cancel and return to Login
-            </Link>
+              <ArrowLeft className="h-4 w-4" /> Sign out and return to login
+            </button>
           </div>
         </div>
       </div>

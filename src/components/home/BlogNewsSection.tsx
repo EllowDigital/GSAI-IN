@@ -1,8 +1,6 @@
 import { SectionHeader } from '@/components/home/SectionHeader';
-import React from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { publicBlog, useBlogsQuery } from '@/hooks/usePublicContent';
-import { toast } from 'sonner';
+import { useBlogPreview } from '@/hooks/useBlogPreview';
+import { useBlogsQuery } from '@/hooks/usePublicContent';
 import { useNavigate } from 'react-router-dom';
 import { BookOpenText, Calendar, ArrowRight, Clock, User } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
@@ -24,11 +22,6 @@ function getReadingTime(description: string | null): string {
   const readingTime = Math.ceil(wordCount / wordsPerMinute);
   return `${readingTime} min read`;
 }
-
-type BlogDetail = Pick<
-  import('@/services/supabase/types').Tables<'blogs'>,
-  'id' | 'image_url' | 'description' | 'title' | 'published_at' | 'content'
->;
 
 const containerVariants: Variants = {
   hidden: {},
@@ -54,11 +47,14 @@ const itemVariants: Variants = {
 
 export default function BlogNewsSection() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [selectedBlog, setSelectedBlog] = React.useState<BlogDetail | null>(
-    null
-  );
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const {
+    selectedBlog,
+    isModalOpen,
+    pendingId,
+    handleCloseModal,
+    handleReadMore,
+    handleViewFullPage,
+  } = useBlogPreview();
 
   const {
     data: posts = [],
@@ -66,25 +62,6 @@ export default function BlogNewsSection() {
     error: blogError,
     refetch,
   } = useBlogsQuery(6);
-  const handleReadMore = async (postId: string) => {
-    try {
-      const blog = await queryClient.fetchQuery(publicBlog(postId));
-      setSelectedBlog(blog);
-      setIsModalOpen(true);
-    } catch {
-      toast.error('Unable to open this article. Try again.');
-    }
-  };
-
-  const handleViewFullPage = (id: string) => {
-    setIsModalOpen(false);
-    navigate(`/blog/${id}`);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedBlog(null);
-  };
 
   return (
     <section id="blog" className="section-shell gs-section">
@@ -237,10 +214,13 @@ export default function BlogNewsSection() {
                     </div>
 
                     <button
+                      type="button"
+                      disabled={pendingId === post.id}
+                      aria-busy={pendingId === post.id}
                       onClick={() => handleReadMore(post.id)}
                       className="inline-flex items-center gap-1.5 text-ember hover:text-ember font-bold text-sm transition-colors duration-200 group-hover:gap-2.5"
                     >
-                      Read More
+                      {pendingId === post.id ? 'Opening…' : 'Read More'}
                       <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </button>
                   </div>

@@ -58,7 +58,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
-it('renders the hero before auth resolves without a prop warning or below-fold reads', async () => {
+it('renders the public home page without auth redirects, prop warnings or below-fold reads', async () => {
   const errors = vi.spyOn(console, 'error');
   await act(async () =>
     root.render(
@@ -77,7 +77,7 @@ it('renders the hero before auth resolves without a prop warning or below-fold r
     'none'
   );
   expect(api.auth.getSession).not.toHaveBeenCalled();
-  expect(api.auth.onAuthStateChange).toHaveBeenCalledTimes(1);
+  expect(api.auth.onAuthStateChange).not.toHaveBeenCalled();
   expect(api.from).not.toHaveBeenCalled();
 });
 it('reuses fresh listings, keeps one live subscription through rerenders and batches changes', async () => {
@@ -145,5 +145,5 @@ it('does not treat six preview cards as the full listing', async () => {
       )
     );
   }
-  expect(read.mock.calls).toEqual([[6], [undefined]]);
+  expect(read.mock.calls.map(([size]) => size)).toEqual([6, undefined]);
 });

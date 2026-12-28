@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, Share2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { supabase } from '@/services/supabase/client';
-import { toast } from 'sonner';
+import { usePublicNews } from '@/hooks/usePublicContent';
+import { ContentUnavailable } from '@/components/public/ContentUnavailable';
+import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
 import { motion } from 'framer-motion';
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
@@ -13,21 +14,15 @@ import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
-interface NewsItem {
-  id: string;
-  title: string;
-  short_description: string | null;
-  date: string;
-  image_url: string | null;
-  status: string | null;
-  created_by: string | null;
-}
-
 export default function NewsDetail() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const [news, setNews] = useState<NewsItem | null>(null);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: news,
+    isLoading: loading,
+    isFetching,
+    error,
+    refetch,
+  } = usePublicNews(id ?? '');
   const rawNewsContent = news?.short_description || news?.title || '';
 
   const enrichedNewsContent = useMemo(
@@ -47,31 +42,6 @@ export default function NewsDetail() {
     [enrichedNewsContent]
   );
 
-  useEffect(() => {
-    if (!id) return;
-
-    const fetchNews = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('news')
-          .select('*')
-          .eq('id', id)
-          .single();
-
-        if (error) throw error;
-        setNews(data);
-      } catch (error) {
-        console.error('Error fetching news:', error);
-        toast.error('Failed to load news article');
-        navigate('/');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchNews();
-  }, [id, navigate]);
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -80,26 +50,8 @@ export default function NewsDetail() {
     });
   };
 
-  const handleShare = async () => {
-    if (navigator.share && news) {
-      try {
-        await navigator.share({
-          title: news.title,
-          text: news.short_description || '',
-          url: window.location.href,
-        });
-      } catch (error) {
-        copyToClipboard();
-      }
-    } else {
-      copyToClipboard();
-    }
-  };
-
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success('Link copied to clipboard!');
-  };
+  const handleShare = () =>
+    sharePage(news?.title ?? '', news?.short_description ?? '');
 
   if (loading) {
     return (
@@ -121,31 +73,17 @@ export default function NewsDetail() {
     );
   }
 
-  if (!news) {
+  if (!news)
     return (
-      <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="text-center relative z-10">
-          <h1 className="text-3xl font-normal text-bone mb-4 font-display uppercase">
-            News article not found
-          </h1>
-          <Button
-            onClick={() => navigate('/')}
-            variant="outline"
-            className="border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back Home
-          </Button>
-        </div>
-      </div>
+      <ContentUnavailable
+        title="News article"
+        archive="/news"
+        label="News"
+        failed={!!error}
+        pending={isFetching}
+        onRetry={() => void refetch()}
+      />
     );
-  }
 
   const newsStructuredData = generateArticleStructuredData(
     {
@@ -252,12 +190,14 @@ export default function NewsDetail() {
             {/* Navigation */}
             <div className="mb-8">
               <Button
-                onClick={() => navigate('/news')}
+                asChild
                 variant="ghost"
                 className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
               >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to News
+                <Link to="/news">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to News
+                </Link>
               </Button>
             </div>
 
@@ -365,12 +305,12 @@ export default function NewsDetail() {
                   for all age groups and skill levels.
                 </p>
                 <Button
-                  onClick={() => navigate('/#programs')}
+                  asChild
                   variant="outline"
                   size="sm"
                   className="bg-transparent border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                 >
-                  View Programs
+                  <Link to="/programs">View Programs</Link>
                 </Button>
               </div>
 
@@ -399,12 +339,12 @@ export default function NewsDetail() {
                   </p>
                 </div>
                 <Button
-                  onClick={() => navigate('/#contact')}
+                  asChild
                   variant="outline"
                   size="sm"
                   className="bg-transparent border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                 >
-                  Contact Us
+                  <Link to="/contact">Contact Us</Link>
                 </Button>
               </div>
             </div>
@@ -453,19 +393,19 @@ export default function NewsDetail() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
-                    onClick={() => navigate('/#contact')}
+                    asChild
                     className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
                     size="lg"
                   >
-                    Start Your Journey
+                    <Link to="/contact">Start Your Journey</Link>
                   </Button>
                   <Button
-                    onClick={() => navigate('/#about')}
+                    asChild
                     variant="outline"
                     className="bg-transparent border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                     size="lg"
                   >
-                    Learn More About Us
+                    <Link to="/about">Learn More About Us</Link>
                   </Button>
                 </div>
               </div>

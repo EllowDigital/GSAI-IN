@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useEffect, useCallback, useMemo } from 'react';
 import {
@@ -299,12 +300,12 @@ export default function TestimonialSection() {
               development.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-              <a
-                href="/#contact"
+              <Link
+                to="/contact"
                 className="gs-btn w-full sm:w-auto justify-center gap-2 py-2.5 sm:py-3"
               >
                 Join Our Community <Award className="w-4 h-4 sm:w-5 sm:h-5" />
-              </a>
+              </Link>
               <a
                 href="https://www.instagram.com/ghataksportsacademy/"
                 target="_blank"

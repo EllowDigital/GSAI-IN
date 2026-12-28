@@ -12,18 +12,8 @@ import {
 import { motion } from 'framer-motion';
 import { Seo } from '@/components/seo/Seo';
 import { BlogPostModal } from '@/components/modals/BlogPostModal';
-import { useQueryClient } from '@tanstack/react-query';
-import { publicBlog, useBlogsQuery } from '@/hooks/usePublicContent';
-import { toast } from 'sonner';
-
-type Blog = {
-  id: string;
-  image_url: string | null;
-  title: string;
-  description: string | null;
-  content: string;
-  published_at: string | null;
-};
+import { useBlogPreview } from '@/hooks/useBlogPreview';
+import { useBlogsQuery } from '@/hooks/usePublicContent';
 
 function formatDate(dt: string) {
   return new Date(dt).toLocaleDateString(undefined, {
@@ -43,30 +33,22 @@ function getReadingTime(description: string | null): string {
 
 const AllBlogsPage: React.FC = () => {
   const navigate = useNavigate();
-  const [selectedBlog, setSelectedBlog] = React.useState<Blog | null>(null);
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const {
+    selectedBlog,
+    isModalOpen,
+    pendingId,
+    handleCloseModal,
+    handleReadMore,
+    handleViewFullPage,
+  } = useBlogPreview();
 
-  const queryClient = useQueryClient();
-  const { data: posts = [], isLoading: loading } = useBlogsQuery();
-  const handleReadMore = async (postId: string) => {
-    try {
-      const blog = await queryClient.fetchQuery(publicBlog(postId));
-      setSelectedBlog(blog);
-      setIsModalOpen(true);
-    } catch {
-      toast.error('Unable to open this article. Try again.');
-    }
-  };
-
-  const handleViewFullPage = (id: string) => {
-    setIsModalOpen(false);
-    navigate(`/blog/${id}`);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedBlog(null);
-  };
+  const {
+    data: posts = [],
+    isLoading: loading,
+    error,
+    refetch,
+    isFetching,
+  } = useBlogsQuery();
 
   return (
     <>
@@ -124,7 +106,22 @@ const AllBlogsPage: React.FC = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, staggerChildren: 0.1 }}
             >
-              {loading ? (
+              {error && !posts.length ? (
+                <div
+                  className="col-span-full mx-auto py-12 text-center"
+                  role="alert"
+                >
+                  <p className="mb-4">We couldn’t load the articles.</p>
+                  <button
+                    type="button"
+                    disabled={isFetching}
+                    onClick={() => void refetch()}
+                    className="gs-btn"
+                  >
+                    {isFetching ? 'Retrying…' : 'Try again'}
+                  </button>
+                </div>
+              ) : loading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
                   <motion.div
                     key={idx}
@@ -212,10 +209,13 @@ const AllBlogsPage: React.FC = () => {
                         </div>
 
                         <button
+                          type="button"
+                          disabled={pendingId === post.id}
+                          aria-busy={pendingId === post.id}
                           onClick={() => handleReadMore(post.id)}
                           className="inline-flex items-center gap-2 text-ember hover:text-ember font-semibold text-sm transition-all duration-200 group-hover:gap-3"
                         >
-                          Read More
+                          {pendingId === post.id ? 'Opening…' : 'Read More'}
                           <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                         </button>
                       </div>

@@ -5,17 +5,9 @@ import {
 } from '@/components/common/DevicePreferences';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { tabs } from './navigation';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import {
-  Award,
-  CalendarDays,
-  IndianRupee,
-  LogOut,
-  Newspaper,
-  RefreshCw,
-  Trophy,
-  UserRound,
-} from 'lucide-react';
+import { LogOut, RefreshCw, UserRound } from 'lucide-react';
 import { useStudentAuth } from './StudentAuthContext';
 import { studentSupabase } from '@/services/supabase/studentClient';
 import { toast } from '@/hooks/useToast';
@@ -38,15 +30,6 @@ const Profile = lazy(() => import('@/components/student/StudentProfileCard'));
 const Password = lazy(
   () => import('@/components/student/ChangePasswordDialog')
 );
-
-const tabs = [
-  ['updates', 'Updates', Newspaper],
-  ['events', 'Events', CalendarDays],
-  ['competitions', 'Competitions', Trophy],
-  ['progression', 'Progress', Award],
-  ['fees', 'Fees', IndianRupee],
-  ['profile', 'Profile', UserRound],
-] as const;
 
 const refreshKeys: Record<string, string[]> = {
   announcements: ['student-announcements'],
@@ -144,6 +127,16 @@ export default function StudentDashboard() {
     tabs.find(([key]) => key === params.get('tab'))?.[0] ?? 'updates';
   useStudentUpdates(profile?.studentId);
   useDeviceNotifications('student', !!profile);
+  useEffect(() => {
+    if (!params.has('tab')) return;
+    const sections = document.getElementById('student-sections');
+    if (
+      sections &&
+      (sections.getBoundingClientRect().top < 0 ||
+        sections.getBoundingClientRect().top > window.innerHeight / 2)
+    )
+      sections.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+  }, [params]);
   if (!profile) return <Navigate to="/student/login" replace />;
   const studentId = profile.studentId;
 
@@ -264,12 +257,7 @@ export default function StudentDashboard() {
         </section>
         <Tabs
           value={active}
-          onValueChange={(tab) => {
-            setParams({ tab });
-            const sections = document.getElementById('student-sections');
-            if (sections && sections.getBoundingClientRect().top < 0)
-              sections.scrollIntoView({ block: 'start', behavior: 'instant' });
-          }}
+          onValueChange={(tab) => setParams({ tab })}
           id="student-sections"
           className="min-w-0 space-y-5"
         >

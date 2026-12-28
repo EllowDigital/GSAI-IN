@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { MapPin, Navigation, Clock, Sparkles, ArrowRight } from 'lucide-react';
@@ -190,13 +191,13 @@ export default function LocationSection() {
               <span>View on Google Maps</span>
             </a>
 
-            <a
-              href="#contact"
+            <Link
+              to="/contact"
               className="gs-btn-ghost w-full sm:w-auto justify-center gap-2 px-8"
             >
               <Sparkles className="w-4 h-4" />
               <span>Contact Us</span>
-            </a>
+            </Link>
           </div>
         </motion.div>
       </div>

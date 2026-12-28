@@ -33,7 +33,7 @@ export default function PublicLayout() {
           isHome ? 'public-content public-content-home' : 'public-content'
         }
       >
-        <Suspense fallback={<Preloader inline />}>
+        <Suspense key={pathname} fallback={<Preloader inline />}>
           <Outlet />
         </Suspense>
       </main>

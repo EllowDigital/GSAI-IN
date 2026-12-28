@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, MapPin, Share2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { supabase } from '@/services/supabase/client';
-import { toast } from 'sonner';
+import { usePublicEvent } from '@/hooks/usePublicContent';
+import { ContentUnavailable } from '@/components/public/ContentUnavailable';
+import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
 import { motion } from 'framer-motion';
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
@@ -13,23 +14,15 @@ import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
-interface Event {
-  id: string;
-  title: string;
-  description: string | null;
-  date: string;
-  from_date: string | null;
-  end_date: string | null;
-  image_url: string | null;
-  tag: string | null;
-  location: string | null;
-}
-
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const [event, setEvent] = useState<Event | null>(null);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: event,
+    isLoading: loading,
+    isFetching,
+    error,
+    refetch,
+  } = usePublicEvent(id ?? '');
   const rawEventDescription = event?.description || '';
 
   const enrichedEventDescription = useMemo(
@@ -48,30 +41,6 @@ export default function EventDetail() {
       }),
     [enrichedEventDescription]
   );
-
-  useEffect(() => {
-    if (!id) return;
-
-    const fetchEvent = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('events')
-          .select('*')
-          .eq('id', id)
-          .single();
-
-        if (error) throw error;
-        setEvent(data);
-      } catch (error) {
-        console.error('Error fetching event:', error);
-        toast.error('Failed to load event details');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEvent();
-  }, [id, navigate]);
 
   const formatDateRange = (
     fromDate: string | null,
@@ -99,26 +68,8 @@ export default function EventDetail() {
     };
   };
 
-  const handleShare = async () => {
-    if (navigator.share && event) {
-      try {
-        await navigator.share({
-          title: event.title,
-          text: event.description || '',
-          url: window.location.href,
-        });
-      } catch (error) {
-        copyToClipboard();
-      }
-    } else {
-      copyToClipboard();
-    }
-  };
-
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success('Link copied to clipboard!');
-  };
+  const handleShare = () =>
+    sharePage(event?.title ?? '', event?.description ?? '');
 
   if (loading) {
     return (
@@ -140,31 +91,17 @@ export default function EventDetail() {
     );
   }
 
-  if (!event) {
+  if (!event)
     return (
-      <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="text-center relative z-10">
-          <h1 className="text-3xl font-normal text-bone mb-4 font-display uppercase">
-            Event not found
-          </h1>
-          <Button
-            onClick={() => navigate('/')}
-            variant="outline"
-            className="border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back Home
-          </Button>
-        </div>
-      </div>
+      <ContentUnavailable
+        title="Event"
+        archive="/events"
+        label="Events"
+        failed={!!error}
+        pending={isFetching}
+        onRetry={() => void refetch()}
+      />
     );
-  }
 
   const dateInfo = formatDateRange(event.from_date, event.end_date, event.date);
   const eventStructuredData = generateEventStructuredData({
@@ -206,12 +143,14 @@ export default function EventDetail() {
             {/* Navigation */}
             <div className="mb-8">
               <Button
-                onClick={() => navigate('/events')}
+                asChild
                 variant="ghost"
                 className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
               >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Events
+                <Link to="/events">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Events
+                </Link>
               </Button>
             </div>
 
@@ -439,19 +378,19 @@ export default function EventDetail() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
-                    onClick={() => navigate('/#contact')}
+                    asChild
                     className="flex-1 sm:flex-none bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
                     size="lg"
                   >
-                    Contact Us
+                    <Link to="/contact">Contact Us</Link>
                   </Button>
                   <Button
-                    onClick={() => navigate('/#programs')}
+                    asChild
                     variant="outline"
                     className="bg-transparent flex-1 sm:flex-none border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                     size="lg"
                   >
-                    View All Programs
+                    <Link to="/programs">View All Programs</Link>
                   </Button>
                 </div>
               </div>

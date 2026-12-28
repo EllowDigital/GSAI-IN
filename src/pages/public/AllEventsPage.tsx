@@ -34,7 +34,13 @@ const AllEventsPage: React.FC = () => {
   );
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const { data: events = [], isLoading, error } = useEventsQuery();
+  const {
+    data: events = [],
+    isLoading,
+    error,
+    refetch,
+    isFetching,
+  } = useEventsQuery();
 
   const formatDateRange = (from?: string | null, to?: string | null) => {
     if (!from) return { start: '', end: null, single: true };
@@ -149,7 +155,9 @@ const AllEventsPage: React.FC = () => {
                   {formatErrorForDisplay(error)}
                 </p>
                 <button
-                  onClick={() => window.location.reload()}
+                  type="button"
+                  disabled={isFetching}
+                  onClick={() => void refetch()}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-bone rounded-xl font-semibold hover:bg-ember transition-all duration-300 shadow-lg shadow-none"
                 >
                   Try Again

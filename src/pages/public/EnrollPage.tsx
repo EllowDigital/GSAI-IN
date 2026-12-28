@@ -418,7 +418,15 @@ export default function EnrollPage() {
               >
                 {/* Left Side Content */}
                 <div className="lg:col-span-5 space-y-8 lg:sticky lg:top-32">
-                  <PublicPageIntro embedded eyebrow="Academy admissions" title="Begin your" accent="elite legacy." description="Start your Ghatak sports enrollment through our official admission portal. Apply for martial arts and fitness training for kids, teens and adults." ctaTo="/faq" ctaLabel="Admissions questions" />
+                  <PublicPageIntro
+                    embedded
+                    eyebrow="Academy admissions"
+                    title="Begin your"
+                    accent="elite legacy."
+                    description="Start your Ghatak sports enrollment through our official admission portal. Apply for martial arts and fitness training for kids, teens and adults."
+                    ctaTo="/faq"
+                    ctaLabel="Admissions questions"
+                  />
                   <Link
                     to="/program-finder"
                     className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"
@@ -814,7 +822,7 @@ export default function EnrollPage() {
                     asChild
                     className="w-full h-14 rounded-lg bg-ember font-bold text-lg"
                   >
-                    <Link to="/">Return to Portal</Link>
+                    <Link to="/">Back to home</Link>
                   </Button>
                 </div>
               </motion.div>

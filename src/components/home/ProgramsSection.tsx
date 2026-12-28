@@ -100,9 +100,9 @@ export default function ProgramsSection() {
         </div>
 
         <div className="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center md:mt-14">
-          <a href="#contact" className="gs-btn">
+          <Link to="/contact" className="gs-btn">
             Start Your Journey Today
-          </a>
+          </Link>
           <Link to="/programs" className="gs-btn-ghost">
             <ArrowLeftRight className="h-4 w-4" />
             Compare Programs

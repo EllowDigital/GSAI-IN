@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
@@ -120,9 +121,9 @@ export default function AboutSection() {
                   Find the discipline that fits you.
                 </p>
               </div>
-              <a href="#programs" className="gs-btn shrink-0">
+              <Link to="/programs" className="gs-btn shrink-0">
                 Explore Programs <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
             </div>
           </motion.div>
         </div>

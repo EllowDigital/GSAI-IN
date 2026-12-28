@@ -252,6 +252,13 @@ export default function AllProgramsPage() {
                     >
                       Learn more about {prog.title} →
                     </Link>
+                    <Link
+                      to={`/enroll?program=${encodeURIComponent(prog.title)}`}
+                      aria-label={`Enroll in ${prog.title}`}
+                      className="gs-link mt-2 flex min-h-11 items-center justify-center"
+                    >
+                      Enroll in {prog.title}
+                    </Link>
                   </div>
                 </motion.div>
               );

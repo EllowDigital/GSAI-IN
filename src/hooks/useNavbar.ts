@@ -10,7 +10,7 @@ export function useNavbar() {
     };
 
     handleScroll();
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -22,8 +22,14 @@ export function useNavbar() {
       }
     };
 
+    if (!mobileOpen) return;
+    const close = () => setMobileOpen(false);
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('popstate', close);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('popstate', close);
+    };
   }, [mobileOpen]);
 
   return { mobileOpen, setMobileOpen, scrolled };

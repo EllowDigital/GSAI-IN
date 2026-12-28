@@ -210,9 +210,9 @@ export default function SeoContentSection() {
               job applications and university admissions across India. To
               request a press kit, certificate copies or testimonials for
               partnerships, please contact us via the{' '}
-              <a href="#contact" className="text-ember hover:underline">
+              <Link to="/contact" className="text-ember hover:underline">
                 contact section
-              </a>
+              </Link>
               .
             </p>
           </div>

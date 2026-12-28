@@ -1,19 +1,12 @@
-import { useLocation, Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+
 import { motion } from 'framer-motion';
 import { Home, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Seo from '@/components/seo/Seo';
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      '404 Error: User attempted to access non-existent route:',
-      location.pathname
-    );
-  }, [location.pathname]);
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden px-4">
@@ -50,15 +43,22 @@ const NotFound = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/">
-                <Button className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none h-12 px-8 rounded-full w-full sm:w-auto">
+              <Button
+                asChild
+                className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none h-12 px-8 rounded-full w-full sm:w-auto"
+              >
+                <Link to="/">
                   <Home className="mr-2 h-4 w-4" />
                   Back to Home
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <Button
                 variant="outline"
-                onClick={() => window.history.back()}
+                onClick={() =>
+                  window.history.state?.idx > 0
+                    ? navigate(-1)
+                    : navigate('/', { replace: true })
+                }
                 className="bg-transparent border-bone/10 text-bone hover:bg-bone/5 hover:text-ember h-12 px-8 rounded-full w-full sm:w-auto"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />

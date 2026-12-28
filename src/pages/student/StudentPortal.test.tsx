@@ -108,11 +108,11 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
-async function openPortal() {
+async function openPortal(path = '/student/dashboard') {
   await act(async () =>
     root.render(
       <HelmetProvider>
-        <MemoryRouter initialEntries={['/student/dashboard']}>
+        <MemoryRouter initialEntries={[path]}>
           <Routes>
             <Route path="/student/*" element={<StudentPortal />} />
           </Routes>
@@ -274,3 +274,14 @@ it.each([true, false])(
   },
   15000
 );
+
+it('returns to the requested fees tab after signing in from an email', async () => {
+  await openPortal('/student/dashboard?tab=fees');
+  await see('Student ID');
+  await act(async () => changeAccount('Family'));
+  await see('Family training');
+  expect(
+    container.querySelector('[role=tab][aria-selected=true]')?.textContent
+  ).toBe('Fees');
+  expect(adminQuery).not.toHaveBeenCalled();
+}, 15000);

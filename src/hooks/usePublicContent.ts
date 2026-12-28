@@ -1,3 +1,4 @@
+import { isTimeoutError, withTimeout } from '@/utils/withTimeout';
 import { useEffect } from 'react';
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -9,16 +10,34 @@ type PublicTable =
   'news' | 'events' | 'blogs' | 'gallery_images' | 'competitions';
 
 function retryRead(count: number, error: Error) {
+  if (isTimeoutError(error) || !navigator.onLine) return false;
   if ('code' in error && /^(42|22|PGRST)/.test(String(error.code)))
     return false;
   return count < 1;
+}
+
+// Let React Query handle the single retry. Combining SDK retries with query
+// retries leaves navigation waiting through several rounds of backoff.
+async function readPublic<T>(
+  signal: AbortSignal,
+  read: (request: AbortSignal) => Promise<T>
+): Promise<T> {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal.addEventListener('abort', cancel, { once: true });
+  try {
+    return await withTimeout(read(controller.signal));
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    cancel();
+  }
 }
 
 // A full listing can serve a smaller homepage preview. Never use a partial
 // list for the full page, and never share keys with a management screen.
 export function usePublicList<T>(
   table: PublicTable,
-  read: (limit?: number) => Promise<T[]>,
+  read: (limit: number | undefined, signal: AbortSignal) => Promise<T[]>,
   limit?: number
 ) {
   const client = useQueryClient();
@@ -27,7 +46,8 @@ export function usePublicList<T>(
   const preview = limit && !client.getQueryData(fullKey) ? limit : undefined;
   const query = useQuery({
     queryKey: preview ? [namespace, 'public', 'preview', preview] : fullKey,
-    queryFn: () => read(preview),
+    queryFn: ({ signal }) =>
+      readPublic(signal, (request) => read(preview, request)),
     select: limit ? (rows) => rows.slice(0, limit) : undefined,
     staleTime: 120000,
     gcTime: 1800000,
@@ -35,6 +55,7 @@ export function usePublicList<T>(
     refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
+    networkMode: 'always',
     retry: retryRead,
   });
 
@@ -66,13 +87,15 @@ export function usePublicList<T>(
 export function useEventsQuery(limit?: number) {
   return usePublicList(
     'events',
-    async (size) => {
+    async (size, signal) => {
       const request = supabase
         .from('events')
         .select('*')
         .order('from_date', { ascending: false })
         .order('id', { ascending: false });
-      const { data, error } = await (size ? request.limit(size) : request);
+      const { data, error } = await (size ? request.limit(size) : request)
+        .abortSignal(signal)
+        .retry(false);
       if (error) throw error;
       return data;
     },
@@ -83,13 +106,15 @@ export function useEventsQuery(limit?: number) {
 export function useNewsQuery(limit?: number) {
   return usePublicList(
     'news',
-    async (size) => {
+    async (size, signal) => {
       const request = supabase
         .from('news')
         .select('id,title,short_description,date,image_url,status,created_by')
         .ilike('status', 'published')
         .order('date', { ascending: false });
-      const { data, error } = await (size ? request.limit(size) : request);
+      const { data, error } = await (size ? request.limit(size) : request)
+        .abortSignal(signal)
+        .retry(false);
       if (error) throw error;
       return data;
     },
@@ -98,12 +123,14 @@ export function useNewsQuery(limit?: number) {
 }
 
 export function useGalleryQuery() {
-  return usePublicList('gallery_images', async () => {
+  return usePublicList('gallery_images', async (_, signal) => {
     const { data, error } = await supabase
       .from('gallery_images')
       .select('id,image_url,caption,tag,created_at')
       .order('created_at', { ascending: false })
-      .limit(100);
+      .limit(100)
+      .abortSignal(signal)
+      .retry(false);
     if (error) throw error;
     return data;
   });
@@ -112,13 +139,15 @@ export function useGalleryQuery() {
 export function useBlogsQuery(limit?: number) {
   return usePublicList(
     'blogs',
-    async (size) => {
+    async (size, signal) => {
       const request = supabase
         .from('blogs')
         .select('id,image_url,title,description,published_at')
         .lte('published_at', new Date().toISOString())
         .order('published_at', { ascending: false });
-      const { data, error } = await (size ? request.limit(size) : request);
+      const { data, error } = await (size ? request.limit(size) : request)
+        .abortSignal(signal)
+        .retry(false);
       if (error) throw error;
       return data;
     },
@@ -126,23 +155,85 @@ export function useBlogsQuery(limit?: number) {
   );
 }
 
+const detailOptions = {
+  staleTime: 120000,
+  refetchOnMount: true,
+  networkMode: 'always',
+  retry: retryRead,
+} as const;
+
+export function usePublicEvent(id: string) {
+  return useQuery({
+    ...detailOptions,
+    enabled: !!id && IS_SUPABASE_CONFIGURED,
+    queryKey: ['events', 'public', 'detail', id],
+    queryFn: ({ signal }) =>
+      readPublic(signal, (request) =>
+        readDetail(
+          supabase
+            .from('events')
+            .select(
+              'id,title,description,date,from_date,end_date,image_url,tag,location'
+            )
+            .eq('id', id)
+            .abortSignal(request)
+            .maybeSingle()
+            .retry(false)
+        )
+      ),
+  });
+}
+
+export function usePublicNews(id: string) {
+  return useQuery({
+    ...detailOptions,
+    enabled: !!id && IS_SUPABASE_CONFIGURED,
+    queryKey: ['news', 'public', 'detail', id],
+    queryFn: ({ signal }) =>
+      readPublic(signal, (request) =>
+        readDetail(
+          supabase
+            .from('news')
+            .select(
+              'id,title,short_description,date,image_url,status,created_by'
+            )
+            .ilike('status', 'published')
+            .eq('id', id)
+            .abortSignal(request)
+            .maybeSingle()
+            .retry(false)
+        )
+      ),
+  });
+}
+
+async function readDetail<T>(
+  request: PromiseLike<{ data: T | null; error: unknown }>
+): Promise<T | null> {
+  const { data, error } = await request;
+  if (error) throw error;
+  return data;
+}
+
 export function publicBlog(id: string) {
   return queryOptions({
     queryKey: ['blogs', 'public', 'detail', id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('blogs')
-        .select(
-          'id,title,description,content,image_url,published_at,created_by'
+    ...detailOptions,
+    enabled: !!id && IS_SUPABASE_CONFIGURED,
+    queryFn: ({ signal }) =>
+      readPublic(signal, (request) =>
+        readDetail(
+          supabase
+            .from('blogs')
+            .select(
+              'id,title,description,content,image_url,published_at,created_by'
+            )
+            .eq('id', id)
+            .lte('published_at', new Date().toISOString())
+            .abortSignal(request)
+            .maybeSingle()
+            .retry(false)
         )
-        .eq('id', id)
-        .lte('published_at', new Date().toISOString())
-        .single();
-      if (error) throw error;
-      return data;
-    },
-    staleTime: 120000,
-    refetchOnMount: true,
-    retry: retryRead,
+      ),
   });
 }

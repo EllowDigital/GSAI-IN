@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -353,12 +354,12 @@ export default function ContactSection() {
                     <Phone className="w-4 h-4" />
                     <span>Call Now</span>
                   </a>
-                  <a
-                    href="#programs"
+                  <Link
+                    to="/programs"
                     className="gs-btn-ghost justify-center gap-2"
                   >
                     <span>View Programs</span>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -372,13 +373,13 @@ export default function ContactSection() {
                 Check out our comprehensive FAQ section for answers to common
                 questions about programs, fees, facilities, and more.
               </p>
-              <a
-                href="#faq"
+              <Link
+                to="/faq"
                 className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
               >
                 <span>View FAQ</span>
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </Link>
             </div>
 
             {/* Location CTA */}
@@ -390,13 +391,13 @@ export default function ContactSection() {
                 We have two convenient locations in Lucknow. Find the one
                 nearest to you and get directions.
               </p>
-              <a
-                href="#location"
+              <Link
+                to="/locations/lucknow"
                 className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
               >
                 <span>View Locations</span>
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </Link>
             </div>
           </motion.div>
         </div>

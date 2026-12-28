@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
@@ -55,9 +56,9 @@ export default function CompetitionResultsSection() {
           accent="Results"
           description="Celebrating the achievements of our martial arts athletes on the national and international stage."
           action={
-            <a href="#competitions" className="gs-link">
+            <Link to="/competitions" className="gs-link">
               View upcoming competitions <ArrowRight className="h-4 w-4" />
-            </a>
+            </Link>
           }
         />
 

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import {
@@ -136,13 +137,13 @@ export default function FaqSection() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <a
-                  href="#contact"
+                <Link
+                  to="/contact"
                   className="gs-btn w-full sm:w-auto justify-center px-8 py-3"
                 >
                   <MessageCircle className="w-5 h-5 mr-2" />
                   Contact Us
-                </a>
+                </Link>
                 <a
                   href="tel:+916394135988"
                   className="gs-btn-ghost w-full sm:w-auto justify-center px-8 py-3"

@@ -39,13 +39,17 @@ const AllCompetitionsPage: React.FC = () => {
     data: competitions = [],
     isLoading,
     error,
-  } = usePublicList('competitions', async () => {
+    refetch,
+    isFetching,
+  } = usePublicList('competitions', async (_, signal) => {
     const { data, error } = await supabase
       .from('competitions')
       .select(
         'id, name, date, end_date, location_text, description, image_url, status, max_participants'
       )
-      .order('date', { ascending: false });
+      .order('date', { ascending: false })
+      .abortSignal(signal)
+      .retry(false);
     if (error) throw error;
     return data || [];
   });
@@ -231,7 +235,9 @@ const AllCompetitionsPage: React.FC = () => {
                   Unable to Load Competitions
                 </h3>
                 <button
-                  onClick={() => window.location.reload()}
+                  type="button"
+                  disabled={isFetching}
+                  onClick={() => void refetch()}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-bone rounded-xl font-semibold hover:bg-ember transition-all"
                 >
                   Try Again <ArrowRight className="w-4 h-4" />
@@ -315,11 +321,12 @@ const AllCompetitionsPage: React.FC = () => {
                 className="text-center mt-16"
               >
                 <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-bone/5 backdrop-blur-sm p-6 rounded-2xl border border-bone/10">
-                  <Link to="/student">
-                    <button className="btn-primary w-full sm:w-auto justify-center px-8 py-3 text-base sm:text-lg shadow-lg shadow-none bg-ember border-0 text-bone gap-2">
-                      Register via Student Portal{' '}
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
+                  <Link
+                    to="/student/dashboard?tab=competitions"
+                    className="inline-flex items-center btn-primary w-full sm:w-auto justify-center px-8 py-3 text-base sm:text-lg shadow-lg shadow-none bg-ember border-0 text-bone gap-2"
+                  >
+                    Register via Student Portal{' '}
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                   <span className="text-bone/60 text-sm sm:text-base font-medium">
                     Login to register for competitions

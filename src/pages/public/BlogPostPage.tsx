@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, Clock, Share2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { publicBlog } from '@/hooks/usePublicContent';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { ContentUnavailable } from '@/components/public/ContentUnavailable';
+import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
 import { motion } from 'framer-motion';
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
@@ -14,11 +15,13 @@ import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 
 export default function BlogPost() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const { data: post, isLoading: loading } = useQuery({
-    ...publicBlog(id ?? ''),
-    enabled: !!id,
-  });
+  const {
+    data: post,
+    isLoading: loading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery(publicBlog(id ?? ''));
   const rawContent = post?.content || '';
 
   const enrichedContent = useMemo(
@@ -77,26 +80,8 @@ export default function BlogPost() {
     return `${minutes} min read`;
   };
 
-  const handleShare = async () => {
-    if (navigator.share && post) {
-      try {
-        await navigator.share({
-          title: post.title,
-          text: post.description || '',
-          url: window.location.href,
-        });
-      } catch (error) {
-        copyToClipboard();
-      }
-    } else {
-      copyToClipboard();
-    }
-  };
-
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success('Link copied to clipboard!');
-  };
+  const handleShare = () =>
+    sharePage(post?.title ?? '', post?.description ?? '');
 
   if (loading) {
     return (
@@ -118,31 +103,17 @@ export default function BlogPost() {
     );
   }
 
-  if (!post) {
+  if (!post)
     return (
-      <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="text-center relative z-10">
-          <h1 className="text-3xl font-normal text-bone mb-4 font-display uppercase">
-            Blog post not found
-          </h1>
-          <Button
-            onClick={() => navigate('/')}
-            variant="outline"
-            className="border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back Home
-          </Button>
-        </div>
-      </div>
+      <ContentUnavailable
+        title="Blog post"
+        archive="/blogs"
+        label="Blog"
+        failed={!!error}
+        pending={isFetching}
+        onRetry={() => void refetch()}
+      />
     );
-  }
 
   const articleStructuredData = generateArticleStructuredData(
     {
@@ -249,12 +220,14 @@ export default function BlogPost() {
             {/* Navigation */}
             <div className="mb-8">
               <Button
-                onClick={() => navigate('/blogs')}
+                asChild
                 variant="ghost"
                 className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
               >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Blogs
+                <Link to="/blogs">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Blogs
+                </Link>
               </Button>
             </div>
 
@@ -377,11 +350,11 @@ export default function BlogPost() {
                   and strength.
                 </p>
                 <Button
-                  onClick={() => navigate('/#contact')}
+                  asChild
                   className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
                   size="lg"
                 >
-                  Contact Us Today
+                  <Link to="/contact">Contact Us Today</Link>
                 </Button>
               </div>
             </div>

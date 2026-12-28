@@ -95,7 +95,7 @@ export default function ProgramDetail() {
 
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <Link
-              to="/#programs"
+              to="/programs"
               className="inline-flex items-center gap-2 text-bone/60 hover:text-ember transition-colors mb-8 text-sm"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -228,12 +228,12 @@ export default function ProgramDetail() {
                   </p>
                 </div>
 
-                <a
-                  href="#contact"
+                <Link
+                  to="#contact"
                   className="mt-8 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-ember text-bone font-bold shadow-lg shadow-none hover:shadow-ember/40 transition-all hover:-translate-y-0.5 w-full md:w-auto text-center"
                 >
                   Enquire Now — Free Trial Class
-                </a>
+                </Link>
               </motion.div>
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function ProgramDetail() {
               title="Related Internal Links"
               items={[
                 {
-                  to: '/enroll',
+                  to: `/enroll?program=${encodeURIComponent(program.title)}`,
                   label: 'Ghatak Sports Admission & Enroll',
                   description:
                     'Start your enrollment at Ghatak Sports Academy India. Apply now for admission.',
