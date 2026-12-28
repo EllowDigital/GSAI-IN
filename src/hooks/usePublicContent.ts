@@ -194,13 +194,12 @@ function useListedRow<T extends { id: string }>(
   id: string
 ) {
   const client = useQueryClient();
-  const state = client.getQueryState<T[]>([table, 'public', 'all']);
-  if (
-    !state?.data ||
-    state.isInvalidated ||
-    Date.now() - state.dataUpdatedAt >= detailOptions.staleTime
-  )
-    return {};
+  const listed = client.getQueryCache().find<T[]>({
+    queryKey: [table, 'public', 'all'],
+    exact: true,
+  });
+  if (!listed || listed.isStaleByTime(detailOptions.staleTime)) return {};
+  const { state } = listed;
   return {
     initialData: () => state.data?.find((row) => row.id === id),
     initialDataUpdatedAt: state.dataUpdatedAt,
