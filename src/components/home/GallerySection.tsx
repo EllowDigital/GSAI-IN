@@ -31,12 +31,12 @@ export default function GallerySection() {
   };
 
   return (
-    <section id="gallery" className="section-shell gs-section">
+    <section id="gallery" className="feed-content">
       {/* Decorative Elements */}
 
       <div className="section-stack relative z-10">
         {/* Header */}
-        <SectionHeader
+        <SectionHeader compact
           eyebrow="Our Gallery"
           title="Academy"
           accent="Moments"
@@ -98,12 +98,12 @@ export default function GallerySection() {
 
         {/* Gallery Grid */}
         {galleryImages.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {galleryImages.slice(0, 8).map((image, idx) => (
+          <div className="home-gallery">
+            {galleryImages.slice(0, 5).map((image, idx) => (
               <div
                 key={image.id}
                 className={`group relative overflow-hidden rounded-2xl cursor-pointer border border-ink-line/50 ${
-                  idx === 0 || idx === 7 ? 'md:col-span-2 md:row-span-2' : ''
+                  idx === 0 ? 'gallery-feature' : ''
                 }`}
 
                 role="button"
@@ -119,20 +119,20 @@ export default function GallerySection() {
               >
                 <div
                   className={`relative w-full h-full ${
-                    idx === 0 || idx === 7 ? 'aspect-[4/3]' : 'aspect-square'
+                    idx === 0 ? 'aspect-[4/3]' : 'aspect-square'
                   }`}
                 >
                   <SmartImage
                     src={image.image_url}
                     transform={{
-                      width: idx === 0 || idx === 7 ? 1200 : 800,
-                      height: idx === 0 || idx === 7 ? 900 : 800,
+                      width: idx === 0 ? 1200 : 800,
+                      height: idx === 0 ? 900 : 800,
                       quality: 72,
                       format: 'webp',
                       resize: 'cover',
                     }}
                     srcSetWidths={
-                      idx === 0 || idx === 7
+                      idx === 0
                         ? [600, 900, 1200, 1600]
                         : [320, 480, 640, 800]
                     }
@@ -140,9 +140,9 @@ export default function GallerySection() {
                     telemetryContext="gallery-grid"
                     imgClassName="object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                     sizes={
-                      idx === 0 || idx === 7
-                        ? '(min-width: 768px) 66vw, 100vw'
-                        : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
+                      idx === 0
+                        ? '(min-width: 768px) 50vw, 100vw'
+                        : '(min-width: 768px) 25vw, 50vw'
                     }
                   />
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-gradient-to-t from-ink-deep/95 to-transparent group-focus-visible:opacity-100">
@@ -162,7 +162,7 @@ export default function GallerySection() {
 
         {/* View All Button */}
         {galleryImages.length > 0 && (
-          <div className="text-center mt-12 md:mt-16">
+          <div className="text-center mt-6 sm:mt-8">
             <button
               onClick={() => navigate('/gallery')}
               className="gs-btn px-8 py-3"

@@ -40,12 +40,12 @@ export default function BlogNewsSection() {
     isLoading: loading,
     error: blogError,
     refetch,
-  } = useBlogsQuery(6);
+  } = useBlogsQuery(3);
 
   return (
-    <section id="blog" className="section-shell gs-section">
+    <section id="blog" className="feed-content">
       <div className="section-stack relative z-10">
-        <SectionHeader
+        <SectionHeader compact
           eyebrow="Latest Insights"
           title="Blog &"
           accent="Insights"
@@ -74,7 +74,7 @@ export default function BlogNewsSection() {
               </button>
             </div>
           ) : loading ? (
-            Array.from({ length: 6 }).map((_, idx) => (
+            Array.from({ length: 3 }).map((_, idx) => (
               <div
                 key={idx}
                 className="group bg-ink-elevated/60 rounded-2xl overflow-hidden border border-ink-line/50"
@@ -220,7 +220,7 @@ export default function BlogNewsSection() {
         </div>
 
         {posts.length > 0 && (
-          <div className="text-center mt-12 md:mt-16">
+          <div className="text-center mt-6 sm:mt-8">
             <button
               onClick={() => navigate('/blogs')}
               className="gs-btn gap-2 px-8 py-3"

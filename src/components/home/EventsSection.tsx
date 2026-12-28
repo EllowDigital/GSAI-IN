@@ -11,7 +11,7 @@ import type { EventRow } from '@/hooks/usePublicContent';
 
 export default function EventsSection() {
   const navigate = useNavigate();
-  const { data: events, isLoading, error, refetch } = useEventsQuery(6);
+  const { data: events, isLoading, error, refetch } = useEventsQuery(3);
   const eventList = events ?? [];
   const [selectedEvent, setSelectedEvent] = React.useState<EventRow | null>(
     null
@@ -52,14 +52,14 @@ export default function EventsSection() {
   };
 
   return (
-    <section id="events" className="section-shell gs-section">
+    <section id="events" className="feed-content">
       {/* Decorative Background */}
 
       {/* Floating Icons */}
 
       <div className="section-stack relative z-10">
         {/* Heading */}
-        <SectionHeader
+        <SectionHeader compact
           eyebrow="Upcoming & Highlights"
           title="Events &"
           accent="Tournaments"
@@ -197,7 +197,7 @@ export default function EventsSection() {
 
         {/* CTA */}
         {eventList.length > 0 && (
-          <div className="text-center mt-12 md:mt-16">
+          <div className="text-center mt-6 sm:mt-8">
             <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-ink-elevated/60 p-6 rounded-2xl border border-ink-line/50">
               <button
                 onClick={() => navigate('/events')}

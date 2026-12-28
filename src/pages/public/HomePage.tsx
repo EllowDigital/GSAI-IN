@@ -9,43 +9,12 @@ import {
 import Seo from '@/components/seo/Seo';
 
 import HeroSection from '@/components/home/HeroSection';
-import AboutSection from '@/components/home/AboutSection';
-
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
-import { faqs as faqData } from '@/components/home/faqData';
-
-const CorporateSection = lazy(
-  () => import('@/components/home/CorporateSection')
-);
-const ProgramsSection = lazy(() => import('@/components/home/ProgramsSection'));
-const AchievementSection = lazy(
-  () => import('@/components/home/AchievementSection')
-);
-const CompetitionResultsSection = lazy(
-  () => import('@/components/home/CompetitionResultsSection')
-);
-const UpcomingCompetitionsSection = lazy(
-  () => import('@/components/home/UpcomingCompetitionsSection')
-);
-const GallerySection = lazy(() => import('@/components/home/GallerySection'));
-const TestimonialSection = lazy(
-  () => import('@/components/home/TestimonialSection')
-);
-const EventsSection = lazy(() => import('@/components/home/EventsSection'));
-const NewsSection = lazy(() => import('@/components/home/NewsSection'));
-const BlogNewsSection = lazy(() => import('@/components/home/BlogNewsSection'));
-const FaqSection = lazy(() => import('@/components/home/FaqSection'));
-const LocationSection = lazy(() => import('@/components/home/LocationSection'));
-const ContactSection = lazy(() => import('@/components/home/ContactSection'));
-const RecognitionAffiliationsSection = lazy(
-  () => import('@/components/home/RecognitionAffiliationsSection')
-);
-const SeoContentSection = lazy(
-  () => import('@/components/home/SeoContentSection')
-);
-const ProgramsAdmissionsFaqSection = lazy(
-  () => import('@/components/home/ProgramsAdmissionsFaqSection')
-);
+import { programs } from '@/constants/programsData';
+import ProgramsSection from '@/components/home/ProgramsSection';
+import AcademyStory from '@/components/home/AcademyStory';
+const AcademyUpdates = lazy(()=>import('@/components/home/AcademyUpdates'));
+const ContactSection = lazy(()=>import('@/components/home/ContactSection'));
 
 function SectionSkeleton({ height }: { height: number }) {
   return (
@@ -182,38 +151,6 @@ const orgStructuredData = {
     'https://x.com/ghataksportsacademy',
     'https://www.linkedin.com/company/ghataksportsacademy',
   ],
-};
-
-const faqStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqData.map((faq) => ({
-    '@type': 'Question',
-    name: faq.question,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: faq.answer,
-    },
-  })),
-};
-
-const corporateServiceStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: 'Ghatak Sports Academy India - Corporate Training',
-  serviceType: [
-    'Corporate Self-Defense',
-    'Team Building',
-    'Executive Coaching',
-  ],
-  areaServed: 'Lucknow, Uttar Pradesh, India',
-  provider: {
-    '@type': 'Organization',
-    name: 'Ghatak Sports Academy India',
-    url: 'https://ghataksportsacademy.com',
-  },
-  description:
-    'Tailored corporate training and workplace safety programs for businesses, MNCs and organisations in Lucknow and surrounding regions.',
 };
 
 const localBusinessStructuredData = {
@@ -404,183 +341,14 @@ const localBusinessStructuredData = {
   },
 };
 
-const reviewStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Ghatak Sports Academy India',
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '5.0',
-    reviewCount: '104',
-    bestRating: '5',
-    worstRating: '1',
-  },
-  review: [
-    {
-      '@type': 'Review',
-      author: {
-        '@type': 'Person',
-        name: 'Student Parent',
-      },
-      datePublished: '2025-12-01',
-      reviewBody:
-        'Excellent martial arts training with professional coaches. My child has gained tremendous confidence and discipline.',
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: '5',
-        bestRating: '5',
-      },
-    },
-    {
-      '@type': 'Review',
-      author: {
-        '@type': 'Person',
-        name: 'Adult Student',
-      },
-      datePublished: '2025-11-15',
-      reviewBody:
-        'Best martial arts academy in Lucknow. Great facilities and experienced instructors who genuinely care about student progress.',
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: '5',
-        bestRating: '5',
-      },
-    },
-  ],
-};
-
 const programStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  name: 'Ghatak Sports Academy India Programs',
-  itemListElement: [
-    {
-      '@type': 'ListItem',
-      position: 1,
-      item: {
-        '@type': 'Service',
-        name: 'Karate',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 2,
-      item: {
-        '@type': 'Service',
-        name: 'Taekwondo',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 3,
-      item: {
-        '@type': 'Service',
-        name: 'Boxing',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 4,
-      item: {
-        '@type': 'Service',
-        name: 'Kickboxing',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 5,
-      item: {
-        '@type': 'Service',
-        name: 'Grappling',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 6,
-      item: {
-        '@type': 'Service',
-        name: 'MMA',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 7,
-      item: {
-        '@type': 'Service',
-        name: 'Kalaripayattu',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 8,
-      item: {
-        '@type': 'Service',
-        name: 'Self-Defense',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-    {
-      '@type': 'ListItem',
-      position: 9,
-      item: {
-        '@type': 'Service',
-        name: 'Fat Loss',
-        areaServed: 'Lucknow, Uttar Pradesh, India',
-        provider: {
-          '@type': 'Organization',
-          name: 'Ghatak Sports Academy India',
-          url: 'https://ghataksportsacademy.com',
-        },
-      },
-    },
-  ],
+  '@context':'https://schema.org',
+  '@type':'ItemList',
+  name:'Ghatak Sports Academy India Programs',
+  itemListElement:programs.map(({slug,title},index)=>({
+    '@type':'ListItem',position:index+1,name:title,
+    url:'https://ghataksportsacademy.com/programs/'+slug
+  }))
 };
 
 export default function Index() {
@@ -676,11 +444,11 @@ export default function Index() {
         category="Sports & Fitness"
         structuredData={[
           orgStructuredData,
-          faqStructuredData,
-          corporateServiceStructuredData,
+
+
           localBusinessStructuredData,
           programStructuredData,
-          reviewStructuredData,
+
         ]}
       >
         {/* Additional performance meta tags */}
@@ -690,54 +458,13 @@ export default function Index() {
       {/* Main Content with improved semantic structure */}
       <div className="flex-1 flex flex-col gap-0">
         <HeroSection />
-        <AboutSection />
-        <DeferredSection id="programs" minHeight={1500}>
-          <ProgramsSection />
+        <ProgramsSection />
+        <AcademyStory />
+        <DeferredSection id="updates" minHeight={720}>
+          <AcademyUpdates />
         </DeferredSection>
-        <DeferredSection id="achievements" minHeight={1200}>
-          <AchievementSection />
-        </DeferredSection>
-        <DeferredSection id="results" minHeight={320}>
-          <CompetitionResultsSection />
-        </DeferredSection>
-        <DeferredSection id="competitions" minHeight={560}>
-          <UpcomingCompetitionsSection />
-        </DeferredSection>
-        <DeferredSection id="gallery" minHeight={1200}>
-          <GallerySection />
-        </DeferredSection>
-        <DeferredSection id="testimonials" minHeight={1200}>
-          <TestimonialSection />
-        </DeferredSection>
-        <DeferredSection id="events" minHeight={850}>
-          <EventsSection />
-        </DeferredSection>
-        <DeferredSection id="news" minHeight={850}>
-          <NewsSection />
-        </DeferredSection>
-        <DeferredSection id="blog" minHeight={850}>
-          <BlogNewsSection />
-        </DeferredSection>
-        <DeferredSection id="about-academy" minHeight={1700}>
-          <SeoContentSection />
-        </DeferredSection>
-        <DeferredSection id="programs-admissions-faq" minHeight={850}>
-          <ProgramsAdmissionsFaqSection />
-        </DeferredSection>
-        <DeferredSection id="faq" minHeight={1200}>
-          <FaqSection />
-        </DeferredSection>
-        <DeferredSection id="location" minHeight={1200}>
-          <LocationSection />
-        </DeferredSection>
-        <DeferredSection id="corporate" minHeight={560}>
-          <CorporateSection />
-        </DeferredSection>
-        <DeferredSection id="contact" minHeight={1200}>
+        <DeferredSection id="contact" minHeight={800}>
           <ContactSection />
-        </DeferredSection>
-        <DeferredSection id="recognitions" minHeight={1200}>
-          <RecognitionAffiliationsSection />
         </DeferredSection>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import SeoContentSection from '@/components/home/SeoContentSection';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import Seo from '@/components/seo/Seo';
@@ -107,7 +108,7 @@ export default function LocationLucknow() {
           accent="Lucknow."
           description="Explore our Lucknow training centre, programs and opening hours."
         />
-        <section className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+        <section id="campus" className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
           <div className="gs-card p-5 sm:p-8">
             <h2 className="text-2xl">Indira Nagar campus</h2>
             <p className="mt-4 text-bone/75 leading-relaxed">
@@ -145,6 +146,7 @@ export default function LocationLucknow() {
           </div>
         </section>
       </div>
+      <SeoContentSection />
     </div>
   );
 }

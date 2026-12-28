@@ -6,30 +6,31 @@ const chapters = [
   {
     scene: 'ritual',
     mark: 'belt',
-    title: 'Holistic Training',
+    title: 'Holistic Training', step:'Learn the basics.', detail:'Tie your belt, find your stance and learn to balance. Your first classes combine traditional techniques with strength and mobility work.',
     description:
       'Merging traditional martial arts with modern fitness for total self-improvement and mastery.',
   },
   {
     scene: 'class',
     mark: 'study',
-    title: 'Values-Driven Growth',
+    title: 'Values-Driven Growth', step:'Practice with a partner.', detail:'A coach demonstrates each movement. You take turns practicing it with a partner, learning when to move and when to hold back.',
     description:
       'Fostering respect, confidence, and personal excellence in every student who walks through our doors.',
   },
   {
     scene: 'kick',
     mark: 'aim',
-    title: 'Empowerment for All',
+    title: 'Empowerment for All', step:'Make it your own.', detail:'See your progress in a steadier stance, a cleaner kick or the confidence to step onto the competition mat.',
     description:
       'Programs tailored for every age and skill level, guiding you on a journey of self-mastery.',
   },
 ] as const;
 
-export default function TrainingStory({ standalone }: { standalone: boolean }) {
+export default function TrainingStory({ standalone=false,home=false }: { standalone?: boolean;home?:boolean }) {
+  const Title=home?"h3":"h4";
   return (
     <div className="training-story">
-      {chapters.map(({ scene, mark, title, description }, i) => (
+      {chapters.map(({ scene, mark, title, description,step,detail }, i) => (
         <Fragment key={scene}>
           <div className={'story-frame frame-' + scene}>
             <AcademyPhoto scene={scene} priority={standalone && i === 0} />
@@ -41,11 +42,11 @@ export default function TrainingStory({ standalone }: { standalone: boolean }) {
                 0{i + 1} <span className="text-bone/60"> / 03</span>
               </span>
             </div>
-            <h4 className="gs-display mt-5 text-2xl text-bone sm:text-4xl">
-              {title}
-            </h4>
+            <Title className="gs-display mt-5 text-2xl text-bone sm:text-4xl">
+              {home?step:title}
+            </Title>
             <p className="mt-4 max-w-md leading-relaxed text-bone/75 sm:text-lg">
-              {description}
+              {home?detail:description}
             </p>
           </div>
         </Fragment>

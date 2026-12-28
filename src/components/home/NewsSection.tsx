@@ -44,7 +44,7 @@ export default function NewsSection() {
     isLoading: loading,
     error,
     refetch: refresh,
-  } = useNewsQuery(6);
+  } = useNewsQuery(3);
 
   const handleReadMore = (newsItem: NewsItem) => {
     setSelectedNews(newsItem);
@@ -62,12 +62,12 @@ export default function NewsSection() {
   };
 
   return (
-    <section id="news" className="section-shell gs-section">
+    <section id="news" className="feed-content">
       {/* Decorative Blurs */}
 
       <div className="section-stack relative z-10">
         {/* Header */}
-        <SectionHeader
+        <SectionHeader compact
           eyebrow="Latest Updates"
           title="News &"
           accent="Highlights"
@@ -99,7 +99,7 @@ export default function NewsSection() {
         {/* News Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {loading ? (
-            Array.from({ length: 6 }).map((_, idx) => (
+            Array.from({ length: 3 }).map((_, idx) => (
               <div
                 key={idx}
 
@@ -190,7 +190,7 @@ export default function NewsSection() {
 
         {/* CTA */}
         {news.length > 0 && (
-          <div className="text-center mt-12 md:mt-16">
+          <div className="text-center mt-6 sm:mt-8">
             <button
               onClick={() => navigate('/news')}
               className="gs-btn gap-2 px-8 py-3"

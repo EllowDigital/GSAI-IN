@@ -6,7 +6,7 @@ import { Trophy, Calendar, MapPin, ArrowRight, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { SmartImage } from '@/components/ui/smart-image';
-import { SectionHeader } from '@/components/home/SectionHeader';
+
 
 function StatusBadge({ status }: { status: string }) {
   return status === 'ongoing' ? (
@@ -32,7 +32,7 @@ export default function UpcomingCompetitionsSection() {
         )
         .in('status', ['upcoming', 'ongoing'])
         .order('date', { ascending: true })
-        .limit(6);
+        .limit(3);
       if (error) throw error;
       return data || [];
     },
@@ -41,7 +41,7 @@ export default function UpcomingCompetitionsSection() {
     refetchOnWindowFocus: false,
   });
 
-  if (isLoading) return null;
+  if (isLoading) return <p role="status" className="py-16 text-center text-bone/70">Loading competitions…</p>;
 
   const allLink = (
     <Link to="/competitions" className="gs-link">
@@ -54,17 +54,10 @@ export default function UpcomingCompetitionsSection() {
     return (
       <section
         id="competitions"
-        className="section-shell gs-section gs-section-alt"
+        className="feed-content"
       >
         <div className="section-stack">
-          <SectionHeader
-            eyebrow="Competitions"
-            title="Compete &"
-            accent="Excel"
-            description="No upcoming competitions right now. Check back soon or browse past results!"
-            action={allLink}
-            className="mb-0 border-b-0 pb-0 md:mb-0 lg:pb-0"
-          />
+          <p className="text-bone/75">No upcoming competitions right now. Browse past results.</p>{allLink}
         </div>
       </section>
     );
@@ -73,16 +66,10 @@ export default function UpcomingCompetitionsSection() {
   return (
     <section
       id="competitions"
-      className="section-shell gs-section gs-section-alt"
+      className="feed-content"
     >
       <div className="section-stack">
-        <SectionHeader
-          eyebrow="Upcoming Tournaments"
-          title="Compete &"
-          accent="Excel"
-          description="Join upcoming competitions and showcase your martial arts skills. Login to Student Portal to register."
-          action={allLink}
-        />
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><p className="text-bone/75">Log in to the Student Portal to register.</p>{allLink}</div>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {competitions.map((comp: any) => (

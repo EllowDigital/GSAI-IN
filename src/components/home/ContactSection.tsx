@@ -78,17 +78,17 @@ export default function ContactSection({
       aria-labelledby="contact-heading"
     >
       <div className="section-stack relative z-10">
-        <SectionHeader
-          compact={standalone}
+        {standalone && <SectionHeader
+          compact
           eyebrow="Get In Touch"
           title="Contact"
           accent="Us Today"
           headingId="contact-heading"
           description="Ready to start your martial arts journey? Get in touch with us for enrollment, trial classes, or any questions about our programs."
-        />
+        />}
 
         {/* Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2">
+        {standalone && <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2">
           {contactInfo.map((info, index) => (
             <div
               key={index}
@@ -119,12 +119,12 @@ export default function ContactSection({
               )}
             </div>
           ))}
-        </div>
+        </div>}
 
         {/* Contact Form & CTA Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Form */}
-          <div className="bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 lg:p-8 border border-ink-line/50 relative overflow-hidden">
+          <div className="gs-card p-5 sm:p-8">
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-ink-elevated">
@@ -268,7 +268,7 @@ export default function ContactSection({
           </div>
 
           {/* CTA Section */}
-          <div className="space-y-6 sm:space-y-8 flex flex-col justify-center">
+          {standalone ? <div className="space-y-6 sm:space-y-8 flex flex-col justify-center">
             {/* Trial Class CTA */}
             <div className="rounded-2xl p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
               <div className="relative z-10">
@@ -336,7 +336,17 @@ export default function ContactSection({
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </div>
+          </div> : <div className="order-first self-center">
+            <p className="gs-eyebrow mb-5">Admissions & enquiries</p>
+            <h2 id="contact-heading" className="gs-title">Your first class <span className="block text-ember">starts here.</span></h2>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-bone/75">Tell us what you want to learn. We’ll help you choose a class, find a batch or arrange a free trial in Lucknow.</p>
+            <div className="mt-7 flex flex-wrap gap-3"><Link to="/enroll" className="gs-btn">Apply for admission <ArrowRight className="size-4" aria-hidden /></Link>
+            <a className="gs-btn-ghost" href="tel:+916394135988"><Phone aria-hidden className="size-4"/>Call us</a></div>
+            <div className="mt-5 flex flex-wrap gap-x-6">
+             <Link to="/contact#location" className="gs-link">Directions <ArrowRight className="size-4" aria-hidden/></Link>
+             <Link to="/faq" className="gs-link">Fees & FAQs <ArrowRight className="size-4" aria-hidden/></Link>
+            </div>
+          </div>}
         </div>
       </div>
     </section>
