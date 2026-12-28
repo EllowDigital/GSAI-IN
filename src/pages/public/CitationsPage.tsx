@@ -217,9 +217,6 @@ export default function CitationsPage() {
 
           {/* Canonical NAP card */}
           <section
-            
-            
-            
             aria-labelledby="nap-heading"
             className="rounded-2xl bg-ink border border-bone/10 p-6 md:p-8 mb-12"
           >

@@ -1,14 +1,7 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Calendar,
-  Clock,
-  MapPin,
-  ArrowRight,
-
-  Sparkles,
-} from 'lucide-react';
+import { Calendar, Clock, MapPin, ArrowRight, Sparkles } from 'lucide-react';
 
 import { Seo } from '@/components/seo/Seo';
 import { EventModal } from '@/components/modals/EventModal';
@@ -90,19 +83,23 @@ const AllEventsPage: React.FC = () => {
         ]}
       />
 
-      <div className="academy-archive"><PublicPageIntro
-              eyebrow="Academy events"
-              title="Events &"
-              accent="Tournaments"
-              description="Discover tournaments, workshops and special events. Join our martial arts community and be part of the action."
-            />
+      <div className="academy-archive">
+        <PublicPageIntro
+          eyebrow="Academy events"
+          title="Events &"
+          accent="Tournaments"
+          description="Discover tournaments, workshops and special events. Join our martial arts community and be part of the action."
+        />
 
         {/* Events Content */}
         <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
             {/* Loading State */}
             {isLoading && (
-              <div role="status" className="flex min-h-80 items-center justify-center py-16">
+              <div
+                role="status"
+                className="flex min-h-80 items-center justify-center py-16"
+              >
                 <div className="flex flex-col items-center gap-4">
                   <Spinner className="text-ember" />
                   <span className="text-bone/60 font-medium">
@@ -114,11 +111,7 @@ const AllEventsPage: React.FC = () => {
 
             {/* Error State */}
             {error && (
-              <div
-                
-                
-                className="text-center py-16"
-              >
+              <div className="text-center py-16">
                 <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-ember/20">
                   <Calendar className="w-10 h-10 text-ember" />
                 </div>
@@ -142,11 +135,7 @@ const AllEventsPage: React.FC = () => {
 
             {/* No Events State */}
             {!error && !isLoading && events.length === 0 && (
-              <div
-                
-                
-                className="text-center py-16"
-              >
+              <div className="text-center py-16">
                 <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
                   <Calendar className="w-12 h-12 text-ember" />
                 </div>
@@ -166,22 +155,13 @@ const AllEventsPage: React.FC = () => {
 
             {/* Events Grid */}
             {events.length > 0 && (
-              <div
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-                
-                
-                
-              >
-                {events.map((event, idx) => {
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {events.map((event) => {
                   const date = formatDateRange(event.from_date, event.end_date);
                   return (
                     <div
                       key={event.id}
                       className="group relative bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 "
-                      
-                      
-                      
-                      
                     >
                       {/* Image */}
                       <div className="relative aspect-video overflow-hidden">
@@ -215,7 +195,7 @@ const AllEventsPage: React.FC = () => {
                       <div className="p-6 relative z-20">
                         <div className="flex items-center text-sm text-ember mb-3 font-medium">
                           <Clock className="w-4 h-4 mr-2" />
-                          Upcoming Event
+                          Academy event
                         </div>
                         <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors">
                           {event.title}
@@ -223,7 +203,7 @@ const AllEventsPage: React.FC = () => {
                         <p className="text-bone/60 text-sm line-clamp-3 mb-6 leading-relaxed">
                           {event.description}
                         </p>
-                        <div className="flex items-center justify-between pt-4 border-t border-bone/10">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-bone/10">
                           <div className="flex items-center text-bone/60 text-sm">
                             <MapPin className="w-4 h-4 mr-2 text-bone/65" />
                             <span className="truncate max-w-[140px]">
@@ -231,8 +211,9 @@ const AllEventsPage: React.FC = () => {
                             </span>
                           </div>
                           <button
-                            aria-label={"Read more about "+event.title} onClick={() => handleReadMore(event)}
-                            className="flex items-center gap-2 text-bone font-medium group/btn hover:text-ember transition-colors"
+                            aria-label={'Read more about ' + event.title}
+                            onClick={() => handleReadMore(event)}
+                            className="gs-link group/btn"
                           >
                             Read More
                             <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />

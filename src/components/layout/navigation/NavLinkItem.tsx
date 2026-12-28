@@ -27,11 +27,7 @@ export function NavLinkItem({
       end={href === '/'}
       onClick={onClick}
       className={({ isActive }) =>
-        cn(
-          className,
-          (isActive || isDetail) &&
-            'bg-ember/10 text-ember'
-        )
+        cn(className, (isActive || isDetail) && 'bg-ember/10 text-ember')
       }
     >
       {children ?? name}

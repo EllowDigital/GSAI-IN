@@ -18,8 +18,6 @@ const MEDAL_MAP: Record<string, { label: string; color: string }> = {
   bronze: { label: 'Bronze', color: 'text-medal-bronze' },
 };
 
-
-
 export default function CompetitionResultsSection() {
   const { data: results = [], isLoading } = useQuery({
     queryKey: ['public-achievements'],
@@ -53,19 +51,13 @@ export default function CompetitionResultsSection() {
           }
         />
 
-        <ul
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-          
-          
-          
-          
-        >
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {results.map((r, i) => {
             const medal = MEDAL_MAP[r.position] || MEDAL_MAP.gold;
             return (
               <li
                 key={i}
-                
+
                 className="gs-card flex items-center gap-4 p-4 sm:p-5"
               >
                 <div

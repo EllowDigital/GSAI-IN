@@ -6,7 +6,6 @@ import {
   Calendar,
   MapPin,
   Users,
-
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -18,11 +17,7 @@ import { usePublicList } from '@/hooks/usePublicContent';
 import { supabase } from '@/services/supabase/client';
 import Spinner from '@/components/ui/spinner';
 
-
-
 const AllCompetitionsPage: React.FC = () => {
-  
-
   const {
     data: competitions = [],
     isLoading,
@@ -50,7 +45,7 @@ const AllCompetitionsPage: React.FC = () => {
   const renderCard = (comp: any) => (
     <div
       key={comp.id}
-      
+
       className="group relative rounded-2xl border border-bone/10 bg-ink overflow-hidden hover:border-ember/30 transition-all duration-500 flex flex-col"
     >
       {comp.image_url && (
@@ -159,18 +154,24 @@ const AllCompetitionsPage: React.FC = () => {
         ]}
       />
 
-      <div className="academy-archive"><PublicPageIntro
-              ctaTo="/student/dashboard?tab=competitions" ctaLabel="Register via Student Portal" eyebrow="The competitive spirit"
-              title="Competitions &"
-              accent="Championships"
-              description="Explore academy competitions and championships. Current students can register through the Student Portal."
-            />
+      <div className="academy-archive">
+        <PublicPageIntro
+          ctaTo="/student/dashboard?tab=competitions"
+          ctaLabel="Register via Student Portal"
+          eyebrow="The competitive spirit"
+          title="Competitions &"
+          accent="Championships"
+          description="Explore academy competitions and championships. Current students can register through the Student Portal."
+        />
 
         {/* Content */}
         <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
             {isLoading && (
-              <div role="status" className="flex min-h-80 items-center justify-center py-16">
+              <div
+                role="status"
+                className="flex min-h-80 items-center justify-center py-16"
+              >
                 <div className="flex flex-col items-center gap-4">
                   <Spinner className="text-ember" />
                   <span className="text-bone/60 font-medium">
@@ -181,11 +182,7 @@ const AllCompetitionsPage: React.FC = () => {
             )}
 
             {error && (
-              <div
-                
-                
-                className="text-center py-16"
-              >
+              <div className="text-center py-16">
                 <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-ember/20">
                   <Trophy className="w-10 h-10 text-ember" />
                 </div>
@@ -204,11 +201,7 @@ const AllCompetitionsPage: React.FC = () => {
             )}
 
             {!error && !isLoading && competitions.length === 0 && (
-              <div
-                
-                
-                className="text-center py-16"
-              >
+              <div className="text-center py-16">
                 <div className="w-24 h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6">
                   <Trophy className="w-12 h-12 text-ember" />
                 </div>
@@ -224,22 +217,11 @@ const AllCompetitionsPage: React.FC = () => {
             {/* Upcoming / Ongoing */}
             {upcoming.length > 0 && (
               <div className="mb-16">
-                <h2
-                  className="text-2xl sm:text-3xl font-bold text-bone mb-8 flex items-center gap-3"
-                  
-                  
-                  
-                >
+                <h2 className="text-2xl sm:text-3xl font-bold text-bone mb-8 flex items-center gap-3">
                   <span className="w-1.5 h-8 bg-gradient-to-b from-ember to-ember rounded-full" />
                   Upcoming & Ongoing
                 </h2>
-                <div
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-                  
-                  
-                  
-                  
-                >
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   {upcoming.map(renderCard)}
                 </div>
               </div>
@@ -248,22 +230,11 @@ const AllCompetitionsPage: React.FC = () => {
             {/* Past */}
             {past.length > 0 && (
               <div>
-                <h2
-                  className="text-2xl sm:text-3xl font-bold text-bone mb-8 flex items-center gap-3"
-                  
-                  
-                  
-                >
+                <h2 className="text-2xl sm:text-3xl font-bold text-bone mb-8 flex items-center gap-3">
                   <span className="w-1.5 h-8 bg-gradient-to-b from-bone/60 to-ink-line rounded-full" />
                   Past Competitions
                 </h2>
-                <div
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-                  
-                  
-                  
-                  
-                >
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   {past.map(renderCard)}
                 </div>
               </div>
@@ -271,13 +242,7 @@ const AllCompetitionsPage: React.FC = () => {
 
             {/* Register CTA */}
             {upcoming.length > 0 && (
-              <div
-                
-                
-                
-                
-                className="text-center mt-16"
-              >
+              <div className="text-center mt-16">
                 <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-ink p-6 rounded-2xl border border-bone/10">
                   <Link
                     to="/student/dashboard?tab=competitions"

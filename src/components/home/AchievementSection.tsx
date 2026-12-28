@@ -62,10 +62,6 @@ const stats = [
   { number: '95%', label: 'Success Rate' },
 ];
 
-
-
-
-
 export default function AchievementSection() {
   return (
     <section
@@ -82,34 +78,27 @@ export default function AchievementSection() {
           description="Celebrating proud moments and milestones achieved by our dedicated athletes and academy, showcasing excellence in martial arts and character development."
         />
 
-        <dl className="mb-10 grid grid-cols-2 border border-ink-line/40 md:mb-14 md:grid-cols-4">
+        <dl className="mb-10 grid grid-cols-2 rounded-2xl border border-ink-line/40 md:mb-14 md:grid-cols-4">
           {stats.map((stat, index) => (
             <div
               key={stat.label}
-              className={`p-5 sm:p-7 ${index % 2 === 1 ? 'border-l border-ink-line/40' : ''} ${index > 1 ? 'border-t border-ink-line/40 md:border-t-0' : ''} ${index === 2 ? 'md:border-l' : ''}`}
+              className={`flex flex-col p-4 sm:p-6 ${index % 2 === 1 ? 'border-l border-ink-line/40' : ''} ${index > 1 ? 'border-t border-ink-line/40 md:border-t-0' : ''} ${index === 2 ? 'md:border-l' : ''}`}
             >
-              <dd className="gs-display text-5xl leading-none text-ember sm:text-7xl">
-                {stat.number}
-              </dd>
-              <dt className="mt-2 text-xs font-semibold uppercase tracking-widest text-bone/60 sm:text-sm">
+              <dt className="mt-2 text-sm font-medium text-bone/75">
                 {stat.label}
               </dt>
+              <dd className="gs-display order-first text-4xl text-ember sm:text-5xl">
+                {stat.number}
+              </dd>
             </div>
           ))}
         </dl>
 
-        <ul
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-          
-          
-          
-          
-        >
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {achievements.map((achievement) => (
             <li
               key={achievement.title}
               className="gs-card flex flex-col p-5 sm:p-7"
-              
             >
               <div className="flex items-start justify-between">
                 <achievement.icon

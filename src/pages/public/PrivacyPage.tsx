@@ -126,17 +126,15 @@ const PrivacyPage: React.FC = () => (
     />
 
     <PublicPageIntro
-      ctaTo="/contact" ctaLabel="Ask the academy" eyebrow="Academy policies"
+      ctaTo="/contact"
+      ctaLabel="Ask the academy"
+      eyebrow="Academy policies"
       title="Privacy"
       accent="Policy"
       description="How we collect, use and safeguard your information."
     />
     <div className="public-page-container pb-20">
-      <div
-        
-        
-        className="gs-card mx-auto max-w-4xl p-5 sm:p-8 md:p-12"
-      >
+      <div className="gs-card mx-auto max-w-4xl p-5 sm:p-8 md:p-12">
         <p className="mb-8 border-b border-ink-line/50 pb-6 text-sm text-bone/60">
           Last updated: 12 February 2025
         </p>

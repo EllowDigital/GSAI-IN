@@ -106,25 +106,43 @@ export default function LocationLucknow() {
           accent="Lucknow."
           description="Explore our Lucknow training centre, programs and opening hours."
         />
-        <section className="grid gap-6 md:grid-cols-[1.4fr_1fr]"><div className="gs-card p-5 sm:p-8"><h2 className="text-2xl">Indira Nagar campus</h2>
-          <p className="mt-4 text-bone/75 leading-relaxed">
-            Train at our flagship Lucknow academy in Indira Nagar, Takrohi. We
-            offer structured martial arts and fitness programs led by certified
-            coaches. Students train in karate, taekwondo, MMA, boxing,
-            kickboxing, self-defense, grappling, and conditioning.
-          </p>
-          <p className="mt-4 text-bone/75 leading-relaxed">
-            Our Lucknow center focuses on skill development, discipline, and
-            confidence for kids, teens, adults, and corporate teams. Join a
-            supportive community with clear progression and practical coaching.
-          </p>
-          </div><div className="gs-card p-5 sm:p-8"><h2 className="text-2xl">Visit the academy</h2><address className="mt-3 not-italic text-bone/75">{lucknowStructuredData.address.streetAddress}, Lucknow 226028</address>
+        <section className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+          <div className="gs-card p-5 sm:p-8">
+            <h2 className="text-2xl">Indira Nagar campus</h2>
+            <p className="mt-4 text-bone/75 leading-relaxed">
+              Train at our flagship Lucknow academy in Indira Nagar, Takrohi. We
+              offer structured martial arts and fitness programs led by
+              certified coaches. Students train in karate, taekwondo, MMA,
+              boxing, kickboxing, self-defense, grappling, and conditioning.
+            </p>
+            <p className="mt-4 text-bone/75 leading-relaxed">
+              Our Lucknow center focuses on skill development, discipline, and
+              confidence for kids, teens, adults, and corporate teams. Join a
+              supportive community with clear progression and practical
+              coaching.
+            </p>
+          </div>
+          <div className="gs-card p-5 sm:p-8">
+            <h2 className="text-2xl">Visit the academy</h2>
+            <address className="mt-3 not-italic text-bone/75">
+              {lucknowStructuredData.address.streetAddress}, Lucknow 226028
+            </address>
             <h2 className="mt-4 text-lg font-semibold text-bone">Hours</h2>
             <p className="mt-2 text-bone/75 text-sm">
               Mon-Sat: 4:00 PM - 8:00 PM
               <br />
               Sun: 7:00 AM - 11:00 AM
-            </p><a className="gs-btn-ghost mt-6" href="https://maps.app.goo.gl/JQRsU9jEfZZY4TVL8" target="_blank" rel="noopener noreferrer">Get directions</a></div></section>
+            </p>
+            <a
+              className="gs-btn-ghost mt-6"
+              href="https://maps.app.goo.gl/JQRsU9jEfZZY4TVL8"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get directions
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -83,10 +83,6 @@ const testimonials = [
   },
 ];
 
-
-
-
-
 const StarRating = ({ rating }: { rating: number }) => (
   <div className="flex gap-1">
     {[...Array(5)].map((_, i) => (
@@ -143,13 +139,7 @@ export default function TestimonialSection() {
         />
 
         {/* Stats */}
-        <div
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12 md:mb-16"
-          
-          
-          
-          
-        >
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12 md:mb-16">
           {[
             { label: 'Happy Students', value: '500+', icon: User },
             { label: 'Success Stories', value: '10+', icon: Award },
@@ -159,9 +149,6 @@ export default function TestimonialSection() {
             <div
               key={label}
               className="text-center bg-ink-elevated/60 rounded-2xl border border-ink-line/50 p-4 sm:p-6 transition-all"
-              
-              
-              
             >
               <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-ember mx-auto mb-2" />
               <div className="text-xl sm:text-2xl font-bold text-bone mb-1">
@@ -175,13 +162,7 @@ export default function TestimonialSection() {
         </div>
 
         {/* Carousel */}
-        <div
-          
-          
-          
-          
-          className="relative"
-        >
+        <div className="relative">
           <Carousel
             opts={{ align: 'start', loop: true }}
             plugins={[autoplayPlugin]}
@@ -196,11 +177,7 @@ export default function TestimonialSection() {
                   key={`${t.name}-${i}`}
                   className="pl-4 basis-full md:basis-1/2 lg:basis-1/3"
                 >
-                  <div
-                    
-                    
-                    className="h-full"
-                  >
+                  <div className="h-full">
                     <Card className="h-full bg-ink-elevated/60 border-ink-line/50 transition-all duration-300 rounded-md flex flex-col">
                       <CardHeader className="pb-4">
                         <div className="flex justify-between items-start mb-3">
@@ -270,13 +247,7 @@ export default function TestimonialSection() {
         </div>
 
         {/* Call to Action */}
-        <div
-          className="text-center mt-12 md:mt-20"
-          
-          
-          
-          
-        >
+        <div className="text-center mt-12 md:mt-20">
           <div className="border border-ink-line/50 rounded-2xl p-6 sm:p-10 bg-ink-elevated">
             <h3 className="text-xl sm:text-2xl md:text-3xl gs-display text-bone mb-3 sm:mb-4">
               Ready to Start Your Journey?

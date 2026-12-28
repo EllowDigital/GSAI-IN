@@ -11,10 +11,6 @@ import { HelpCircle, Sparkles, MessageCircle, ChevronDown } from 'lucide-react';
 
 import { faqs } from './faqData';
 
-
-
-
-
 export default function FaqSection() {
   return (
     <section
@@ -35,23 +31,10 @@ export default function FaqSection() {
         />
 
         {/* FAQ Accordion */}
-        <div
-          className="max-w-4xl mx-auto"
-          
-          
-          
-          
-        >
-          <Accordion
-            type="single"
-            collapsible
-            className="space-y-3"
-          >
+        <div className="max-w-4xl mx-auto">
+          <Accordion type="single" collapsible className="space-y-3">
             {faqs.map((item, idx) => (
-              <div
-                key={`${item.category}-${idx}`}
-                
-              >
+              <div key={`${item.category}-${idx}`}>
                 <AccordionItem
                   value={`faq-${item.category}-${idx}`}
                   className="group bg-ink-elevated/60 rounded-2xl border border-ink-line/50 hover:border-ember/60 transition-all duration-300 overflow-hidden"
@@ -93,13 +76,7 @@ export default function FaqSection() {
         </div>
 
         {/* Contact CTA */}
-        <div
-          className="text-center mt-16 md:mt-20"
-          
-          
-          
-          
-        >
+        <div className="text-center mt-16 md:mt-20">
           <div className="rounded-2xl p-8 md:p-12 border border-ink-line/50 relative overflow-hidden bg-ink-elevated">
             <div className="relative z-10">
               <div className="flex items-center justify-center gap-3 mb-6">

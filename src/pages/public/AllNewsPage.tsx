@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
   ArrowRight,
-
   Clock,
   Newspaper,
   AlertCircle,
@@ -75,23 +74,20 @@ const AllNewsPage: React.FC = () => {
         ]}
       />
 
-      <div className="academy-archive"><PublicPageIntro
-              eyebrow="Academy news"
-              title="News &"
-              accent="Highlights"
-              description="Stay updated with the latest announcements, achievements and inspiring moments from Ghatak Sports Academy."
-            />
+      <div className="academy-archive">
+        <PublicPageIntro
+          eyebrow="Academy news"
+          title="News &"
+          accent="Highlights"
+          description="Stay updated with the latest announcements, achievements and inspiring moments from Ghatak Sports Academy."
+        />
 
         {/* News Content */}
         <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
             {/* Error State */}
             {error && (
-              <div
-                
-                
-                className="mb-8 p-4 bg-ember/10 border border-ember/20 rounded-xl"
-              >
+              <div className="mb-8 p-4 bg-ember/10 border border-ember/20 rounded-xl">
                 <div className="flex items-center gap-3 text-ember">
                   <AlertCircle className="w-5 h-5 flex-shrink-0" />
                   <div className="flex-1">
@@ -112,20 +108,12 @@ const AllNewsPage: React.FC = () => {
             )}
 
             {/* News Grid */}
-            <div
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8"
-              
-              
-              
-            >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
               {loading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
                   <div
                     key={idx}
                     className="bg-ink rounded-2xl border border-bone/10 overflow-hidden animate-pulse"
-                    
-                    
-                    
                   >
                     <div className="aspect-video bg-bone/5" />
                     <div className="p-6 space-y-4">
@@ -141,9 +129,6 @@ const AllNewsPage: React.FC = () => {
                   <div
                     key={item.id}
                     className="group bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 "
-                    
-                    
-                    
                   >
                     {/* Image */}
                     <div className="relative aspect-video overflow-hidden">
@@ -173,7 +158,7 @@ const AllNewsPage: React.FC = () => {
                     <div className="p-6 relative z-20">
                       <div className="flex items-center gap-2 text-ember text-sm mb-3 font-medium">
                         <Clock className="w-4 h-4" />
-                        <span>Recently published</span>
+                        <span>Academy update</span>
                       </div>
 
                       <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
@@ -185,7 +170,8 @@ const AllNewsPage: React.FC = () => {
                       </p>
 
                       <button
-                        aria-label={"Read more about "+item.title} onClick={() => handleReadMore(item)}
+                        aria-label={'Read more about ' + item.title}
+                        onClick={() => handleReadMore(item)}
                         className="gs-link"
                       >
                         <span>Read more</span>
@@ -195,12 +181,7 @@ const AllNewsPage: React.FC = () => {
                   </div>
                 ))
               ) : (
-                <div
-                  className="col-span-full"
-                  
-                  
-                  
-                >
+                <div className="col-span-full">
                   <div className="text-center py-16">
                     <div className="w-20 h-20 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
                       <Newspaper className="w-10 h-10 text-ember" />

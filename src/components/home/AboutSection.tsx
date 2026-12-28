@@ -46,13 +46,7 @@ export default function AboutSection() {
         />
 
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div
-            className="lg:col-span-7"
-            
-            
-            
-            
-          >
+          <div className="lg:col-span-7">
             <h3 className="gs-display text-2xl leading-tight text-bone sm:text-3xl">
               Building Confident, Disciplined &amp; Skilled Individuals
             </h3>
@@ -79,18 +73,26 @@ export default function AboutSection() {
                   </div>
                 </li>
               ))}
-            </ol><p className="mt-7 text-sm text-bone/70"><span lang="hi" className="mr-2 text-ember">शक्ति, साहस और अनुशासन।</span> Strength is born from discipline.</p>
+            </ol>
+            <p className="mt-7 text-sm text-bone/70">
+              <span lang="hi" className="mr-2 text-ember">
+                शक्ति, साहस और अनुशासन।
+              </span>{' '}
+              Strength is born from discipline.
+            </p>
           </div>
 
-          <div
-            className="grid grid-cols-2 gap-3 self-start sm:gap-4 lg:col-span-5"
-            
-            
-            
-            
-          >
-            <img src="/assets/hero/slider1.webp" width="960" height="640" decoding="async" loading="lazy" className="col-span-2 w-full rounded-2xl" alt="Academy students and instructors with their medals and awards" />
-{stats.map((stat, index) => (
+          <div className="grid grid-cols-2 gap-3 self-start sm:gap-4 lg:col-span-5">
+            <img
+              src="/assets/hero/slider1.webp"
+              width="960"
+              height="640"
+              decoding="async"
+              loading="lazy"
+              className="col-span-2 w-full rounded-2xl"
+              alt="Academy students and instructors with their medals and awards"
+            />
+            {stats.map((stat, index) => (
               <div
                 key={stat.label}
                 className={

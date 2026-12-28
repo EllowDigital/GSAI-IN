@@ -122,18 +122,15 @@ export default function EventDetail() {
           event.description ||
           `Join us for ${event.title} - An exciting event at Ghatak Sports Academy India, your premier martial arts training institute.`
         }
-        image={event.image_url || undefined} imageAlt={event.title} canonical={`/event/${event.id}`}
+        image={event.image_url || undefined}
+        imageAlt={event.title}
+        canonical={`/event/${event.id}`}
         structuredData={[eventStructuredData]}
       />
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
-          <div
-            
-            
-            
-            className="max-w-7xl mx-auto"
-          >
+          <div className="max-w-7xl mx-auto">
             {/* Navigation */}
             <div className="mb-8">
               <Button
@@ -151,9 +148,7 @@ export default function EventDetail() {
             {/* Header */}
             <header className="mb-10">
               <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <h1 className="mb-4">
-                  {event.title}
-                </h1>
+                <h1 className="mb-4">{event.title}</h1>
                 {event.tag && (
                   <Badge
                     variant="secondary"
@@ -206,7 +201,9 @@ export default function EventDetail() {
                   <img
                     src={event.image_url}
                     alt={event.title}
-                    className="w-full h-full object-cover" decoding="async" {...{fetchpriority:"high"}}
+                    className="w-full h-full object-cover"
+                    decoding="async"
+                    {...{ fetchpriority: 'high' }}
                   />
                 </div>
               </div>

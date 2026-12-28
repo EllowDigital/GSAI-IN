@@ -14,16 +14,6 @@ import {
 } from 'lucide-react';
 import { ACADEMY_CONTACT_EMAIL, ADMIN_CC_EMAIL } from '@/config/contact';
 
-
-
-
-
-
-
-
-
-
-
 const contactInfo = [
   {
     icon: Phone,
@@ -95,19 +85,11 @@ export default function ContactSection() {
         />
 
         {/* Info Cards */}
-        <div
-          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2"
-          
-          
-          
-          
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2">
           {contactInfo.map((info, index) => (
             <div
               key={index}
               className="group relative bg-ink-elevated/60 rounded-2xl p-6 transition-all duration-300 border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
-              
-              
             >
               <div
                 className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
@@ -126,10 +108,7 @@ export default function ContactSection() {
               </div>
               {info.action && (
                 <div className="mt-auto pt-4 border-t border-ink-line/50">
-                  <a
-                    href={info.action}
-                    className="gs-link"
-                  >
+                  <a href={info.action} className="gs-link">
                     <span>{info.btnText}</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </a>
@@ -142,13 +121,7 @@ export default function ContactSection() {
         {/* Contact Form & CTA Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Form */}
-          <div
-            className="bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 lg:p-8 border border-ink-line/50 relative overflow-hidden"
-            
-            
-            
-            
-          >
+          <div className="bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 lg:p-8 border border-ink-line/50 relative overflow-hidden">
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-ink-elevated">
@@ -159,7 +132,9 @@ export default function ContactSection() {
                 </h3>
               </div>
 
-              <form id="message-form" aria-label="Message the academy"
+              <form
+                id="message-form"
+                aria-label="Message the academy"
                 action={`https://formsubmit.co/${ACADEMY_CONTACT_EMAIL}`}
                 method="POST"
                 className="space-y-5"
@@ -171,7 +146,14 @@ export default function ContactSection() {
 
                   if (!name?.trim() || !email?.trim() || !message?.trim()) {
                     e.preventDefault();
-                    const missing = e.currentTarget.querySelector<HTMLTextAreaElement>('#message'); if (missing) { missing.setCustomValidity('Please enter your message.'); missing.reportValidity(); }
+                    const missing =
+                      e.currentTarget.querySelector<HTMLTextAreaElement>(
+                        '#message'
+                      );
+                    if (missing) {
+                      missing.setCustomValidity('Please enter your message.');
+                      missing.reportValidity();
+                    }
                     return;
                   }
                 }}
@@ -201,7 +183,9 @@ export default function ContactSection() {
                     <input
                       type="text"
                       id="name"
-                      name="name" autoComplete="name" pattern=".*\S.*"
+                      name="name"
+                      autoComplete="name"
+                      pattern=".*\S.*"
                       value={formData.name}
                       onChange={handleInputChange}
                       required
@@ -219,7 +203,8 @@ export default function ContactSection() {
                     <input
                       type="email"
                       id="email"
-                      name="email" autoComplete="email"
+                      name="email"
+                      autoComplete="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       required
@@ -239,7 +224,8 @@ export default function ContactSection() {
                   <input
                     type="tel"
                     id="phone"
-                    name="phone" autoComplete="tel"
+                    name="phone"
+                    autoComplete="tel"
                     value={formData.phone}
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
@@ -255,7 +241,8 @@ export default function ContactSection() {
                     Message <span className="text-ember">*</span>
                   </label>
                   <textarea
-                    id="message" onInput={e=>e.currentTarget.setCustomValidity("")}
+                    id="message"
+                    onInput={(e) => e.currentTarget.setCustomValidity('')}
                     name="message"
                     value={formData.message}
                     onChange={handleInputChange}
@@ -278,13 +265,7 @@ export default function ContactSection() {
           </div>
 
           {/* CTA Section */}
-          <div
-            className="space-y-6 sm:space-y-8 flex flex-col justify-center"
-            
-            
-            
-            
-          >
+          <div className="space-y-6 sm:space-y-8 flex flex-col justify-center">
             {/* Trial Class CTA */}
             <div className="rounded-2xl p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
               <div className="relative z-10">

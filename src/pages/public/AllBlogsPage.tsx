@@ -1,14 +1,7 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 
-import {
-  BookOpenText,
-  Calendar,
-  ArrowRight,
-
-  Clock,
-  User,
-} from 'lucide-react';
+import { BookOpenText, Calendar, ArrowRight, Clock, User } from 'lucide-react';
 
 import { Seo } from '@/components/seo/Seo';
 import { BlogPostModal } from '@/components/modals/BlogPostModal';
@@ -32,7 +25,6 @@ function getReadingTime(description: string | null): string {
 }
 
 const AllBlogsPage: React.FC = () => {
-  
   const {
     selectedBlog,
     isModalOpen,
@@ -65,22 +57,18 @@ const AllBlogsPage: React.FC = () => {
         ]}
       />
 
-      <div className="academy-archive"><PublicPageIntro
-              eyebrow="Academy journal"
-              title="Blog &"
-              accent="Insights"
-              description="Explore stories, training tips and inspiration from our academy—community highlights, athlete journeys and martial arts wisdom."
-            />
+      <div className="academy-archive">
+        <PublicPageIntro
+          eyebrow="Academy journal"
+          title="Blog &"
+          accent="Insights"
+          description="Explore stories, training tips and inspiration from our academy—community highlights, athlete journeys and martial arts wisdom."
+        />
 
         {/* Blog Content */}
         <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
-            <div
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-              
-              
-              
-            >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {error && !posts.length ? (
                 <div
                   className="col-span-full mx-auto py-12 text-center"
@@ -101,9 +89,6 @@ const AllBlogsPage: React.FC = () => {
                   <div
                     key={idx}
                     className="group bg-ink rounded-2xl overflow-hidden border border-bone/10"
-                    
-                    
-                    
                   >
                     <div className="aspect-video bg-bone/5 animate-pulse" />
                     <div className="p-6 space-y-4">
@@ -122,10 +107,6 @@ const AllBlogsPage: React.FC = () => {
                   <article
                     key={post.id}
                     className="group bg-ink rounded-2xl   transition-all duration-500 overflow-hidden border border-bone/10 hover:border-ember/30"
-                    
-                    
-                    
-                    
                   >
                     <div className="relative aspect-video overflow-hidden">
                       {post.image_url ? (
@@ -187,7 +168,8 @@ const AllBlogsPage: React.FC = () => {
                           type="button"
                           disabled={pendingId === post.id}
                           aria-busy={pendingId === post.id}
-                          aria-label={"Read more about "+post.title} onClick={() => handleReadMore(post.id)}
+                          aria-label={'Read more about ' + post.title}
+                          onClick={() => handleReadMore(post.id)}
                           className="gs-link"
                         >
                           {pendingId === post.id ? 'Opening…' : 'Read More'}
@@ -198,12 +180,7 @@ const AllBlogsPage: React.FC = () => {
                   </article>
                 ))
               ) : (
-                <div
-                  className="col-span-full max-w-2xl mx-auto text-center py-20"
-                  
-                  
-                  
-                >
+                <div className="col-span-full max-w-2xl mx-auto text-center py-20">
                   <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
                     <BookOpenText className="w-10 h-10 text-bone/65" />
                   </div>

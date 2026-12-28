@@ -161,7 +161,9 @@ export default function NewsDetail() {
           news.short_description ||
           `Read the latest news: ${news.title} from Ghatak Sports Academy India, your premier martial arts training institute.`
         }
-        image={news.image_url || undefined} imageAlt={news.title} canonical={`/news/${news.id}`}
+        image={news.image_url || undefined}
+        imageAlt={news.title}
+        canonical={`/news/${news.id}`}
         type="article"
         publishDate={news.date}
         modifiedDate={news.date}
@@ -175,12 +177,7 @@ export default function NewsDetail() {
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
-          <div
-            
-            
-            
-            className="max-w-7xl mx-auto"
-          >
+          <div className="max-w-7xl mx-auto">
             {/* Navigation */}
             <div className="mb-8">
               <Button
@@ -198,9 +195,7 @@ export default function NewsDetail() {
             {/* Header */}
             <header className="mb-10">
               <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <h1 className="mb-4">
-                  {news.title}
-                </h1>
+                <h1 className="mb-4">{news.title}</h1>
                 {news.status && (
                   <Badge
                     variant={
@@ -257,7 +252,9 @@ export default function NewsDetail() {
                   <img
                     src={news.image_url}
                     alt={news.title}
-                    className="w-full h-full object-cover" decoding="async" {...{fetchpriority:"high"}}
+                    className="w-full h-full object-cover"
+                    decoding="async"
+                    {...{ fetchpriority: 'high' }}
                   />
                 </div>
               </div>

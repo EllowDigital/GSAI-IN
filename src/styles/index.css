@@ -122,15 +122,14 @@
       -apple-system,
       sans-serif;
     scroll-behavior: smooth;
-    
-    
+
     scroll-padding-top: var(--nav-height);
   }
 
   body {
     @apply bg-background text-foreground;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    
+
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color-scheme: light;
@@ -249,8 +248,7 @@
   .section-stack {
     @apply mx-auto w-full max-w-7xl;
   }
-
-  }
+}
 @layer components {
   .admin-page {
     @apply mx-auto w-full max-w-[1600px] space-y-4 p-3 sm:space-y-5 sm:p-5 lg:space-y-6 lg:p-6;
@@ -283,8 +281,7 @@
   .admin-card-grid {
     @apply grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4;
   }
-
-  }
+}
 /* Modern Animations */
 @keyframes float {
   0%,

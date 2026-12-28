@@ -191,7 +191,9 @@ export default function BlogPost() {
           post.description ||
           `Read ${post.title} - Latest blog post from Ghatak Sports Academy India, your premier martial arts training institute.`
         }
-        image={post.image_url || undefined} imageAlt={post.title} canonical={`/blog/${post.id}`}
+        image={post.image_url || undefined}
+        imageAlt={post.title}
+        canonical={`/blog/${post.id}`}
         type="article"
         publishDate={post.published_at || undefined}
         modifiedDate={post.published_at || undefined}
@@ -205,12 +207,7 @@ export default function BlogPost() {
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
-          <div
-            
-            
-            
-            className="max-w-7xl mx-auto"
-          >
+          <div className="max-w-7xl mx-auto">
             {/* Navigation */}
             <div className="mb-8">
               <Button
@@ -227,9 +224,7 @@ export default function BlogPost() {
 
             {/* Header */}
             <header className="mb-10">
-              <h1 className="mb-4">
-                {post.title}
-              </h1>
+              <h1 className="mb-4">{post.title}</h1>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-bone/70 mb-8 border-b border-bone/10 pb-8">
                 {post.published_at && (
@@ -284,7 +279,9 @@ export default function BlogPost() {
                   <img
                     src={post.image_url}
                     alt={post.title}
-                    className="w-full h-full object-cover" decoding="async" {...{fetchpriority:"high"}}
+                    className="w-full h-full object-cover"
+                    decoding="async"
+                    {...{ fetchpriority: 'high' }}
                   />
                 </div>
               </div>

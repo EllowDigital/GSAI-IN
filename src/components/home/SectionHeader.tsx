@@ -29,10 +29,6 @@ export function SectionHeader({
         'section-heading mb-9 grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12',
         className
       )}
-      
-      
-      
-      
     >
       <div className="lg:col-span-7">
         <p className="gs-eyebrow mb-4">{eyebrow}</p>

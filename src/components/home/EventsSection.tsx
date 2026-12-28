@@ -50,8 +50,6 @@ export default function EventsSection() {
     setSelectedEvent(null);
   };
 
-  
-
   return (
     <section id="events" className="section-shell gs-section">
       {/* Decorative Background */}
@@ -84,11 +82,7 @@ export default function EventsSection() {
         )}
 
         {error && (
-          <div
-            
-            
-            className="text-center py-12 sm:py-16"
-          >
+          <div className="text-center py-12 sm:py-16">
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <Calendar className="w-8 h-8 sm:w-10 sm:h-10 text-ember" />
             </div>
@@ -109,11 +103,7 @@ export default function EventsSection() {
         )}
 
         {!error && !isLoading && eventList.length === 0 && (
-          <div
-            
-            
-            className="text-center py-12 sm:py-16"
-          >
+          <div className="text-center py-12 sm:py-16">
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <Calendar className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
             </div>
@@ -133,13 +123,7 @@ export default function EventsSection() {
 
         {/* Events Grid */}
         {eventList.length > 0 && (
-          <div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5"
-            
-            
-            
-            
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
             <>
               {eventList.map((event, idx) => {
                 const date = formatDateRange(event.from_date, event.end_date);
@@ -147,10 +131,6 @@ export default function EventsSection() {
                   <div
                     key={event.id}
                     className="group relative bg-ink-elevated/60 rounded-2xl border border-ink-line/50 overflow-hidden hover:border-ember/60 transition-all transform hover:-translate-y-2 flex flex-col h-full"
-                    
-                    
-                    
-                    
                   >
                     {/* Image */}
                     <div className="relative h-48 sm:h-56 overflow-hidden">
@@ -216,13 +196,7 @@ export default function EventsSection() {
 
         {/* CTA */}
         {eventList.length > 0 && (
-          <div
-            
-            
-            
-            
-            className="text-center mt-12 md:mt-16"
-          >
+          <div className="text-center mt-12 md:mt-16">
             <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-ink-elevated/60 p-6 rounded-2xl border border-ink-line/50">
               <button
                 onClick={() => navigate('/events')}

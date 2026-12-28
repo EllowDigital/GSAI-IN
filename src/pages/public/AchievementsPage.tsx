@@ -22,7 +22,9 @@ export default function AchievementsPage() {
       />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
-          eyebrow="Our achievements" ctaTo="/competitions" ctaLabel="See competitions"
+          eyebrow="Our achievements"
+          ctaTo="/competitions"
+          ctaLabel="See competitions"
           title="The work."
           accent="The results."
           description="Explore our athletes’ achievements, competition results and milestones on the mat."

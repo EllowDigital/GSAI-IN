@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { WifiOff } from 'lucide-react';
 
-
 export default function OfflineBanner() {
   // Initialize state safely checking for SSR environments
   const [isOffline, setIsOffline] = useState(
@@ -27,10 +26,6 @@ export default function OfflineBanner() {
     <>
       {isOffline && (
         <div
-                    
-          
-          
-          
           className="pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[9999] flex w-[calc(100vw-2rem)] max-w-sm items-center gap-3 rounded-full border border-destructive/30 bg-background/95 px-4 py-3 shadow-2xl shadow-destructive/20 backdrop-blur-xl lg:bottom-10 sm:w-auto sm:px-5"
           role="alert"
           aria-live="assertive"

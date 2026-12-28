@@ -30,8 +30,6 @@ export default function GallerySection() {
     setSelectedImageIndex(null);
   };
 
-  
-
   return (
     <section id="gallery" className="section-shell gs-section">
       {/* Decorative Elements */}
@@ -63,11 +61,7 @@ export default function GallerySection() {
 
         {/* Error State */}
         {error && (
-          <div
-            
-            
-            className="text-center py-12 sm:py-16"
-          >
+          <div className="text-center py-12 sm:py-16">
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 text-ember" />
             </div>
@@ -89,11 +83,7 @@ export default function GallerySection() {
 
         {/* Empty State */}
         {!error && !isLoading && galleryImages.length === 0 && (
-          <div
-            
-            
-            className="text-center py-12 sm:py-16"
-          >
+          <div className="text-center py-12 sm:py-16">
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <Camera className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
             </div>
@@ -108,20 +98,14 @@ export default function GallerySection() {
 
         {/* Gallery Grid */}
         {galleryImages.length > 0 && (
-          <div
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
-            
-            
-            
-            
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {galleryImages.slice(0, 8).map((image, idx) => (
               <div
                 key={image.id}
-                className={`group relative overflow-hidden rounded-md cursor-pointer border border-ink-line/50 ${
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer border border-ink-line/50 ${
                   idx === 0 || idx === 7 ? 'md:col-span-2 md:row-span-2' : ''
                 }`}
-                
+
                 role="button"
                 tabIndex={0}
                 aria-label={`View photo ${idx + 1}: ${image.caption || 'Ghatak Sports Academy'}`}
@@ -132,7 +116,6 @@ export default function GallerySection() {
                     handleImageClick(idx);
                   }
                 }}
-                
               >
                 <div
                   className={`relative w-full h-full ${
@@ -162,7 +145,7 @@ export default function GallerySection() {
                         : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
                     }
                   />
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-ink-elevated">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-gradient-to-t from-ink-deep/95 to-transparent group-focus-visible:opacity-100">
                     <p className="text-bone font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
                       {image.caption || 'Ghatak Sports Academy'}
                     </p>
@@ -179,13 +162,7 @@ export default function GallerySection() {
 
         {/* View All Button */}
         {galleryImages.length > 0 && (
-          <div
-            
-            
-            
-            
-            className="text-center mt-12 md:mt-16"
-          >
+          <div className="text-center mt-12 md:mt-16">
             <button
               onClick={() => navigate('/gallery')}
               className="gs-btn px-8 py-3"
@@ -213,10 +190,7 @@ export default function GallerySection() {
         >
           <div
             key={selectedImageIndex}
-            
-            
-            
-            
+
             className="relative max-w-5xl min-w-0 w-full flex flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >

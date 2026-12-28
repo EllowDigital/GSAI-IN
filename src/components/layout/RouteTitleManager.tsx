@@ -61,7 +61,6 @@ const RouteTitleManager = () => {
     if (!/^\/(?:admin|cms|student)(?:\/|$)/.test(location.pathname)) return;
     const nextTitle = resolveRouteTitle(location.pathname) || DEFAULT_TITLE;
 
-
     if (document.title !== nextTitle) {
       document.title = nextTitle;
     }

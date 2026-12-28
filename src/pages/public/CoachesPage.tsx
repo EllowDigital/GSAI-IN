@@ -11,19 +11,22 @@ const TestimonialSection = lazy(
 const coaches = [
   {
     name: 'Mr. Nitesh Yadav',
-    slug:'karate', role: 'Founder & Chief Instructor',
+    slug: 'karate',
+    role: 'Founder & Chief Instructor',
     bio: 'National-level martial artist with 15+ years of experience training champions across Karate, Taekwondo and self-defense disciplines.',
     specialties: ['Karate (Black Belt)', 'Self-Defense', 'Taekwondo'],
   },
   {
     name: 'Senior Boxing Coach',
-    slug:'boxing',role: 'Boxing & Kickboxing',
+    slug: 'boxing',
+    role: 'Boxing & Kickboxing',
     bio: 'Certified coach with state-level achievements, focused on technical sparring, conditioning and competition preparation.',
     specialties: ['Boxing', 'Kickboxing', 'Strength & Conditioning'],
   },
   {
     name: 'BJJ & MMA Coach',
-    slug:'grappling',role: 'Grappling & Mixed Martial Arts',
+    slug: 'grappling',
+    role: 'Grappling & Mixed Martial Arts',
     bio: 'IBJJF-aligned grappling instructor specialising in BJJ, ground game and complete MMA development for amateurs and competitors.',
     specialties: ['Brazilian Jiu-Jitsu', 'MMA', 'Wrestling Basics'],
   },
@@ -57,9 +60,15 @@ export default function CoachesPage() {
                 key={c.name}
                 className="gs-card flex flex-col p-6 sm:p-8"
               >
-                <ProgramIcon slug={c.slug} className="mb-6 size-14 text-ember" /><h2 className="text-2xl font-semibold text-bone">{c.name}</h2>
+                <ProgramIcon
+                  slug={c.slug}
+                  className="mb-6 size-14 text-ember"
+                />
+                <h2 className="text-2xl font-semibold text-bone">{c.name}</h2>
                 <p className="text-ember text-sm mt-1">{c.role}</p>
-                <p className="text-bone/75 text-base leading-relaxed mt-4 flex-1">{c.bio}</p>
+                <p className="text-bone/75 text-base leading-relaxed mt-4 flex-1">
+                  {c.bio}
+                </p>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {c.specialties.map((s) => (
                     <li
@@ -74,10 +83,7 @@ export default function CoachesPage() {
             ))}
           </div>
           <div className="text-center mt-12">
-            <Link
-              to="/enroll"
-              className="gs-btn"
-            >
+            <Link to="/enroll" className="gs-btn">
               Train with our coaches — Enroll today
             </Link>
           </div>

@@ -25,10 +25,6 @@ type NewsItem = {
   created_by: string | null;
 };
 
-
-
-
-
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -79,11 +75,7 @@ export default function NewsSection() {
 
         {/* Error State */}
         {error && (
-          <div
-            
-            
-            className="mb-8 p-4 bg-ember/20 border border-ember/30 rounded-sm max-w-2xl mx-auto"
-          >
+          <div className="mb-8 p-4 bg-ember/20 border border-ember/30 rounded-sm max-w-2xl mx-auto">
             <div className="flex items-center gap-3 text-ember">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <div className="flex-1">
@@ -104,18 +96,12 @@ export default function NewsSection() {
         )}
 
         {/* News Grid */}
-        <div
-          
-          
-          
-          
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5"
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {loading ? (
             Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                
+
                 className="bg-ink-elevated/60 rounded-2xl border border-ink-line/50 overflow-hidden animate-pulse"
               >
                 <div className="h-48 bg-ink-elevated" />
@@ -131,7 +117,7 @@ export default function NewsSection() {
             news.map((item) => (
               <div
                 key={item.id}
-                
+
                 className="group bg-ink-elevated/60 rounded-2xl border border-ink-line/50 overflow-hidden hover:border-ember/60 transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full"
               >
                 {/* Image */}
@@ -184,7 +170,7 @@ export default function NewsSection() {
               </div>
             ))
           ) : (
-            <div  className="col-span-full">
+            <div className="col-span-full">
               <div className="text-center py-12 sm:py-16">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
                   <Newspaper className="w-8 h-8 sm:w-10 sm:h-10 text-ember" />
@@ -203,13 +189,7 @@ export default function NewsSection() {
 
         {/* CTA */}
         {news.length > 0 && (
-          <div
-            
-            
-            
-            
-            className="text-center mt-12 md:mt-16"
-          >
+          <div className="text-center mt-12 md:mt-16">
             <button
               onClick={() => navigate('/news')}
               className="gs-btn gap-2 px-8 py-3"

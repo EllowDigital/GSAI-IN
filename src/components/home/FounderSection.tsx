@@ -26,13 +26,7 @@ export default function FounderSection() {
         />
 
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
-          <div
-            className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none"
-            
-            
-            
-            
-          >
+          <div className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
             <div
               className="absolute -bottom-3 -right-3 h-full w-full rounded-md border border-ember sm:-bottom-4 sm:-right-4"
               aria-hidden="true"
@@ -50,13 +44,7 @@ export default function FounderSection() {
             </div>
           </div>
 
-          <div
-            className="lg:col-span-7"
-            
-            
-            
-            
-          >
+          <div className="lg:col-span-7">
             <p className="gs-tag">Founder &amp; Director</p>
             <h3 className="gs-display mt-4 text-5xl leading-none text-bone sm:text-6xl">
               Mr. Nitesh Yadav

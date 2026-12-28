@@ -17,7 +17,8 @@ const SITE_CONFIG = {
     email: ACADEMY_CONTACT_EMAIL,
   },
   address: {
-    streetAddress: 'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar',
+    streetAddress:
+      'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar',
     addressLocality: 'Lucknow',
     addressRegion: 'Uttar Pradesh',
     postalCode: '226028',
@@ -90,7 +91,15 @@ const buildBreadcrumbs = (url: string) => {
       '@type': 'ListItem',
       position: i + 2,
       name: seg.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-      item: resolveUrl(({ '/blog': '/blogs', '/event': '/events', '/locations': '/locations/lucknow' } as Record<string,string>)[new URL(currentPath).pathname] ?? currentPath),
+      item: resolveUrl(
+        (
+          {
+            '/blog': '/blogs',
+            '/event': '/events',
+            '/locations': '/locations/lucknow',
+          } as Record<string, string>
+        )[new URL(currentPath).pathname] ?? currentPath
+      ),
     });
   });
 
@@ -193,7 +202,6 @@ export const Seo = memo(
         url: SITE_CONFIG.url,
         publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
         inLanguage: 'en-IN',
-
       },
     ];
 

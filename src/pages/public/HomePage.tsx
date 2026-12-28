@@ -734,8 +734,6 @@ export default function Index() {
           <RecognitionAffiliationsSection />
         </DeferredSection>
       </div>
-
-      
     </div>
   );
 }

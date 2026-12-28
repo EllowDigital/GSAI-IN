@@ -1,6 +1,5 @@
 import { useNavigate, Link } from 'react-router-dom';
 
-
 import { Home, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Seo from '@/components/seo/Seo';
@@ -18,11 +17,7 @@ const NotFound = () => {
       />
 
       <div className="relative z-10 text-center max-w-2xl mx-auto">
-        <div
-          
-          
-          
-        >
+        <div>
           <p className="gs-eyebrow mb-5">Error 404</p>
 
           <div className="relative">

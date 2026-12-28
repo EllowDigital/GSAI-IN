@@ -56,9 +56,7 @@ export default function CorporateSection() {
             <div className="mx-auto w-12 h-12 bg-ember/10 rounded-full flex items-center justify-center mb-4">
               <Award className="w-5 h-5 text-ember" />
             </div>
-            <h3 className="text-bone font-semibold mb-2">
-              Executive Coaching
-            </h3>
+            <h3 className="text-bone font-semibold mb-2">Executive Coaching</h3>
             <p className="text-bone/70 text-sm">
               One-on-one coaching for executives to improve confidence, presence
               and physical wellness as part of leadership development.
@@ -67,10 +65,7 @@ export default function CorporateSection() {
         </div>
 
         <div className="mt-10 text-center">
-          <Link
-            to="/contact"
-            className="gs-btn"
-          >
+          <Link to="/contact" className="gs-btn">
             Request a Corporate Proposal
           </Link>
         </div>

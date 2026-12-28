@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/carousel';
 import { Award, Shield, Trophy, Star } from 'lucide-react';
 
-
 const logos = [
   {
     name: 'Government of India',
@@ -41,7 +40,11 @@ const logos = [
     url: '/assets/affiliations/iso.webp',
     category: 'certification',
   },
-  { name: 'SGFI', url: '/assets/affiliations/SGF.webp', category: 'federation' },
+  {
+    name: 'SGFI',
+    url: '/assets/affiliations/SGF.webp',
+    category: 'federation',
+  },
   {
     name: 'UP Olympic Association',
     url: '/assets/affiliations/up-olympic.webp',
@@ -63,10 +66,6 @@ const logos = [
     category: 'federation',
   },
 ];
-
-
-
-
 
 const highlights = [
   {
@@ -112,19 +111,11 @@ export default function RecognitionAffiliationsSection() {
         />
 
         {/* Highlights Section */}
-        <div
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-6"
-          
-          
-          
-          
-        >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-6">
           {highlights.map((highlight, index) => (
             <div
               key={highlight.title}
               className="group bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col items-center text-center h-full"
-              
-              
             >
               <div
                 className={`w-14 h-14 sm:w-16 sm:h-16 ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
@@ -143,13 +134,7 @@ export default function RecognitionAffiliationsSection() {
         </div>
 
         {/* Logo Carousel Section */}
-        <div
-          className="bg-ink-elevated/60 rounded-2xl p-4 sm:p-8 md:p-12 border border-ink-line/50 relative overflow-hidden"
-          
-          
-          
-          
-        >
+        <div className="bg-ink-elevated/60 rounded-2xl p-4 sm:p-8 md:p-12 border border-ink-line/50 relative overflow-hidden">
           <div className="relative z-10 text-center mb-10 md:mb-12">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-4">
               Our Prestigious Affiliations
@@ -183,14 +168,13 @@ export default function RecognitionAffiliationsSection() {
                     <div
                       className="group flex flex-col items-center w-full max-w-[140px]"
                       title={logo.name}
-                      
-                      
                     >
                       <div className="relative w-full aspect-square bg-bone rounded-md p-4 transition-all duration-300 border border-ink-line/50 group-hover:border-ember/50 flex items-center justify-center mb-3">
                         <img
                           src={logo.url}
                           alt={logo.name}
-                          loading="lazy" decoding="async"
+                          loading="lazy"
+                          decoding="async"
                           className="max-w-full max-h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-500 opacity-80 group-hover:opacity-100"
                         />
                       </div>

@@ -234,10 +234,7 @@ export default function PressPage() {
               {testimonials.map((t, i) => (
                 <figure
                   key={i}
-                  
-                  
-                  
-                  
+
                   className="rounded-2xl border border-bone/10 bg-gradient-to-br from-bone/5 to-transparent p-6 flex flex-col"
                 >
                   <Quote

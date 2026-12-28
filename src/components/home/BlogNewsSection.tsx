@@ -23,10 +23,6 @@ function getReadingTime(description: string | null): string {
   return `${readingTime} min read`;
 }
 
-
-
-
-
 export default function BlogNewsSection() {
   const navigate = useNavigate();
   const {
@@ -55,18 +51,9 @@ export default function BlogNewsSection() {
           description="Explore stories, expert tips, and inspiration from Ghatak Sports Academy—community highlights, athlete journeys, and martial arts wisdom."
         />
 
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5"
-          
-          
-          
-          
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {blogError && !loading ? (
-            <div
-              className="col-span-full max-w-2xl mx-auto text-center py-12 sm:py-16"
-              
-            >
+            <div className="col-span-full max-w-2xl mx-auto text-center py-12 sm:py-16">
               <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 border border-ember/20">
                 <BookOpenText className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
               </div>
@@ -90,7 +77,6 @@ export default function BlogNewsSection() {
               <div
                 key={idx}
                 className="group bg-ink-elevated/60 rounded-2xl overflow-hidden border border-ink-line/50"
-                
               >
                 <div className="h-48 bg-ink-elevated/60 animate-pulse" />
                 <div className="p-6 space-y-4">
@@ -109,9 +95,6 @@ export default function BlogNewsSection() {
               <article
                 key={post.id}
                 className="group bg-ink-elevated/60 rounded-2xl transition-all duration-500 overflow-hidden border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
-                
-                
-                
               >
                 <div className="relative h-48 sm:h-56 overflow-hidden">
                   {post.image_url ? (
@@ -210,10 +193,7 @@ export default function BlogNewsSection() {
               </article>
             ))
           ) : (
-            <div
-              className="col-span-full max-w-2xl mx-auto text-center py-12 sm:py-16"
-              
-            >
+            <div className="col-span-full max-w-2xl mx-auto text-center py-12 sm:py-16">
               <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ink-elevated/60 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 border border-ink-line/50">
                 <BookOpenText className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
               </div>
@@ -239,13 +219,7 @@ export default function BlogNewsSection() {
         </div>
 
         {posts.length > 0 && (
-          <div
-            className="text-center mt-12 md:mt-16"
-            
-            
-            
-            
-          >
+          <div className="text-center mt-12 md:mt-16">
             <button
               onClick={() => navigate('/blogs')}
               className="gs-btn gap-2 px-8 py-3"

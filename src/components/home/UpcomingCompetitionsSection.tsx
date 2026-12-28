@@ -8,8 +8,6 @@ import { Link } from 'react-router-dom';
 import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeader } from '@/components/home/SectionHeader';
 
-
-
 function StatusBadge({ status }: { status: string }) {
   return status === 'ongoing' ? (
     <span className="inline-flex items-center gap-1.5 rounded-sm bg-ember px-2.5 py-1 text-xs font-bold uppercase tracking-widest text-ember-foreground">
@@ -86,17 +84,11 @@ export default function UpcomingCompetitionsSection() {
           action={allLink}
         />
 
-        <ul
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-          
-          
-          
-          
-        >
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {competitions.map((comp: any) => (
             <li
               key={comp.id}
-              
+
               className="gs-card group flex flex-col overflow-hidden"
             >
               <div className="relative aspect-[16/9] overflow-hidden bg-ink-deep">
