@@ -95,7 +95,7 @@ export default function AboutSection({
             </div>
           </div>
         </div>
-        <TrainingStory standalone={standalone} />
+        <TrainingStory />
       </div>
     </section>
   );

@@ -364,3 +364,152 @@ html:has(.public-site) {
     line-height: 1.5;
   }
 }
+
+/* A faint specular edge gives flat panels the same material as the navigation.
+   Reserve backdrop filters for the floating controls and overlays. */
+.public-site .public-page-intro {
+  position: relative;
+  isolation: isolate;
+}
+.public-page-intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 68% 45%,
+    hsl(var(--ember) / 0.055),
+    transparent 62%
+  );
+}
+.public-site .gs-card,
+.public-content .local-guide details,
+.public-content .feed-chooser,
+.public-content :is(#contact, #enroll) .bg-ink-elevated\/60,
+.public-content :is(article, section) .rounded-2xl.border.bg-ink,
+.public-content #admission-form > .rounded-2xl,
+.public-content #program-guidance,
+.public-content form:has(#finder-age) {
+  background-image: linear-gradient(
+    148deg,
+    hsl(var(--bone) / 0.055),
+    transparent 36%,
+    hsl(var(--bone) / 0.014)
+  );
+  background-color: hsl(var(--ink-elevated) / 0.52);
+  border: 1px solid hsl(var(--bone) / 0.125);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--bone) / 0.04),
+    0 10px 26px -20px #0009;
+}
+.public-content .gs-card:focus-within {
+  border-color: hsl(var(--ember) / 0.76);
+}
+.public-site .gs-btn {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(100 40 0 / 0.1);
+}
+.public-site .gs-btn-ghost,
+.public-site .gs-tag {
+  background-image: linear-gradient(
+    160deg,
+    hsl(var(--bone) / 0.055),
+    transparent 65%
+  );
+  box-shadow: inset 0 1px 0 hsl(var(--bone) / 0.07);
+}
+.public-content .compare-bar,
+.public-content .intro-crumb {
+  background:
+    linear-gradient(155deg, hsl(var(--bone) / 0.06), transparent 62%),
+    hsl(var(--ink) / 0.9);
+  box-shadow: inset 0 1px 0 hsl(var(--bone) / 0.05);
+}
+.public-content .intro-crumb {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 2rem;
+  border: 1px solid hsl(var(--bone) / 0.12);
+  padding-inline: 1rem;
+}
+.public-content .compare-bar {
+  backdrop-filter: blur(20px) saturate(135%);
+}
+.local-guide {
+  display: grid;
+  gap: 0.8rem;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.local-guide > p {
+  grid-column: 1/-1;
+  max-width: 84ch;
+  margin-bottom: 1.2rem;
+}
+.local-guide details {
+  border-radius: 1.25rem;
+}
+.local-guide summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 5.75rem;
+}
+.local-guide summary::-webkit-details-marker {
+  display: none;
+}
+.local-guide summary::after {
+  content: '+';
+  color: hsl(var(--ember));
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.local-guide details[open] summary::after {
+  content: '−';
+}
+.local-guide summary h3 {
+  font-size: 1.16rem;
+  line-height: 1.35;
+  color: hsl(var(--bone));
+}
+.local-guide details p {
+  padding: 0 1.3rem 1.3rem;
+}
+.local-guide strong {
+  color: hsl(var(--bone));
+}
+@media (max-width: 47.99rem) {
+  .local-guide {
+    grid-template-columns: 1fr;
+  }
+  .public-content .feed-chooser {
+    box-shadow: none;
+    border: 0;
+    background: none;
+  }
+  .local-guide summary {
+    min-height: 4.5rem;
+  }
+}
+@media (hover: hover) {
+  .public-site .gs-card:has(a, button):hover {
+    border-color: hsl(var(--ember) / 0.58);
+  }
+  .local-guide summary:hover h3 {
+    color: hsl(var(--ember));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .public-site .gs-card,
+  .public-site .compare-bar,
+  .public-site .gs-btn-ghost {
+    background: hsl(var(--ink-elevated));
+    backdrop-filter: none;
+  }
+}

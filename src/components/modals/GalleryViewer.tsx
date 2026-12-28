@@ -1,5 +1,5 @@
-import {useRef} from 'react';
-﻿import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
@@ -17,7 +17,7 @@ export function GalleryViewer({
   onClose,
   onNavigate,
 }: Props) {
-  const opener=useRef(document.activeElement);
+  const opener = useRef(document.activeElement);
   const control =
     'grid size-11 place-items-center rounded-full border border-white/20 bg-white/10 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-ember';
   return (
@@ -29,7 +29,15 @@ export function GalleryViewer({
     >
       <DialogContent
         data-surface="viewer"
-        onCloseAutoFocus={(event)=>{if(opener.current instanceof HTMLElement && opener.current.isConnected){event.preventDefault();opener.current.focus({preventScroll:true})}}}
+        onCloseAutoFocus={(event) => {
+          if (
+            opener.current instanceof HTMLElement &&
+            opener.current.isConnected
+          ) {
+            event.preventDefault();
+            opener.current.focus({ preventScroll: true });
+          }
+        }}
         aria-describedby={undefined}
         className="h-dvh max-w-none grid-rows-[minmax(0,1fr)_auto] gap-2 overflow-hidden rounded-none border-none bg-ink-deep/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))] text-bone [&>button]:right-3 [&>button]:top-[max(0.25rem,env(safe-area-inset-top))] [&>button]:bg-white/10 [&>button]:opacity-100"
         onKeyDown={(e) => {

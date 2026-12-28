@@ -1,4 +1,4 @@
-import {Link} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -190,7 +190,12 @@ const AllEventsPage: React.FC = () => {
                           Academy event
                         </div>
                         <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors">
-                          <Link className="hover:underline underline-offset-4 focus-visible:underline" to={"/event/" + event.id}>{event.title}</Link>
+                          <Link
+                            className="hover:underline underline-offset-4 focus-visible:underline"
+                            to={'/event/' + event.id}
+                          >
+                            {event.title}
+                          </Link>
                         </h2>
                         <p className="text-bone/60 text-sm line-clamp-3 mb-6 leading-relaxed">
                           {event.description}

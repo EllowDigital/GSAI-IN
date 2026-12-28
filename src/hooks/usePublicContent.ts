@@ -5,10 +5,32 @@ import { supabase } from '@/services/supabase/client';
 import { IS_SUPABASE_CONFIGURED } from '@/services/supabase/constants';
 import type { Tables } from '@/services/supabase/types';
 
-export type EventRow = Pick<Tables<'events'>,'id'|'title'|'description'|'date'|'from_date'|'end_date'|'image_url'|'tag'|'location'>;
-type NewsRow = Pick<Tables<'news'>,'id'|'title'|'short_description'|'date'|'image_url'|'status'|'created_by'>;
-const eventFields='id,title,description,date,from_date,end_date,image_url,tag,location';
-const newsFields='id,title,short_description,date,image_url,status,created_by';
+export type EventRow = Pick<
+  Tables<'events'>,
+  | 'id'
+  | 'title'
+  | 'description'
+  | 'date'
+  | 'from_date'
+  | 'end_date'
+  | 'image_url'
+  | 'tag'
+  | 'location'
+>;
+type NewsRow = Pick<
+  Tables<'news'>,
+  | 'id'
+  | 'title'
+  | 'short_description'
+  | 'date'
+  | 'image_url'
+  | 'status'
+  | 'created_by'
+>;
+const eventFields =
+  'id,title,description,date,from_date,end_date,image_url,tag,location';
+const newsFields =
+  'id,title,short_description,date,image_url,status,created_by';
 type PublicTable =
   'news' | 'events' | 'blogs' | 'gallery_images' | 'competitions';
 
@@ -166,19 +188,27 @@ const detailOptions = {
 } as const;
 
 // News and events use exactly the same public columns in lists and details.
- // Keep the original freshness timestamp. Blog lists omit the article body.
-function useListedRow<T extends {id:string}>(table:'news'|'events', id: string) {
+// Keep the original freshness timestamp. Blog lists omit the article body.
+function useListedRow<T extends { id: string }>(
+  table: 'news' | 'events',
+  id: string
+) {
   const client = useQueryClient();
-  const state = client.getQueryState<T[]>([table,'public','all']);
-  if(!state?.data || state.isInvalidated || Date.now()-state.dataUpdatedAt >= detailOptions.staleTime) return {};
+  const state = client.getQueryState<T[]>([table, 'public', 'all']);
+  if (
+    !state?.data ||
+    state.isInvalidated ||
+    Date.now() - state.dataUpdatedAt >= detailOptions.staleTime
+  )
+    return {};
   return {
-    initialData: () => state.data?.find(row=>row.id===id),
+    initialData: () => state.data?.find((row) => row.id === id),
     initialDataUpdatedAt: state.dataUpdatedAt,
   };
 }
 
 export function usePublicEvent(id: string) {
-  const listed=useListedRow<EventRow>('events',id);
+  const listed = useListedRow<EventRow>('events', id);
   return useQuery({
     ...listed,
     ...detailOptions,
@@ -200,7 +230,7 @@ export function usePublicEvent(id: string) {
 }
 
 export function usePublicNews(id: string) {
-  const listed=useListedRow<NewsRow>('news',id);
+  const listed = useListedRow<NewsRow>('news', id);
   return useQuery({
     ...listed,
     ...detailOptions,

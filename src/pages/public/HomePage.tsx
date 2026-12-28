@@ -1,3 +1,4 @@
+import '@/styles/academy-home.css';
 import {
   lazy,
   Suspense,
@@ -13,8 +14,8 @@ import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 import { programs } from '@/constants/programsData';
 import ProgramsSection from '@/components/home/ProgramsSection';
 import AcademyStory from '@/components/home/AcademyStory';
-const AcademyUpdates = lazy(()=>import('@/components/home/AcademyUpdates'));
-const ContactSection = lazy(()=>import('@/components/home/ContactSection'));
+const AcademyUpdates = lazy(() => import('@/components/home/AcademyUpdates'));
+const ContactSection = lazy(() => import('@/components/home/ContactSection'));
 
 function SectionSkeleton({ height }: { height: number }) {
   return (
@@ -342,13 +343,15 @@ const localBusinessStructuredData = {
 };
 
 const programStructuredData = {
-  '@context':'https://schema.org',
-  '@type':'ItemList',
-  name:'Ghatak Sports Academy India Programs',
-  itemListElement:programs.map(({slug,title},index)=>({
-    '@type':'ListItem',position:index+1,name:title,
-    url:'https://ghataksportsacademy.com/programs/'+slug
-  }))
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Ghatak Sports Academy India Programs',
+  itemListElement: programs.map(({ slug, title }, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: title,
+    url: 'https://ghataksportsacademy.com/programs/' + slug,
+  })),
 };
 
 export default function Index() {
@@ -445,10 +448,8 @@ export default function Index() {
         structuredData={[
           orgStructuredData,
 
-
           localBusinessStructuredData,
           programStructuredData,
-
         ]}
       >
         {/* Additional performance meta tags */}

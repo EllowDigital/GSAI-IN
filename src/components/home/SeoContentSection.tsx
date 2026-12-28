@@ -32,7 +32,10 @@ export default function SeoContentSection() {
               Karate
             </Link>
             ,{' '}
-            <Link to="/programs/taekwondo" className="text-ember hover:underline">
+            <Link
+              to="/programs/taekwondo"
+              className="text-ember hover:underline"
+            >
               Taekwondo
             </Link>
             ,{' '}
@@ -44,19 +47,26 @@ export default function SeoContentSection() {
               Boxing
             </Link>
             ,{' '}
-            <Link to="/programs/kickboxing" className="text-ember hover:underline">
+            <Link
+              to="/programs/kickboxing"
+              className="text-ember hover:underline"
+            >
               Kickboxing
             </Link>
             ,{' '}
-            <Link to="/programs/grappling" className="text-ember hover:underline">
+            <Link
+              to="/programs/grappling"
+              className="text-ember hover:underline"
+            >
               Brazilian Jiu-Jitsu (BJJ)
             </Link>
             , Kalaripayattu and modern Self-Defense.
           </p>
 
-          <details><summary><h3>
-              Why GSAI is the Best Martial Arts Academy in Lucknow
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>Why GSAI is the Best Martial Arts Academy in Lucknow</h3>
+            </summary>
             <p>
               Choosing the right academy shapes a student's confidence, fitness
               and long-term success in combat sports. GSAI combines traditional
@@ -68,19 +78,17 @@ export default function SeoContentSection() {
               <strong>Naubasta Kala, Jankipuram</strong> feature professional
               mats, focus pads, heavy bags, MMA cages and dedicated areas for
               grappling and conditioning. Visit our{' '}
-              <Link
-                to="#campus"
-                className="text-ember hover:underline"
-              >
+              <Link to="#campus" className="text-ember hover:underline">
                 Lucknow campus information
               </Link>{' '}
               for directions, hours and a full facility tour.
             </p>
           </details>
 
-          <details><summary><h3>
-              Karate Classes in Lucknow for Kids and Adults
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>Karate Classes in Lucknow for Kids and Adults</h3>
+            </summary>
             <p>
               Karate at GSAI follows the{' '}
               <strong>Shotokan and World Karate Federation (WKF)</strong>{' '}
@@ -99,9 +107,10 @@ export default function SeoContentSection() {
             </p>
           </details>
 
-          <details><summary><h3>
-              Taekwondo Coaching with Olympic-Style Sparring
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>Taekwondo Coaching with Olympic-Style Sparring</h3>
+            </summary>
             <p>
               Our Taekwondo program is affiliated with the World Taekwondo (WT)
               framework. Students train Olympic-style sparring, breaking
@@ -114,9 +123,10 @@ export default function SeoContentSection() {
             </p>
           </details>
 
-          <details><summary><h3>
-              MMA, Boxing and Kickboxing for Real-World Combat Fitness
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>MMA, Boxing and Kickboxing for Real-World Combat Fitness</h3>
+            </summary>
             <p>
               For older teens and adults seeking high-intensity combat training,
               our <strong>MMA, Boxing and Kickboxing</strong> programs blend
@@ -133,9 +143,10 @@ export default function SeoContentSection() {
             </p>
           </details>
 
-          <details><summary><h3>
-              Women's Self-Defense Training in Lucknow
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>Women's Self-Defense Training in Lucknow</h3>
+            </summary>
             <p>
               Personal safety is a fundamental right. Our{' '}
               <strong>self-defense classes for women and girls</strong> in
@@ -152,9 +163,10 @@ export default function SeoContentSection() {
             </p>
           </details>
 
-          <details><summary><h3>
-              Kalaripayattu — India's Oldest Martial Art
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>Kalaripayattu — India's Oldest Martial Art</h3>
+            </summary>
             <p>
               Few academies in North India teach <strong>Kalaripayattu</strong>,
               the ancient Keralite martial art often called the mother of all
@@ -166,9 +178,10 @@ export default function SeoContentSection() {
             </p>
           </details>
 
-          <details><summary><h3>
-              How to Join — Easy Online Enrolment
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>How to Join — Easy Online Enrolment</h3>
+            </summary>
             <p>
               Joining GSAI is simple. Visit our{' '}
               <Link to="/enroll" className="text-ember hover:underline">
@@ -186,9 +199,10 @@ export default function SeoContentSection() {
             </p>
           </details>
 
-          <details><summary><h3>
-              Recognition, Affiliations and Certifications
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>Recognition, Affiliations and Certifications</h3>
+            </summary>
             <p>
               GSAI is registered under the Government of India's MSME initiative
               and affiliated with multiple state and national federations
@@ -204,9 +218,10 @@ export default function SeoContentSection() {
             </p>
           </details>
 
-          <details><summary><h3>
-              Train in Lucknow, Compete Across India
-            </h3></summary>
+          <details>
+            <summary>
+              <h3>Train in Lucknow, Compete Across India</h3>
+            </summary>
             <p>
               Our students have won medals at district, state and national
               championships in Karate, Taekwondo, MMA and Boxing. We provide

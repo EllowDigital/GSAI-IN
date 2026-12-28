@@ -7,7 +7,6 @@ import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { SmartImage } from '@/components/ui/smart-image';
 
-
 function StatusBadge({ status }: { status: string }) {
   return status === 'ongoing' ? (
     <span className="inline-flex items-center gap-1.5 rounded-sm bg-ember px-2.5 py-1 text-xs font-bold uppercase tracking-widest text-ember-foreground">
@@ -41,7 +40,12 @@ export default function UpcomingCompetitionsSection() {
     refetchOnWindowFocus: false,
   });
 
-  if (isLoading) return <p role="status" className="py-16 text-center text-bone/70">Loading competitions…</p>;
+  if (isLoading)
+    return (
+      <p role="status" className="py-16 text-center text-bone/70">
+        Loading competitions…
+      </p>
+    );
 
   const allLink = (
     <Link to="/competitions" className="gs-link">
@@ -49,30 +53,31 @@ export default function UpcomingCompetitionsSection() {
     </Link>
   );
 
-  // Always render the section so the navbar anchor resolves.
   if (competitions.length === 0) {
     return (
-      <section
-        id="competitions"
-        className="feed-content"
-      >
+      <section id="competitions" className="feed-content">
         <div className="section-stack">
-          <p className="text-bone/75">No upcoming competitions right now. Browse past results.</p>{allLink}
+          <p className="text-bone/75">
+            No upcoming competitions right now. Browse past results.
+          </p>
+          {allLink}
         </div>
       </section>
     );
   }
 
   return (
-    <section
-      id="competitions"
-      className="feed-content"
-    >
+    <section id="competitions" className="feed-content">
       <div className="section-stack">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><p className="text-bone/75">Log in to the Student Portal to register.</p>{allLink}</div>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-bone/75">
+            Log in to the Student Portal to register.
+          </p>
+          {allLink}
+        </div>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-          {competitions.map((comp: any) => (
+          {competitions.map((comp) => (
             <li
               key={comp.id}
 

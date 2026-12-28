@@ -4,11 +4,22 @@ import Index from '@/pages/public/HomePage';
 
 // Preserve published section URLs after moving long-form material to its own pages.
 const movedSections = new Map([
-  ['#about-academy','/locations/lucknow#about-academy'],['#location','/contact#location'],
-  ['#gallery','/gallery'],['#events','/events'],['#blog','/blogs'],['#blogs','/blogs'],['#news','/news'],
-  ['#competitions','/competitions'],['#achievements','/achievements'],['#results','/achievements#results'],
-  ['#testimonials','/coaches#testimonials'],['#corporate','/corporate'],['#recognitions','/about#recognitions'],
-  ['#faq','/faq'],['#programs-admissions-faq','/faq#programs-admissions-faq'],['#founder','/members']
+  ['#about-academy', '/locations/lucknow#about-academy'],
+  ['#location', '/contact#location'],
+  ['#gallery', '/gallery'],
+  ['#events', '/events'],
+  ['#blog', '/blogs'],
+  ['#blogs', '/blogs'],
+  ['#news', '/news'],
+  ['#competitions', '/competitions'],
+  ['#achievements', '/achievements'],
+  ['#results', '/achievements#results'],
+  ['#testimonials', '/coaches#testimonials'],
+  ['#corporate', '/corporate'],
+  ['#recognitions', '/about#recognitions'],
+  ['#faq', '/faq'],
+  ['#programs-admissions-faq', '/faq#programs-admissions-faq'],
+  ['#founder', '/members'],
 ]);
 
 const HomePageWrapper: React.FC = () => {
@@ -24,10 +35,15 @@ const HomePageWrapper: React.FC = () => {
     navigate({ pathname, search: params.toString(), hash }, { replace: true });
   }, [success, pathname, hash, search, navigate]);
 
-  const destination=movedSections.get(hash);
-  if(destination && !success) {
-    const [path,anchor]=destination.split('#');
-    return <Navigate replace to={{pathname:path, search, hash:anchor ? '#'+anchor : ''}}/>;
+  const destination = movedSections.get(hash);
+  if (destination && !success) {
+    const [path, anchor] = destination.split('#');
+    return (
+      <Navigate
+        replace
+        to={{ pathname: path, search, hash: anchor ? '#' + anchor : '' }}
+      />
+    );
   }
   return (
     <div className="dark bg-ink-deep min-h-screen">

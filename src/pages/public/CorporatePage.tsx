@@ -27,7 +27,8 @@ export default function CorporatePage() {
       <Seo
         title="Corporate training in Lucknow | Ghatak Sports Academy India"
         description="Self-defence workshops, team building and executive coaching for workplaces in Lucknow and across Uttar Pradesh."
-        canonical="/corporate" structuredData={[corporateServiceStructuredData]}
+        canonical="/corporate"
+        structuredData={[corporateServiceStructuredData]}
       />
       <PublicPageIntro
         scene="ritual"

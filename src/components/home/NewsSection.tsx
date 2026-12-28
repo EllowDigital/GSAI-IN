@@ -1,4 +1,4 @@
-import {Link} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useState } from 'react';
@@ -67,7 +67,8 @@ export default function NewsSection() {
 
       <div className="section-stack relative z-10">
         {/* Header */}
-        <SectionHeader compact
+        <SectionHeader
+          compact
           eyebrow="Latest Updates"
           title="News &"
           accent="Highlights"
@@ -153,7 +154,12 @@ export default function NewsSection() {
                   </div>
 
                   <h3 className="text-lg sm:text-xl gs-display text-bone mb-2 sm:mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
-                    <Link className="hover:underline underline-offset-4 focus-visible:underline" to={"/news/" + item.id}>{item.title}</Link>
+                    <Link
+                      className="hover:underline underline-offset-4 focus-visible:underline"
+                      to={'/news/' + item.id}
+                    >
+                      {item.title}
+                    </Link>
                   </h3>
 
                   <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-4 flex-grow">

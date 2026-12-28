@@ -78,48 +78,55 @@ export default function ContactSection({
       aria-labelledby="contact-heading"
     >
       <div className="section-stack relative z-10">
-        {standalone && <SectionHeader
-          compact
-          eyebrow="Get In Touch"
-          title="Contact"
-          accent="Us Today"
-          headingId="contact-heading"
-          description="Ready to start your martial arts journey? Get in touch with us for enrollment, trial classes, or any questions about our programs."
-        />}
+        {standalone && (
+          <SectionHeader
+            compact
+            eyebrow="Get In Touch"
+            title="Contact"
+            accent="Us Today"
+            headingId="contact-heading"
+            description="Ready to start your martial arts journey? Get in touch with us for enrollment, trial classes, or any questions about our programs."
+          />
+        )}
 
         {/* Info Cards */}
-        {standalone && <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2">
-          {contactInfo.map((info, index) => (
-            <div
-              key={index}
-              className="group relative bg-ink-elevated/60 rounded-2xl p-6 transition-all duration-300 border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
-            >
+        {standalone && (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2">
+            {contactInfo.map((info, index) => (
               <div
-                className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
+                key={index}
+                className="group relative bg-ink-elevated/60 rounded-2xl p-6 transition-all duration-300 border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
               >
-                <info.icon className="w-6 h-6 sm:w-7 sm:h-7 text-bone" />
-              </div>
-              <h3 className="text-lg sm:text-xl gs-display text-bone mb-2 group-hover:text-ember transition-colors">
-                {info.title}
-              </h3>
-              <div className="space-y-1 mb-4 flex-grow">
-                {info.details.map((detail, idx) => (
-                  <p key={idx} className="text-bone/60 text-sm leading-relaxed">
-                    {detail}
-                  </p>
-                ))}
-              </div>
-              {info.action && (
-                <div className="mt-auto pt-4 border-t border-ink-line/50">
-                  <a href={info.action} className="gs-link">
-                    <span>{info.btnText}</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </a>
+                <div
+                  className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
+                >
+                  <info.icon className="w-6 h-6 sm:w-7 sm:h-7 text-bone" />
                 </div>
-              )}
-            </div>
-          ))}
-        </div>}
+                <h3 className="text-lg sm:text-xl gs-display text-bone mb-2 group-hover:text-ember transition-colors">
+                  {info.title}
+                </h3>
+                <div className="space-y-1 mb-4 flex-grow">
+                  {info.details.map((detail, idx) => (
+                    <p
+                      key={idx}
+                      className="text-bone/60 text-sm leading-relaxed"
+                    >
+                      {detail}
+                    </p>
+                  ))}
+                </div>
+                {info.action && (
+                  <div className="mt-auto pt-4 border-t border-ink-line/50">
+                    <a href={info.action} className="gs-link">
+                      <span>{info.btnText}</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Contact Form & CTA Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
@@ -268,85 +275,107 @@ export default function ContactSection({
           </div>
 
           {/* CTA Section */}
-          {standalone ? <div className="space-y-6 sm:space-y-8 flex flex-col justify-center">
-            {/* Trial Class CTA */}
-            <div className="rounded-2xl p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
-              <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-4">
-                  <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />
-                  <h3 className="text-2xl gs-display text-bone">
-                    Book a Free Trial
-                  </h3>
-                </div>
-                <p className="text-bone/60 text-base sm:text-lg mb-6 leading-relaxed">
-                  Experience our world-class training firsthand. Book your free
-                  trial class today and discover the perfect martial arts
-                  program for you.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <a
-                    href="tel:+916394135988"
-                    className="gs-btn justify-center gap-2"
-                  >
-                    <Phone className="w-4 h-4" />
-                    <span>Call Now</span>
-                  </a>
-                  <Link
-                    to="/programs"
-                    className="gs-btn-ghost justify-center gap-2"
-                  >
-                    <span>View Programs</span>
-                  </Link>
+          {standalone ? (
+            <div className="space-y-6 sm:space-y-8 flex flex-col justify-center">
+              {/* Trial Class CTA */}
+              <div className="rounded-2xl p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
+                <div className="relative z-10">
+                  <div className="flex items-center gap-3 mb-4">
+                    <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />
+                    <h3 className="text-2xl gs-display text-bone">
+                      Book a Free Trial
+                    </h3>
+                  </div>
+                  <p className="text-bone/60 text-base sm:text-lg mb-6 leading-relaxed">
+                    Experience our world-class training firsthand. Book your
+                    free trial class today and discover the perfect martial arts
+                    program for you.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <a
+                      href="tel:+916394135988"
+                      className="gs-btn justify-center gap-2"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>Call Now</span>
+                    </a>
+                    <Link
+                      to="/programs"
+                      className="gs-btn-ghost justify-center gap-2"
+                    >
+                      <span>View Programs</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* FAQ CTA */}
-            <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
-              <h3 className="text-xl gs-display text-bone mb-3">
-                Have Questions?
-              </h3>
-              <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
-                Check out our comprehensive FAQ section for answers to common
-                questions about programs, fees, facilities, and more.
-              </p>
-              <Link
-                to="/faq"
-                className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
-              >
-                <span>View FAQ</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+              {/* FAQ CTA */}
+              <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
+                <h3 className="text-xl gs-display text-bone mb-3">
+                  Have Questions?
+                </h3>
+                <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
+                  Check out our comprehensive FAQ section for answers to common
+                  questions about programs, fees, facilities, and more.
+                </p>
+                <Link
+                  to="/faq"
+                  className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
+                >
+                  <span>View FAQ</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
 
-            {/* Location CTA */}
-            <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
-              <h3 className="text-xl gs-display text-bone mb-3">
-                Find Our Locations
-              </h3>
-              <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
-                We have two convenient locations in Lucknow. Find the one
-                nearest to you and get directions.
+              {/* Location CTA */}
+              <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
+                <h3 className="text-xl gs-display text-bone mb-3">
+                  Find Our Locations
+                </h3>
+                <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
+                  We have two convenient locations in Lucknow. Find the one
+                  nearest to you and get directions.
+                </p>
+                <Link
+                  to="/locations/lucknow"
+                  className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
+                >
+                  <span>View Locations</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="order-first self-center">
+              <p className="gs-eyebrow mb-5">Admissions & enquiries</p>
+              <h2 id="contact-heading" className="gs-title">
+                Your first class{' '}
+                <span className="block text-ember">starts here.</span>
+              </h2>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-bone/75">
+                Tell us what you want to learn. We’ll help you choose a class,
+                find a batch or arrange a free trial in Lucknow.
               </p>
-              <Link
-                to="/locations/lucknow"
-                className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
-              >
-                <span>View Locations</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link to="/enroll" className="gs-btn">
+                  Apply for admission{' '}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <a className="gs-btn-ghost" href="tel:+916394135988">
+                  <Phone aria-hidden className="size-4" />
+                  Call us
+                </a>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-x-6">
+                <Link to="/contact#location" className="gs-link">
+                  Directions <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <Link to="/faq" className="gs-link">
+                  Fees & FAQs <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </div>
             </div>
-          </div> : <div className="order-first self-center">
-            <p className="gs-eyebrow mb-5">Admissions & enquiries</p>
-            <h2 id="contact-heading" className="gs-title">Your first class <span className="block text-ember">starts here.</span></h2>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-bone/75">Tell us what you want to learn. We’ll help you choose a class, find a batch or arrange a free trial in Lucknow.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Link to="/enroll" className="gs-btn">Apply for admission <ArrowRight className="size-4" aria-hidden /></Link>
-            <a className="gs-btn-ghost" href="tel:+916394135988"><Phone aria-hidden className="size-4"/>Call us</a></div>
-            <div className="mt-5 flex flex-wrap gap-x-6">
-             <Link to="/contact#location" className="gs-link">Directions <ArrowRight className="size-4" aria-hidden/></Link>
-             <Link to="/faq" className="gs-link">Fees & FAQs <ArrowRight className="size-4" aria-hidden/></Link>
-            </div>
-          </div>}
+          )}
         </div>
       </div>
     </section>

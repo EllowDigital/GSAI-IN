@@ -36,7 +36,8 @@ export default function GallerySection() {
 
       <div className="section-stack relative z-10">
         {/* Header */}
-        <SectionHeader compact
+        <SectionHeader
+          compact
           eyebrow="Our Gallery"
           title="Academy"
           accent="Moments"
@@ -132,9 +133,7 @@ export default function GallerySection() {
                       resize: 'cover',
                     }}
                     srcSetWidths={
-                      idx === 0
-                        ? [600, 900, 1200, 1600]
-                        : [320, 480, 640, 800]
+                      idx === 0 ? [600, 900, 1200, 1600] : [320, 480, 640, 800]
                     }
                     alt={image.caption || 'Gallery Image'}
                     telemetryContext="gallery-grid"

@@ -1,4 +1,4 @@
-import {Link} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 
@@ -147,7 +147,12 @@ const AllBlogsPage: React.FC = () => {
                       </div>
 
                       <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
-                        <Link className="hover:underline underline-offset-4 focus-visible:underline" to={"/blog/" + post.id}>{post.title}</Link>
+                        <Link
+                          className="hover:underline underline-offset-4 focus-visible:underline"
+                          to={'/blog/' + post.id}
+                        >
+                          {post.title}
+                        </Link>
                       </h2>
 
                       <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-6">
