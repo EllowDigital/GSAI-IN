@@ -29,16 +29,17 @@ const stats = [
   { number: '2025', label: 'Established, March' },
 ];
 
-export default function AboutSection() {
+export default function AboutSection({standalone = false}: {standalone?: boolean}) {
   return (
     <section
       id="about"
       role="region"
       aria-label="About Ghatak Sports Academy India"
-      className="section-shell gs-section"
+      data-standalone={standalone || undefined}
+className="section-shell gs-section"
     >
       <div className="section-stack">
-        <SectionHeader
+        <SectionHeader compact={standalone}
           eyebrow="About Us"
           title="Where Tradition Meets"
           accent="Excellence"

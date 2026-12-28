@@ -3,6 +3,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 type SectionHeaderProps = {
+  compact?: boolean;
   eyebrow: string;
   title: React.ReactNode;
   /** Part of the heading shown in the ember accent colour. */
@@ -15,6 +16,7 @@ type SectionHeaderProps = {
 
 /** Shared editorial heading for the public site's sections. */
 export function SectionHeader({
+  compact,
   eyebrow,
   title,
   accent,
@@ -23,6 +25,7 @@ export function SectionHeader({
   action,
   className,
 }: SectionHeaderProps) {
+  if(compact) return <h2 id={headingId} className="sr-only">{title} {accent}</h2>;
   return (
     <header
       className={cn(

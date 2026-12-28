@@ -60,6 +60,11 @@ html:has(.public-site) {
   background: hsl(var(--ink));
   border-top: 1px solid hsl(var(--bone) / 0.065);
 }
+.public-site .gs-section[data-standalone] {
+  background: transparent;
+  padding-top:0;
+  border-top:0;
+}
 .gs-section-alt,
 .public-content-home [data-deferred-section]:nth-of-type(even) .gs-section {
   background: hsl(var(--ink-deep));

@@ -38,11 +38,11 @@ export default function FaqPage() {
           eyebrow="Questions & answers"
           ctaTo="/contact"
           ctaLabel="Ask a question"
-          title="Every journey starts"
-          accent="with a question."
-          description="Get clear answers about our programs, training and admissions before taking your next step."
+          title="Frequently asked"
+          accent="questions."
+          description="Find answers about fees, age groups, classes, facilities and how to enroll."
         />
-        <FaqSection />
+        <FaqSection standalone />
         <Suspense fallback={null}>
           <ProgramsAdmissionsFaqSection />
         </Suspense>

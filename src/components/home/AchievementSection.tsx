@@ -62,15 +62,16 @@ const stats = [
   { number: '95%', label: 'Success Rate' },
 ];
 
-export default function AchievementSection() {
+export default function AchievementSection({standalone = false}: {standalone?: boolean}) {
   return (
     <section
       id="achievements"
-      className="section-shell gs-section gs-section-alt"
+      data-standalone={standalone || undefined}
+className="section-shell gs-section gs-section-alt"
       aria-labelledby="achievements-heading"
     >
       <div className="section-stack">
-        <SectionHeader
+        <SectionHeader compact={standalone}
           eyebrow="Excellence & Recognition"
           title="Our"
           accent="Achievements"

@@ -29,7 +29,7 @@ export default function AchievementsPage() {
           accent="The results."
           description="Explore our athletes’ achievements, competition results and milestones on the mat."
         />
-        <AchievementSection />
+        <AchievementSection standalone />
         <Suspense fallback={null}>
           <CompetitionResultsSection />
         </Suspense>

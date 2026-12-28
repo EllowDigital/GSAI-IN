@@ -31,7 +31,7 @@ export default function MembersPage() {
       />
       <section aria-label="Academy members">
         {members.map(({ id, Profile }) => (
-          <Profile key={id} />
+          <Profile key={id} standalone />
         ))}
       </section>
       <section className="public-page-container py-12 sm:py-16">

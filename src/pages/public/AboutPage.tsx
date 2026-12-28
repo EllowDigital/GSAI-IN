@@ -30,7 +30,7 @@ export default function AboutPage() {
           accent="Driven by discipline."
           description="Discover the people, values and training culture behind Ghatak Sports Academy India."
         />
-        <AboutSection />
+        <AboutSection standalone />
         <Suspense fallback={null}>
           <RecognitionAffiliationsSection />
         </Suspense>

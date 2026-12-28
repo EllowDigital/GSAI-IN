@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
-import React, { useEffect, useCallback, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   Card,
   CardHeader,
@@ -16,7 +16,7 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from '@/components/ui/carousel';
-import { Star, Quote, User, Award } from 'lucide-react';
+import { Star, Quote, User, Award, Pause, Play } from 'lucide-react';
 
 import Autoplay from 'embla-carousel-autoplay';
 
@@ -84,7 +84,7 @@ const testimonials = [
 ];
 
 const StarRating = ({ rating }: { rating: number }) => (
-  <div className="flex gap-1">
+  <div role="img" aria-label={rating+" out of 5 stars"} className="flex gap-1">
     {[...Array(5)].map((_, i) => (
       <Star
         key={i}
@@ -101,14 +101,20 @@ export default function TestimonialSection() {
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
 
+  const [paused, setPaused] = React.useState(
+    () => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const autoplayPlugin = useMemo(
-    () => Autoplay({ delay: 4000, stopOnInteraction: true }),
+    () => Autoplay({ delay: 6500, playOnInit:false, stopOnInteraction: true }),
     []
   );
 
   useEffect(() => {
     if (!api) return;
 
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const respectMotion = () => { if (motion?.matches) setPaused(true) };
+    motion?.addEventListener('change', respectMotion);
     const syncCurrent = () => setCurrent(api.selectedScrollSnap());
     const frame = window.requestAnimationFrame(syncCurrent);
 
@@ -117,8 +123,22 @@ export default function TestimonialSection() {
     return () => {
       window.cancelAnimationFrame(frame);
       api.off('select', syncCurrent);
+      motion?.removeEventListener('change', respectMotion);
     };
   }, [api]);
+
+  useEffect(() => {
+    if (!api || paused || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) autoplayPlugin.play();
+      else autoplayPlugin.stop();
+    });
+    observer.observe(api.rootNode());
+    return () => {
+      observer.disconnect();
+      autoplayPlugin.stop();
+    };
+  }, [api, autoplayPlugin, paused]);
 
   return (
     <section
@@ -128,7 +148,7 @@ export default function TestimonialSection() {
     >
       {/* Decorative Background */}
 
-      <div className="section-stack container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="section-stack">
         {/* Header */}
         <SectionHeader
           eyebrow="Community Voices"
@@ -168,8 +188,10 @@ export default function TestimonialSection() {
             plugins={[autoplayPlugin]}
             setApi={setApi}
             className="w-full"
+            onPointerDown={() => setPaused(true)}
+            onFocusCapture={() => setPaused(true)}
             onMouseEnter={() => autoplayPlugin.stop()}
-            onMouseLeave={() => autoplayPlugin.reset()}
+            onMouseLeave={() => { if (!paused) autoplayPlugin.play() }}
           >
             <CarouselContent className="-ml-4">
               {testimonials.map((t, i) => (
@@ -178,7 +200,7 @@ export default function TestimonialSection() {
                   className="pl-4 basis-full md:basis-1/2 lg:basis-1/3"
                 >
                   <div className="h-full">
-                    <Card className="h-full bg-ink-elevated/60 border-ink-line/50 transition-all duration-300 rounded-md flex flex-col">
+                    <Card className="h-full bg-ink-elevated/60 border-ink-line/50 transition-all duration-300 rounded-2xl flex flex-col">
                       <CardHeader className="pb-4">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex items-center gap-3 sm:gap-4">
@@ -224,25 +246,23 @@ export default function TestimonialSection() {
             </CarouselContent>
 
             <div className="hidden md:block">
-              <CarouselPrevious className="absolute -left-4 lg:-left-12 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
-              <CarouselNext className="absolute -right-4 lg:-right-12 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
+              <CarouselPrevious className="absolute -left-3 lg:-left-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
+              <CarouselNext className="absolute -right-3 lg:-right-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
             </div>
           </Carousel>
 
           {/* Progress Indicators */}
-          <div className="flex justify-center gap-2 mt-6 sm:mt-8">
-            {testimonials.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => api?.scrollTo(index)}
-                className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
-                  index === current
-                    ? 'w-6 sm:w-8 bg-gradient-to-r from-ember to-ember'
-                    : 'w-1.5 sm:w-2 bg-bone/20 hover:bg-bone/40'
-                }`}
-                aria-label={`Go to testimonial ${index + 1}`}
-              />
+          <div className="mt-6 flex flex-wrap items-center justify-center sm:mt-8">
+            {testimonials.map((t,index)=>(
+              <button type="button" key={t.name} aria-label={`Read testimonial from ${t.name}`} aria-current={index === current ? 'true':undefined}
+               className="group flex h-11 w-8 items-center justify-center sm:w-11"
+               onClick={()=>{ setPaused(true); api?.scrollTo(index, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) }}>
+                <span className={index === current ? "h-2 w-6 rounded-full bg-ember" : "size-2 rounded-full bg-bone/40 transition-colors group-hover:bg-bone"}/>
+              </button>
             ))}
+            <button type="button" aria-label={paused?'Play testimonials':'Pause testimonials'} onClick={()=>setPaused(value=>!value)} className="ml-1 grid size-11 place-items-center rounded-full border border-bone/25 text-bone hover:border-ember">
+             {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4"/>}
+            </button>
           </div>
         </div>
 

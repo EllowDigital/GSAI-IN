@@ -14,11 +14,11 @@ export default function CorporatePage() {
         eyebrow="Corporate training"
         title="Train together."
         accent="Build a stronger team."
-        description="Work with our instructors to plan a self-defence workshop, a team session or coaching for your organisation."
+        description="We work with HR and L&D teams in Lucknow and across Uttar Pradesh on self-defence, team building, leadership under pressure and workplace wellness."
         ctaTo="/contact"
         ctaLabel="Request a proposal"
       />
-      <CorporateSection />
+      <CorporateSection standalone />
     </>
   );
 }

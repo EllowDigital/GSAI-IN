@@ -23,11 +23,11 @@ export default function ContactPage() {
           eyebrow="Visit & connect"
           ctaTo="#message-form"
           ctaLabel="Send a message"
-          title="Your next chapter"
-          accent="starts here."
-          description="Speak with the academy about programs, admissions and finding a training path that fits you."
+          title="Contact the"
+          accent="academy."
+          description="Ask about admissions, arrange a trial class or get help choosing a program."
         />
-        <ContactSection />
+        <ContactSection standalone />
         <Suspense fallback={null}>
           <LocationSection />
         </Suspense>
