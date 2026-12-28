@@ -13,53 +13,53 @@ import { Award, Shield, Trophy, Star } from 'lucide-react';
 const logos = [
   {
     name: 'Government of India',
-    url: '/assets/affiliations/india.png',
+    url: '/assets/affiliations/india.webp',
     category: 'government',
   },
   {
     name: 'Ministry of Youth Affairs & Sports',
-    url: '/assets/affiliations/ministry.png',
+    url: '/assets/affiliations/ministry.webp',
     category: 'government',
   },
   {
     name: 'Fit India',
-    url: '/assets/affiliations/fit-india.png',
+    url: '/assets/affiliations/fit-india.webp',
     category: 'fitness',
   },
   {
     name: 'Khelo India',
-    url: '/assets/affiliations/khelo-india.png',
+    url: '/assets/affiliations/khelo-india.webp',
     category: 'sports',
   },
   {
     name: 'MSME',
-    url: '/assets/affiliations/MSME.png',
+    url: '/assets/affiliations/MSME.webp',
     category: 'certification',
   },
   {
     name: 'ISO Certified',
-    url: '/assets/affiliations/iso.png',
+    url: '/assets/affiliations/iso.webp',
     category: 'certification',
   },
-  { name: 'SGFI', url: '/assets/affiliations/SGF.png', category: 'federation' },
+  { name: 'SGFI', url: '/assets/affiliations/SGF.webp', category: 'federation' },
   {
     name: 'UP Olympic Association',
-    url: '/assets/affiliations/up-olympic.png',
+    url: '/assets/affiliations/up-olympic.webp',
     category: 'sports',
   },
   {
     name: 'UP Kalaripayattu Federation',
-    url: '/assets/affiliations/up-kalarippayattu.png',
+    url: '/assets/affiliations/up-kalarippayattu.webp',
     category: 'federation',
   },
   {
     name: 'Taekwondo Federation',
-    url: '/assets/affiliations/takewondo.png',
+    url: '/assets/affiliations/takewondo.webp',
     category: 'federation',
   },
   {
     name: 'Indian Kalaripayattu Federation',
-    url: '/assets/affiliations/in-kalarippayattufed.png',
+    url: '/assets/affiliations/in-kalarippayattufed.webp',
     category: 'federation',
   },
 ];
@@ -113,7 +113,7 @@ export default function RecognitionAffiliationsSection() {
 
         {/* Highlights Section */}
         <div
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-16 md:mb-20"
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-6"
           
           
           
@@ -144,7 +144,7 @@ export default function RecognitionAffiliationsSection() {
 
         {/* Logo Carousel Section */}
         <div
-          className="bg-ink-elevated/60 rounded-2xl p-8 md:p-12 border border-ink-line/50 relative overflow-hidden"
+          className="bg-ink-elevated/60 rounded-2xl p-4 sm:p-8 md:p-12 border border-ink-line/50 relative overflow-hidden"
           
           
           
@@ -178,7 +178,7 @@ export default function RecognitionAffiliationsSection() {
                 {logos.map((logo, index) => (
                   <CarouselItem
                     key={logo.name}
-                    className="pl-4 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 flex justify-center"
+                    className="pl-4 basis-full min-[410px]:basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 flex justify-center"
                   >
                     <div
                       className="group flex flex-col items-center w-full max-w-[140px]"
@@ -190,7 +190,7 @@ export default function RecognitionAffiliationsSection() {
                         <img
                           src={logo.url}
                           alt={logo.name}
-                          loading="lazy"
+                          loading="lazy" decoding="async"
                           className="max-w-full max-h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-500 opacity-80 group-hover:opacity-100"
                         />
                       </div>
@@ -208,7 +208,7 @@ export default function RecognitionAffiliationsSection() {
             </Carousel>
           </div>
 
-          <div className="text-center mt-10 md:mt-12 pt-8 border-t border-ink-line/50 relative z-10">
+          <div className="text-center mt-5 pt-6 border-t border-ink-line/50 relative z-10">
             <p className="text-bone/60 text-sm mb-6">
               These affiliations ensure our training programs meet the highest
               national and international standards.

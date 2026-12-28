@@ -1,3 +1,4 @@
+import '@/styles/public.css';
 import { Suspense, useEffect, useRef } from 'react';
 import Preloader from '@/components/common/Preloader';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -14,7 +15,7 @@ export default function PublicLayout() {
       main.current?.focus({ preventScroll: true });
     previous.current = pathname;
   }, [pathname]);
-  const isHome = pathname === '/' || pathname === '/corporate';
+  const isHome = pathname === '/';
 
   return (
     <div className="public-site min-h-dvh bg-ink-deep font-body text-bone">

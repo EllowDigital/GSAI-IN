@@ -88,8 +88,8 @@ export default {
 			},
 			fontFamily: {
 				sans: ['Inter', 'system-ui', 'sans-serif'],
-				display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
-				body: ['Barlow', 'Inter', 'system-ui', 'sans-serif'],
+				display: ['system-ui', '-apple-system', 'sans-serif'],
+				body: ['system-ui', '-apple-system', 'sans-serif'],
 			},
 			fontSize: {
 				'xs': ['0.75rem', { lineHeight: '1rem' }],

@@ -26,7 +26,7 @@ export function SectionHeader({
   return (
     <header
       className={cn(
-        'mb-10 grid gap-6 border-b border-ink-line/40 pb-8 md:mb-14 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pb-10',
+        'section-heading mb-9 grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12',
         className
       )}
       
@@ -49,11 +49,11 @@ export function SectionHeader({
       {(description || action) && (
         <div className="lg:col-span-5">
           {description && (
-            <p className="max-w-xl text-base leading-relaxed text-bone/65 sm:text-lg">
+            <p className="max-w-xl text-base leading-relaxed text-bone/65 sm:text-[1.05rem]">
               {description}
             </p>
           )}
-          {action && <div className="mt-5">{action}</div>}
+          {action && <div className="mt-2">{action}</div>}
         </div>
       )}
     </header>
