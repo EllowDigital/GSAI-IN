@@ -125,14 +125,21 @@ const PrivacyPage: React.FC = () => (
       canonical="/privacy"
     />
 
-    <PublicPageIntro eyebrow="Academy policies" title="Privacy" accent="Policy" description="How we collect, use and safeguard your information." />
+    <PublicPageIntro
+      eyebrow="Academy policies"
+      title="Privacy"
+      accent="Policy"
+      description="How we collect, use and safeguard your information."
+    />
     <div className="public-page-container pb-20">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="gs-card p-5 sm:p-8 md:p-12"
       >
-        <p className="mb-8 border-b border-ink-line/50 pb-6 text-sm text-bone/60">Last updated: 12 February 2025</p>
+        <p className="mb-8 border-b border-ink-line/50 pb-6 text-sm text-bone/60">
+          Last updated: 12 February 2025
+        </p>
 
         <div className="space-y-8">
           {privacySections.map((s) => (

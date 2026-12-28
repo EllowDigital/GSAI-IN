@@ -168,7 +168,13 @@ export default function PressPage() {
         </div>
 
         <div className="relative z-10 public-page-container">
-          <PublicPageIntro embedded eyebrow="For media & partners" title="Press kit &" accent="Testimonials" description="Everything journalists, schools, sponsors and corporate partners need to feature, partner with or write about Ghatak Sports Academy India." />
+          <PublicPageIntro
+            embedded
+            eyebrow="For media & partners"
+            title="Press kit &"
+            accent="Testimonials"
+            description="Everything journalists, schools, sponsors and corporate partners need to feature, partner with or write about Ghatak Sports Academy India."
+          />
 
           {/* Press Kit Downloads */}
           <section aria-labelledby="press-kit-heading" className="mb-16">

@@ -100,7 +100,13 @@ export default function LocationLucknow() {
       />
 
       <div className="public-page-container pt-9 sm:pt-14 pb-20 font-body text-bone">
-        <PublicPageIntro embedded eyebrow="Lucknow, Uttar Pradesh" title="Ghatak Sports Academy" accent="Lucknow." description="Explore our Lucknow training centre, programs and opening hours." />
+        <PublicPageIntro
+          embedded
+          eyebrow="Lucknow, Uttar Pradesh"
+          title="Ghatak Sports Academy"
+          accent="Lucknow."
+          description="Explore our Lucknow training centre, programs and opening hours."
+        />
         <section className="gs-card p-5 sm:p-8">
           <p className="mt-4 text-bone/75 leading-relaxed">
             Train at our flagship Lucknow academy in Indira Nagar, Takrohi. We

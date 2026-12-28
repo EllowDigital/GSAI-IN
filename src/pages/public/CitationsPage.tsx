@@ -212,7 +212,13 @@ export default function CitationsPage() {
         </div>
 
         <div className="relative z-10 public-page-container">
-          <PublicPageIntro embedded eyebrow="Directory listings" title="Citations &" accent="Directory listings" description="Our verified presence across business directories, map services and sports listings. Use the canonical NAP details below when citing or linking to us." />
+          <PublicPageIntro
+            embedded
+            eyebrow="Directory listings"
+            title="Citations &"
+            accent="Directory listings"
+            description="Our verified presence across business directories, map services and sports listings. Use the canonical NAP details below when citing or linking to us."
+          />
 
           {/* Canonical NAP card */}
           <motion.section

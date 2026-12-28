@@ -159,7 +159,6 @@ export default function AllGalleryPage() {
 
           <div className="max-w-7xl mx-auto relative z-10">
             {/* Back Button */}
-            
 
             {/* Header Content */}
             <PublicPageIntro

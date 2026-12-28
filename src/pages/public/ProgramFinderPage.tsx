@@ -108,7 +108,13 @@ export default function ProgramFinderPage() {
       />
       <div className="public-page-container bg-ink-deep pb-20 pt-9 sm:pt-14 font-body text-bone">
         <div className="mx-auto max-w-7xl">
-          <PublicPageIntro embedded eyebrow="Your journey, your discipline" title="Find your" accent="fighting form." description="New to martial arts or ready for your next challenge? Share a little about yourself and let our AI guide suggest an academy program that fits." />
+          <PublicPageIntro
+            embedded
+            eyebrow="Your journey, your discipline"
+            title="Find your"
+            accent="fighting form."
+            description="New to martial arts or ready for your next challenge? Share a little about yourself and let our AI guide suggest an academy program that fits."
+          />
           <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <form
               onSubmit={submit}
