@@ -22,12 +22,12 @@ export default function SeoContentSection() {
           <p>
             <strong>Ghatak Sports Academy India™ (GSAI)</strong> is a
             government-recognised martial arts and combat sports institute
-            headquartered in <strong>Lucknow, Uttar Pradesh</strong>. For more
-            than a decade we have trained children, teenagers, women, working
-            professionals and law-enforcement officers in disciplined,
-            world-class martial arts. From beginners stepping onto the mat for
-            the very first time to national-level athletes preparing for
-            championships, our certified coaches deliver structured curricula in{' '}
+            headquartered in <strong>Lucknow, Uttar Pradesh</strong>. Our
+            coaches train children, teenagers, women, working professionals and
+            law-enforcement officers in disciplined, world-class martial arts.
+            From beginners stepping onto the mat for the very first time to
+            national-level athletes preparing for championships, our certified
+            coaches deliver structured curricula in{' '}
             <Link to="/programs/karate" className="text-ember hover:underline">
               Karate
             </Link>
@@ -75,13 +75,17 @@ export default function SeoContentSection() {
               <strong>certified black-belt instructors</strong> with national
               and international competition experience. Our purpose-built
               training halls in <strong>Indira Nagar</strong> and{' '}
-              <strong>Naubasta Kala, Jankipuram</strong> feature professional
-              mats, focus pads, heavy bags, MMA cages and dedicated areas for
-              grappling and conditioning. Visit our{' '}
+              <strong>Matiyari</strong> feature professional mats, focus pads,
+              heavy bags, MMA cages and dedicated areas for grappling and
+              conditioning. Visit our{' '}
               <Link to="#campus" className="text-ember hover:underline">
                 Lucknow campus information
               </Link>{' '}
-              for directions, hours and a full facility tour.
+              for directions and hours, or explore the{' '}
+              <Link to="/facilities" className="text-ember hover:underline">
+                training facilities
+              </Link>
+              .
             </p>
           </details>
 
