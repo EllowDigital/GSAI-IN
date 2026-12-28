@@ -75,7 +75,7 @@ export default function CoachesPage() {
           <div className="text-center mt-12">
             <Link
               to="/enroll"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ember text-bone font-semibold shadow-lg hover:shadow-ember/40 transition"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ember text-ember-foreground font-semibold shadow-lg hover:shadow-ember/40 transition"
             >
               Train with our coaches — Enroll today
             </Link>

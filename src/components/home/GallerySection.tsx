@@ -1,7 +1,7 @@
 import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import {
   Camera,
   Maximize2,
@@ -30,23 +30,7 @@ export default function GallerySection() {
     setSelectedImageIndex(null);
   };
 
-  const variants = {
-    container: {
-      hidden: {},
-      visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-      },
-    },
-    item: {
-      hidden: { opacity: 0, scale: 0.8 },
-      visible: { opacity: 1, scale: 1, transition: { duration: 0.5 } },
-    },
-    header: {
-      hidden: { opacity: 0, y: 30 },
-      visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-    },
-  };
+  
 
   return (
     <section id="gallery" className="section-shell gs-section">
@@ -79,9 +63,9 @@ export default function GallerySection() {
 
         {/* Error State */}
         {error && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
+            
+            
             className="text-center py-12 sm:py-16"
           >
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
@@ -100,14 +84,14 @@ export default function GallerySection() {
               Try Again
               <ArrowRight className="w-4 h-4" />
             </button>
-          </motion.div>
+          </div>
         )}
 
         {/* Empty State */}
         {!error && !isLoading && galleryImages.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
+            
+            
             className="text-center py-12 sm:py-16"
           >
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
@@ -119,25 +103,25 @@ export default function GallerySection() {
             <p className="text-bone/60 max-w-md mx-auto mb-4 sm:mb-6 text-sm sm:text-base">
               We're capturing new moments. Check back soon!
             </p>
-          </motion.div>
+          </div>
         )}
 
         {/* Gallery Grid */}
         {galleryImages.length > 0 && (
-          <motion.div
+          <div
             className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
-            variants={variants.container}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.01 }}
+            
+            
+            
+            
           >
             {galleryImages.slice(0, 8).map((image, idx) => (
-              <motion.div
+              <div
                 key={image.id}
                 className={`group relative overflow-hidden rounded-md cursor-pointer border border-ink-line/50 ${
                   idx === 0 || idx === 7 ? 'md:col-span-2 md:row-span-2' : ''
                 }`}
-                variants={variants.item}
+                
                 role="button"
                 tabIndex={0}
                 aria-label={`View photo ${idx + 1}: ${image.caption || 'Ghatak Sports Academy'}`}
@@ -148,7 +132,7 @@ export default function GallerySection() {
                     handleImageClick(idx);
                   }
                 }}
-                whileHover={{ y: -5 }}
+                
               >
                 <div
                   className={`relative w-full h-full ${
@@ -171,7 +155,7 @@ export default function GallerySection() {
                     }
                     alt={image.caption || 'Gallery Image'}
                     telemetryContext="gallery-grid"
-                    imgClassName="object-cover transition-transform duration-700 group-hover:scale-110"
+                    imgClassName="object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                     sizes={
                       idx === 0 || idx === 7
                         ? '(min-width: 768px) 66vw, 100vw'
@@ -188,18 +172,18 @@ export default function GallerySection() {
                     <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5 text-ember" />
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         )}
 
         {/* View All Button */}
         {galleryImages.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
+          <div
+            
+            
+            
+            
             className="text-center mt-12 md:mt-16"
           >
             <button
@@ -208,7 +192,7 @@ export default function GallerySection() {
             >
               View Full Gallery
             </button>
-          </motion.div>
+          </div>
         )}
       </div>
 
@@ -227,12 +211,12 @@ export default function GallerySection() {
             )
           }
         >
-          <motion.div
+          <div
             key={selectedImageIndex}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            
+            
+            
+            
             className="relative max-w-5xl min-w-0 w-full flex flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
@@ -306,7 +290,7 @@ export default function GallerySection() {
                 {galleryImages[selectedImageIndex].caption}
               </div>
             )}
-          </motion.div>
+          </div>
         </GalleryViewer>
       )}
     </section>

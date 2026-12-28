@@ -10,7 +10,7 @@ import {
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
+
 import { NewsModal } from '@/components/modals/NewsModal';
 import { useNewsQuery } from '@/hooks/usePublicContent';
 import { formatErrorForDisplay } from '@/utils/errorHandling';
@@ -25,22 +25,9 @@ type NewsItem = {
   created_by: string | null;
 };
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-};
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.4, 0, 0.2, 1] },
-  },
-};
+
+
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('en-US', {
@@ -92,16 +79,16 @@ export default function NewsSection() {
 
         {/* Error State */}
         {error && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
+            
+            
             className="mb-8 p-4 bg-ember/20 border border-ember/30 rounded-sm max-w-2xl mx-auto"
           >
             <div className="flex items-center gap-3 text-ember">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <div className="flex-1">
                 <p className="font-medium">Failed to load news</p>
-                <p className="text-sm text-ember/80 mt-1">
+                <p className="text-sm text-ember mt-1">
                   {formatErrorForDisplay(error)}
                 </p>
               </div>
@@ -113,23 +100,23 @@ export default function NewsSection() {
                 <RefreshCw className="w-4 h-4" />
               </button>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* News Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
+        <div
+          
+          
+          
+          
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5"
         >
           {loading ? (
             Array.from({ length: 6 }).map((_, idx) => (
-              <motion.div
+              <div
                 key={idx}
-                variants={cardVariants}
-                className="bg-ink-elevated/60 rounded-md border border-ink-line/50 overflow-hidden animate-pulse"
+                
+                className="bg-ink-elevated/60 rounded-2xl border border-ink-line/50 overflow-hidden animate-pulse"
               >
                 <div className="h-48 bg-ink-elevated" />
                 <div className="p-6 space-y-4">
@@ -138,14 +125,14 @@ export default function NewsSection() {
                   <div className="h-4 w-3/4 bg-ink-elevated rounded" />
                   <div className="h-4 w-1/2 bg-ink-elevated rounded" />
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : news.length > 0 ? (
             news.map((item) => (
-              <motion.div
+              <div
                 key={item.id}
-                variants={cardVariants}
-                className="group bg-ink-elevated/60 rounded-md border border-ink-line/50 overflow-hidden hover:border-ember/60 transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full"
+                
+                className="group bg-ink-elevated/60 rounded-2xl border border-ink-line/50 overflow-hidden hover:border-ember/60 transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full"
               >
                 {/* Image */}
                 <div className="relative h-48 sm:h-56 overflow-hidden">
@@ -194,10 +181,10 @@ export default function NewsSection() {
                     <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transform group-hover:translate-x-1 transition-transform" />
                   </button>
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : (
-            <motion.div variants={cardVariants} className="col-span-full">
+            <div  className="col-span-full">
               <div className="text-center py-12 sm:py-16">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
                   <Newspaper className="w-8 h-8 sm:w-10 sm:h-10 text-ember" />
@@ -210,17 +197,17 @@ export default function NewsSection() {
                   tuned!
                 </p>
               </div>
-            </motion.div>
+            </div>
           )}
-        </motion.div>
+        </div>
 
         {/* CTA */}
         {news.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+          <div
+            
+            
+            
+            
             className="text-center mt-12 md:mt-16"
           >
             <button
@@ -230,7 +217,7 @@ export default function NewsSection() {
               <span>View All News</span>
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
-          </motion.div>
+          </div>
         )}
       </div>
 

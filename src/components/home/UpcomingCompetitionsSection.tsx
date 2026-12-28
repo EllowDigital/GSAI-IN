@@ -1,23 +1,14 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
-import { motion } from 'framer-motion';
+
 import { Trophy, Calendar, MapPin, ArrowRight, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeader } from '@/components/home/SectionHeader';
 
-const variants = {
-  container: {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.08 } },
-  },
-  card: {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.45 } },
-  },
-};
+
 
 function StatusBadge({ status }: { status: string }) {
   return status === 'ongoing' ? (
@@ -95,17 +86,17 @@ export default function UpcomingCompetitionsSection() {
           action={allLink}
         />
 
-        <motion.ul
+        <ul
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={variants.container}
+          
+          
+          
+          
         >
           {competitions.map((comp: any) => (
-            <motion.li
+            <li
               key={comp.id}
-              variants={variants.card}
+              
               className="gs-card group flex flex-col overflow-hidden"
             >
               <div className="relative aspect-[16/9] overflow-hidden bg-ink-deep">
@@ -160,9 +151,9 @@ export default function UpcomingCompetitionsSection() {
                   )}
                 </div>
               </div>
-            </motion.li>
+            </li>
           ))}
-        </motion.ul>
+        </ul>
       </div>
     </section>
   );

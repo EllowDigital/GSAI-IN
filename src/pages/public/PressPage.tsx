@@ -11,7 +11,7 @@ import {
   FileText,
   Image as ImageIcon,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import Seo from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
@@ -208,14 +208,14 @@ export default function PressPage() {
                       <p className="text-bone font-semibold group-hover:text-ember truncate">
                         {asset.label}
                       </p>
-                      <p className="text-bone/45 text-sm">{asset.type}</p>
+                      <p className="text-bone/65 text-sm">{asset.type}</p>
                     </div>
                     <Download className="w-5 h-5 text-bone/60 group-hover:text-ember" />
                   </a>
                 );
               })}
             </div>
-            <p className="text-sm text-bone/45 mt-4">
+            <p className="text-sm text-bone/65 mt-4">
               Need a custom asset, interview or quote? Email{' '}
               <a
                 href={`mailto:${ACADEMY_CONTACT_EMAIL}`}
@@ -237,12 +237,12 @@ export default function PressPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {testimonials.map((t, i) => (
-                <motion.figure
+                <figure
                   key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: i * 0.05 }}
+                  
+                  
+                  
+                  
                   className="rounded-2xl border border-bone/10 bg-gradient-to-br from-bone/5 to-transparent p-6 flex flex-col"
                 >
                   <Quote
@@ -265,9 +265,9 @@ export default function PressPage() {
                   </div>
                   <figcaption className="mt-3">
                     <p className="text-bone font-semibold text-sm">{t.name}</p>
-                    <p className="text-bone/45 text-xs">{t.role}</p>
+                    <p className="text-bone/65 text-xs">{t.role}</p>
                   </figcaption>
-                </motion.figure>
+                </figure>
               ))}
             </div>
           </section>
@@ -290,7 +290,7 @@ export default function PressPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
                 href={`mailto:${ACADEMY_CONTACT_EMAIL}?subject=Press%20Enquiry`}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-ember text-bone font-semibold hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-ember text-ember-foreground font-semibold hover:opacity-90 transition-opacity"
               >
                 <Mail className="w-4 h-4" /> Email Press Desk
               </a>

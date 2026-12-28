@@ -1,6 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom';
 
-import { motion } from 'framer-motion';
+
 import { Home, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Seo from '@/components/seo/Seo';
@@ -24,10 +24,10 @@ const NotFound = () => {
       </div>
 
       <div className="relative z-10 text-center max-w-2xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+        <div
+          
+          
+          
         >
           <h1 className="text-[120px] sm:text-[150px] md:text-[200px] font-normal text-ember leading-none select-none font-display uppercase">
             404
@@ -45,7 +45,7 @@ const NotFound = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button
                 asChild
-                className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none h-12 px-8 rounded-full w-full sm:w-auto"
+                className="bg-ember text-ember-foreground border-0 hover:bg-ember-strong  h-12 px-8 rounded-full w-full sm:w-auto"
               >
                 <Link to="/">
                   <Home className="mr-2 h-4 w-4" />
@@ -66,7 +66,7 @@ const NotFound = () => {
               </Button>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { ArrowRight } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
 
@@ -46,12 +46,12 @@ export default function AboutSection() {
         />
 
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <motion.div
+          <div
             className="lg:col-span-7"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
+            
+            
+            
+            
           >
             <h3 className="gs-display text-3xl leading-none text-bone sm:text-4xl">
               Building Confident, Disciplined &amp; Skilled Individuals
@@ -80,14 +80,14 @@ export default function AboutSection() {
                 </li>
               ))}
             </ol>
-          </motion.div>
+          </div>
 
-          <motion.div
+          <div
             className="grid grid-cols-2 gap-3 self-start sm:gap-4 lg:col-span-5"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            
+            
+            
+            
           >
             {stats.map((stat, index) => (
               <div
@@ -125,7 +125,7 @@ export default function AboutSection() {
                 Explore Programs <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

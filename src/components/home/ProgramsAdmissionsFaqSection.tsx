@@ -1,7 +1,7 @@
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
+
 import { GraduationCap, Trophy } from 'lucide-react';
 import {
   Accordion,
@@ -106,12 +106,12 @@ const FaqGroup = ({
   faqs: Faq[];
   prefix: string;
 }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.15 }}
-    transition={{ duration: 0.5 }}
-    className="bg-ink-elevated/60 rounded-md border border-ink-line/50 p-6 md:p-8"
+  <div
+    
+    
+    
+    
+    className="bg-ink-elevated/60 rounded-2xl border border-ink-line/50 p-6 md:p-8"
   >
     <div className="flex items-center gap-3 mb-6">
       <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-ink-elevated">
@@ -135,7 +135,7 @@ const FaqGroup = ({
         </AccordionItem>
       ))}
     </Accordion>
-  </motion.div>
+  </div>
 );
 
 export default function ProgramsAdmissionsFaqSection() {

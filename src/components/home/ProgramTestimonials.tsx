@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+
 import { Star, Quote } from 'lucide-react';
 import { supabase } from '@/services/supabase/client';
 
@@ -50,12 +50,12 @@ export default function ProgramTestimonials({
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {testimonials.map((t, i) => (
-            <motion.div
+            <div
               key={t.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: i * 0.1 }}
+              
+              
+              
+              
               className="bg-white/5 rounded-2xl p-6 border border-white/10 relative"
             >
               <Quote className="w-6 h-6 text-yellow-500/30 absolute top-4 right-4" />
@@ -73,7 +73,7 @@ export default function ProgramTestimonials({
               <p className="text-white font-semibold text-sm">
                 — {t.student_name}
               </p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

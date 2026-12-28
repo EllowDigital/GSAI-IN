@@ -2,33 +2,15 @@ import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { MapPin, Navigation, Clock, Sparkles, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 
 const mainCampus =
   'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar, Lucknow, Uttar Pradesh 226028';
 const branchCampus = 'Hardasi Kheda, Deva Road, Matiyari, Lucknow';
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-      delayChildren: 0.3,
-    },
-  },
-};
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
+
+
 
 const campusInfo = [
   {
@@ -73,23 +55,23 @@ export default function LocationSection() {
         />
 
         {/* Campus Cards */}
-        <motion.div
+        <div
           className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-12 md:mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           {campusInfo.map((campus, index) => (
-            <motion.div
+            <div
               key={campus.title}
-              className="group bg-ink-elevated/60 rounded-md p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col h-full"
-              variants={itemVariants}
-              whileHover={{ y: -3 }}
+              className="group bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col h-full"
+              
+              
             >
               <div className="flex items-start gap-4 sm:gap-6 mb-6">
                 <div
-                  className={`w-14 h-14 sm:w-16 sm:h-16 ${campus.color} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0`}
+                  className={`w-14 h-14 sm:w-16 sm:h-16 ${campus.color} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-[1.035] transition-transform duration-300 flex-shrink-0`}
                 >
                   <MapPin className="w-7 h-7 sm:w-8 sm:h-8 text-bone" />
                 </div>
@@ -142,17 +124,17 @@ export default function LocationSection() {
                   <span>Get Directions</span>
                 </a>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Interactive Map Section */}
-        <motion.div
-          className="bg-ink-elevated/60 rounded-md p-4 sm:p-6 md:p-8 border border-ink-line/50"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
+        <div
+          className="bg-ink-elevated/60 rounded-2xl p-4 sm:p-6 md:p-8 border border-ink-line/50"
+          
+          
+          
+          
         >
           <div className="text-center mb-6 md:mb-8">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-3">
@@ -199,7 +181,7 @@ export default function LocationSection() {
               <span>Contact Us</span>
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { cn } from '@/lib/utils';
 
 type SectionHeaderProps = {
@@ -24,15 +24,15 @@ export function SectionHeader({
   className,
 }: SectionHeaderProps) {
   return (
-    <motion.header
+    <header
       className={cn(
         'mb-10 grid gap-6 border-b border-ink-line/40 pb-8 md:mb-14 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pb-10',
         className
       )}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
+      
+      
+      
+      
     >
       <div className="lg:col-span-7">
         <p className="gs-eyebrow mb-4">{eyebrow}</p>
@@ -56,7 +56,7 @@ export function SectionHeader({
           {action && <div className="mt-5">{action}</div>}
         </div>
       )}
-    </motion.header>
+    </header>
   );
 }
 

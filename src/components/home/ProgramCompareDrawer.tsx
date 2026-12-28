@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import React, { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+
 import {
   X,
   ArrowLeftRight,
@@ -38,10 +38,10 @@ export default function ProgramCompareDrawer({
   return (
     <>
       {/* Sticky bottom bar */}
-      <motion.div
-        initial={{ y: 100 }}
-        animate={{ y: 0 }}
-        exit={{ y: 100 }}
+      <div
+        
+        
+        
         className="fixed bottom-0 left-0 right-0 z-50 bg-[#111] border-t border-white/10 px-4 py-3 shadow-2xl"
       >
         <div className="container mx-auto flex items-center justify-between gap-3">
@@ -82,7 +82,7 @@ export default function ProgramCompareDrawer({
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Full comparison modal */}
       <Dialog open={showFull} onOpenChange={setShowFull}>

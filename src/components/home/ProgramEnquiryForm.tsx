@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+
 import { Send, MessageCircle, CheckCircle2 } from 'lucide-react';
 import { createWhatsAppUrl } from '@/utils/whatsapp';
 
@@ -41,13 +41,13 @@ export default function ProgramEnquiryForm({
   };
 
   return (
-    <motion.section
+    <section
       id="contact"
       className="py-12 md:py-20 border-t border-white/5"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
+      
+      
+      
+      
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
@@ -68,16 +68,16 @@ export default function ProgramEnquiryForm({
           </p>
 
           {submitted ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
+            <div
+              
+              
               className="flex items-center gap-3 bg-green-500/10 border border-green-500/20 rounded-2xl p-6 text-green-400"
             >
               <CheckCircle2 className="w-6 h-6 flex-shrink-0" />
               <span className="font-medium">
                 Message sent! We'll contact you shortly on WhatsApp.
               </span>
-            </motion.div>
+            </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
@@ -148,6 +148,6 @@ export default function ProgramEnquiryForm({
           )}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

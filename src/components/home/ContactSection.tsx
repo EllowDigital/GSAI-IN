@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+
 import {
   Mail,
   Phone,
@@ -14,60 +14,15 @@ import {
 } from 'lucide-react';
 import { ACADEMY_CONTACT_EMAIL, ADMIN_CC_EMAIL } from '@/config/contact';
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-      delayChildren: 0.3,
-    },
-  },
-};
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
 
-const quickContactVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-    },
-  },
-};
 
-const formVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
 
-const ctaVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
+
+
+
+
+
 
 const contactInfo = [
   {
@@ -140,22 +95,22 @@ export default function ContactSection() {
         />
 
         {/* Info Cards */}
-        <motion.div
+        <div
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 md:mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           {contactInfo.map((info, index) => (
-            <motion.div
+            <div
               key={index}
-              className="group relative bg-ink-elevated/60 rounded-md p-6 transition-all duration-300 border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
-              variants={quickContactVariants}
-              whileHover={{ y: -3 }}
+              className="group relative bg-ink-elevated/60 rounded-2xl p-6 transition-all duration-300 border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
+              
+              
             >
               <div
-                className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
               >
                 <info.icon className="w-6 h-6 sm:w-7 sm:h-7 text-bone" />
               </div>
@@ -180,19 +135,19 @@ export default function ContactSection() {
                   </a>
                 </div>
               )}
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Contact Form & CTA Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Form */}
-          <motion.div
-            className="bg-ink-elevated/60 rounded-md p-6 sm:p-8 lg:p-10 border border-ink-line/50 relative overflow-hidden"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
-            variants={formVariants}
+          <div
+            className="bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 lg:p-10 border border-ink-line/50 relative overflow-hidden"
+            
+            
+            
+            
           >
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-8">
@@ -322,18 +277,18 @@ export default function ContactSection() {
                 </button>
               </form>
             </div>
-          </motion.div>
+          </div>
 
           {/* CTA Section */}
-          <motion.div
+          <div
             className="space-y-6 sm:space-y-8 flex flex-col justify-center"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
-            variants={ctaVariants}
+            
+            
+            
+            
           >
             {/* Trial Class CTA */}
-            <div className="rounded-md p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
+            <div className="rounded-2xl p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-4">
                   <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />
@@ -365,7 +320,7 @@ export default function ContactSection() {
             </div>
 
             {/* FAQ CTA */}
-            <div className="bg-ink-elevated/60 rounded-md p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
+            <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
               <h3 className="text-xl gs-display text-bone mb-3">
                 Have Questions?
               </h3>
@@ -383,7 +338,7 @@ export default function ContactSection() {
             </div>
 
             {/* Location CTA */}
-            <div className="bg-ink-elevated/60 rounded-md p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
+            <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
               <h3 className="text-xl gs-display text-bone mb-3">
                 Find Our Locations
               </h3>
@@ -399,7 +354,7 @@ export default function ContactSection() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

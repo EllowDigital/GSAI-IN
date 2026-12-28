@@ -10,7 +10,7 @@ import {
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import Seo from '@/components/seo/Seo';
@@ -18,19 +18,7 @@ import { usePublicList } from '@/hooks/usePublicContent';
 import { supabase } from '@/services/supabase/client';
 import Spinner from '@/components/ui/spinner';
 
-const variants = {
-  container: {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-    },
-  },
-  card: {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-  },
-};
+
 
 const AllCompetitionsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -60,9 +48,9 @@ const AllCompetitionsPage: React.FC = () => {
   const past = competitions.filter((c: any) => c.status === 'completed');
 
   const renderCard = (comp: any) => (
-    <motion.div
+    <div
       key={comp.id}
-      variants={variants.card}
+      
       className="group relative rounded-2xl border border-bone/10 bg-bone/5 backdrop-blur-sm overflow-hidden hover:border-ember/30 transition-all duration-500 hover:shadow-[0_8px_32px_rgba(234,179,8,0.15)] flex flex-col"
     >
       {comp.image_url && (
@@ -70,7 +58,7 @@ const AllCompetitionsPage: React.FC = () => {
           <img
             src={comp.image_url}
             alt={comp.name}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            className="w-full h-full object-cover group-hover:scale-[1.035] transition-transform duration-700"
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent" />
@@ -132,7 +120,7 @@ const AllCompetitionsPage: React.FC = () => {
           </p>
         )}
 
-        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-bone/45 pt-2 border-t border-bone/10 mt-auto">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-bone/65 pt-2 border-t border-bone/10 mt-auto">
           <span className="flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-ember" />
             {format(new Date(comp.date), 'MMM d, yyyy')}
@@ -153,7 +141,7 @@ const AllCompetitionsPage: React.FC = () => {
       </div>
 
       <div className="h-0.5 w-full bg-gradient-to-r from-ember via-ember to-ember opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-    </motion.div>
+    </div>
   );
 
   return (
@@ -187,16 +175,16 @@ const AllCompetitionsPage: React.FC = () => {
         {/* Header */}
         <section className="relative pt-9 sm:pt-14 pb-0 px-4 sm:px-6 lg:px-8">
           <div className="relative z-10 max-w-7xl mx-auto">
-            <motion.button
+            <button
               onClick={() => navigate('/')}
               className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-ember transition-colors rounded-full hover:bg-bone/5"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
+              
+              
+              
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Home
-            </motion.button>
+            </button>
 
             <PublicPageIntro
               embedded
@@ -223,9 +211,9 @@ const AllCompetitionsPage: React.FC = () => {
             )}
 
             {error && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
+                
+                
                 className="text-center py-16"
               >
                 <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-ember/20">
@@ -238,17 +226,17 @@ const AllCompetitionsPage: React.FC = () => {
                   type="button"
                   disabled={isFetching}
                   onClick={() => void refetch()}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-bone rounded-xl font-semibold hover:bg-ember transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-ember-foreground rounded-xl font-semibold hover:bg-ember transition-all"
                 >
                   Try Again <ArrowRight className="w-4 h-4" />
                 </button>
-              </motion.div>
+              </div>
             )}
 
             {!error && !isLoading && competitions.length === 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
+                
+                
                 className="text-center py-16"
               >
                 <div className="w-24 h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -260,70 +248,70 @@ const AllCompetitionsPage: React.FC = () => {
                 <p className="text-bone/60 max-w-md mx-auto">
                   Stay tuned for upcoming tournaments and championships!
                 </p>
-              </motion.div>
+              </div>
             )}
 
             {/* Upcoming / Ongoing */}
             {upcoming.length > 0 && (
               <div className="mb-16">
-                <motion.h2
+                <h2
                   className="text-2xl sm:text-3xl font-bold text-bone mb-8 flex items-center gap-3"
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
+                  
+                  
+                  
                 >
                   <span className="w-1.5 h-8 bg-gradient-to-b from-ember to-ember rounded-full" />
                   Upcoming & Ongoing
-                </motion.h2>
-                <motion.div
+                </h2>
+                <div
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-                  variants={variants.container}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.1 }}
+                  
+                  
+                  
+                  
                 >
                   {upcoming.map(renderCard)}
-                </motion.div>
+                </div>
               </div>
             )}
 
             {/* Past */}
             {past.length > 0 && (
               <div>
-                <motion.h2
+                <h2
                   className="text-2xl sm:text-3xl font-bold text-bone mb-8 flex items-center gap-3"
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
+                  
+                  
+                  
                 >
                   <span className="w-1.5 h-8 bg-gradient-to-b from-bone/60 to-ink-line rounded-full" />
                   Past Competitions
-                </motion.h2>
-                <motion.div
+                </h2>
+                <div
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-                  variants={variants.container}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.1 }}
+                  
+                  
+                  
+                  
                 >
                   {past.map(renderCard)}
-                </motion.div>
+                </div>
               </div>
             )}
 
             {/* Register CTA */}
             {upcoming.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.3 }}
+              <div
+                
+                
+                
+                
                 className="text-center mt-16"
               >
                 <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-bone/5 backdrop-blur-sm p-6 rounded-2xl border border-bone/10">
                   <Link
                     to="/student/dashboard?tab=competitions"
-                    className="inline-flex items-center btn-primary w-full sm:w-auto justify-center px-8 py-3 text-base sm:text-lg shadow-lg shadow-none bg-ember border-0 text-bone gap-2"
+                    className="inline-flex items-center btn-primary w-full sm:w-auto justify-center px-8 py-3 text-base sm:text-lg  bg-ember border-0 text-bone gap-2"
                   >
                     Register via Student Portal{' '}
                     <ArrowRight className="w-4 h-4" />
@@ -332,7 +320,7 @@ const AllCompetitionsPage: React.FC = () => {
                     Login to register for competitions
                   </span>
                 </div>
-              </motion.div>
+              </div>
             )}
           </div>
         </section>

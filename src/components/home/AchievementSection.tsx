@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import React from 'react';
 import { Award, Medal, Trophy, Star, Target, Crown } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
+
 import { SectionHeader } from '@/components/home/SectionHeader';
 
 const achievements = [
@@ -62,15 +62,9 @@ const stats = [
   { number: '95%', label: 'Success Rate' },
 ];
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.06 } },
-};
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-};
+
+
 
 export default function AchievementSection() {
   return (
@@ -104,18 +98,18 @@ export default function AchievementSection() {
           ))}
         </dl>
 
-        <motion.ul
+        <ul
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           {achievements.map((achievement) => (
-            <motion.li
+            <li
               key={achievement.title}
               className="gs-card flex flex-col p-5 sm:p-7"
-              variants={cardVariants}
+              
             >
               <div className="flex items-start justify-between">
                 <achievement.icon
@@ -136,9 +130,9 @@ export default function AchievementSection() {
               <p className="mt-3 text-sm leading-relaxed text-bone/60 sm:text-base">
                 {achievement.description}
               </p>
-            </motion.li>
+            </li>
           ))}
-        </motion.ul>
+        </ul>
 
         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center md:mt-14">
           <Link to="/contact" className="gs-btn">

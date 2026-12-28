@@ -7,7 +7,7 @@ import { usePublicEvent } from '@/hooks/usePublicContent';
 import { ContentUnavailable } from '@/components/public/ContentUnavailable';
 import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
-import { motion } from 'framer-motion';
+
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
 import { generateEventStructuredData } from '@/utils/seoUtils';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
@@ -134,10 +134,10 @@ export default function EventDetail() {
         </div>
 
         <div className="public-page-container pt-9 sm:pt-14 pb-20 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+          <div
+            
+            
+            
             className="max-w-7xl mx-auto"
           >
             {/* Navigation */}
@@ -178,7 +178,7 @@ export default function EventDetail() {
                       {dateInfo.display}
                     </span>
                     {dateInfo.isMultiDay && (
-                      <div className="flex items-center gap-1 text-xs text-ember/80 mt-0.5">
+                      <div className="flex items-center gap-1 text-xs text-ember mt-0.5">
                         <Clock className="h-3 w-3" />
                         <span>Multi-day event</span>
                       </div>
@@ -379,7 +379,7 @@ export default function EventDetail() {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
                     asChild
-                    className="flex-1 sm:flex-none bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
+                    className="flex-1 sm:flex-none bg-ember text-ember-foreground border-0 hover:bg-ember-strong "
                     size="lg"
                   >
                     <Link to="/contact">Contact Us</Link>
@@ -395,7 +395,7 @@ export default function EventDetail() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </>

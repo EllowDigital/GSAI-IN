@@ -75,7 +75,6 @@
         "npm:eslint-plugin-react@^7.37.5",
         "npm:eslint@^9.9.0",
         "npm:formik@^2.4.6",
-        "npm:framer-motion@^12.18.1",
         "npm:globals@^16.5.0",
         "npm:husky@9",
         "npm:input-otp@^1.2.4",

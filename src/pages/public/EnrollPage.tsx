@@ -1,7 +1,7 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { useState, useCallback, memo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+
 import {
   enrollSchema,
   enrollmentRow,
@@ -68,23 +68,23 @@ const HIGHLIGHTS = [
 ];
 
 const INPUT_CLASSES =
-  'bg-bone/[0.03] border-bone/[0.1] text-bone placeholder:text-bone/45 focus-visible:ring-ember/30 focus-visible:border-ember/50 h-12 rounded-xl transition-all';
+  'bg-bone/[0.03] border-bone/[0.1] text-bone placeholder:text-bone/65 focus-visible:ring-ember/30 focus-visible:border-ember/50 h-12 rounded-xl transition-all';
 const LABEL_CLASSES =
   'text-bone/60 text-[11px] font-bold uppercase tracking-wider mb-1.5 ml-1';
 
 const FieldError = memo(({ error }: { error?: string }) => (
-  <AnimatePresence>
+  <>
     {error && (
-      <motion.p
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: 'auto' }}
-        exit={{ opacity: 0, height: 0 }}
+      <p
+        
+        
+        
         className="text-ember text-[10px] font-bold mt-1.5 flex items-center gap-1 ml-1"
       >
         <Info className="w-3.5 h-3.5" /> {error}
-      </motion.p>
+      </p>
     )}
-  </AnimatePresence>
+  </>
 ));
 
 type FormSectionProps = {
@@ -133,13 +133,13 @@ const FormSection = ({
               'w-10 h-10 rounded-xl flex items-center justify-center transition-all',
               isOpen
                 ? 'bg-ember text-ember-foreground shadow-none'
-                : 'bg-ink text-bone/45'
+                : 'bg-ink text-bone/65'
             )}
           >
             <Icon className="w-5 h-5" />
           </div>
           <div className="text-left">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-ember/80">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-ember">
               Step 0{step}
             </span>
             <h3 className="text-lg font-bold text-bone leading-none mt-1">
@@ -159,29 +159,29 @@ const FormSection = ({
         </div>
         <ChevronDown
           className={cn(
-            'w-5 h-5 text-bone/45 transition-transform duration-500',
+            'w-5 h-5 text-bone/65 transition-transform duration-500',
             isOpen && 'rotate-180'
           )}
         />
       </button>
-      <AnimatePresence>
+      <>
         {isOpen && (
-          <motion.div
+          <div
             id={panelId}
             role="region"
             aria-labelledby={buttonId}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.5, ease: [0.04, 0.62, 0.23, 0.98] }}
+            
+            
+            
+            
             className="overflow-hidden"
           >
             <div className="px-6 pb-8 sm:px-8 sm:pb-10 space-y-6">
               {children}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
     </div>
   );
 };
@@ -408,12 +408,12 @@ export default function EnrollPage() {
 
       <div className="public-page-container relative pb-20 pt-9 sm:pt-14 font-body text-bone">
         <div className="max-w-7xl mx-auto">
-          <AnimatePresence mode="wait">
+          <>
             {!isSubmitted ? (
-              <motion.div
+              <div
                 key="form"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                
+                
                 className="grid lg:grid-cols-12 gap-12 items-start"
               >
                 {/* Left Side Content */}
@@ -476,23 +476,23 @@ export default function EnrollPage() {
                         )}
                       </Button>
                     </div>
-                    <AnimatePresence>
+                    <>
                       {submitWarning && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -8 }}
+                        <div
+                          
+                          
+                          
                           className="mb-4 rounded-lg border border-ember/30 bg-ember/10 px-4 py-3"
                         >
                           <p className="text-sm font-semibold text-ember">
                             {submitWarning}
                           </p>
-                          <p className="text-xs text-ember/80 mt-1">
+                          <p className="text-xs text-ember mt-1">
                             Required fields are marked with *
                           </p>
-                        </motion.div>
+                        </div>
                       )}
-                    </AnimatePresence>
+                    </>
                     <Card className="bg-ink/40 border-bone/[0.08] shadow-2xl rounded-xl backdrop-blur-xl overflow-hidden">
                       <p className="px-5 pt-5 text-sm text-bone/75">
                         Provide at least one mobile number and one email address
@@ -579,7 +579,7 @@ export default function EnrollPage() {
                               Student Email
                             </Label>
                             <div className="relative">
-                              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
+                              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                               <Input
                                 type="email"
                                 placeholder="Optional"
@@ -600,7 +600,7 @@ export default function EnrollPage() {
                               Student Phone
                             </Label>
                             <div className="relative">
-                              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
+                              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                               <Input
                                 placeholder="Optional"
                                 type="tel"
@@ -640,7 +640,7 @@ export default function EnrollPage() {
                               Aadhaar Card Number *
                             </Label>
                             <div className="relative">
-                              <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
+                              <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                               <Input
                                 placeholder="12-digit number"
                                 maxLength={12}
@@ -700,7 +700,7 @@ export default function EnrollPage() {
                                 Parent Mobile
                               </Label>
                               <div className="relative">
-                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
+                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
                                 <Input
                                   placeholder="10-digit number"
                                   type="tel"
@@ -780,7 +780,7 @@ export default function EnrollPage() {
                             <Button
                               type="submit"
                               disabled={isSaving}
-                              className="w-full h-14 rounded-lg bg-ember hover:bg-ember-strong text-ember-foreground font-black text-lg shadow-xl shadow-none group transition-all duration-500"
+                              className="w-full h-14 rounded-lg bg-ember hover:bg-ember-strong text-ember-foreground font-black text-lg  group transition-all duration-500"
                             >
                               {isSaving
                                 ? 'LOGGING DATA...'
@@ -789,7 +789,7 @@ export default function EnrollPage() {
                                 <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                               )}
                             </Button>
-                            <p className="text-center text-[10px] text-bone/45 font-bold uppercase tracking-widest mt-4 flex items-center justify-center gap-2">
+                            <p className="text-center text-[10px] text-bone/65 font-bold uppercase tracking-widest mt-4 flex items-center justify-center gap-2">
                               <Lock className="w-3 h-3" /> End-to-End Encrypted
                               Admission
                             </p>
@@ -799,11 +799,11 @@ export default function EnrollPage() {
                     </Card>
                   </form>
                 </div>
-              </motion.div>
+              </div>
             ) : (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
+              <div
+                
+                
                 className="flex items-center justify-center min-h-[60vh]"
               >
                 <div className="max-w-md w-full text-center space-y-8 p-12 rounded-xl bg-ink/50 border border-bone/10 backdrop-blur-3xl shadow-2xl">
@@ -825,9 +825,9 @@ export default function EnrollPage() {
                     <Link to="/">Back to home</Link>
                   </Button>
                 </div>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
+          </>
 
           {/* Internal link to Programs & Admissions FAQ for SEO + UX */}
           <section className="mt-16 rounded-lg border border-ember/30 bg-gradient-to-br from-ember/10 to-ember/10 p-6 md:p-8 text-center">

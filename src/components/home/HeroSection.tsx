@@ -89,7 +89,7 @@ export default function HeroSection() {
           <span className="flex items-center gap-2 text-bone/60">
             <MapPin className="h-3.5 w-3.5 text-ember" /> Lucknow, India
           </span>
-          <span className="text-bone/45">
+          <span className="text-bone/65">
             Martial arts · Fitness · Self-defence
           </span>
         </div>
@@ -119,7 +119,7 @@ export default function HeroSection() {
                 Explore programs <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-            <p lang="hi" className="mt-8 text-sm text-bone/45">
+            <p lang="hi" className="mt-8 text-sm text-bone/65">
               शक्ति, साहस और अनुशासन।{' '}
               <span className="ml-2 hidden text-xs sm:inline">
                 Strength is born from discipline.
@@ -216,14 +216,14 @@ export default function HeroSection() {
               className="h-10 w-10 shrink-0 text-ember"
             />
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-bone/45">
+              <p className="text-[10px] uppercase tracking-widest text-bone/65">
                 Find your discipline
               </p>
               <p className="mt-1 font-display text-2xl">
                 {programs.length} training programs
               </p>
             </div>
-            <ArrowUpRight className="ml-auto h-5 w-5 text-bone/40 group-hover:text-ember" />
+            <ArrowUpRight className="ml-auto h-5 w-5 text-bone/65 group-hover:text-ember" />
           </Link>
           <Link
             to="/program-finder"
@@ -231,7 +231,7 @@ export default function HeroSection() {
           >
             <Sparkles className="h-8 w-8 shrink-0 text-ember" />
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-bone/45">
+              <p className="text-[10px] uppercase tracking-widest text-bone/65">
                 Not sure where to start?
               </p>
               <p className="mt-1 font-display text-2xl">Find your program</p>
@@ -244,14 +244,14 @@ export default function HeroSection() {
           >
             <MapPin className="h-8 w-8 shrink-0 text-ember" />
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-bone/45">
+              <p className="text-[10px] uppercase tracking-widest text-bone/65">
                 Come see for yourself
               </p>
               <p className="mt-1 font-display text-2xl">
                 Explore our facilities
               </p>
             </div>
-            <ArrowUpRight className="ml-auto h-5 w-5 text-bone/40 group-hover:text-ember" />
+            <ArrowUpRight className="ml-auto h-5 w-5 text-bone/65 group-hover:text-ember" />
           </Link>
         </div>
       </div>

@@ -1,20 +1,14 @@
 import React from 'react';
-import { motion, Variants } from 'framer-motion';
+
 import { ArrowRight, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { programs } from '@/constants/programsData';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import { SectionHeader } from '@/components/home/SectionHeader';
 
-const containerVariants: Variants = {
-  offscreen: {},
-  onscreen: { transition: { staggerChildren: 0.05 } },
-};
 
-const cardVariants: Variants = {
-  offscreen: { opacity: 0, y: 24 },
-  onscreen: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-};
+
+
 
 export default function ProgramsSection() {
   return (
@@ -32,17 +26,17 @@ export default function ProgramsSection() {
           }
         />
 
-        <motion.ul
+        <ul
           className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3"
-          initial="offscreen"
-          whileInView="onscreen"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           {programs.map((prog, index) => (
-            <motion.li
+            <li
               key={prog.slug}
-              variants={cardVariants}
+              
               className="gs-card group flex flex-col p-4 sm:p-6 lg:p-7"
             >
               <div className="flex items-start justify-between">
@@ -82,13 +76,13 @@ export default function ProgramsSection() {
                   Enroll
                 </Link>
                 <ArrowUpRight
-                  className="h-5 w-5 text-bone/40 transition-colors group-hover:text-ember"
+                  className="h-5 w-5 text-bone/65 transition-colors group-hover:text-ember"
                   aria-hidden="true"
                 />
               </div>
-            </motion.li>
+            </li>
           ))}
-        </motion.ul>
+        </ul>
 
         <div className="mt-8 flex flex-wrap items-center gap-3 rounded-lg border border-ink-line/50 bg-ink-elevated/40 p-5">
           <p className="mr-auto text-sm text-bone/65">

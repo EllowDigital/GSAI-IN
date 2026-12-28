@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/services/supabase/client';
-import { motion } from 'framer-motion';
+
 import { Medal, ArrowRight } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
 
@@ -18,16 +18,7 @@ const MEDAL_MAP: Record<string, { label: string; color: string }> = {
   bronze: { label: 'Bronze', color: 'text-medal-bronze' },
 };
 
-const variants = {
-  container: {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.05 } },
-  },
-  card: {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  },
-};
+
 
 export default function CompetitionResultsSection() {
   const { data: results = [], isLoading } = useQuery({
@@ -62,19 +53,19 @@ export default function CompetitionResultsSection() {
           }
         />
 
-        <motion.ul
+        <ul
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={variants.container}
+          
+          
+          
+          
         >
           {results.map((r, i) => {
             const medal = MEDAL_MAP[r.position] || MEDAL_MAP.gold;
             return (
-              <motion.li
+              <li
                 key={i}
-                variants={variants.card}
+                
                 className="gs-card flex items-center gap-4 p-4 sm:p-5"
               >
                 <div
@@ -93,15 +84,15 @@ export default function CompetitionResultsSection() {
                     {r.competitions?.name}
                   </p>
                   {r.students?.program && (
-                    <p className="mt-1 truncate text-xs font-semibold uppercase tracking-widest text-bone/40">
+                    <p className="mt-1 truncate text-xs font-semibold uppercase tracking-widest text-bone/65">
                       {r.students.program}
                     </p>
                   )}
                 </div>
-              </motion.li>
+              </li>
             );
           })}
-        </motion.ul>
+        </ul>
       </div>
     </section>
   );

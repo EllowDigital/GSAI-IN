@@ -8,7 +8,7 @@ import {
   CarouselNext,
 } from '@/components/ui/carousel';
 import { Award, Shield, Trophy, Star } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
+
 
 const logos = [
   {
@@ -64,28 +64,9 @@ const logos = [
   },
 ];
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: 'easeOut',
-    },
-  },
-};
+
+
 
 const highlights = [
   {
@@ -131,22 +112,22 @@ export default function RecognitionAffiliationsSection() {
         />
 
         {/* Highlights Section */}
-        <motion.div
+        <div
           className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-16 md:mb-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           {highlights.map((highlight, index) => (
-            <motion.div
+            <div
               key={highlight.title}
-              className="group bg-ink-elevated/60 rounded-md p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col items-center text-center h-full"
-              variants={itemVariants}
-              whileHover={{ y: -3 }}
+              className="group bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col items-center text-center h-full"
+              
+              
             >
               <div
-                className={`w-14 h-14 sm:w-16 sm:h-16 ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                className={`w-14 h-14 sm:w-16 sm:h-16 ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
               >
                 <highlight.icon className="w-7 h-7 sm:w-8 sm:h-8 text-bone" />
               </div>
@@ -157,17 +138,17 @@ export default function RecognitionAffiliationsSection() {
               <p className="text-bone/60 leading-relaxed text-sm sm:text-base">
                 {highlight.description}
               </p>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Logo Carousel Section */}
-        <motion.div
-          className="bg-ink-elevated/60 rounded-md p-8 md:p-12 border border-ink-line/50 relative overflow-hidden"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
+        <div
+          className="bg-ink-elevated/60 rounded-2xl p-8 md:p-12 border border-ink-line/50 relative overflow-hidden"
+          
+          
+          
+          
         >
           <div className="relative z-10 text-center mb-10 md:mb-12">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-4">
@@ -199,11 +180,11 @@ export default function RecognitionAffiliationsSection() {
                     key={logo.name}
                     className="pl-4 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 flex justify-center"
                   >
-                    <motion.div
+                    <div
                       className="group flex flex-col items-center w-full max-w-[140px]"
                       title={logo.name}
-                      whileHover={{ scale: 1.05 }}
-                      transition={{ duration: 0.2 }}
+                      
+                      
                     >
                       <div className="relative w-full aspect-square bg-bone rounded-md p-4 transition-all duration-300 border border-ink-line/50 group-hover:border-ember/50 flex items-center justify-center mb-3">
                         <img
@@ -216,7 +197,7 @@ export default function RecognitionAffiliationsSection() {
                       <span className="text-xs sm:text-sm text-center text-bone/60 group-hover:text-ember transition-colors font-medium leading-tight line-clamp-2">
                         {logo.name}
                       </span>
-                    </motion.div>
+                    </div>
                   </CarouselItem>
                 ))}
               </CarouselContent>
@@ -245,7 +226,7 @@ export default function RecognitionAffiliationsSection() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

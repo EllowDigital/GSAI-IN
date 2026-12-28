@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+
 
 const HIDDEN_ROUTES = ['/admin', '/student', '/enroll'];
 
@@ -19,13 +19,13 @@ export default function FloatingEnrollButton() {
   if (isHidden) return null;
 
   return (
-    <AnimatePresence>
+    <>
       {visible && (
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          transition={{ duration: 0.3 }}
+        <div
+          
+          
+          
+          
           className="fixed bottom-6 right-6 z-[60]"
         >
           <Link
@@ -37,8 +37,8 @@ export default function FloatingEnrollButton() {
             <span className="hidden sm:inline">Ghatak Sports Enroll Now</span>
             <span className="sm:hidden">Enroll Now</span>
           </Link>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

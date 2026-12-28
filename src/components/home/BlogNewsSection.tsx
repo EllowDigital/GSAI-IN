@@ -3,7 +3,7 @@ import { useBlogPreview } from '@/hooks/useBlogPreview';
 import { useBlogsQuery } from '@/hooks/usePublicContent';
 import { useNavigate } from 'react-router-dom';
 import { BookOpenText, Calendar, ArrowRight, Clock, User } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
+
 import { BlogPostModal } from '@/components/modals/BlogPostModal';
 import { SmartImage } from '@/components/ui/smart-image';
 
@@ -23,27 +23,9 @@ function getReadingTime(description: string | null): string {
   return `${readingTime} min read`;
 }
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: 'easeOut',
-    },
-  },
-};
+
+
 
 export default function BlogNewsSection() {
   const navigate = useNavigate();
@@ -73,17 +55,17 @@ export default function BlogNewsSection() {
           description="Explore stories, expert tips, and inspiration from Ghatak Sports Academy—community highlights, athlete journeys, and martial arts wisdom."
         />
 
-        <motion.div
+        <div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           {blogError && !loading ? (
-            <motion.div
+            <div
               className="col-span-full max-w-2xl mx-auto text-center py-12 sm:py-16"
-              variants={itemVariants}
+              
             >
               <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 border border-ember/20">
                 <BookOpenText className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
@@ -102,13 +84,13 @@ export default function BlogNewsSection() {
                 Retry
                 <ArrowRight className="w-4 h-4" />
               </button>
-            </motion.div>
+            </div>
           ) : loading ? (
             Array.from({ length: 6 }).map((_, idx) => (
-              <motion.div
+              <div
                 key={idx}
-                className="group bg-ink-elevated/60 rounded-md overflow-hidden border border-ink-line/50"
-                variants={itemVariants}
+                className="group bg-ink-elevated/60 rounded-2xl overflow-hidden border border-ink-line/50"
+                
               >
                 <div className="h-48 bg-ink-elevated/60 animate-pulse" />
                 <div className="p-6 space-y-4">
@@ -120,16 +102,16 @@ export default function BlogNewsSection() {
                   <div className="h-4 bg-ink-elevated rounded w-3/4 animate-pulse" />
                   <div className="h-4 bg-ink-elevated rounded w-1/2 animate-pulse" />
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : posts.length > 0 ? (
             posts.map((post, index) => (
-              <motion.article
+              <article
                 key={post.id}
-                className="group bg-ink-elevated/60 rounded-md transition-all duration-500 overflow-hidden border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
-                variants={itemVariants}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.3 }}
+                className="group bg-ink-elevated/60 rounded-2xl transition-all duration-500 overflow-hidden border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
+                
+                
+                
               >
                 <div className="relative h-48 sm:h-56 overflow-hidden">
                   {post.image_url ? (
@@ -145,7 +127,7 @@ export default function BlogNewsSection() {
                       srcSetWidths={[360, 540, 720, 960]}
                       alt={post.title}
                       telemetryContext="blog-card"
-                      imgClassName="object-cover transition-transform duration-500 group-hover:scale-110"
+                      imgClassName="object-cover transition-transform duration-500 group-hover:scale-[1.035]"
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       maxRetries={3}
                       renderError={(retry) => (
@@ -225,12 +207,12 @@ export default function BlogNewsSection() {
                     </button>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))
           ) : (
-            <motion.div
+            <div
               className="col-span-full max-w-2xl mx-auto text-center py-12 sm:py-16"
-              variants={itemVariants}
+              
             >
               <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ink-elevated/60 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 border border-ink-line/50">
                 <BookOpenText className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
@@ -252,17 +234,17 @@ export default function BlogNewsSection() {
                   Coming Soon
                 </span>
               </div>
-            </motion.div>
+            </div>
           )}
-        </motion.div>
+        </div>
 
         {posts.length > 0 && (
-          <motion.div
+          <div
             className="text-center mt-12 md:mt-16"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
-            variants={itemVariants}
+            
+            
+            
+            
           >
             <button
               onClick={() => navigate('/blogs')}
@@ -271,7 +253,7 @@ export default function BlogNewsSection() {
               <span>View All Articles</span>
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
-          </motion.div>
+          </div>
         )}
       </div>
 

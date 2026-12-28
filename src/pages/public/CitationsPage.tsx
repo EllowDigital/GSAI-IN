@@ -10,7 +10,7 @@ import {
   Globe,
   ShieldCheck,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import Seo from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
@@ -221,10 +221,10 @@ export default function CitationsPage() {
           />
 
           {/* Canonical NAP card */}
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+          <section
+            
+            
+            
             aria-labelledby="nap-heading"
             className="rounded-2xl bg-gradient-to-br from-ember/20 via-ink-deep to-ember/20 border border-bone/10 p-6 md:p-8 mb-12"
           >
@@ -239,17 +239,17 @@ export default function CitationsPage() {
             </div>
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base">
               <div>
-                <dt className="text-bone/45 mb-1">Business Name</dt>
+                <dt className="text-bone/65 mb-1">Business Name</dt>
                 <dd className="text-bone font-semibold">{NAP.name}</dd>
               </div>
               <div>
-                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/65 mb-1 flex items-center gap-1.5">
                   <MapPin className="w-4 h-4" /> Address
                 </dt>
                 <dd className="text-bone">{NAP.address}</dd>
               </div>
               <div>
-                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/65 mb-1 flex items-center gap-1.5">
                   <Phone className="w-4 h-4" /> Phone
                 </dt>
                 <dd className="text-bone">
@@ -259,7 +259,7 @@ export default function CitationsPage() {
                   >
                     {NAP.phone}
                   </a>
-                  <span className="text-bone/45 mx-2">|</span>
+                  <span className="text-bone/65 mx-2">|</span>
                   <a
                     href={`tel:${NAP.altPhone.replace(/\s/g, '')}`}
                     className="hover:text-ember"
@@ -269,7 +269,7 @@ export default function CitationsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/65 mb-1 flex items-center gap-1.5">
                   <Mail className="w-4 h-4" /> Email
                 </dt>
                 <dd>
@@ -282,7 +282,7 @@ export default function CitationsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-bone/45 mb-1 flex items-center gap-1.5">
+                <dt className="text-bone/65 mb-1 flex items-center gap-1.5">
                   <Globe className="w-4 h-4" /> Website
                 </dt>
                 <dd>
@@ -296,11 +296,11 @@ export default function CitationsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-bone/45 mb-1">Hours</dt>
+                <dt className="text-bone/65 mb-1">Hours</dt>
                 <dd className="text-bone">{NAP.hours}</dd>
               </div>
             </dl>
-          </motion.section>
+          </section>
 
           {/* Listings by category */}
           <div className="space-y-10">
@@ -339,7 +339,7 @@ export default function CitationsPage() {
             ))}
           </div>
 
-          <p className="mt-12 text-sm text-bone/45 text-center">
+          <p className="mt-12 text-sm text-bone/65 text-center">
             Spotted an inconsistent listing? Please report it to{' '}
             <a
               href={`mailto:${NAP.email}`}

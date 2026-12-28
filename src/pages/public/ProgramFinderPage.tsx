@@ -122,7 +122,7 @@ export default function ProgramFinderPage() {
             >
               <div className="mb-6 flex items-center justify-between">
                 <h2 className="font-display text-3xl">YOUR STARTING POINT</h2>
-                <span className="text-xs text-bone/45">3 quick questions</span>
+                <span className="text-xs text-bone/65">3 quick questions</span>
               </div>
               <fieldset
                 disabled={mutation.isPending}
@@ -147,7 +147,7 @@ export default function ProgramFinderPage() {
                     placeholder="Age in years"
                     className={inputStyle}
                   />
-                  <p className="mt-2 text-xs text-bone/45">
+                  <p className="mt-2 text-xs text-bone/65">
                     Parents and guardians can complete this for their child.
                   </p>
                 </div>
@@ -239,7 +239,7 @@ export default function ProgramFinderPage() {
                   {validation}
                 </p>
               )}
-              <p className="mt-4 text-center text-xs text-bone/40">
+              <p className="mt-4 text-center text-xs text-bone/65">
                 No account needed · No application submitted
               </p>
             </form>
@@ -327,7 +327,7 @@ export default function ProgramFinderPage() {
                         <p className="text-sm leading-relaxed text-bone/70">
                           {p.reason}
                         </p>
-                        <p className="mt-3 border-l-2 border-ember pl-3 text-sm leading-relaxed text-bone/55">
+                        <p className="mt-3 border-l-2 border-ember pl-3 text-sm leading-relaxed text-bone/65">
                           <strong className="text-bone/80">Start with: </strong>
                           {p.firstFocus}
                         </p>
@@ -341,7 +341,7 @@ export default function ProgramFinderPage() {
                           </Link>
                           <Link
                             to={`/programs/${p.slug}`}
-                            className="text-xs text-bone/55 underline underline-offset-4"
+                            className="text-xs text-bone/65 underline underline-offset-4"
                           >
                             Explore program
                           </Link>
@@ -371,7 +371,7 @@ export default function ProgramFinderPage() {
                         access.
                       </li>
                     </ol>
-                    <p className="mt-4 text-xs leading-relaxed text-bone/45">
+                    <p className="mt-4 text-xs leading-relaxed text-bone/65">
                       AI guidance is a starting point, not a coach's assessment
                       or medical advice. Confirm suitability, fees and current
                       schedules with the academy. For under-18s, involve a

@@ -8,30 +8,12 @@ import {
   AccordionContent,
 } from '@/components/ui/accordion';
 import { HelpCircle, Sparkles, MessageCircle, ChevronDown } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import { faqs } from './faqData';
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-    },
-  },
-};
+
+
 
 export default function FaqSection() {
   return (
@@ -53,12 +35,12 @@ export default function FaqSection() {
         />
 
         {/* FAQ Accordion */}
-        <motion.div
+        <div
           className="max-w-4xl mx-auto"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           <Accordion
             type="single"
@@ -66,13 +48,13 @@ export default function FaqSection() {
             className="space-y-4 sm:space-y-6"
           >
             {faqs.map((item, idx) => (
-              <motion.div
+              <div
                 key={`${item.category}-${idx}`}
-                variants={itemVariants}
+                
               >
                 <AccordionItem
                   value={`faq-${item.category}-${idx}`}
-                  className="group bg-ink-elevated/60 rounded-md border border-ink-line/50 hover:border-ember/60 transition-all duration-300 overflow-hidden"
+                  className="group bg-ink-elevated/60 rounded-2xl border border-ink-line/50 hover:border-ember/60 transition-all duration-300 overflow-hidden"
                 >
                   <AccordionTrigger className="px-6 py-5 sm:px-8 sm:py-6 text-left hover:no-underline hover:bg-ink-elevated/60 transition-colors duration-300 [&[data-state=open]]:bg-ink-elevated/60">
                     <div className="flex items-start gap-4 w-full pr-2">
@@ -105,20 +87,20 @@ export default function FaqSection() {
                     </div>
                   </AccordionContent>
                 </AccordionItem>
-              </motion.div>
+              </div>
             ))}
           </Accordion>
-        </motion.div>
+        </div>
 
         {/* Contact CTA */}
-        <motion.div
+        <div
           className="text-center mt-16 md:mt-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
+          
+          
+          
+          
         >
-          <div className="rounded-md p-8 md:p-12 border border-ink-line/50 relative overflow-hidden bg-ink-elevated">
+          <div className="rounded-2xl p-8 md:p-12 border border-ink-line/50 relative overflow-hidden bg-ink-elevated">
             <div className="relative z-10">
               <div className="flex items-center justify-center gap-3 mb-6">
                 <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember animate-pulse" />
@@ -153,7 +135,7 @@ export default function FaqSection() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

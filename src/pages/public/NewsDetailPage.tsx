@@ -7,7 +7,7 @@ import { usePublicNews } from '@/hooks/usePublicContent';
 import { ContentUnavailable } from '@/components/public/ContentUnavailable';
 import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
-import { motion } from 'framer-motion';
+
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
 import { generateArticleStructuredData } from '@/utils/seoUtils';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
@@ -181,10 +181,10 @@ export default function NewsDetail() {
         </div>
 
         <div className="public-page-container pt-9 sm:pt-14 pb-20 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+          <div
+            
+            
+            
             className="max-w-7xl mx-auto"
           >
             {/* Navigation */}
@@ -394,7 +394,7 @@ export default function NewsDetail() {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
                     asChild
-                    className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
+                    className="bg-ember text-ember-foreground border-0 hover:bg-ember-strong "
                     size="lg"
                   >
                     <Link to="/contact">Start Your Journey</Link>
@@ -410,7 +410,7 @@ export default function NewsDetail() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </>

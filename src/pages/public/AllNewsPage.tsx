@@ -10,7 +10,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import { Seo } from '@/components/seo/Seo';
 import { NewsModal } from '@/components/modals/NewsModal';
 import { useNewsQuery } from '@/hooks/usePublicContent';
@@ -86,16 +86,16 @@ const AllNewsPage: React.FC = () => {
         <section className="relative pt-9 sm:pt-14 pb-0 px-4 sm:px-6 lg:px-8">
           <div className="relative z-10 max-w-7xl mx-auto">
             {/* Back Button */}
-            <motion.button
+            <button
               onClick={() => navigate('/')}
               className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-ember transition-colors rounded-full hover:bg-bone/5"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
+              
+              
+              
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Home
-            </motion.button>
+            </button>
 
             {/* Page Header */}
             <PublicPageIntro
@@ -113,9 +113,9 @@ const AllNewsPage: React.FC = () => {
           <div className="max-w-7xl mx-auto">
             {/* Error State */}
             {error && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
+                
+                
                 className="mb-8 p-4 bg-ember/10 border border-ember/20 rounded-xl"
               >
                 <div className="flex items-center gap-3 text-ember">
@@ -134,24 +134,24 @@ const AllNewsPage: React.FC = () => {
                     <RefreshCw className="w-4 h-4" />
                   </button>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {/* News Grid */}
-            <motion.div
+            <div
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, staggerChildren: 0.1 }}
+              
+              
+              
             >
               {loading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
-                  <motion.div
+                  <div
                     key={idx}
                     className="bg-ink rounded-2xl border border-bone/10 overflow-hidden animate-pulse"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: idx * 0.05 }}
+                    
+                    
+                    
                   >
                     <div className="h-48 bg-bone/5" />
                     <div className="p-6 space-y-4">
@@ -160,16 +160,16 @@ const AllNewsPage: React.FC = () => {
                       <div className="h-4 w-3/4 bg-bone/5 rounded" />
                       <div className="h-4 w-1/2 bg-bone/5 rounded" />
                     </div>
-                  </motion.div>
+                  </div>
                 ))
               ) : news.length > 0 ? (
                 news.map((item, idx) => (
-                  <motion.div
+                  <div
                     key={item.id}
-                    className="group bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 hover:shadow-2xl hover:shadow-none"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: idx * 0.05 }}
+                    className="group bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 "
+                    
+                    
+                    
                   >
                     {/* Image */}
                     <div className="relative h-56 overflow-hidden">
@@ -178,13 +178,13 @@ const AllNewsPage: React.FC = () => {
                         <img
                           src={item.image_url}
                           alt={item.title}
-                          className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
+                          className="w-full h-full object-cover transition-all duration-700 group-hover:scale-[1.035]"
                           loading="lazy"
                         />
                       ) : (
                         <div className="w-full h-full bg-ink-elevated flex items-center justify-center flex-col">
                           <Newspaper className="w-12 h-12 text-bone/20 mb-2" />
-                          <span className="text-bone/40 text-sm font-medium">
+                          <span className="text-bone/65 text-sm font-medium">
                             No Image
                           </span>
                         </div>
@@ -218,14 +218,14 @@ const AllNewsPage: React.FC = () => {
                         <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                       </button>
                     </div>
-                  </motion.div>
+                  </div>
                 ))
               ) : (
-                <motion.div
+                <div
                   className="col-span-full"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4 }}
+                  
+                  
+                  
                 >
                   <div className="text-center py-16">
                     <div className="w-20 h-20 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
@@ -239,9 +239,9 @@ const AllNewsPage: React.FC = () => {
                       Stay tuned!
                     </p>
                   </div>
-                </motion.div>
+                </div>
               )}
-            </motion.div>
+            </div>
           </div>
         </section>
       </div>

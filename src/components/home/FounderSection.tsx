@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { SectionHeader } from '@/components/home/SectionHeader';
 
 const founderImg = '/assets/images/founder-720.webp';
@@ -26,12 +26,12 @@ export default function FounderSection() {
         />
 
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
-          <motion.div
+          <div
             className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
+            
+            
+            
+            
           >
             <div
               className="absolute -bottom-3 -right-3 h-full w-full rounded-md border border-ember sm:-bottom-4 sm:-right-4"
@@ -48,14 +48,14 @@ export default function FounderSection() {
                 decoding="async"
               />
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
+          <div
             className="lg:col-span-7"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            
+            
+            
+            
           >
             <p className="gs-tag">Founder &amp; Director</p>
             <h3 className="gs-display mt-4 text-5xl leading-none text-bone sm:text-6xl">
@@ -113,7 +113,7 @@ export default function FounderSection() {
                 Ghatak Sports Academy India™
               </strong>
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

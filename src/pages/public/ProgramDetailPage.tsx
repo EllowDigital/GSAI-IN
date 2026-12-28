@@ -1,7 +1,7 @@
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+
 import {
   ArrowLeft,
   Clock,
@@ -102,10 +102,10 @@ export default function ProgramDetail() {
               Back to Programs
             </Link>
 
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
+            <div
+              
+              
+              
               className="max-w-4xl"
             >
               <div className="flex items-center gap-4 mb-6">
@@ -126,25 +126,25 @@ export default function ProgramDetail() {
               <p className="text-lg md:text-xl text-bone/60 leading-relaxed max-w-3xl">
                 {program.fullDescription}
               </p>
-            </motion.div>
+            </div>
           </div>
         </section>
 
         {/* Info Cards */}
         <section className="py-12 md:py-16">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
+            <div
               className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+              
+              
+              
             >
               <div className="bg-bone/5 rounded-2xl p-6 border border-bone/10 flex items-start gap-4">
                 <div className="w-10 h-10 rounded-full bg-ember/10 flex items-center justify-center flex-shrink-0">
                   <Clock className="w-5 h-5 text-ember" />
                 </div>
                 <div>
-                  <p className="text-xs text-bone/45 uppercase tracking-wider mb-1">
+                  <p className="text-xs text-bone/65 uppercase tracking-wider mb-1">
                     Duration
                   </p>
                   <p className="text-bone font-semibold text-sm">
@@ -158,7 +158,7 @@ export default function ProgramDetail() {
                   <Users className="w-5 h-5 text-ember" />
                 </div>
                 <div>
-                  <p className="text-xs text-bone/45 uppercase tracking-wider mb-1">
+                  <p className="text-xs text-bone/65 uppercase tracking-wider mb-1">
                     Age Group
                   </p>
                   <p className="text-bone font-semibold text-sm">
@@ -172,7 +172,7 @@ export default function ProgramDetail() {
                   <CalendarDays className="w-5 h-5 text-ember" />
                 </div>
                 <div>
-                  <p className="text-xs text-bone/45 uppercase tracking-wider mb-1">
+                  <p className="text-xs text-bone/65 uppercase tracking-wider mb-1">
                     Schedule
                   </p>
                   <p className="text-bone font-semibold text-sm">
@@ -180,7 +180,7 @@ export default function ProgramDetail() {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -188,11 +188,11 @@ export default function ProgramDetail() {
         <section className="py-12 md:py-16">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
+              <div
+                
+                
+                
+                
               >
                 <h2 className="text-2xl font-bold text-bone mb-6">
                   Key Benefits
@@ -205,13 +205,13 @@ export default function ProgramDetail() {
                     </li>
                   ))}
                 </ul>
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
+              <div
+                
+                
+                
+                
                 className="flex flex-col justify-between"
               >
                 <div>
@@ -230,11 +230,11 @@ export default function ProgramDetail() {
 
                 <Link
                   to="#contact"
-                  className="mt-8 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-ember text-bone font-bold shadow-lg shadow-none hover:shadow-ember/40 transition-all hover:-translate-y-0.5 w-full md:w-auto text-center"
+                  className="mt-8 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-ember text-ember-foreground font-bold  hover:shadow-ember/40 transition-all hover:-translate-y-0.5 w-full md:w-auto text-center"
                 >
                   Enquire Now — Free Trial Class
                 </Link>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -330,7 +330,7 @@ export default function ProgramDetail() {
               </p>
               <Link
                 to="/faq"
-                className="inline-flex mt-4 px-6 py-3 rounded-full bg-ember text-bone font-semibold"
+                className="inline-flex mt-4 px-6 py-3 rounded-full bg-ember text-ember-foreground font-semibold"
               >
                 Read the Programs &amp; Admissions FAQ
               </Link>

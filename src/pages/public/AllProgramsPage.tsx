@@ -2,7 +2,7 @@ import PublicPageIntro from '@/components/public/PublicPageIntro';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import React, { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, Variants, AnimatePresence } from 'framer-motion';
+
 import {
   ArrowLeft,
   Filter,
@@ -18,19 +18,9 @@ import {
   programsFaqs,
 } from '@/utils/faqStructuredData';
 
-const containerVariants: Variants = {
-  offscreen: {},
-  onscreen: { transition: { staggerChildren: 0.08 } },
-};
 
-const cardVariants: Variants = {
-  offscreen: { opacity: 0, y: 40 },
-  onscreen: {
-    opacity: 1,
-    y: 0,
-    transition: { type: 'spring', bounce: 0.4, duration: 0.6 },
-  },
-};
+
+
 
 export default function AllProgramsPage() {
   const categories = useMemo(
@@ -103,31 +93,31 @@ export default function AllProgramsPage() {
           </div>
 
           {/* Search Bar */}
-          <motion.div
+          <div
             className="max-w-md mx-auto mb-8"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
+            
+            
+            
           >
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/45" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bone/65" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search programs…"
                 aria-label="Search programs"
-                className="w-full bg-bone/5 border border-bone/10 rounded-full pl-11 pr-4 py-2.5 text-sm text-bone placeholder:text-bone/45 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all"
+                className="w-full bg-bone/5 border border-bone/10 rounded-full pl-11 pr-4 py-2.5 text-sm text-bone placeholder:text-bone/65 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all"
               />
             </div>
-          </motion.div>
+          </div>
 
           {/* Category Filters */}
-          <motion.div
+          <div
             className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-12"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            
+            
+            
           >
             {categories.map((cat) => (
               <button
@@ -136,7 +126,7 @@ export default function AllProgramsPage() {
                 aria-pressed={activeCategory === cat}
                 className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 border ${
                   activeCategory === cat
-                    ? 'bg-ember text-bone border-transparent shadow-lg shadow-none'
+                    ? 'bg-ember text-ember-foreground border-transparent '
                     : 'bg-bone/5 text-bone/60 border-bone/10 hover:border-ember/30 hover:text-ember'
                 }`}
               >
@@ -146,10 +136,10 @@ export default function AllProgramsPage() {
                 {cat}
               </button>
             ))}
-          </motion.div>
+          </div>
 
           <p
-            className="mb-5 text-xs font-semibold uppercase tracking-widest text-bone/45"
+            className="mb-5 text-xs font-semibold uppercase tracking-widest text-bone/65"
             aria-live="polite"
           >
             {filtered.length} {filtered.length === 1 ? 'program' : 'programs'}{' '}
@@ -177,21 +167,21 @@ export default function AllProgramsPage() {
             </div>
           )}
           {/* Grid */}
-          <motion.div
+          <div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
-            initial="offscreen"
-            animate="onscreen"
-            variants={containerVariants}
+            
+            
+            
             key={activeCategory}
           >
             {filtered.map((prog) => {
               const isComparing = compareList.includes(prog.slug);
               return (
-                <motion.div
+                <div
                   key={prog.slug}
-                  variants={cardVariants}
-                  whileHover={{ y: -3 }}
-                  className={`group relative bg-bone/5 backdrop-blur-md rounded-2xl shadow-xl p-6 lg:p-8 border overflow-hidden flex flex-col h-full transition-all hover:shadow-2xl hover:shadow-none ${
+                  
+                  
+                  className={`group relative bg-bone/5 backdrop-blur-md rounded-2xl shadow-xl p-6 lg:p-8 border overflow-hidden flex flex-col h-full transition-all  ${
                     isComparing
                       ? 'border-ember/50 ring-1 ring-ember/30'
                       : 'border-bone/10 hover:border-ember/30'
@@ -200,7 +190,7 @@ export default function AllProgramsPage() {
                   <div className="absolute inset-0 bg-gradient-to-br from-ember/10 via-transparent to-ember/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
                   <div className="relative z-10 flex flex-col h-full">
                     <div className="flex items-start justify-between mb-4">
-                      <div className="text-4xl sm:text-5xl transform group-hover:scale-110 transition-transform duration-300">
+                      <div className="text-4xl sm:text-5xl transform group-hover:scale-[1.035] transition-transform duration-300">
                         <ProgramIcon
                           slug={prog.slug}
                           className="h-14 w-14 text-ember"
@@ -219,7 +209,7 @@ export default function AllProgramsPage() {
                           className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-all text-xs ${
                             isComparing
                               ? 'bg-ember/20 text-ember border border-ember/30'
-                              : 'bg-bone/5 text-bone/45 border border-bone/10 hover:text-ember hover:border-ember/30'
+                              : 'bg-bone/5 text-bone/65 border border-bone/10 hover:text-ember hover:border-ember/30'
                           }`}
                         >
                           <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -235,11 +225,11 @@ export default function AllProgramsPage() {
                     <p className="text-bone/60 text-sm leading-relaxed mb-3 flex-grow">
                       {prog.desc}
                     </p>
-                    <div className="text-xs text-bone/45 mb-1">
+                    <div className="text-xs text-bone/65 mb-1">
                       <span className="text-bone/75">{prog.ageGroup}</span> ·{' '}
                       <span className="text-bone/75">{prog.duration}</span>
                     </div>
-                    <div className="flex justify-between items-center text-xs text-bone/45 font-medium mb-5 pt-3 border-t border-bone/10">
+                    <div className="flex justify-between items-center text-xs text-bone/65 font-medium mb-5 pt-3 border-t border-bone/10">
                       <span>Level:</span>
                       <span className="text-bone/75 font-bold bg-bone/5 px-2 py-0.5 rounded">
                         {prog.level}
@@ -260,14 +250,14 @@ export default function AllProgramsPage() {
                       Enroll in {prog.title}
                     </Link>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
-          </motion.div>
+          </div>
         </div>
 
         {/* Compare Drawer */}
-        <AnimatePresence>
+        <>
           <ProgramCompareDrawer
             selected={compareList}
             onRemove={(slug) =>
@@ -275,7 +265,7 @@ export default function AllProgramsPage() {
             }
             onClear={() => setCompareList([])}
           />
-        </AnimatePresence>
+        </>
       </div>
     </>
   );

@@ -2,7 +2,7 @@ import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+
 import { useEventsQuery } from '@/hooks/usePublicContent';
 import { Calendar, Clock, MapPin, ArrowRight, Sparkles } from 'lucide-react';
 import { EventModal } from '@/components/modals/EventModal';
@@ -50,23 +50,7 @@ export default function EventsSection() {
     setSelectedEvent(null);
   };
 
-  const variants = {
-    container: {
-      hidden: {},
-      visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-      },
-    },
-    card: {
-      hidden: { opacity: 0, y: 30 },
-      visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-    },
-    header: {
-      hidden: { opacity: 0, y: 30 },
-      visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-    },
-  };
+  
 
   return (
     <section id="events" className="section-shell gs-section">
@@ -100,9 +84,9 @@ export default function EventsSection() {
         )}
 
         {error && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
+            
+            
             className="text-center py-12 sm:py-16"
           >
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
@@ -121,13 +105,13 @@ export default function EventsSection() {
               Try Again
               <ArrowRight className="w-4 h-4" />
             </button>
-          </motion.div>
+          </div>
         )}
 
         {!error && !isLoading && eventList.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
+            
+            
             className="text-center py-12 sm:py-16"
           >
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
@@ -144,29 +128,29 @@ export default function EventsSection() {
               <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>Coming Soon</span>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Events Grid */}
         {eventList.length > 0 && (
-          <motion.div
+          <div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5"
-            variants={variants.container}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
+            
+            
+            
+            
           >
-            <AnimatePresence>
+            <>
               {eventList.map((event, idx) => {
                 const date = formatDateRange(event.from_date, event.end_date);
                 return (
-                  <motion.div
+                  <div
                     key={event.id}
-                    className="group relative bg-ink-elevated/60 rounded-md border border-ink-line/50 overflow-hidden hover:border-ember/60 transition-all transform hover:-translate-y-2 flex flex-col h-full"
-                    variants={variants.card}
-                    whileHover={{ y: -3 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.4, delay: idx * 0.07 }}
+                    className="group relative bg-ink-elevated/60 rounded-2xl border border-ink-line/50 overflow-hidden hover:border-ember/60 transition-all transform hover:-translate-y-2 flex flex-col h-full"
+                    
+                    
+                    
+                    
                   >
                     {/* Image */}
                     <div className="relative h-48 sm:h-56 overflow-hidden">
@@ -207,7 +191,7 @@ export default function EventsSection() {
                       <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-4 flex-grow">
                         {event.description}
                       </p>
-                      <div className="flex items-center justify-between text-xs sm:text-sm border-t border-ink-line/50 pt-4 text-bone/60 group-hover:text-ember/80 transition-colors mt-auto">
+                      <div className="flex items-center justify-between text-xs sm:text-sm border-t border-ink-line/50 pt-4 text-bone/60 group-hover:text-ember transition-colors mt-auto">
                         <div className="flex items-center font-medium">
                           <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" />
                           <span className="truncate max-w-[120px] sm:max-w-none">
@@ -223,23 +207,23 @@ export default function EventsSection() {
                         </button>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </AnimatePresence>
-          </motion.div>
+            </>
+          </div>
         )}
 
         {/* CTA */}
         {eventList.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+          <div
+            
+            
+            
+            
             className="text-center mt-12 md:mt-16"
           >
-            <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-ink-elevated/60 p-6 rounded-md border border-ink-line/50">
+            <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-ink-elevated/60 p-6 rounded-2xl border border-ink-line/50">
               <button
                 onClick={() => navigate('/events')}
                 className="gs-btn w-full sm:w-auto justify-center px-8 py-3"
@@ -250,7 +234,7 @@ export default function EventsSection() {
                 Stay updated with our latest events and tournaments
               </span>
             </div>
-          </motion.div>
+          </div>
         )}
       </div>
 

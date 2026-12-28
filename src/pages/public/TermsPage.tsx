@@ -1,6 +1,6 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -75,9 +75,9 @@ const TermsPage: React.FC = () => (
       description="Review the academy’s terms for training, fees, safety and participation."
     />
     <div className="public-page-container pb-20">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <div
+        
+        
         className="gs-card p-5 sm:p-8 md:p-12"
       >
         <p className="mb-8 border-b border-ink-line/50 pb-6 text-sm text-bone/60">
@@ -96,9 +96,9 @@ const TermsPage: React.FC = () => (
             </section>
           ))}
         </div>
-      </motion.div>
+      </div>
 
-      <div className="mt-12 text-center text-bone/45 text-sm">
+      <div className="mt-12 text-center text-bone/65 text-sm">
         &copy; 2025 Ghatak Sports Academy India. All rights reserved.
       </div>
     </div>

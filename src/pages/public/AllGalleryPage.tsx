@@ -1,7 +1,7 @@
 import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { useState, useMemo, useEffect } from 'react';
-import { motion } from 'framer-motion';
+
 import { Link } from 'react-router-dom';
 import {
   Images,
@@ -108,29 +108,9 @@ export default function AllGalleryPage() {
     setSelectedImage(filteredImages[newIndex]);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-        delayChildren: 0.1,
-      },
-    },
-  };
+  
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.4,
-        ease: 'easeOut' as const,
-      },
-    },
-  };
+  
 
   return (
     <>
@@ -170,17 +150,17 @@ export default function AllGalleryPage() {
             />
 
             {/* Stats */}
-            <motion.div
+            <div
               className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mb-12 md:mb-16"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
+              
+              
+              
             >
               <div className="text-center p-6 bg-bone/5 backdrop-blur-sm rounded-2xl border border-bone/10 hover:border-ember/30 transition-colors group">
                 <div className="text-3xl md:text-4xl font-bold text-bone mb-2 group-hover:text-ember transition-colors">
                   {allImages.length}
                 </div>
-                <div className="text-sm text-bone/45 uppercase tracking-wider font-medium">
+                <div className="text-sm text-bone/65 uppercase tracking-wider font-medium">
                   Total Images
                 </div>
               </div>
@@ -188,7 +168,7 @@ export default function AllGalleryPage() {
                 <div className="text-3xl md:text-4xl font-bold text-bone mb-2 group-hover:text-ember transition-colors">
                   {uniqueTags.length}
                 </div>
-                <div className="text-sm text-bone/45 uppercase tracking-wider font-medium">
+                <div className="text-sm text-bone/65 uppercase tracking-wider font-medium">
                   Categories
                 </div>
               </div>
@@ -196,32 +176,32 @@ export default function AllGalleryPage() {
                 <div className="text-3xl md:text-4xl font-bold text-bone mb-2 group-hover:text-ember transition-colors">
                   {filteredImages.length}
                 </div>
-                <div className="text-sm text-bone/45 uppercase tracking-wider font-medium">
+                <div className="text-sm text-bone/65 uppercase tracking-wider font-medium">
                   Filtered Results
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
         {/* Controls Section */}
         <section className="pb-8 md:pb-12 px-4 md:px-6 lg:px-8 relative z-10">
           <div className="max-w-7xl mx-auto">
-            <motion.div
+            <div
               className="bg-ink/80 backdrop-blur-xl rounded-2xl border border-bone/10 p-6 mb-8 md:mb-12 shadow-2xl shadow-ink-deep/50"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
+              
+              
+              
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Search */}
                 <div className="relative group">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-bone/45 group-focus-within:text-ember transition-colors" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-bone/65 group-focus-within:text-ember transition-colors" />
                   <Input
                     placeholder="Search images..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-bone/5 border-bone/10 text-bone placeholder:text-bone/45 focus:border-ember/50 focus:ring-ember/20 h-11 transition-all"
+                    className="pl-10 bg-bone/5 border-bone/10 text-bone placeholder:text-bone/65 focus:border-ember/50 focus:ring-ember/20 h-11 transition-all"
                   />
                 </div>
 
@@ -229,7 +209,7 @@ export default function AllGalleryPage() {
                 <Select value={selectedTag} onValueChange={setSelectedTag}>
                   <SelectTrigger className="bg-bone/5 border-bone/10 text-bone h-11 focus:ring-ember/20 focus:border-ember/50">
                     <div className="flex items-center">
-                      <Filter className="w-4 h-4 mr-2 text-bone/45" />
+                      <Filter className="w-4 h-4 mr-2 text-bone/65" />
                       <SelectValue placeholder="Filter by tag" />
                     </div>
                   </SelectTrigger>
@@ -262,9 +242,9 @@ export default function AllGalleryPage() {
                   <SelectTrigger className="bg-bone/5 border-bone/10 text-bone h-11 focus:ring-ember/20 focus:border-ember/50">
                     <div className="flex items-center">
                       {sortBy === 'newest' ? (
-                        <SortDesc className="w-4 h-4 mr-2 text-bone/45" />
+                        <SortDesc className="w-4 h-4 mr-2 text-bone/65" />
                       ) : (
-                        <SortAsc className="w-4 h-4 mr-2 text-bone/45" />
+                        <SortAsc className="w-4 h-4 mr-2 text-bone/65" />
                       )}
                       <SelectValue />
                     </div>
@@ -292,7 +272,7 @@ export default function AllGalleryPage() {
                     className={`flex-1 flex items-center justify-center rounded transition-all duration-200 ${
                       gridSize === 'large'
                         ? 'bg-bone/10 text-ember shadow-sm'
-                        : 'text-bone/45 hover:text-bone hover:bg-bone/5'
+                        : 'text-bone/65 hover:text-bone hover:bg-bone/5'
                     }`}
                   >
                     <Grid2X2 className="w-4 h-4" />
@@ -302,7 +282,7 @@ export default function AllGalleryPage() {
                     className={`flex-1 flex items-center justify-center rounded transition-all duration-200 ${
                       gridSize === 'small'
                         ? 'bg-bone/10 text-ember shadow-sm'
-                        : 'text-bone/45 hover:text-bone hover:bg-bone/5'
+                        : 'text-bone/65 hover:text-bone hover:bg-bone/5'
                     }`}
                   >
                     <Grid3X3 className="w-4 h-4" />
@@ -345,7 +325,7 @@ export default function AllGalleryPage() {
                   )}
                 </div>
               )}
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -354,9 +334,9 @@ export default function AllGalleryPage() {
           <div className="max-w-7xl mx-auto">
             {/* Error State */}
             {error && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
+                
+                
                 className="mb-8 p-6 bg-ember/10 border border-ember/20 rounded-2xl"
               >
                 <div className="flex items-center gap-4 text-ember">
@@ -365,7 +345,7 @@ export default function AllGalleryPage() {
                     <p className="font-bold text-base md:text-lg">
                       Failed to load gallery images
                     </p>
-                    <p className="text-sm text-ember/80 mt-1">
+                    <p className="text-sm text-ember mt-1">
                       {formatErrorForDisplay(error)}
                     </p>
                   </div>
@@ -379,7 +359,7 @@ export default function AllGalleryPage() {
                     Retry
                   </Button>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {/* Loading State */}
@@ -391,13 +371,13 @@ export default function AllGalleryPage() {
                 </div>
               </div>
             ) : filteredImages.length === 0 ? (
-              <motion.div
+              <div
                 className="text-center py-20 md:py-32 px-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                
+                
               >
                 <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-bone/5 flex items-center justify-center">
-                  <Images className="w-10 h-10 text-bone/45" />
+                  <Images className="w-10 h-10 text-bone/65" />
                 </div>
                 <h3 className="text-2xl md:text-3xl font-bold text-bone mb-4">
                   {searchTerm || selectedTag !== 'all'
@@ -421,26 +401,26 @@ export default function AllGalleryPage() {
                     Clear Filters
                   </Button>
                 )}
-              </motion.div>
+              </div>
             ) : (
-              <motion.div
+              <div
                 className={`grid gap-4 md:gap-6 ${
                   gridSize === 'large'
                     ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
                     : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
                 }`}
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
+                
+                
+                
               >
                 {filteredImages.map((img, index) => (
-                  <motion.div
+                  <div
                     key={img.id}
-                    variants={itemVariants}
+                    
                     className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-ink border border-bone/5 shadow-lg hover:shadow-none transition-all duration-500 cursor-pointer"
                     onClick={() => openLightbox(img, index)}
-                    whileHover={{ y: -4, scale: 1.01 }}
-                    whileTap={{ scale: 0.98 }}
+                    
+                    
                   >
                     <div
                       className={`relative overflow-hidden bg-bone/5 ${
@@ -465,7 +445,7 @@ export default function AllGalleryPage() {
                             ? '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
                             : '(min-width: 1280px) 20vw, (min-width: 768px) 25vw, 50vw'
                         }
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-ink-deep/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-90 group-hover:scale-100">
@@ -516,9 +496,9 @@ export default function AllGalleryPage() {
                         </div>
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
             )}
           </div>
         </section>
@@ -532,12 +512,12 @@ export default function AllGalleryPage() {
             onNavigate={navigateImage}
           >
             {/* Image Container */}
-            <motion.div
+            <div
               className="mx-auto min-w-0 max-w-6xl"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              
+              
+              
+              
               onClick={(e) => e.stopPropagation()}
             >
               <img
@@ -579,7 +559,7 @@ export default function AllGalleryPage() {
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
           </GalleryViewer>
         )}
       </div>

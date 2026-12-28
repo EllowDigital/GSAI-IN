@@ -9,7 +9,7 @@ import {
   Clock,
   User,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import { Seo } from '@/components/seo/Seo';
 import { BlogPostModal } from '@/components/modals/BlogPostModal';
 import { useBlogPreview } from '@/hooks/useBlogPreview';
@@ -75,16 +75,16 @@ const AllBlogsPage: React.FC = () => {
 
           <div className="relative z-10 max-w-7xl mx-auto">
             {/* Back Button */}
-            <motion.button
+            <button
               onClick={() => navigate('/')}
               className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-bone bg-bone/5 hover:bg-bone/10 rounded-full transition-all duration-300 border border-bone/5 hover:border-bone/20"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
+              
+              
+              
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Home
-            </motion.button>
+            </button>
 
             {/* Page Header */}
             <PublicPageIntro
@@ -100,11 +100,11 @@ const AllBlogsPage: React.FC = () => {
         {/* Blog Content */}
         <section className="px-4 sm:px-6 lg:px-8 pb-24">
           <div className="max-w-7xl mx-auto">
-            <motion.div
+            <div
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, staggerChildren: 0.1 }}
+              
+              
+              
             >
               {error && !posts.length ? (
                 <div
@@ -123,12 +123,12 @@ const AllBlogsPage: React.FC = () => {
                 </div>
               ) : loading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
-                  <motion.div
+                  <div
                     key={idx}
                     className="group bg-ink rounded-2xl overflow-hidden border border-bone/10"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: idx * 0.05 }}
+                    
+                    
+                    
                   >
                     <div className="h-48 bg-bone/5 animate-pulse" />
                     <div className="p-6 space-y-4">
@@ -140,24 +140,24 @@ const AllBlogsPage: React.FC = () => {
                       <div className="h-4 bg-bone/5 rounded w-3/4 animate-pulse" />
                       <div className="h-4 bg-bone/5 rounded w-1/2 animate-pulse" />
                     </div>
-                  </motion.div>
+                  </div>
                 ))
               ) : posts.length > 0 ? (
                 posts.map((post, index) => (
-                  <motion.article
+                  <article
                     key={post.id}
                     className="group bg-ink rounded-2xl shadow-lg hover:shadow-none transition-all duration-500 overflow-hidden border border-bone/10 hover:border-ember/30"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: index * 0.05 }}
-                    whileHover={{ y: -8, scale: 1.01 }}
+                    
+                    
+                    
+                    
                   >
                     <div className="relative h-52 overflow-hidden">
                       {post.image_url ? (
                         <img
                           src={post.image_url}
                           alt={post.title}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                           loading="lazy"
                         />
                       ) : (
@@ -167,14 +167,14 @@ const AllBlogsPage: React.FC = () => {
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
                       {index === 0 && (
-                        <div className="absolute top-4 left-4 bg-ember text-bone px-3 py-1 rounded-full text-xs font-bold shadow-lg shadow-none uppercase tracking-wider">
+                        <div className="absolute top-4 left-4 bg-ember text-ember-foreground px-3 py-1 rounded-full text-xs font-bold  uppercase tracking-wider">
                           Featured
                         </div>
                       )}
                     </div>
 
                     <div className="p-6">
-                      <div className="flex items-center gap-4 mb-4 text-xs font-medium text-bone/45">
+                      <div className="flex items-center gap-4 mb-4 text-xs font-medium text-bone/65">
                         <div className="flex items-center gap-1.5 bg-bone/5 px-2.5 py-1 rounded-full border border-bone/5">
                           <Calendar className="w-3.5 h-3.5 text-ember" />
                           <span>
@@ -220,17 +220,17 @@ const AllBlogsPage: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                  </motion.article>
+                  </article>
                 ))
               ) : (
-                <motion.div
+                <div
                   className="col-span-full max-w-2xl mx-auto text-center py-20"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4 }}
+                  
+                  
+                  
                 >
                   <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
-                    <BookOpenText className="w-10 h-10 text-bone/45" />
+                    <BookOpenText className="w-10 h-10 text-bone/65" />
                   </div>
 
                   <h3 className="text-2xl font-bold text-bone mb-4">
@@ -249,9 +249,9 @@ const AllBlogsPage: React.FC = () => {
                       Coming Soon
                     </span>
                   </div>
-                </motion.div>
+                </div>
               )}
-            </motion.div>
+            </div>
           </div>
         </section>
       </div>

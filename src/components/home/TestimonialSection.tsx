@@ -17,7 +17,7 @@ import {
   type CarouselApi,
 } from '@/components/ui/carousel';
 import { Star, Quote, User, Award } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
+
 import Autoplay from 'embla-carousel-autoplay';
 
 const testimonials = [
@@ -83,22 +83,9 @@ const testimonials = [
   },
 ];
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
-  },
-};
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: 'easeOut' },
-  },
-};
+
+
 
 const StarRating = ({ rating }: { rating: number }) => (
   <div className="flex gap-1">
@@ -156,12 +143,12 @@ export default function TestimonialSection() {
         />
 
         {/* Stats */}
-        <motion.div
+        <div
           className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12 md:mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
+          
+          
+          
+          
         >
           {[
             { label: 'Happy Students', value: '500+', icon: User },
@@ -169,12 +156,12 @@ export default function TestimonialSection() {
             { label: 'Average Rating', value: '5 ★', icon: Star },
             { label: 'Years Experience', value: '8+', icon: Quote },
           ].map(({ label, value, icon: Icon }) => (
-            <motion.div
+            <div
               key={label}
-              className="text-center bg-ink-elevated/60 rounded-md border border-ink-line/50 p-4 sm:p-6 transition-all"
-              variants={itemVariants}
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.2 }}
+              className="text-center bg-ink-elevated/60 rounded-2xl border border-ink-line/50 p-4 sm:p-6 transition-all"
+              
+              
+              
             >
               <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-ember mx-auto mb-2" />
               <div className="text-xl sm:text-2xl font-bold text-bone mb-1">
@@ -183,16 +170,16 @@ export default function TestimonialSection() {
               <div className="text-xs sm:text-sm text-bone/60 font-medium">
                 {label}
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Carousel */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
+        <div
+          
+          
+          
+          
           className="relative"
         >
           <Carousel
@@ -209,9 +196,9 @@ export default function TestimonialSection() {
                   key={`${t.name}-${i}`}
                   className="pl-4 basis-full md:basis-1/2 lg:basis-1/3"
                 >
-                  <motion.div
-                    whileHover={{ y: -3 }}
-                    transition={{ duration: 0.3 }}
+                  <div
+                    
+                    
                     className="h-full"
                   >
                     <Card className="h-full bg-ink-elevated/60 border-ink-line/50 transition-all duration-300 rounded-md flex flex-col">
@@ -254,7 +241,7 @@ export default function TestimonialSection() {
                         </CardDescription>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
                 </CarouselItem>
               ))}
             </CarouselContent>
@@ -280,17 +267,17 @@ export default function TestimonialSection() {
               />
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Call to Action */}
-        <motion.div
+        <div
           className="text-center mt-12 md:mt-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
+          
+          
+          
+          
         >
-          <div className="border border-ink-line/50 rounded-md p-6 sm:p-10 bg-ink-elevated">
+          <div className="border border-ink-line/50 rounded-2xl p-6 sm:p-10 bg-ink-elevated">
             <h3 className="text-xl sm:text-2xl md:text-3xl gs-display text-bone mb-3 sm:mb-4">
               Ready to Start Your Journey?
             </h3>
@@ -316,7 +303,7 @@ export default function TestimonialSection() {
               </a>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

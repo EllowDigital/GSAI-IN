@@ -9,7 +9,7 @@ import {
   ArrowLeft,
   Sparkles,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import { Seo } from '@/components/seo/Seo';
 import { EventModal } from '@/components/modals/EventModal';
 import { useEventsQuery } from '@/hooks/usePublicContent';
@@ -101,16 +101,16 @@ const AllEventsPage: React.FC = () => {
         <section className="relative pt-9 sm:pt-14 pb-0 px-4 sm:px-6 lg:px-8">
           <div className="relative z-10 max-w-7xl mx-auto">
             {/* Back Button */}
-            <motion.button
+            <button
               onClick={() => navigate('/')}
               className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-ember transition-colors rounded-full hover:bg-bone/5"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
+              
+              
+              
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Home
-            </motion.button>
+            </button>
 
             {/* Page Header */}
             <PublicPageIntro
@@ -140,9 +140,9 @@ const AllEventsPage: React.FC = () => {
 
             {/* Error State */}
             {error && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
+                
+                
                 className="text-center py-16"
               >
                 <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-ember/20">
@@ -158,19 +158,19 @@ const AllEventsPage: React.FC = () => {
                   type="button"
                   disabled={isFetching}
                   onClick={() => void refetch()}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-bone rounded-xl font-semibold hover:bg-ember transition-all duration-300 shadow-lg shadow-none"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-ember-foreground rounded-xl font-semibold hover:bg-ember transition-all duration-300 "
                 >
                   Try Again
                   <ArrowRight className="w-4 h-4" />
                 </button>
-              </motion.div>
+              </div>
             )}
 
             {/* No Events State */}
             {!error && !isLoading && events.length === 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
+                
+                
                 className="text-center py-16"
               >
                 <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
@@ -187,27 +187,27 @@ const AllEventsPage: React.FC = () => {
                   <Sparkles className="w-5 h-5" />
                   <span>Coming Soon</span>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {/* Events Grid */}
             {events.length > 0 && (
-              <motion.div
+              <div
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, staggerChildren: 0.1 }}
+                
+                
+                
               >
                 {events.map((event, idx) => {
                   const date = formatDateRange(event.from_date, event.end_date);
                   return (
-                    <motion.div
+                    <div
                       key={event.id}
-                      className="group relative bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 hover:shadow-2xl hover:shadow-none"
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: idx * 0.05 }}
-                      whileHover={{ y: -8 }}
+                      className="group relative bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 "
+                      
+                      
+                      
+                      
                     >
                       {/* Image */}
                       <div className="relative h-56 overflow-hidden">
@@ -216,7 +216,7 @@ const AllEventsPage: React.FC = () => {
                           <img
                             src={event.image_url}
                             alt={event.title}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                             loading="lazy"
                           />
                         ) : (
@@ -231,7 +231,7 @@ const AllEventsPage: React.FC = () => {
                             : `${date.start} - ${date.end}`}
                         </div>
                         {event.tag && (
-                          <div className="absolute top-4 right-4 z-20 bg-ember text-bone px-3 py-1 rounded-full text-xs font-bold shadow-lg">
+                          <div className="absolute top-4 right-4 z-20 bg-ember text-ember-foreground px-3 py-1 rounded-full text-xs font-bold shadow-lg">
                             {event.tag}
                           </div>
                         )}
@@ -251,7 +251,7 @@ const AllEventsPage: React.FC = () => {
                         </p>
                         <div className="flex items-center justify-between pt-4 border-t border-bone/10">
                           <div className="flex items-center text-bone/60 text-sm">
-                            <MapPin className="w-4 h-4 mr-2 text-bone/45" />
+                            <MapPin className="w-4 h-4 mr-2 text-bone/65" />
                             <span className="truncate max-w-[140px]">
                               Ghatak Sports Academy
                             </span>
@@ -265,10 +265,10 @@ const AllEventsPage: React.FC = () => {
                           </button>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
-              </motion.div>
+              </div>
             )}
           </div>
         </section>
