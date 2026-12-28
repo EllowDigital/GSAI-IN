@@ -84,7 +84,8 @@ const AllEventsPage: React.FC = () => {
       />
 
       <div className="academy-archive">
-        <PublicPageIntro scene="kick"
+        <PublicPageIntro
+          scene="kick"
           eyebrow="Academy events"
           title="Events &"
           accent="Tournaments"

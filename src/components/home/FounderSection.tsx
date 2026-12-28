@@ -9,16 +9,21 @@ const stats = [
   { number: '1500+', label: 'Students Trained' },
 ];
 
-export default function FounderSection({standalone = false}: {standalone?: boolean}) {
+export default function FounderSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   return (
     <section
       id="founder"
       data-standalone={standalone || undefined}
-className="section-shell gs-section gs-section-alt"
+      className="section-shell gs-section gs-section-alt"
       aria-labelledby="founder-heading"
     >
       <div className="section-stack">
-        <SectionHeader compact={standalone}
+        <SectionHeader
+          compact={standalone}
           eyebrow="Leadership"
           title="Meet Our"
           accent="Visionary Leader"
@@ -39,7 +44,7 @@ className="section-shell gs-section gs-section-alt"
                 width={720}
                 height={900}
                 className="h-full w-full object-cover object-top"
-                loading={standalone ? "eager":"lazy"}
+                loading={standalone ? 'eager' : 'lazy'}
                 decoding="async"
               />
             </div>

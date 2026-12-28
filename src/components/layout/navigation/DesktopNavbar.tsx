@@ -46,13 +46,15 @@ export function DesktopNavbar() {
         ))}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
-            data-current={inMore || undefined} className={itemClass + (inMore ? ' text-ember' : '')}
+            data-current={inMore || undefined}
+            className={itemClass + (inMore ? ' text-ember' : '')}
           >
             More <ChevronDown className="ml-1 size-4" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            sideOffset={20} collisionPadding={18}
+            sideOffset={20}
+            collisionPadding={18}
             className="academy-popover z-[80] w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-3xl border-ink-line bg-ink p-2 text-bone"
           >
             {[
@@ -68,7 +70,8 @@ export function DesktopNavbar() {
                   to={href}
                   aria-current={pathname === href ? 'page' : undefined}
                 >
-                  {name} <ArrowUpRight className="size-4 opacity-60" aria-hidden />
+                  {name}{' '}
+                  <ArrowUpRight className="size-4 opacity-60" aria-hidden />
                 </Link>
               </DropdownMenuItem>
             ))}

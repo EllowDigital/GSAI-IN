@@ -11,17 +11,21 @@ import { HelpCircle, Sparkles, MessageCircle, ChevronDown } from 'lucide-react';
 
 import { faqs } from './faqData';
 
-export default function FaqSection({standalone = false}: {standalone?: boolean}) {
+export default function FaqSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   return (
     <section
       id="faq"
       data-standalone={standalone || undefined}
-className="section-shell gs-section"
+      className="section-shell gs-section"
       aria-labelledby="faq-heading"
     >
-
       <div className="section-stack relative z-10">
-        <SectionHeader compact={standalone}
+        <SectionHeader
+          compact={standalone}
           eyebrow="Got Questions?"
           title="Frequently Asked"
           accent="Questions"
@@ -83,9 +87,7 @@ className="section-shell gs-section"
                 <h3 className="text-2xl md:text-3xl gs-display text-bone">
                   Still Have Questions?
                 </h3>
-                <Sparkles
-                  className="w-6 h-6 sm:w-8 sm:h-8 text-ember"
-                />
+                <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />
               </div>
 
               <p className="text-bone/60 text-base sm:text-lg mb-8 max-w-2xl mx-auto">

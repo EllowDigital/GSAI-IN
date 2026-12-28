@@ -108,7 +108,8 @@ const reviewSchema = {
   priceRange: '₹₹',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Badshah Kheda, Takrohi Road, near Balaji Chauraha, Indira Nagar',
+    streetAddress:
+      'Badshah Kheda, Takrohi Road, near Balaji Chauraha, Indira Nagar',
     addressLocality: 'Lucknow',
     addressRegion: 'Uttar Pradesh',
     postalCode: '226028',
@@ -163,7 +164,8 @@ export default function PressPage() {
 
       <div className="relative pt-4 sm:pt-7 pb-20 font-body text-bone">
         <div className="relative z-10 public-page-container">
-          <PublicPageIntro scene="press"
+          <PublicPageIntro
+            scene="press"
             embedded
             eyebrow="For media & partners"
             title="Press kit &"
@@ -183,7 +185,7 @@ export default function PressPage() {
               {pressKitAssets.map((asset) => {
                 const Icon = asset.icon;
                 const isMail = asset.href.startsWith('mailto:');
- const ActionIcon = isMail ? Mail : Download;
+                const ActionIcon = isMail ? Mail : Download;
                 return (
                   <a
                     key={asset.label}
@@ -204,9 +206,14 @@ export default function PressPage() {
                       <p className="text-bone font-semibold group-hover:text-ember">
                         {asset.label}
                       </p>
-                      <p className="text-bone/65 text-sm">{isMail ? 'Request by email' : asset.type}</p>
+                      <p className="text-bone/65 text-sm">
+                        {isMail ? 'Request by email' : asset.type}
+                      </p>
                     </div>
-                    <ActionIcon aria-hidden className="w-5 h-5 text-bone/60 group-hover:text-ember" />
+                    <ActionIcon
+                      aria-hidden
+                      className="w-5 h-5 text-bone/60 group-hover:text-ember"
+                    />
                   </a>
                 );
               })}

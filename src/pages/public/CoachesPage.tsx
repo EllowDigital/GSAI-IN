@@ -12,7 +12,7 @@ const coaches = [
   {
     name: 'Mr. Nitesh Yadav',
     slug: 'karate',
-photo:'/assets/images/founder-720.webp',
+    photo: '/assets/images/founder-720.webp',
     role: 'Founder & Chief Instructor',
     bio: 'National-level martial artist with 15+ years of experience training champions across Karate, Taekwondo and self-defense disciplines.',
     specialties: ['Karate (Black Belt)', 'Self-Defense', 'Taekwondo'],
@@ -48,7 +48,8 @@ export default function CoachesPage() {
         ]}
       />
       <div className="bg-ink-deep font-body text-bone">
-        <PublicPageIntro scene="class"
+        <PublicPageIntro
+          scene="class"
           eyebrow="Our instructors"
           title="Guidance that builds"
           accent="your fighting spirit."
@@ -61,7 +62,20 @@ export default function CoachesPage() {
                 key={c.name}
                 className="gs-card flex flex-col p-6 sm:p-8"
               >
-                {c.photo ? <img alt={c.name} className="mb-6 size-20 rounded-full object-cover object-top" src={c.photo} width={80} height={80} decoding="async" />:<div className="mb-6 flex size-20 items-center justify-center rounded-full bg-ember/10"><ProgramIcon slug={c.slug} className="size-12 text-ember" /></div>}
+                {c.photo ? (
+                  <img
+                    alt={c.name}
+                    className="mb-6 size-20 rounded-full object-cover object-top"
+                    src={c.photo}
+                    width={80}
+                    height={80}
+                    decoding="async"
+                  />
+                ) : (
+                  <div className="mb-6 flex size-20 items-center justify-center rounded-full bg-ember/10">
+                    <ProgramIcon slug={c.slug} className="size-12 text-ember" />
+                  </div>
+                )}
                 <h2 className="text-2xl font-semibold text-bone">{c.name}</h2>
                 <p className="text-ember text-sm mt-1">{c.role}</p>
                 <p className="text-bone/75 text-base leading-relaxed mt-4 flex-1">

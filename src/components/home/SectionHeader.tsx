@@ -25,7 +25,12 @@ export function SectionHeader({
   action,
   className,
 }: SectionHeaderProps) {
-  if(compact) return <h2 id={headingId} className="sr-only">{title} {accent}</h2>;
+  if (compact)
+    return (
+      <h2 id={headingId} className="sr-only">
+        {title} {accent}
+      </h2>
+    );
   return (
     <header
       className={cn(

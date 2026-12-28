@@ -36,7 +36,7 @@ export default function PublicPageIntro({
         <ChevronRight aria-hidden className="size-3.5" />
         <span aria-current="page">{eyebrow}</span>
       </nav>
-      <div className={scene ? "intro-body intro-visual":"intro-body"}>
+      <div className={scene ? 'intro-body intro-visual' : 'intro-body'}>
         <h1 className="gs-title">
           {title} <span className="block text-ember">{accent}</span>
         </h1>
@@ -46,7 +46,11 @@ export default function PublicPageIntro({
             {ctaLabel} <ArrowRight aria-hidden className="size-4" />
           </Link>
         </div>
-        {scene && <div className="photo-panel intro-photo"><AcademyPhoto scene={scene} priority /></div>}
+        {scene && (
+          <div className="photo-panel intro-photo">
+            <AcademyPhoto scene={scene} priority />
+          </div>
+        )}
       </div>
     </header>
   );

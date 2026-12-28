@@ -43,7 +43,8 @@ export default function FacilitiesPage() {
         ]}
       />
       <div className="bg-ink-deep font-body text-bone">
-        <PublicPageIntro scene="field"
+        <PublicPageIntro
+          scene="field"
           eyebrow="Our facilities"
           title="Train with focus."
           accent="Move with confidence."

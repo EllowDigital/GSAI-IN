@@ -20,7 +20,7 @@ export function NavLinkItem({
   const event = useMatch('/event/:id');
   const isDetail =
     (href === '/blogs' && !!article) || (href === '/events' && !!event);
-  const match=useMatch({path:href, end:href === '/'});
+  const match = useMatch({ path: href, end: href === '/' });
   return (
     <Link
       to={href}

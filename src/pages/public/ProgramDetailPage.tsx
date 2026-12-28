@@ -1,6 +1,8 @@
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import { PracticeArc } from '@/components/icons/AcademyMarks';
-import AcademyPhoto, {type AcademyScene} from '@/components/public/AcademyPhoto';
+import AcademyPhoto, {
+  type AcademyScene,
+} from '@/components/public/AcademyPhoto';
 import { useParams, Link, Navigate } from 'react-router-dom';
 
 import {
@@ -21,8 +23,11 @@ import {
   programsFaqs,
 } from '@/utils/faqStructuredData';
 
-const scenes:Partial<Record<string,AcademyScene>> = {
-  karate:'ritual', taekwondo:'kick', boxing:'guard', kickboxing:'guard',
+const scenes: Partial<Record<string, AcademyScene>> = {
+  karate: 'ritual',
+  taekwondo: 'kick',
+  boxing: 'guard',
+  kickboxing: 'guard',
 };
 
 export default function ProgramDetail() {
@@ -31,7 +36,7 @@ export default function ProgramDetail() {
 
   if (!program) return <Navigate to="/programs" replace />;
 
-  const scene=scenes[program.slug];
+  const scene = scenes[program.slug];
   const otherPrograms = programs.filter((p) => p.slug !== slug).slice(0, 3);
   const programUrl = `https://ghataksportsacademy.com/programs/${program.slug}`;
   const programImage =
@@ -102,7 +107,13 @@ export default function ProgramDetail() {
           <div className="mt-6 grid items-center gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
             <div>
               <div className="flex items-center gap-4">
-                <span className="program-emblem"><PracticeArc/><ProgramIcon slug={program.slug} className="size-14 text-ember" /></span>
+                <span className="program-emblem">
+                  <PracticeArc />
+                  <ProgramIcon
+                    slug={program.slug}
+                    className="size-14 text-ember"
+                  />
+                </span>
                 <span className="gs-tag">{program.category}</span>
               </div>
               <h1 className="mb-5 mt-4">{program.title}</h1>
@@ -121,25 +132,32 @@ export default function ProgramDetail() {
                 </Link>
               </div>
             </div>
-            <div className="gs-card overflow-hidden">{scene && <div className="photo-panel program-photo"><AcademyPhoto scene={scene} priority /></div>}<dl className="divide-y divide-bone/10 px-6 sm:px-8">
-              {[
-                { Icon: Users, label: 'Age group', value: program.ageGroup },
-                { Icon: Clock, label: 'Duration', value: program.duration },
-                {
-                  Icon: CalendarDays,
-                  label: 'Training schedule',
-                  value: program.schedule,
-                },
-              ].map(({ Icon, label, value }) => (
-                <div key={label} className={scene?"py-4":"py-6"}>
-                  <dt className="flex items-center gap-3 text-sm text-bone/70">
-                    <Icon aria-hidden className="size-5 text-ember" />
-                    {label}
-                  </dt>
-                  <dd className="ml-8 mt-2 font-medium">{value}</dd>
+            <div className="gs-card overflow-hidden">
+              {scene && (
+                <div className="photo-panel program-photo">
+                  <AcademyPhoto scene={scene} priority />
                 </div>
-              ))}
-            </dl></div>
+              )}
+              <dl className="divide-y divide-bone/10 px-6 sm:px-8">
+                {[
+                  { Icon: Users, label: 'Age group', value: program.ageGroup },
+                  { Icon: Clock, label: 'Duration', value: program.duration },
+                  {
+                    Icon: CalendarDays,
+                    label: 'Training schedule',
+                    value: program.schedule,
+                  },
+                ].map(({ Icon, label, value }) => (
+                  <div key={label} className={scene ? 'py-4' : 'py-6'}>
+                    <dt className="flex items-center gap-3 text-sm text-bone/70">
+                      <Icon aria-hidden className="size-5 text-ember" />
+                      {label}
+                    </dt>
+                    <dd className="ml-8 mt-2 font-medium">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </header>
         {/* Benefits + Level */}

@@ -25,7 +25,13 @@
       rgba(6, 6, 6, 0.46) 38%,
       transparent 67%
     ),
-    linear-gradient(0deg, rgba(6, 6, 6, 0.88), transparent 30%, transparent 80%, rgb(0 0 0 / .45));
+    linear-gradient(
+      0deg,
+      rgba(6, 6, 6, 0.88),
+      transparent 30%,
+      transparent 80%,
+      rgb(0 0 0 / 0.45)
+    );
   z-index: -1;
 }
 .hero-copy {
@@ -173,7 +179,11 @@
   .hero-scene > img {
     object-position: 68% top;
   }
-  .hero-scene::after {background:linear-gradient(90deg, #070605d9, #0807058c 48%,transparent 79%),linear-gradient(0deg, #060606aa, transparent 40%);}
+  .hero-scene::after {
+    background:
+      linear-gradient(90deg, #070605d9, #0807058c 48%, transparent 79%),
+      linear-gradient(0deg, #060606aa, transparent 40%);
+  }
   .hero-paths a {
     gap: 0.7rem;
   }
@@ -197,8 +207,10 @@
   .hero-scene::after {
     background: linear-gradient(
       0deg,
-      #0b0a09 calc(100% - var(--nav-clearance) + 1.6rem - clamp(21rem, 90vw, 34rem)),
-      rgba(11, 10, 9, 0.84) calc(100% - var(--nav-clearance) + 1.6rem - clamp(13rem, 51vw, 19rem)),
+      #0b0a09
+        calc(100% - var(--nav-clearance) + 1.6rem - clamp(21rem, 90vw, 34rem)),
+      rgba(11, 10, 9, 0.84)
+        calc(100% - var(--nav-clearance) + 1.6rem - clamp(13rem, 51vw, 19rem)),
       transparent 92%
     );
   }
@@ -238,7 +250,7 @@
     padding-left: 0.65rem;
   }
   .academy-film {
-    top: calc(var(--nav-clearance) + .25rem);
+    top: calc(var(--nav-clearance) + 0.25rem);
     left: var(--gutter);
     right: auto;
     bottom: auto;

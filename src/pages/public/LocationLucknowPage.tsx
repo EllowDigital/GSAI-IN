@@ -99,7 +99,8 @@ export default function LocationLucknow() {
       />
 
       <div className="public-page-container pt-4 sm:pt-7 pb-20 font-body text-bone">
-        <PublicPageIntro scene="group"
+        <PublicPageIntro
+          scene="group"
           embedded
           eyebrow="Lucknow, Uttar Pradesh"
           title="Ghatak Sports Academy"

@@ -155,7 +155,8 @@ const AllCompetitionsPage: React.FC = () => {
       />
 
       <div className="academy-archive">
-        <PublicPageIntro scene="tournament"
+        <PublicPageIntro
+          scene="tournament"
           ctaTo="/student/dashboard?tab=competitions"
           ctaLabel="Register via Student Portal"
           eyebrow="The competitive spirit"

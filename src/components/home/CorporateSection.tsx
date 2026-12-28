@@ -1,16 +1,24 @@
 import { Link } from 'react-router-dom';
 import { Briefcase, Users, Award } from 'lucide-react';
 
-export default function CorporateSection({standalone = false}: {standalone?: boolean}) {
+export default function CorporateSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   return (
     <section
       id="corporate"
       data-standalone={standalone || undefined}
-className="section-shell gs-section"
+      className="section-shell gs-section"
       aria-labelledby="corporate-heading"
     >
       <div className="section-stack">
-        <div className={standalone ? "sr-only" : "max-w-4xl mx-auto text-center mb-10"}>
+        <div
+          className={
+            standalone ? 'sr-only' : 'max-w-4xl mx-auto text-center mb-10'
+          }
+        >
           <h2
             id="corporate-heading"
             className="text-3xl sm:text-4xl font-bold text-bone mb-4"

@@ -32,7 +32,9 @@ html:has(.public-site) {
   padding-top: var(--nav-clearance);
   min-height: 95svh;
 }
-.public-content-home {padding-top:0;}
+.public-content-home {
+  padding-top: 0;
+}
 .public-site .public-content:focus {
   outline: none;
   box-shadow: none;
@@ -63,8 +65,8 @@ html:has(.public-site) {
 }
 .public-site .gs-section[data-standalone] {
   background: transparent;
-  padding-top:0;
-  border-top:0;
+  padding-top: 0;
+  border-top: 0;
 }
 .gs-section-alt,
 .public-content-home [data-deferred-section]:nth-of-type(even) .gs-section {
@@ -258,6 +260,29 @@ html:has(.public-site) {
   overflow-wrap: anywhere;
   line-height: 1.8;
   max-width: 72ch;
+}
+.public-content
+  .prose
+  :where(p, ul, ol, blockquote, pre, table)
+  + :where(p, ul, ol, blockquote, pre, table) {
+  margin-top: 1.1em;
+}
+.public-content .prose :where(h2, h3, h4) {
+  margin-block: 1.5em 0.6em;
+  font-size: 1.35em;
+  color: hsl(var(--bone));
+}
+.public-content .prose :where(h2) {
+  font-size: 1.6em;
+}
+.public-content .prose :where(ul, ol) {
+  list-style: revert;
+  padding-left: 1.35em;
+}
+.public-content .prose :where(a) {
+  color: hsl(var(--ember));
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .public-content .prose :where(iframe, video, img) {
   max-width: 100%;

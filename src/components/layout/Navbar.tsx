@@ -21,7 +21,11 @@ export default function Navbar() {
 
   return (
     <>
-      <div ref={start} className="pointer-events-none absolute left-0 top-0 h-9 w-px" aria-hidden />
+      <div
+        ref={start}
+        className="pointer-events-none absolute left-0 top-0 h-9 w-px"
+        aria-hidden
+      />
       <nav ref={nav} className="academy-nav" aria-label="Main navigation">
         <DesktopNavbar />
         <MobileNavbar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />

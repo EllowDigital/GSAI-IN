@@ -51,7 +51,11 @@ const contactInfo = [
   },
 ];
 
-export default function ContactSection({standalone = false}: {standalone?: boolean}) {
+export default function ContactSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -70,12 +74,12 @@ export default function ContactSection({standalone = false}: {standalone?: boole
     <section
       id="contact"
       data-standalone={standalone || undefined}
-className="section-shell gs-section"
+      className="section-shell gs-section"
       aria-labelledby="contact-heading"
     >
-
       <div className="section-stack relative z-10">
-        <SectionHeader compact={standalone}
+        <SectionHeader
+          compact={standalone}
           eyebrow="Get In Touch"
           title="Contact"
           accent="Us Today"

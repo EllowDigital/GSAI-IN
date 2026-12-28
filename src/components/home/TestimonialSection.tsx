@@ -84,7 +84,11 @@ const testimonials = [
 ];
 
 const StarRating = ({ rating }: { rating: number }) => (
-  <div role="img" aria-label={rating+" out of 5 stars"} className="flex gap-1">
+  <div
+    role="img"
+    aria-label={rating + ' out of 5 stars'}
+    className="flex gap-1"
+  >
     {[...Array(5)].map((_, i) => (
       <Star
         key={i}
@@ -102,10 +106,13 @@ export default function TestimonialSection() {
   const [current, setCurrent] = React.useState(0);
 
   const [paused, setPaused] = React.useState(
-    () => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    () =>
+      typeof window === 'undefined' ||
+      !window.matchMedia ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
   const autoplayPlugin = useMemo(
-    () => Autoplay({ delay: 6500, playOnInit:false, stopOnInteraction: true }),
+    () => Autoplay({ delay: 6500, playOnInit: false, stopOnInteraction: true }),
     []
   );
 
@@ -113,7 +120,9 @@ export default function TestimonialSection() {
     if (!api) return;
 
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const respectMotion = () => { if (motion?.matches) setPaused(true) };
+    const respectMotion = () => {
+      if (motion?.matches) setPaused(true);
+    };
     motion?.addEventListener('change', respectMotion);
     const syncCurrent = () => setCurrent(api.selectedScrollSnap());
     const frame = window.requestAnimationFrame(syncCurrent);
@@ -191,7 +200,9 @@ export default function TestimonialSection() {
             onPointerDown={() => setPaused(true)}
             onFocusCapture={() => setPaused(true)}
             onMouseEnter={() => autoplayPlugin.stop()}
-            onMouseLeave={() => { if (!paused) autoplayPlugin.play() }}
+            onMouseLeave={() => {
+              if (!paused) autoplayPlugin.play();
+            }}
           >
             <CarouselContent className="-ml-4">
               {testimonials.map((t, i) => (
@@ -253,15 +264,42 @@ export default function TestimonialSection() {
 
           {/* Progress Indicators */}
           <div className="mt-6 flex flex-wrap items-center justify-center sm:mt-8">
-            {testimonials.map((t,index)=>(
-              <button type="button" key={t.name} aria-label={`Read testimonial from ${t.name}`} aria-current={index === current ? 'true':undefined}
-               className="group flex h-11 w-8 items-center justify-center sm:w-11"
-               onClick={()=>{ setPaused(true); api?.scrollTo(index, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) }}>
-                <span className={index === current ? "h-2 w-6 rounded-full bg-ember" : "size-2 rounded-full bg-bone/40 transition-colors group-hover:bg-bone"}/>
+            {testimonials.map((t, index) => (
+              <button
+                type="button"
+                key={t.name}
+                aria-label={`Read testimonial from ${t.name}`}
+                aria-current={index === current ? 'true' : undefined}
+                className="group flex h-11 w-8 items-center justify-center sm:w-11"
+                onClick={() => {
+                  setPaused(true);
+                  api?.scrollTo(
+                    index,
+                    window.matchMedia?.('(prefers-reduced-motion: reduce)')
+                      .matches
+                  );
+                }}
+              >
+                <span
+                  className={
+                    index === current
+                      ? 'h-2 w-6 rounded-full bg-ember'
+                      : 'size-2 rounded-full bg-bone/40 transition-colors group-hover:bg-bone'
+                  }
+                />
               </button>
             ))}
-            <button type="button" aria-label={paused?'Play testimonials':'Pause testimonials'} onClick={()=>setPaused(value=>!value)} className="ml-1 grid size-11 place-items-center rounded-full border border-bone/25 text-bone hover:border-ember">
-             {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4"/>}
+            <button
+              type="button"
+              aria-label={paused ? 'Play testimonials' : 'Pause testimonials'}
+              onClick={() => setPaused((value) => !value)}
+              className="ml-1 grid size-11 place-items-center rounded-full border border-bone/25 text-bone hover:border-ember"
+            >
+              {paused ? (
+                <Play aria-hidden className="size-4" />
+              ) : (
+                <Pause aria-hidden className="size-4" />
+              )}
             </button>
           </div>
         </div>

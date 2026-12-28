@@ -11,17 +11,22 @@ const stats = [
   { number: '2025', label: 'Established, March' },
 ];
 
-export default function AboutSection({standalone = false}: {standalone?: boolean}) {
+export default function AboutSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   return (
     <section
       id="about"
       role="region"
       aria-label="About Ghatak Sports Academy India"
       data-standalone={standalone || undefined}
-className="section-shell gs-section"
+      className="section-shell gs-section"
     >
       <div className="section-stack">
-        <SectionHeader compact={standalone}
+        <SectionHeader
+          compact={standalone}
           eyebrow="About Us"
           title="Where Tradition Meets"
           accent="Excellence"
@@ -40,7 +45,9 @@ className="section-shell gs-section"
               inside and outside the dojo.
             </p>
 
-            <div className="photo-panel mt-8 aspect-[3/2]"><AcademyPhoto scene="team" priority={standalone}/></div>
+            <div className="photo-panel mt-8 aspect-[3/2]">
+              <AcademyPhoto scene="team" priority={standalone} />
+            </div>
             <p className="mt-7 text-sm text-bone/70">
               <span lang="hi" className="mr-2 text-ember">
                 शक्ति, साहस और अनुशासन।
@@ -50,7 +57,6 @@ className="section-shell gs-section"
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-6">
-            
             {stats.map((stat, index) => (
               <div
                 key={stat.label}

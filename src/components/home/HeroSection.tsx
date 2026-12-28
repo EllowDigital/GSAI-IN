@@ -8,7 +8,7 @@ import {
   Play,
   X,
 } from 'lucide-react';
-import { RankStripes } from "@/components/icons/AcademyMarks";
+import { RankStripes } from '@/components/icons/AcademyMarks';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import { programs } from '@/constants/programsData';
 import '@/styles/hero.css';
@@ -126,7 +126,9 @@ export default function HeroSection() {
           {...{ fetchpriority: 'high' }}
         />
         <div className="public-page-container hero-copy">
-          <p className="gs-eyebrow"><RankStripes/> Ghatak Sports Academy India</p>
+          <p className="gs-eyebrow">
+            <RankStripes /> Ghatak Sports Academy India
+          </p>
           <h1 id="academy-title">
             Train with <br />
             purpose.
