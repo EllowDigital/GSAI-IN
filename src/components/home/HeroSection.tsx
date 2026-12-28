@@ -8,6 +8,7 @@ import {
   Play,
   X,
 } from 'lucide-react';
+import { RankStripes } from "@/components/icons/AcademyMarks";
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import { programs } from '@/constants/programsData';
 import '@/styles/hero.css';
@@ -116,16 +117,16 @@ export default function HeroSection() {
     <section id="hero" aria-labelledby="academy-title" className="academy-hero">
       <div className="hero-scene">
         <img
-          src="/assets/hero/karate-1902.webp"
           srcSet="/assets/hero/karate-960.webp 960w, /assets/hero/karate-1902.webp 1902w"
           sizes="(max-width: 640px) 190vw, 100vw"
+          src="/assets/hero/karate-1902.webp"
           width="1902"
           height="827"
           alt="A karate practitioner extending a straight punch"
           {...{ fetchpriority: 'high' }}
         />
         <div className="public-page-container hero-copy">
-          <p className="gs-eyebrow">Ghatak Sports Academy India</p>
+          <p className="gs-eyebrow"><RankStripes/> Ghatak Sports Academy India</p>
           <h1 id="academy-title">
             Train with <br />
             purpose.

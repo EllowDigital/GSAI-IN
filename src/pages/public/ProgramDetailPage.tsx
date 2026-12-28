@@ -1,5 +1,6 @@
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
-import React from 'react';
+import { PracticeArc } from '@/components/icons/AcademyMarks';
+import AcademyPhoto, {type AcademyScene} from '@/components/public/AcademyPhoto';
 import { useParams, Link, Navigate } from 'react-router-dom';
 
 import {
@@ -20,12 +21,17 @@ import {
   programsFaqs,
 } from '@/utils/faqStructuredData';
 
+const scenes:Partial<Record<string,AcademyScene>> = {
+  karate:'ritual', taekwondo:'kick', boxing:'guard', kickboxing:'guard',
+};
+
 export default function ProgramDetail() {
   const { slug } = useParams<{ slug: string }>();
   const program = programs.find((p) => p.slug === slug);
 
   if (!program) return <Navigate to="/programs" replace />;
 
+  const scene=scenes[program.slug];
   const otherPrograms = programs.filter((p) => p.slug !== slug).slice(0, 3);
   const programUrl = `https://ghataksportsacademy.com/programs/${program.slug}`;
   const programImage =
@@ -96,10 +102,7 @@ export default function ProgramDetail() {
           <div className="mt-6 grid items-center gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
             <div>
               <div className="flex items-center gap-4">
-                <ProgramIcon
-                  slug={program.slug}
-                  className="size-16 text-ember"
-                />
+                <span className="program-emblem"><PracticeArc/><ProgramIcon slug={program.slug} className="size-14 text-ember" /></span>
                 <span className="gs-tag">{program.category}</span>
               </div>
               <h1 className="mb-5 mt-4">{program.title}</h1>
@@ -118,7 +121,7 @@ export default function ProgramDetail() {
                 </Link>
               </div>
             </div>
-            <dl className="gs-card divide-y divide-bone/10 px-6 sm:px-8">
+            <div className="gs-card overflow-hidden">{scene && <div className="photo-panel program-photo"><AcademyPhoto scene={scene} priority /></div>}<dl className="divide-y divide-bone/10 px-6 sm:px-8">
               {[
                 { Icon: Users, label: 'Age group', value: program.ageGroup },
                 { Icon: Clock, label: 'Duration', value: program.duration },
@@ -128,7 +131,7 @@ export default function ProgramDetail() {
                   value: program.schedule,
                 },
               ].map(({ Icon, label, value }) => (
-                <div key={label} className="py-6">
+                <div key={label} className={scene?"py-4":"py-6"}>
                   <dt className="flex items-center gap-3 text-sm text-bone/70">
                     <Icon aria-hidden className="size-5 text-ember" />
                     {label}
@@ -136,7 +139,7 @@ export default function ProgramDetail() {
                   <dd className="ml-8 mt-2 font-medium">{value}</dd>
                 </div>
               ))}
-            </dl>
+            </dl></div>
           </div>
         </header>
         {/* Benefits + Level */}

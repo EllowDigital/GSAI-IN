@@ -61,7 +61,7 @@ export default function AllProgramsPage() {
         structuredData={[buildFaqStructuredData(programsFaqs)]}
       />
       <div className="bg-ink-deep font-body text-bone">
-        <PublicPageIntro
+        <PublicPageIntro scene="guard"
           ctaTo="/program-finder"
           ctaLabel="Try the AI program finder"
           eyebrow="Training programs"

@@ -10,7 +10,7 @@ export default function CorporatePage() {
         description="Self-defence workshops, team building and executive coaching for workplaces in Lucknow and across Uttar Pradesh."
         canonical="/corporate"
       />
-      <PublicPageIntro
+      <PublicPageIntro scene="ritual"
         eyebrow="Corporate training"
         title="Train together."
         accent="Build a stronger team."

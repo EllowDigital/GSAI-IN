@@ -48,7 +48,7 @@ export default function CoachesPage() {
         ]}
       />
       <div className="bg-ink-deep font-body text-bone">
-        <PublicPageIntro
+        <PublicPageIntro scene="class"
           eyebrow="Our instructors"
           title="Guidance that builds"
           accent="your fighting spirit."

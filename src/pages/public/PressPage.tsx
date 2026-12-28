@@ -163,7 +163,7 @@ export default function PressPage() {
 
       <div className="relative pt-4 sm:pt-7 pb-20 font-body text-bone">
         <div className="relative z-10 public-page-container">
-          <PublicPageIntro
+          <PublicPageIntro scene="press"
             embedded
             eyebrow="For media & partners"
             title="Press kit &"

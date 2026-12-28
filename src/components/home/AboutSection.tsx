@@ -1,26 +1,8 @@
 import { Link } from 'react-router-dom';
-import React from 'react';
-
 import { ArrowRight } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
-
-const features = [
-  {
-    title: 'Holistic Training',
-    description:
-      'Merging traditional martial arts with modern fitness for total self-improvement and mastery.',
-  },
-  {
-    title: 'Values-Driven Growth',
-    description:
-      'Fostering respect, confidence, and personal excellence in every student who walks through our doors.',
-  },
-  {
-    title: 'Empowerment for All',
-    description:
-      'Programs tailored for every age and skill level, guiding you on a journey of self-mastery.',
-  },
-];
+import AcademyPhoto from '@/components/public/AcademyPhoto';
+import TrainingStory from './TrainingStory';
 
 const stats = [
   { number: '50+', label: 'Active Students' },
@@ -46,8 +28,8 @@ className="section-shell gs-section"
           description="Empowering champions since inception through the transformative power of martial arts, personal development, and unwavering dedication to excellence."
         />
 
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-7">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+          <div className="lg:col-span-6">
             <h3 className="gs-display text-2xl leading-tight text-bone sm:text-3xl">
               Building Confident, Disciplined &amp; Skilled Individuals
             </h3>
@@ -58,23 +40,7 @@ className="section-shell gs-section"
               inside and outside the dojo.
             </p>
 
-            <ol className="mt-8 divide-y divide-ink-line/40 border-y border-ink-line/40">
-              {features.map((feature, index) => (
-                <li key={feature.title} className="flex gap-5 py-5 sm:gap-8">
-                  <span className="gs-display w-10 shrink-0 text-3xl leading-none text-ember sm:text-4xl">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <h4 className="text-lg font-semibold text-bone">
-                      {feature.title}
-                    </h4>
-                    <p className="mt-1 leading-relaxed text-bone/60">
-                      {feature.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className="photo-panel mt-8 aspect-[3/2]"><AcademyPhoto scene="team" priority={standalone}/></div>
             <p className="mt-7 text-sm text-bone/70">
               <span lang="hi" className="mr-2 text-ember">
                 शक्ति, साहस और अनुशासन।
@@ -83,16 +49,8 @@ className="section-shell gs-section"
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 self-start sm:gap-4 lg:col-span-5">
-            <img
-              src="/assets/hero/slider1.webp"
-              width="960"
-              height="640"
-              decoding="async"
-              loading="lazy"
-              className="col-span-2 w-full rounded-2xl"
-              alt="Academy students and instructors with their medals and awards"
-            />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-6">
+            
             {stats.map((stat, index) => (
               <div
                 key={stat.label}
@@ -131,6 +89,7 @@ className="section-shell gs-section"
             </div>
           </div>
         </div>
+        <TrainingStory standalone={standalone} />
       </div>
     </section>
   );

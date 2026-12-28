@@ -21,7 +21,7 @@ export default function AchievementsPage() {
         ]}
       />
       <div className="bg-ink-deep font-body text-bone">
-        <PublicPageIntro
+        <PublicPageIntro scene="podium"
           eyebrow="Our achievements"
           ctaTo="/competitions"
           ctaLabel="See competitions"

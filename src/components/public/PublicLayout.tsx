@@ -1,4 +1,5 @@
 import '@/styles/public.css';
+import '@/styles/story.css';
 import { Suspense, useEffect, useRef } from 'react';
 import Preloader from '@/components/common/Preloader';
 import { Outlet, useLocation } from 'react-router-dom';
