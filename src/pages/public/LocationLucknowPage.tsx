@@ -26,8 +26,8 @@ const lucknowStructuredData = {
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 26.8467,
-    longitude: 80.9462,
+    latitude: 26.9051619,
+    longitude: 81.0177244,
   },
   areaServed: ['Lucknow', 'Uttar Pradesh', 'India'],
   openingHoursSpecification: [
@@ -77,8 +77,7 @@ export default function LocationLucknow() {
         title="Martial Arts & Boxing Academy in Lucknow (Indira Nagar) | GSAI"
         description="Train at Ghatak Sports Academy India in Indira Nagar, Lucknow. Karate, Taekwondo, MMA, Boxing, Kickboxing, BJJ, Self-Defense & Fitness for kids, women and adults — open Mon–Sun."
         canonical="/locations/lucknow"
-        image="/assets/images/logo.webp"
-        imageAlt="Ghatak Sports Academy India - Lucknow"
+
         type="website"
         keywords={[
           'martial arts academy Lucknow',
@@ -99,7 +98,7 @@ export default function LocationLucknow() {
         ]}
       />
 
-      <div className="public-page-container pt-9 sm:pt-14 pb-20 font-body text-bone">
+      <div className="public-page-container pt-4 sm:pt-7 pb-20 font-body text-bone">
         <PublicPageIntro
           embedded
           eyebrow="Lucknow, Uttar Pradesh"
@@ -107,7 +106,7 @@ export default function LocationLucknow() {
           accent="Lucknow."
           description="Explore our Lucknow training centre, programs and opening hours."
         />
-        <section className="gs-card p-5 sm:p-8">
+        <section className="grid gap-6 md:grid-cols-[1.4fr_1fr]"><div className="gs-card p-5 sm:p-8"><h2 className="text-2xl">Indira Nagar campus</h2>
           <p className="mt-4 text-bone/75 leading-relaxed">
             Train at our flagship Lucknow academy in Indira Nagar, Takrohi. We
             offer structured martial arts and fitness programs led by certified
@@ -119,15 +118,13 @@ export default function LocationLucknow() {
             confidence for kids, teens, adults, and corporate teams. Join a
             supportive community with clear progression and practical coaching.
           </p>
-          <div className="mt-6 rounded-2xl border border-ember/20 bg-ink-deep/40 p-5">
-            <h2 className="text-lg font-semibold text-bone">Hours</h2>
+          </div><div className="gs-card p-5 sm:p-8"><h2 className="text-2xl">Visit the academy</h2><address className="mt-3 not-italic text-bone/75">{lucknowStructuredData.address.streetAddress}, Lucknow 226028</address>
+            <h2 className="mt-4 text-lg font-semibold text-bone">Hours</h2>
             <p className="mt-2 text-bone/75 text-sm">
               Mon-Sat: 4:00 PM - 8:00 PM
               <br />
               Sun: 7:00 AM - 11:00 AM
-            </p>
-          </div>
-        </section>
+            </p><a className="gs-btn-ghost mt-6" href="https://maps.app.goo.gl/JQRsU9jEfZZY4TVL8" target="_blank" rel="noopener noreferrer">Get directions</a></div></section>
       </div>
     </div>
   );

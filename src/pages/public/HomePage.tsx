@@ -167,8 +167,8 @@ const orgStructuredData = {
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 26.8467,
-    longitude: 80.9462,
+    latitude: 26.9051619,
+    longitude: 81.0177244,
   },
   sameAs: [
     'https://instagram.com/ghataksportsacademy',
@@ -247,8 +247,8 @@ const localBusinessStructuredData = {
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 26.8467,
-    longitude: 80.9462,
+    latitude: 26.9051619,
+    longitude: 81.0177244,
   },
   areaServed: [
     {
@@ -585,8 +585,7 @@ export default function Index() {
         title="Ghatak Sports Academy — Karate, MMA & Boxing in Lucknow"
         description="India's premier martial arts academy in Lucknow. Karate, Taekwondo, MMA, Boxing, Kickboxing, BJJ & Self-Defense for kids, women & adults. Free trial class available."
         canonical="/"
-        image="/assets/images/logo.webp"
-        imageAlt="Ghatak Sports Academy India Logo - Modern Martial Arts Academy"
+
         type="website"
         keywords={[
           'GSAI',

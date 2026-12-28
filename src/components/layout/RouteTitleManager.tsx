@@ -36,29 +36,6 @@ function getDashboardAdminTitle(pathname: string): string {
 }
 
 function resolveRouteTitle(pathname: string): string {
-  if (pathname === '/') {
-    return 'Best Martial Arts Academy in Lucknow | Karate, MMA, Boxing Training - GSAI';
-  }
-
-  if (pathname === '/privacy') return 'Privacy Policy | GSAI';
-  if (pathname === '/terms') return 'Terms & Conditions | GSAI';
-  if (pathname === '/events') return 'All Events | GSAI';
-  if (pathname === '/news') return 'All News | GSAI';
-  if (pathname === '/blogs') return 'All Blogs | GSAI';
-  if (pathname === '/gallery') return 'Gallery | GSAI';
-  if (pathname === '/competitions') return 'All Competitions | GSAI';
-  if (pathname === '/programs') return 'All Programs | GSAI';
-  if (pathname === '/enroll') return 'Secure Admission | GSAI';
-  if (pathname === '/contact') return 'Contact Us | GSAI';
-  if (pathname === '/corporate') return 'Corporate Programs | GSAI';
-  if (pathname === '/locations/lucknow')
-    return 'Lucknow Martial Arts Training | GSAI';
-
-  if (pathname.startsWith('/blog/')) return 'Blog Article | GSAI';
-  if (pathname.startsWith('/event/')) return 'Event Details | GSAI';
-  if (pathname.startsWith('/news/')) return 'News Article | GSAI';
-  if (pathname.startsWith('/programs/')) return 'Program Details | GSAI';
-
   if (pathname === '/student')
     return 'Ghatak Sports Student Portal | GSAI Portal';
   if (pathname === '/student/login') return 'Student Login | GSAI Portal';
@@ -73,16 +50,18 @@ function resolveRouteTitle(pathname: string): string {
   if (pathname.startsWith('/admin')) return 'Admin Portal | GSAI Admin Portal';
   if (pathname.startsWith('/student')) return 'Student Portal | GSAI Portal';
 
-  return 'Page Not Found | GSAI';
+  return DEFAULT_TITLE;
 }
 
 const RouteTitleManager = () => {
   const location = useLocation();
 
   useEffect(() => {
+    // Public pages own their metadata through Helmet.
+    if (!/^\/(?:admin|cms|student)(?:\/|$)/.test(location.pathname)) return;
     const nextTitle = resolveRouteTitle(location.pathname) || DEFAULT_TITLE;
 
-    // Keep a deterministic title for every route; page-level SEO can still override later.
+
     if (document.title !== nextTitle) {
       document.title = nextTitle;
     }

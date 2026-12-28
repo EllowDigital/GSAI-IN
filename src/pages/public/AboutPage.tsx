@@ -23,7 +23,7 @@ export default function AboutPage() {
       />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
-          eyebrow="Our academy"
+          eyebrow="Our academy" ctaTo="/members" ctaLabel="Meet the founder"
           title="Built on purpose."
           accent="Driven by discipline."
           description="Discover the people, values and training culture behind Ghatak Sports Academy India."

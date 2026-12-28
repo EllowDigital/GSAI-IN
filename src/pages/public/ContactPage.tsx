@@ -20,7 +20,7 @@ export default function ContactPage() {
       />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
-          eyebrow="Visit & connect"
+          eyebrow="Visit & connect" ctaTo="#message-form" ctaLabel="Send a message"
           title="Your next chapter"
           accent="starts here."
           description="Speak with the academy about programs, admissions and finding a training path that fits you."

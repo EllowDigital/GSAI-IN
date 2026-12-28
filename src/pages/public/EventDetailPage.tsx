@@ -75,7 +75,7 @@ export default function EventDetail() {
     return (
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-9 sm:pt-14 pb-20">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-4xl mx-auto">
             <div className="animate-pulse space-y-8">
               <div className="h-8 bg-bone/10 rounded w-3/4"></div>
               <div className="aspect-video bg-bone/10 rounded-2xl"></div>
@@ -122,18 +122,12 @@ export default function EventDetail() {
           event.description ||
           `Join us for ${event.title} - An exciting event at Ghatak Sports Academy India, your premier martial arts training institute.`
         }
-        canonical={`/event/${event.id}`}
+        image={event.image_url || undefined} imageAlt={event.title} canonical={`/event/${event.id}`}
         structuredData={[eventStructuredData]}
       />
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="public-page-container pt-9 sm:pt-14 pb-20 relative z-10">
+        <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
           <div
             
             
@@ -145,7 +139,7 @@ export default function EventDetail() {
               <Button
                 asChild
                 variant="ghost"
-                className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
+                className="px-0 min-h-11 text-bone/75 hover:text-ember hover:bg-transparent"
               >
                 <Link to="/events">
                   <ArrowLeft className="mr-2 h-4 w-4" />
@@ -157,7 +151,7 @@ export default function EventDetail() {
             {/* Header */}
             <header className="mb-10">
               <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <h1 className="text-3xl md:text-5xl font-normal text-bone leading-tight font-display uppercase">
+                <h1 className="mb-4">
                   {event.title}
                 </h1>
                 {event.tag && (
@@ -170,7 +164,7 @@ export default function EventDetail() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 text-bone/60 mb-8 border-b border-bone/10 pb-8">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-bone/70 mb-8 border-b border-bone/10 pb-8">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-ember" />
                   <div>
@@ -197,7 +191,7 @@ export default function EventDetail() {
                   onClick={handleShare}
                   variant="ghost"
                   size="sm"
-                  className="ml-auto text-ember hover:text-ember hover:bg-ember/10"
+                  className="ml-auto min-h-11 text-ember hover:text-ember hover:bg-ember/10"
                 >
                   <Share2 className="h-4 w-4 mr-2" />
                   Share
@@ -208,11 +202,11 @@ export default function EventDetail() {
             {/* Featured Image */}
             {event.image_url && (
               <div className="mb-12">
-                <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-2xl shadow-none border border-bone/10">
+                <div className="aspect-video w-full overflow-hidden rounded-2xl  border border-bone/10">
                   <img
                     src={event.image_url}
                     alt={event.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover" decoding="async" {...{fetchpriority:"high"}}
                   />
                 </div>
               </div>
@@ -336,7 +330,7 @@ export default function EventDetail() {
 
             {/* Call to Action */}
             <InternalLinksBlock
-              title="Related Internal Links"
+              title="More from the academy"
               items={[
                 {
                   to: '/events',

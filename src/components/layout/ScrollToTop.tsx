@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
-function anchorName(hash: string, pathname: string) {
-  if (!hash) return pathname === '/corporate' ? 'corporate' : '';
+function anchorName(hash: string) {
+  if (!hash) return '';
   try {
     return decodeURIComponent(hash.slice(1));
   } catch {
@@ -36,7 +36,7 @@ export default function ScrollToTop() {
     const { pathname, hash, search, key } = location;
     const last = previous.current;
     previous.current = location;
-    const name = anchorName(hash, pathname);
+    const name = anchorName(hash);
     const main = document.getElementById('public-content');
     const saved = positions.current;
     const restore = action === 'POP' && main ? saved.get(key) : undefined;

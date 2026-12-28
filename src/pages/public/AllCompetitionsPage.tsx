@@ -1,12 +1,12 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import {
   Trophy,
   Calendar,
   MapPin,
   Users,
-  ArrowLeft,
+
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -21,7 +21,7 @@ import Spinner from '@/components/ui/spinner';
 
 
 const AllCompetitionsPage: React.FC = () => {
-  const navigate = useNavigate();
+  
 
   const {
     data: competitions = [],
@@ -51,7 +51,7 @@ const AllCompetitionsPage: React.FC = () => {
     <div
       key={comp.id}
       
-      className="group relative rounded-2xl border border-bone/10 bg-bone/5 backdrop-blur-sm overflow-hidden hover:border-ember/30 transition-all duration-500 hover:shadow-[0_8px_32px_rgba(234,179,8,0.15)] flex flex-col"
+      className="group relative rounded-2xl border border-bone/10 bg-ink overflow-hidden hover:border-ember/30 transition-all duration-500 flex flex-col"
     >
       {comp.image_url && (
         <div className="h-44 sm:h-52 overflow-hidden relative">
@@ -159,48 +159,18 @@ const AllCompetitionsPage: React.FC = () => {
         ]}
       />
 
-      <div className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        <Sparkles className="absolute top-32 right-12 w-8 h-8 text-ember opacity-20 animate-float" />
-        <Trophy
-          className="absolute bottom-40 left-10 w-10 h-10 text-ember opacity-15 animate-float"
-          style={{ animationDelay: '2s' }}
-        />
-
-        {/* Header */}
-        <section className="relative pt-9 sm:pt-14 pb-0 px-4 sm:px-6 lg:px-8">
-          <div className="relative z-10 max-w-7xl mx-auto">
-            <button
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-ember transition-colors rounded-full hover:bg-bone/5"
-              
-              
-              
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
-            </button>
-
-            <PublicPageIntro
-              embedded
-              eyebrow="The competitive spirit"
+      <div className="academy-archive"><PublicPageIntro
+              ctaTo="/student/dashboard?tab=competitions" ctaLabel="Register via Student Portal" eyebrow="The competitive spirit"
               title="Competitions &"
               accent="Championships"
               description="Explore academy competitions and championships. Current students can register through the Student Portal."
             />
-          </div>
-        </section>
 
         {/* Content */}
-        <section className="px-4 sm:px-6 lg:px-8 pb-20 relative z-10">
+        <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
             {isLoading && (
-              <div className="flex justify-center py-16">
+              <div role="status" className="flex min-h-80 items-center justify-center py-16">
                 <div className="flex flex-col items-center gap-4">
                   <Spinner className="text-ember" />
                   <span className="text-bone/60 font-medium">
@@ -308,10 +278,10 @@ const AllCompetitionsPage: React.FC = () => {
                 
                 className="text-center mt-16"
               >
-                <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-bone/5 backdrop-blur-sm p-6 rounded-2xl border border-bone/10">
+                <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-ink p-6 rounded-2xl border border-bone/10">
                   <Link
                     to="/student/dashboard?tab=competitions"
-                    className="inline-flex items-center btn-primary w-full sm:w-auto justify-center px-8 py-3 text-base sm:text-lg  bg-ember border-0 text-bone gap-2"
+                    className="gs-btn"
                   >
                     Register via Student Portal{' '}
                     <ArrowRight className="w-4 h-4" />

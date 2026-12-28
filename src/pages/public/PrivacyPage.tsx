@@ -84,7 +84,7 @@ const privacySections = [
       <>
         <p>If you have any questions about this Privacy Policy, contact us:</p>
         <div className="mt-2 space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-bone/60">Email:</span>
             <a
               href={`mailto:${ACADEMY_CONTACT_EMAIL}`}
@@ -93,7 +93,7 @@ const privacySections = [
               {ACADEMY_CONTACT_EMAIL}
             </a>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-bone/60">Phone:</span>
             <div className="flex gap-2">
               <a
@@ -126,7 +126,7 @@ const PrivacyPage: React.FC = () => (
     />
 
     <PublicPageIntro
-      eyebrow="Academy policies"
+      ctaTo="/contact" ctaLabel="Ask the academy" eyebrow="Academy policies"
       title="Privacy"
       accent="Policy"
       description="How we collect, use and safeguard your information."
@@ -135,19 +135,19 @@ const PrivacyPage: React.FC = () => (
       <div
         
         
-        className="gs-card p-5 sm:p-8 md:p-12"
+        className="gs-card mx-auto max-w-4xl p-5 sm:p-8 md:p-12"
       >
         <p className="mb-8 border-b border-ink-line/50 pb-6 text-sm text-bone/60">
           Last updated: 12 February 2025
         </p>
 
-        <div className="space-y-8">
+        <div className="divide-y divide-bone/10 [&>section+section]:mt-7 [&>section+section]:pt-7">
           {privacySections.map((s) => (
             <section key={s.title} className="group">
               <h2 className="text-xl md:text-2xl font-semibold text-ember mb-4 group-hover:text-ember transition-colors">
                 {s.title}
               </h2>
-              <div className="text-bone/75 leading-relaxed">{s.content}</div>
+              <div className="text-bone/80 leading-7">{s.content}</div>
             </section>
           ))}
         </div>

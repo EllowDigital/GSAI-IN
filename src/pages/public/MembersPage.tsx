@@ -22,7 +22,7 @@ export default function MembersPage() {
         canonical="/members"
       />
       <PublicPageIntro
-        eyebrow="Our members"
+        eyebrow="Our members" ctaTo="/coaches" ctaLabel="Explore our coaching team"
         title="The people behind"
         accent="your progress."
         description="Meet the academy’s leadership and the people who champion discipline, confidence and lifelong growth."

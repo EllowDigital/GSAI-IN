@@ -49,25 +49,25 @@ export default function FacilitiesPage() {
           accent="Move with confidence."
           description="Explore the academy’s training spaces, equipment and centres in Lucknow."
         />
-        <section className="py-8 md:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <section className="public-page-container pb-14">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {facilities.map((f) => (
               <article
                 key={f.title}
-                className="rounded-2xl border border-bone/10 bg-bone/5 p-6 hover:border-ember/40 transition-colors"
+                className="gs-card p-6"
               >
                 <f.icon className="w-8 h-8 text-ember" />
                 <h2 className="mt-4 text-lg font-semibold text-bone">
                   {f.title}
                 </h2>
-                <p className="mt-2 text-sm text-bone/75">{f.desc}</p>
+                <p className="mt-2 text-base leading-relaxed text-bone/75">{f.desc}</p>
               </article>
             ))}
           </div>
           <div className="text-center mt-12">
             <Link
               to="/gallery"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-bone/20 text-bone hover:border-ember/60 transition"
+              className="gs-btn-ghost"
             >
               See our facilities in the Gallery
             </Link>

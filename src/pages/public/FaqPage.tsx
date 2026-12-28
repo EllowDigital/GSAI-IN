@@ -35,7 +35,7 @@ export default function FaqPage() {
       />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
-          eyebrow="Questions & answers"
+          eyebrow="Questions & answers" ctaTo="/contact" ctaLabel="Ask a question"
           title="Every journey starts"
           accent="with a question."
           description="Get clear answers about our programs, training and admissions before taking your next step."

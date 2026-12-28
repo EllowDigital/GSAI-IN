@@ -69,7 +69,7 @@ const TermsPage: React.FC = () => (
     />
 
     <PublicPageIntro
-      eyebrow="Academy policies"
+      ctaTo="/contact" ctaLabel="Ask the academy" eyebrow="Academy policies"
       title="Terms &"
       accent="Conditions"
       description="Review the academy’s terms for training, fees, safety and participation."
@@ -78,19 +78,19 @@ const TermsPage: React.FC = () => (
       <div
         
         
-        className="gs-card p-5 sm:p-8 md:p-12"
+        className="gs-card mx-auto max-w-4xl p-5 sm:p-8 md:p-12"
       >
         <p className="mb-8 border-b border-ink-line/50 pb-6 text-sm text-bone/60">
           Last updated: 12 February 2025
         </p>
 
-        <div className="space-y-8">
+        <div className="divide-y divide-bone/10 [&>section+section]:mt-7 [&>section+section]:pt-7">
           {sections.map((section, idx) => (
             <section key={idx} className="group">
               <h2 className="text-xl md:text-2xl font-semibold text-ember mb-4 group-hover:text-ember transition-colors">
                 {section.heading}
               </h2>
-              <div className="text-bone/75 leading-relaxed">
+              <div className="text-bone/80 leading-7">
                 {section.content}
               </div>
             </section>

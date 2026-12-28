@@ -17,14 +17,14 @@ const SITE_CONFIG = {
     email: ACADEMY_CONTACT_EMAIL,
   },
   address: {
-    streetAddress: 'Naubasta Kala, Sector-H, Jankipuram',
+    streetAddress: 'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar',
     addressLocality: 'Lucknow',
     addressRegion: 'Uttar Pradesh',
-    postalCode: '226021',
+    postalCode: '226028',
     addressCountry: 'IN',
   },
-  geo: { latitude: 26.9124, longitude: 80.9469 },
-  openingHours: 'Mo-Sa 06:00-21:00',
+  geo: { latitude: 26.9051619, longitude: 81.0177244 },
+  openingHours: ['Mo-Sa 16:00-20:00', 'Su 07:00-11:00'],
   priceRange: '₹₹',
   socials: [
     'https://www.facebook.com/ghataksportsacademy',
@@ -90,7 +90,7 @@ const buildBreadcrumbs = (url: string) => {
       '@type': 'ListItem',
       position: i + 2,
       name: seg.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-      item: currentPath,
+      item: resolveUrl(({ '/blog': '/blogs', '/event': '/events', '/locations': '/locations/lucknow' } as Record<string,string>)[new URL(currentPath).pathname] ?? currentPath),
     });
   });
 
@@ -193,11 +193,7 @@ export const Seo = memo(
         url: SITE_CONFIG.url,
         publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
         inLanguage: 'en-IN',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: `${SITE_CONFIG.url}/?s={search_term_string}`,
-          'query-input': 'required name=search_term_string',
-        },
+
       },
     ];
 
@@ -259,7 +255,7 @@ export const Seo = memo(
         <meta name="twitter:image" content={fullImageUrl} />
 
         {/* App & Tech */}
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" content="#0c0d0e" />
         <meta name="format-detection" content="telephone=no" />
         <link rel="alternate" hrefLang="en-IN" href={fullCanonicalUrl} />
         <link rel="alternate" hrefLang="x-default" href={fullCanonicalUrl} />

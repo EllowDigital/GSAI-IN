@@ -6,7 +6,7 @@ import {
   Clock,
   MapPin,
   ArrowRight,
-  ArrowLeft,
+
   Sparkles,
 } from 'lucide-react';
 
@@ -90,45 +90,19 @@ const AllEventsPage: React.FC = () => {
         ]}
       />
 
-      <div className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        {/* Header Section */}
-        <section className="relative pt-9 sm:pt-14 pb-0 px-4 sm:px-6 lg:px-8">
-          <div className="relative z-10 max-w-7xl mx-auto">
-            {/* Back Button */}
-            <button
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-ember transition-colors rounded-full hover:bg-bone/5"
-              
-              
-              
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
-            </button>
-
-            {/* Page Header */}
-            <PublicPageIntro
-              embedded
+      <div className="academy-archive"><PublicPageIntro
               eyebrow="Academy events"
               title="Events &"
               accent="Tournaments"
               description="Discover tournaments, workshops and special events. Join our martial arts community and be part of the action."
             />
-          </div>
-        </section>
 
         {/* Events Content */}
-        <section className="px-4 sm:px-6 lg:px-8 pb-20 relative z-10">
+        <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
             {/* Loading State */}
             {isLoading && (
-              <div className="flex justify-center py-16">
+              <div role="status" className="flex min-h-80 items-center justify-center py-16">
                 <div className="flex flex-col items-center gap-4">
                   <Spinner className="text-ember" />
                   <span className="text-bone/60 font-medium">
@@ -148,9 +122,9 @@ const AllEventsPage: React.FC = () => {
                 <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-ember/20">
                   <Calendar className="w-10 h-10 text-ember" />
                 </div>
-                <h3 className="text-2xl font-bold text-bone mb-3">
+                <h2 className="text-2xl font-bold text-bone mb-3">
                   Unable to Load Events
-                </h3>
+                </h2>
                 <p className="text-bone/60 mb-6 max-w-md mx-auto">
                   {formatErrorForDisplay(error)}
                 </p>
@@ -176,9 +150,9 @@ const AllEventsPage: React.FC = () => {
                 <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
                   <Calendar className="w-12 h-12 text-ember" />
                 </div>
-                <h3 className="text-2xl font-bold text-bone mb-3">
+                <h2 className="text-2xl font-bold text-bone mb-3">
                   No Events Scheduled
-                </h3>
+                </h2>
                 <p className="text-bone/60 max-w-md mx-auto mb-6">
                   We're planning exciting events and tournaments. Stay tuned for
                   updates!
@@ -210,7 +184,7 @@ const AllEventsPage: React.FC = () => {
                       
                     >
                       {/* Image */}
-                      <div className="relative h-56 overflow-hidden">
+                      <div className="relative aspect-video overflow-hidden">
                         <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent z-10" />
                         {event.image_url ? (
                           <img
@@ -231,7 +205,7 @@ const AllEventsPage: React.FC = () => {
                             : `${date.start} - ${date.end}`}
                         </div>
                         {event.tag && (
-                          <div className="absolute top-4 right-4 z-20 bg-ember text-ember-foreground px-3 py-1 rounded-full text-xs font-bold shadow-lg">
+                          <div className="absolute top-4 right-4 z-20 bg-ember text-ember-foreground px-3 py-1 rounded-full text-xs font-bold ">
                             {event.tag}
                           </div>
                         )}
@@ -243,9 +217,9 @@ const AllEventsPage: React.FC = () => {
                           <Clock className="w-4 h-4 mr-2" />
                           Upcoming Event
                         </div>
-                        <h3 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors">
+                        <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors">
                           {event.title}
-                        </h3>
+                        </h2>
                         <p className="text-bone/60 text-sm line-clamp-3 mb-6 leading-relaxed">
                           {event.description}
                         </p>
@@ -257,7 +231,7 @@ const AllEventsPage: React.FC = () => {
                             </span>
                           </div>
                           <button
-                            onClick={() => handleReadMore(event)}
+                            aria-label={"Read more about "+event.title} onClick={() => handleReadMore(event)}
                             className="flex items-center gap-2 text-bone font-medium group/btn hover:text-ember transition-colors"
                           >
                             Read More

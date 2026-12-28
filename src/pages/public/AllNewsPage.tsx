@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
   ArrowRight,
-  ArrowLeft,
+
   Clock,
   Newspaper,
   AlertCircle,
@@ -75,41 +75,15 @@ const AllNewsPage: React.FC = () => {
         ]}
       />
 
-      <div className="min-h-dvh bg-ink-deep relative overflow-hidden font-body text-bone">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        {/* Header Section */}
-        <section className="relative pt-9 sm:pt-14 pb-0 px-4 sm:px-6 lg:px-8">
-          <div className="relative z-10 max-w-7xl mx-auto">
-            {/* Back Button */}
-            <button
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-ember transition-colors rounded-full hover:bg-bone/5"
-              
-              
-              
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
-            </button>
-
-            {/* Page Header */}
-            <PublicPageIntro
-              embedded
+      <div className="academy-archive"><PublicPageIntro
               eyebrow="Academy news"
               title="News &"
               accent="Highlights"
               description="Stay updated with the latest announcements, achievements and inspiring moments from Ghatak Sports Academy."
             />
-          </div>
-        </section>
 
         {/* News Content */}
-        <section className="px-4 sm:px-6 lg:px-8 pb-20 relative z-10">
+        <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
             {/* Error State */}
             {error && (
@@ -128,7 +102,7 @@ const AllNewsPage: React.FC = () => {
                   </div>
                   <button
                     onClick={() => refresh()}
-                    className="p-2 text-ember hover:bg-ember/10 rounded-lg transition-colors"
+                    className="min-h-11 min-w-11 p-3 text-ember hover:bg-ember/10 rounded-lg transition-colors"
                     title="Retry loading news"
                   >
                     <RefreshCw className="w-4 h-4" />
@@ -153,7 +127,7 @@ const AllNewsPage: React.FC = () => {
                     
                     
                   >
-                    <div className="h-48 bg-bone/5" />
+                    <div className="aspect-video bg-bone/5" />
                     <div className="p-6 space-y-4">
                       <div className="h-4 w-20 bg-bone/5 rounded" />
                       <div className="h-6 w-full bg-bone/5 rounded" />
@@ -162,8 +136,8 @@ const AllNewsPage: React.FC = () => {
                     </div>
                   </div>
                 ))
-              ) : news.length > 0 ? (
-                news.map((item, idx) => (
+              ) : error && !news.length ? null : news.length > 0 ? (
+                news.map((item) => (
                   <div
                     key={item.id}
                     className="group bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 "
@@ -172,7 +146,7 @@ const AllNewsPage: React.FC = () => {
                     
                   >
                     {/* Image */}
-                    <div className="relative h-56 overflow-hidden">
+                    <div className="relative aspect-video overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent z-10" />
                       {item.image_url ? (
                         <img
@@ -189,7 +163,7 @@ const AllNewsPage: React.FC = () => {
                           </span>
                         </div>
                       )}
-                      <div className="absolute top-4 left-4 z-20 bg-ink-deep/60 backdrop-blur-md border border-bone/10 rounded-lg px-3 py-2 shadow-lg flex items-center gap-2 text-bone text-sm font-semibold">
+                      <div className="absolute top-4 left-4 z-20 bg-ink-deep/60 backdrop-blur-md border border-bone/10 rounded-lg px-3 py-2  flex items-center gap-2 text-bone text-sm font-semibold">
                         <Calendar className="w-4 h-4 text-ember" />
                         {formatDate(item.date)}
                       </div>
@@ -202,17 +176,17 @@ const AllNewsPage: React.FC = () => {
                         <span>Recently published</span>
                       </div>
 
-                      <h3 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
+                      <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
                         {item.title}
-                      </h3>
+                      </h2>
 
                       <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-6">
                         {item.short_description || 'No description available'}
                       </p>
 
                       <button
-                        onClick={() => handleReadMore(item)}
-                        className="flex items-center gap-2 text-bone font-medium text-sm group-hover:text-ember transition-all duration-300"
+                        aria-label={"Read more about "+item.title} onClick={() => handleReadMore(item)}
+                        className="gs-link"
                       >
                         <span>Read more</span>
                         <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
@@ -231,9 +205,9 @@ const AllNewsPage: React.FC = () => {
                     <div className="w-20 h-20 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
                       <Newspaper className="w-10 h-10 text-ember" />
                     </div>
-                    <h3 className="text-2xl font-bold text-bone mb-3">
+                    <h2 className="text-2xl font-bold text-bone mb-3">
                       No News Yet
-                    </h3>
+                    </h2>
                     <p className="text-bone/60 max-w-md mx-auto">
                       We'll share exciting updates and achievements here soon.
                       Stay tuned!

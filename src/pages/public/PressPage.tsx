@@ -161,12 +161,7 @@ export default function PressPage() {
         structuredData={[reviewSchema]}
       />
 
-      <div className="relative pt-9 sm:pt-14 pb-20 font-body text-bone">
-        <div className="absolute inset-0 pointer-events-none opacity-30">
-          <div className="absolute top-10 right-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 left-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
-        </div>
-
+      <div className="relative pt-4 sm:pt-7 pb-20 font-body text-bone">
         <div className="relative z-10 public-page-container">
           <PublicPageIntro
             embedded
@@ -201,11 +196,11 @@ export default function PressPage() {
                       : {})}
                     className="flex items-center gap-4 rounded-2xl border border-bone/10 bg-bone/5 hover:bg-bone/10 hover:border-ember/30 p-5 transition-colors group"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-ember to-ember flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-6 h-6 text-bone" />
+                    <div className="w-12 h-12 rounded-xl bg-ember/15 flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-ember" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-bone font-semibold group-hover:text-ember truncate">
+                      <p className="text-bone font-semibold group-hover:text-ember">
                         {asset.label}
                       </p>
                       <p className="text-bone/65 text-sm">{asset.type}</p>
@@ -275,7 +270,7 @@ export default function PressPage() {
           {/* Press Contact */}
           <section
             aria-labelledby="press-contact"
-            className="rounded-2xl bg-gradient-to-br from-ember/20 via-ink-deep to-ember/20 border border-bone/10 p-6 md:p-10 text-center"
+            className="rounded-2xl bg-ink border border-bone/10 p-6 md:p-10 text-center"
           >
             <h2
               id="press-contact"

@@ -1,11 +1,11 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import {
   BookOpenText,
   Calendar,
   ArrowRight,
-  ArrowLeft,
+
   Clock,
   User,
 } from 'lucide-react';
@@ -32,7 +32,7 @@ function getReadingTime(description: string | null): string {
 }
 
 const AllBlogsPage: React.FC = () => {
-  const navigate = useNavigate();
+  
   const {
     selectedBlog,
     isModalOpen,
@@ -65,40 +65,15 @@ const AllBlogsPage: React.FC = () => {
         ]}
       />
 
-      <div className="min-h-dvh bg-ink-deep font-body text-bone">
-        {/* Header Section */}
-        <section className="relative pt-9 pb-0 sm:pt-14 px-4 sm:px-6 lg:px-8 overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-20 left-10 w-96 h-96 bg-ember/10 rounded-full blur-[120px]" />
-            <div className="absolute bottom-20 right-10 w-80 h-80 bg-ember/10 rounded-full blur-[120px]" />
-          </div>
-
-          <div className="relative z-10 max-w-7xl mx-auto">
-            {/* Back Button */}
-            <button
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 mb-8 px-4 py-2 text-bone/60 hover:text-bone bg-bone/5 hover:bg-bone/10 rounded-full transition-all duration-300 border border-bone/5 hover:border-bone/20"
-              
-              
-              
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
-            </button>
-
-            {/* Page Header */}
-            <PublicPageIntro
-              embedded
+      <div className="academy-archive"><PublicPageIntro
               eyebrow="Academy journal"
               title="Blog &"
               accent="Insights"
               description="Explore stories, training tips and inspiration from our academy—community highlights, athlete journeys and martial arts wisdom."
             />
-          </div>
-        </section>
 
         {/* Blog Content */}
-        <section className="px-4 sm:px-6 lg:px-8 pb-24">
+        <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
             <div
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
@@ -130,7 +105,7 @@ const AllBlogsPage: React.FC = () => {
                     
                     
                   >
-                    <div className="h-48 bg-bone/5 animate-pulse" />
+                    <div className="aspect-video bg-bone/5 animate-pulse" />
                     <div className="p-6 space-y-4">
                       <div className="flex items-center gap-2">
                         <div className="h-4 bg-bone/5 rounded w-24 animate-pulse" />
@@ -146,13 +121,13 @@ const AllBlogsPage: React.FC = () => {
                 posts.map((post, index) => (
                   <article
                     key={post.id}
-                    className="group bg-ink rounded-2xl shadow-lg hover:shadow-none transition-all duration-500 overflow-hidden border border-bone/10 hover:border-ember/30"
+                    className="group bg-ink rounded-2xl   transition-all duration-500 overflow-hidden border border-bone/10 hover:border-ember/30"
                     
                     
                     
                     
                   >
-                    <div className="relative h-52 overflow-hidden">
+                    <div className="relative aspect-video overflow-hidden">
                       {post.image_url ? (
                         <img
                           src={post.image_url}
@@ -174,7 +149,7 @@ const AllBlogsPage: React.FC = () => {
                     </div>
 
                     <div className="p-6">
-                      <div className="flex items-center gap-4 mb-4 text-xs font-medium text-bone/65">
+                      <div className="flex flex-wrap items-center gap-2 mb-4 text-xs font-medium text-bone/65">
                         <div className="flex items-center gap-1.5 bg-bone/5 px-2.5 py-1 rounded-full border border-bone/5">
                           <Calendar className="w-3.5 h-3.5 text-ember" />
                           <span>
@@ -189,9 +164,9 @@ const AllBlogsPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <h3 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
+                      <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors duration-300">
                         {post.title}
-                      </h3>
+                      </h2>
 
                       <p className="text-bone/60 text-sm leading-relaxed line-clamp-3 mb-6">
                         {post.description ||
@@ -200,7 +175,7 @@ const AllBlogsPage: React.FC = () => {
 
                       <div className="flex items-center justify-between pt-4 border-t border-bone/5">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-ember to-ember flex items-center justify-center text-[10px] font-bold text-bone">
+                          <div className="w-6 h-6 rounded-full bg-ember text-ember-foreground flex items-center justify-center text-[10px] font-bold text-bone">
                             GS
                           </div>
                           <span className="text-xs font-medium text-bone/60">
@@ -212,8 +187,8 @@ const AllBlogsPage: React.FC = () => {
                           type="button"
                           disabled={pendingId === post.id}
                           aria-busy={pendingId === post.id}
-                          onClick={() => handleReadMore(post.id)}
-                          className="inline-flex items-center gap-2 text-ember hover:text-ember font-semibold text-sm transition-all duration-200 group-hover:gap-3"
+                          aria-label={"Read more about "+post.title} onClick={() => handleReadMore(post.id)}
+                          className="gs-link"
                         >
                           {pendingId === post.id ? 'Opening…' : 'Read More'}
                           <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -233,9 +208,9 @@ const AllBlogsPage: React.FC = () => {
                     <BookOpenText className="w-10 h-10 text-bone/65" />
                   </div>
 
-                  <h3 className="text-2xl font-bold text-bone mb-4">
+                  <h2 className="text-2xl font-bold text-bone mb-4">
                     No Blogs Yet
-                  </h3>
+                  </h2>
 
                   <p className="text-bone/60 text-lg leading-relaxed mb-8">
                     We're working on creating amazing content for you. Stay

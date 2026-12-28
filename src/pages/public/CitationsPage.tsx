@@ -205,19 +205,14 @@ export default function CitationsPage() {
         structuredData={[napStructured]}
       />
 
-      <div className="relative pt-9 sm:pt-14 pb-20 font-body text-bone">
-        <div className="absolute inset-0 pointer-events-none opacity-30">
-          <div className="absolute top-10 left-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
-        </div>
-
+      <div className="relative pt-4 sm:pt-7 pb-20 font-body text-bone">
         <div className="relative z-10 public-page-container">
           <PublicPageIntro
             embedded
             eyebrow="Directory listings"
             title="Citations &"
             accent="Directory listings"
-            description="Our verified presence across business directories, map services and sports listings. Use the canonical NAP details below when citing or linking to us."
+            description="Our verified presence across business directories, map services and sports listings. Use the details below when citing or linking to the academy."
           />
 
           {/* Canonical NAP card */}
@@ -226,7 +221,7 @@ export default function CitationsPage() {
             
             
             aria-labelledby="nap-heading"
-            className="rounded-2xl bg-gradient-to-br from-ember/20 via-ink-deep to-ember/20 border border-bone/10 p-6 md:p-8 mb-12"
+            className="rounded-2xl bg-ink border border-bone/10 p-6 md:p-8 mb-12"
           >
             <div className="flex items-center gap-2 mb-4">
               <ShieldCheck className="w-5 h-5 text-ember" />
@@ -234,7 +229,7 @@ export default function CitationsPage() {
                 id="nap-heading"
                 className="text-xl md:text-2xl font-bold text-bone"
               >
-                Official NAP — Use Exactly As Shown
+                Official name, address and phone
               </h2>
             </div>
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base">

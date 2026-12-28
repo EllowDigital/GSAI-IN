@@ -1,5 +1,6 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { lazy, Suspense } from 'react';
+import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import { Link } from 'react-router-dom';
 import { Seo } from '@/components/seo/Seo';
 
@@ -10,19 +11,19 @@ const TestimonialSection = lazy(
 const coaches = [
   {
     name: 'Mr. Nitesh Yadav',
-    role: 'Founder & Chief Instructor',
+    slug:'karate', role: 'Founder & Chief Instructor',
     bio: 'National-level martial artist with 15+ years of experience training champions across Karate, Taekwondo and self-defense disciplines.',
     specialties: ['Karate (Black Belt)', 'Self-Defense', 'Taekwondo'],
   },
   {
     name: 'Senior Boxing Coach',
-    role: 'Boxing & Kickboxing',
+    slug:'boxing',role: 'Boxing & Kickboxing',
     bio: 'Certified coach with state-level achievements, focused on technical sparring, conditioning and competition preparation.',
     specialties: ['Boxing', 'Kickboxing', 'Strength & Conditioning'],
   },
   {
     name: 'BJJ & MMA Coach',
-    role: 'Grappling & Mixed Martial Arts',
+    slug:'grappling',role: 'Grappling & Mixed Martial Arts',
     bio: 'IBJJF-aligned grappling instructor specialising in BJJ, ground game and complete MMA development for amateurs and competitors.',
     specialties: ['Brazilian Jiu-Jitsu', 'MMA', 'Wrestling Basics'],
   },
@@ -49,16 +50,16 @@ export default function CoachesPage() {
           accent="your fighting spirit."
           description="Meet the instructors helping students develop technique, confidence and discipline."
         />
-        <section className="py-8 md:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section className="public-page-container pb-14">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {coaches.map((c) => (
               <article
                 key={c.name}
-                className="rounded-2xl border border-bone/10 bg-bone/5 p-6 hover:border-ember/40 transition-colors"
+                className="gs-card flex flex-col p-6 sm:p-8"
               >
-                <h2 className="text-xl font-semibold text-bone">{c.name}</h2>
+                <ProgramIcon slug={c.slug} className="mb-6 size-14 text-ember" /><h2 className="text-2xl font-semibold text-bone">{c.name}</h2>
                 <p className="text-ember text-sm mt-1">{c.role}</p>
-                <p className="text-bone/75 text-sm mt-4">{c.bio}</p>
+                <p className="text-bone/75 text-base leading-relaxed mt-4 flex-1">{c.bio}</p>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {c.specialties.map((s) => (
                     <li
@@ -75,7 +76,7 @@ export default function CoachesPage() {
           <div className="text-center mt-12">
             <Link
               to="/enroll"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ember text-ember-foreground font-semibold shadow-lg hover:shadow-ember/40 transition"
+              className="gs-btn"
             >
               Train with our coaches — Enroll today
             </Link>

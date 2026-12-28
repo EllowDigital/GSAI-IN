@@ -15,12 +15,13 @@ export default function ProgramEnquiryForm({
     phone: '',
     message: '',
   });
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState('');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
+    setSubmitted('');
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -36,8 +37,7 @@ export default function ProgramEnquiryForm({
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
 
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4000);
+    setSubmitted(whatsappUrl || '');
   };
 
   return (
@@ -50,45 +50,45 @@ export default function ProgramEnquiryForm({
       
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="gs-card max-w-2xl mx-auto p-5 sm:p-9">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/20">
-              <MessageCircle className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 bg-ember/10 rounded-xl flex items-center justify-center text-ember">
+              <MessageCircle className="w-5 h-5" />
             </div>
             <h2 className="text-2xl font-bold text-white">
               Enquire About{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 to-red-500">
+              <span className="text-ember">
                 {programTitle}
               </span>
             </h2>
           </div>
-          <p className="text-gray-400 mb-8">
+          <p className="text-bone/75 mb-8">
             Interested in joining? Fill in your details and we'll get back to
             you via WhatsApp with batch timings and trial class information.
           </p>
 
-          {submitted ? (
+          {submitted && (
             <div
               
               
-              className="flex items-center gap-3 bg-green-500/10 border border-green-500/20 rounded-2xl p-6 text-green-400"
+              role="status" className="mb-6 flex items-center gap-3 rounded-2xl bg-ember/10 p-4 text-bone"
             >
               <CheckCircle2 className="w-6 h-6 flex-shrink-0" />
               <span className="font-medium">
-                Message sent! We'll contact you shortly on WhatsApp.
+                Your enquiry is ready. <a href={submitted} className="text-ember underline" target="_blank" rel="noopener noreferrer">Open WhatsApp</a> to send it.
               </span>
             </div>
-          ) : (
+          )}
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label
                   htmlFor="enq-name"
-                  className="block text-sm text-gray-400 mb-1.5"
+                  className="block text-sm text-bone/75 mb-1.5"
                 >
                   Your Name *
                 </label>
                 <input
-                  id="enq-name"
+                  id="enq-name" autoComplete="name" pattern=".*\S.*"
                   name="name"
                   type="text"
                   required
@@ -96,18 +96,18 @@ export default function ProgramEnquiryForm({
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Enter your full name"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-yellow-500/50 focus:ring-1 focus:ring-yellow-500/30 transition-all"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all"
                 />
               </div>
               <div>
                 <label
                   htmlFor="enq-phone"
-                  className="block text-sm text-gray-400 mb-1.5"
+                  className="block text-sm text-bone/75 mb-1.5"
                 >
                   Phone / WhatsApp *
                 </label>
                 <input
-                  id="enq-phone"
+                  id="enq-phone" autoComplete="tel" inputMode="tel" title="Enter 10 to 15 digits without spaces"
                   name="phone"
                   type="tel"
                   required
@@ -116,13 +116,13 @@ export default function ProgramEnquiryForm({
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="e.g. 9876543210"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-yellow-500/50 focus:ring-1 focus:ring-yellow-500/30 transition-all"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all"
                 />
               </div>
               <div>
                 <label
                   htmlFor="enq-message"
-                  className="block text-sm text-gray-400 mb-1.5"
+                  className="block text-sm text-bone/75 mb-1.5"
                 >
                   Message (optional)
                 </label>
@@ -134,18 +134,17 @@ export default function ProgramEnquiryForm({
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="Any questions about this program?"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-yellow-500/50 focus:ring-1 focus:ring-yellow-500/30 transition-all resize-none"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all resize-none"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 w-full px-8 py-3.5 rounded-xl bg-gradient-to-r from-yellow-500 to-red-600 text-white font-bold shadow-lg shadow-yellow-500/20 hover:shadow-yellow-500/40 transition-all hover:-translate-y-0.5"
+                className="gs-btn w-full"
               >
                 <Send className="w-4 h-4" />
-                Send Enquiry via WhatsApp
+                Continue to WhatsApp
               </button>
             </form>
-          )}
         </div>
       </div>
     </section>

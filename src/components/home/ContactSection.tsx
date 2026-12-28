@@ -96,7 +96,7 @@ export default function ContactSection() {
 
         {/* Info Cards */}
         <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 md:mb-16"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2"
           
           
           
@@ -128,7 +128,7 @@ export default function ContactSection() {
                 <div className="mt-auto pt-4 border-t border-ink-line/50">
                   <a
                     href={info.action}
-                    className="inline-flex items-center gap-2 text-ember font-semibold hover:text-ember transition-colors text-sm"
+                    className="gs-link"
                   >
                     <span>{info.btnText}</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -143,7 +143,7 @@ export default function ContactSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Form */}
           <div
-            className="bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 lg:p-10 border border-ink-line/50 relative overflow-hidden"
+            className="bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 lg:p-8 border border-ink-line/50 relative overflow-hidden"
             
             
             
@@ -159,7 +159,7 @@ export default function ContactSection() {
                 </h3>
               </div>
 
-              <form
+              <form id="message-form" aria-label="Message the academy"
                 action={`https://formsubmit.co/${ACADEMY_CONTACT_EMAIL}`}
                 method="POST"
                 className="space-y-5"
@@ -171,9 +171,7 @@ export default function ContactSection() {
 
                   if (!name?.trim() || !email?.trim() || !message?.trim()) {
                     e.preventDefault();
-                    alert(
-                      'Please fill in all required fields before submitting.'
-                    );
+                    const missing = e.currentTarget.querySelector<HTMLTextAreaElement>('#message'); if (missing) { missing.setCustomValidity('Please enter your message.'); missing.reportValidity(); }
                     return;
                   }
                 }}
@@ -203,7 +201,7 @@ export default function ContactSection() {
                     <input
                       type="text"
                       id="name"
-                      name="name"
+                      name="name" autoComplete="name" pattern=".*\S.*"
                       value={formData.name}
                       onChange={handleInputChange}
                       required
@@ -221,7 +219,7 @@ export default function ContactSection() {
                     <input
                       type="email"
                       id="email"
-                      name="email"
+                      name="email" autoComplete="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       required
@@ -241,7 +239,7 @@ export default function ContactSection() {
                   <input
                     type="tel"
                     id="phone"
-                    name="phone"
+                    name="phone" autoComplete="tel"
                     value={formData.phone}
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
@@ -257,13 +255,13 @@ export default function ContactSection() {
                     Message <span className="text-ember">*</span>
                   </label>
                   <textarea
-                    id="message"
+                    id="message" onInput={e=>e.currentTarget.setCustomValidity("")}
                     name="message"
                     value={formData.message}
                     onChange={handleInputChange}
                     required
                     rows={5}
-                    className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm resize-none focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                    className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm resize-y focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                     placeholder="Tell us about your interest in our programs..."
                   />
                 </div>

@@ -45,7 +45,7 @@ export default function FaqSection() {
           <Accordion
             type="single"
             collapsible
-            className="space-y-4 sm:space-y-6"
+            className="space-y-3"
           >
             {faqs.map((item, idx) => (
               <div
@@ -56,15 +56,15 @@ export default function FaqSection() {
                   value={`faq-${item.category}-${idx}`}
                   className="group bg-ink-elevated/60 rounded-2xl border border-ink-line/50 hover:border-ember/60 transition-all duration-300 overflow-hidden"
                 >
-                  <AccordionTrigger className="px-6 py-5 sm:px-8 sm:py-6 text-left hover:no-underline hover:bg-ink-elevated/60 transition-colors duration-300 [&[data-state=open]]:bg-ink-elevated/60">
+                  <AccordionTrigger className="px-4 py-5 sm:px-7 text-left hover:no-underline hover:bg-ink-elevated/60 transition-colors duration-300 [&[data-state=open]]:bg-ink-elevated/60">
                     <div className="flex items-start gap-4 w-full pr-2">
-                      <div className="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-ember/10 rounded-full flex items-center justify-center mt-0.5 group-hover:bg-ember/20 transition-colors">
+                      <div className="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-ember/10 rounded-full hidden sm:flex items-center justify-center mt-0.5 group-hover:bg-ember/20 transition-colors">
                         <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-ember" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-base sm:text-lg md:text-xl font-semibold text-bone leading-tight group-hover:text-ember transition-colors">
+                        <span className="block text-base sm:text-lg md:text-xl font-semibold text-bone leading-tight group-hover:text-ember transition-colors">
                           {item.question}
-                        </h3>
+                        </span>
                         <div className="flex items-center gap-2 mt-2">
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-ink-elevated text-bone/60 border border-ink-line/50 capitalize">
                             {item.category.replace('-', ' ')}
@@ -74,9 +74,9 @@ export default function FaqSection() {
                     </div>
                   </AccordionTrigger>
 
-                  <AccordionContent className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2">
+                  <AccordionContent className="px-4 pb-6 sm:px-7 pt-2">
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 sm:w-10" />
+                      <div className="hidden sm:block flex-shrink-0 w-8 sm:w-10" />
                       <div className="flex-1">
                         <div className="prose prose-invert max-w-none">
                           <p className="text-bone/60 text-sm sm:text-base leading-relaxed">

@@ -1,3 +1,4 @@
+import Seo from '@/components/seo/Seo';
 import { Link } from 'react-router-dom';
 
 type Props = {
@@ -22,6 +23,7 @@ export function ContentUnavailable({
       aria-live="polite"
       className="section-shell grid min-h-[65vh] place-content-center gap-5 py-28 text-center text-bone"
     >
+      <Seo title={title + " unavailable | GSAI"} description={"Visit the academy " + label + " to explore current updates."} noIndex />
       <h1 className="font-display text-4xl">
         {failed
           ? 'Unable to load this ' + title.toLowerCase()

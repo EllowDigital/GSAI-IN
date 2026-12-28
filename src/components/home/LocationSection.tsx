@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
-import React from 'react';
+import React, {useState} from 'react';
 import { MapPin, Navigation, Clock, Sparkles, ArrowRight } from 'lucide-react';
 
 
@@ -36,6 +36,7 @@ const campusInfo = [
 ];
 
 export default function LocationSection() {
+ const [showMap,setShowMap] = useState(false);
   return (
     <section
       id="location"
@@ -118,7 +119,7 @@ export default function LocationSection() {
                   href={campus.mapLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="gs-btn w-full justify-center gap-2 py-3"
+                  aria-label={"Get directions to "+campus.title} className="gs-btn w-full justify-center gap-2 py-3"
                 >
                   <Navigation className="w-4 h-4" />
                   <span>Get Directions</span>
@@ -145,8 +146,8 @@ export default function LocationSection() {
             </p>
           </div>
 
-          <div className="relative w-full rounded-md overflow-hidden h-[300px] sm:h-[400px] md:h-[500px] border border-ink-line/50 bg-ink-deep/20 group">
-            <iframe
+          <div className="relative w-full rounded-md overflow-hidden h-[300px] sm:h-[360px] border border-ink-line/50 bg-ink-deep/20 group">
+            {showMap ? <iframe
               title="Ghatak Sports Academy Locations Map"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3558.268!2d81.035803!3d26.8949872!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3999596def6ea9c7%3A0x23d2ceb539bff92!2sGhatak%20Sports%20Academy%20India!5e0!3m2!1sen!2sin!4v1734875064321!5m2!1sen!2sin"
               width="100%"
@@ -158,7 +159,7 @@ export default function LocationSection() {
               className="absolute inset-0 w-full h-full grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
             />
 
-            {/* Overlay for better interaction hint */}
+            : <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink-deep p-5 text-center"><MapPin className="size-9 text-ember" aria-hidden/><span className="text-lg font-semibold">Indira Nagar, Lucknow</span><button type="button" className="gs-btn-ghost" onClick={()=>setShowMap(true)}>Load Google Maps</button></div>}
             <div className="absolute inset-0 bg-ink-deep/5 pointer-events-none group-hover:bg-transparent transition-colors duration-300" />
           </div>
 

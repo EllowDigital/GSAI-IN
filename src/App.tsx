@@ -47,6 +47,7 @@ const ProgramFinderPage = lazy(
 const CitationsPage = lazy(() => import('@/pages/public/CitationsPage'));
 const PressPage = lazy(() => import('@/pages/public/PressPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
+const CorporatePage = lazy(() => import('@/pages/public/CorporatePage'));
 const CoachesPage = lazy(() => import('@/pages/public/CoachesPage'));
 const MembersPage = lazy(() => import('@/pages/public/MembersPage'));
 const FacilitiesPage = lazy(() => import('@/pages/public/FacilitiesPage'));
@@ -158,7 +159,7 @@ const App = () => {
                     />
                     <Route path="/faq" element={<FaqPage />} />
                     <Route path="/contact" element={<ContactPage />} />
-                    <Route path="/corporate" element={<HomePageWrapper />} />
+                    <Route path="/corporate" element={<CorporatePage />} />
 
                     {/* Legacy static path aliases */}
                     <Route
