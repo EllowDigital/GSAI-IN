@@ -1,6 +1,7 @@
 import React from 'react';
 import {
-  Menu, X,
+  Menu,
+  X,
   Home,
   Info,
   Trophy,
@@ -17,7 +18,8 @@ import {
 import { Link } from 'react-router-dom';
 import {
   Dialog,
-  DialogTrigger,DialogClose,
+  DialogTrigger,
+  DialogClose,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -98,10 +100,15 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
 
       <DialogContent
         data-surface="navigation"
-        className="flex flex-col gap-0 overflow-y-auto overscroll-contain p-0 font-body text-bone [&>button]:hidden"
+        className="left-auto top-0 w-auto max-w-none translate-x-0 translate-y-0 flex flex-col gap-0 overflow-y-auto overscroll-contain rounded-3xl border-bone/20 bg-ink p-0 font-body text-bone [&>button]:hidden"
       >
         <header className="shrink-0 border-b border-ink-line px-5 pb-5 pt-5 pr-20">
-          <DialogClose aria-label="Close navigation" className="absolute right-4 top-5 grid size-11 place-items-center rounded-full border border-bone/15"><X className="size-5" aria-hidden /></DialogClose>
+          <DialogClose
+            aria-label="Close navigation"
+            className="absolute right-4 top-5 grid size-11 place-items-center rounded-full border border-bone/15"
+          >
+            <X className="size-5" aria-hidden />
+          </DialogClose>
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ember">
             Ghatak Sports Academy India
           </p>

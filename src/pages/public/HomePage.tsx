@@ -47,9 +47,13 @@ const ProgramsAdmissionsFaqSection = lazy(
   () => import('@/components/home/ProgramsAdmissionsFaqSection')
 );
 
-function SectionSkeleton() {
+function SectionSkeleton({ height }: { height: number }) {
   return (
-    <div className="bg-ink px-6 py-12" aria-hidden="true">
+    <div
+      className="bg-ink px-6 py-12"
+      style={{ minHeight: height }}
+      aria-hidden="true"
+    >
       <div className="mx-auto max-w-7xl space-y-5 animate-pulse">
         <div className="h-3 w-28 rounded-sm bg-ink-elevated" />
         <div className="h-12 w-2/3 rounded-sm bg-ink-elevated" />
@@ -121,7 +125,9 @@ function DeferredSection({
       data-deferred-section="true"
     >
       {shouldRender && (
-        <Suspense fallback={<SectionSkeleton />}>{children}</Suspense>
+        <Suspense fallback={<SectionSkeleton height={minHeight} />}>
+          {children}
+        </Suspense>
       )}
     </div>
   );
@@ -685,10 +691,10 @@ export default function Index() {
       <div className="flex-1 flex flex-col gap-0">
         <HeroSection />
         <AboutSection />
-        <DeferredSection id="programs" minHeight={1250}>
+        <DeferredSection id="programs" minHeight={1500}>
           <ProgramsSection />
         </DeferredSection>
-        <DeferredSection id="achievements" minHeight={560}>
+        <DeferredSection id="achievements" minHeight={1200}>
           <AchievementSection />
         </DeferredSection>
         <DeferredSection id="results" minHeight={320}>
@@ -697,40 +703,40 @@ export default function Index() {
         <DeferredSection id="competitions" minHeight={560}>
           <UpcomingCompetitionsSection />
         </DeferredSection>
-        <DeferredSection id="gallery" minHeight={560}>
+        <DeferredSection id="gallery" minHeight={1200}>
           <GallerySection />
         </DeferredSection>
-        <DeferredSection id="testimonials" minHeight={560}>
+        <DeferredSection id="testimonials" minHeight={1200}>
           <TestimonialSection />
         </DeferredSection>
-        <DeferredSection id="events" minHeight={560}>
+        <DeferredSection id="events" minHeight={850}>
           <EventsSection />
         </DeferredSection>
-        <DeferredSection id="news" minHeight={560}>
+        <DeferredSection id="news" minHeight={850}>
           <NewsSection />
         </DeferredSection>
-        <DeferredSection id="blog" minHeight={560}>
+        <DeferredSection id="blog" minHeight={850}>
           <BlogNewsSection />
         </DeferredSection>
-        <DeferredSection id="about-academy" minHeight={560}>
+        <DeferredSection id="about-academy" minHeight={1700}>
           <SeoContentSection />
         </DeferredSection>
-        <DeferredSection id="programs-admissions-faq" minHeight={560}>
+        <DeferredSection id="programs-admissions-faq" minHeight={850}>
           <ProgramsAdmissionsFaqSection />
         </DeferredSection>
-        <DeferredSection id="faq" minHeight={560}>
+        <DeferredSection id="faq" minHeight={1200}>
           <FaqSection />
         </DeferredSection>
-        <DeferredSection id="location" minHeight={560}>
+        <DeferredSection id="location" minHeight={1200}>
           <LocationSection />
         </DeferredSection>
         <DeferredSection id="corporate" minHeight={560}>
           <CorporateSection />
         </DeferredSection>
-        <DeferredSection id="contact" minHeight={560}>
+        <DeferredSection id="contact" minHeight={1200}>
           <ContactSection />
         </DeferredSection>
-        <DeferredSection id="recognitions" minHeight={560}>
+        <DeferredSection id="recognitions" minHeight={1200}>
           <RecognitionAffiliationsSection />
         </DeferredSection>
       </div>
