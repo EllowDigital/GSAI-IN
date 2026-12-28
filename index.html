@@ -222,7 +222,7 @@
     <!-- ============================== -->
 
     <!-- Organization -->
-    <script type="application/ld+json">
+    <script data-rh="true" type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
@@ -244,44 +244,8 @@
     }
   </script>
 
-    <!-- Website Search -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "url": "https://ghataksportsacademy.com",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://ghataksportsacademy.com/?s={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-  </script>
-
-    <!-- Breadcrumbs -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://ghataksportsacademy.com"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Martial Arts",
-          "item": "https://ghataksportsacademy.com/#programs"
-        }
-      ]
-    }
-  </script>
-
     <!-- Location -->
-    <script type="application/ld+json">
+    <script data-rh="true" type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "SportsActivityLocation",
@@ -301,7 +265,7 @@
   </script>
 
     <!-- Course Catalog -->
-    <script type="application/ld+json">
+    <script data-rh="true" type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
@@ -649,80 +613,28 @@
     <!-- ============================== -->
     <!-- Automatically adds rel="noopener noreferrer" and target="_blank" to external anchors -->
     <script>
-    let markScheduled = false;
-
-    function markExternalLinks() {
-      try {
-        const origin = location.origin;
-        const anchors = Array.from(document.getElementsByTagName('a'));
-        
-        anchors.forEach((a) => {
-          try {
-            const href = a.getAttribute('href');
-            if (!href) return;
-            
-            // Ignore anchor links, email, phone, javascript, and internal SPA links
-            if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
-            
-            // Resolve relative URLs to check origin
-            const url = new URL(href, origin);
-            if (url.origin !== origin) {
-              // Add safe attributes for external links safely
-              const currentRel = a.getAttribute('rel') || '';
-              const relArray = currentRel.split(/\s+/).filter(Boolean);
-              
-              ['noopener', 'noreferrer'].forEach((r) => {
-                if (!relArray.includes(r)) relArray.push(r);
-              });
-              
-              a.setAttribute('rel', relArray.join(' '));
-              
-              if (!a.getAttribute('target')) {
-                a.setAttribute('target', '_blank');
-              }
-            }
-          } catch (e) {
-            // Ignore malformed href values silently
-          }
-        });
-      } catch (e) {
-        // Fail silently
+      // Process only the links added or changed by navigation.
+      function markExternalLink(link) {
+        if (!link.href || !['https:', 'http:'].includes(link.protocol) || link.origin === location.origin) return;
+        link.relList.add('noopener', 'noreferrer');
+        if (!link.target) link.target = '_blank';
       }
-    }
-
-    function scheduleMarkExternalLinks() {
-      if (markScheduled) return;
-      markScheduled = true;
-      requestAnimationFrame(() => {
-        markScheduled = false;
-        markExternalLinks();
-      });
-    }
-
-    // Run on initial DOM parse and after full load.
-    window.addEventListener('DOMContentLoaded', markExternalLinks);
-    window.addEventListener('load', markExternalLinks);
-
-    // Keep external-link attributes correct for React SPA DOM updates after load.
-    window.addEventListener('DOMContentLoaded', () => {
-      if (!document.body) return;
-      
-      const observer = new MutationObserver((mutations) => {
-        for (const mutation of mutations) {
-          for (const node of mutation.addedNodes) {
-            if (node.nodeType !== Node.ELEMENT_NODE) continue;
-            
-            const element = node;
-            if (element.tagName === 'A' || element.querySelector?.('a')) {
-              scheduleMarkExternalLinks();
-              return; // Exit early once we schedule a check
-            }
+      function checkLinks(root) {
+        if (root.nodeType !== Node.ELEMENT_NODE) return;
+        if (root.tagName === 'A') markExternalLink(root);
+        root.querySelectorAll('a[href]').forEach(markExternalLink);
+      }
+      checkLinks(document.body);
+      const linkObserver = new MutationObserver(records => {
+        for (const record of records) {
+          if (record.type === 'attributes') {
+            if (record.target.tagName === 'A') markExternalLink(record.target);
+          } else {
+            record.addedNodes.forEach(checkLinks);
           }
         }
       });
-
-      observer.observe(document.body, { childList: true, subtree: true });
-    });
-  </script>
+      linkObserver.observe(document.body, {childList: true, subtree: true, attributeFilter: ['href']});
+    </script>
   </body>
 </html>

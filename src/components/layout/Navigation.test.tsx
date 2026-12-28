@@ -104,9 +104,15 @@ it('locates deferred home sections and stops moving the page once the reader int
   expect(scroll).not.toHaveBeenCalled();
 });
 
-it('keeps navigation current on individual article and event pages',async()=>{
- for (const [page,group] of [['/blog/abc','/blogs'],['/event/abc','/events'],['/news/abc','/news']]){
-  await act(async()=>go(page));
-  expect(host.querySelector('nav a[aria-current="page"]')?.getAttribute('href')).toBe(group);
- }
+it('keeps navigation current on individual article and event pages', async () => {
+  for (const [page, group] of [
+    ['/blog/abc', '/blogs'],
+    ['/event/abc', '/events'],
+    ['/news/abc', '/news'],
+  ]) {
+    await act(async () => go(page));
+    expect(
+      host.querySelector('nav a[aria-current="page"]')?.getAttribute('href')
+    ).toBe(group);
+  }
 });

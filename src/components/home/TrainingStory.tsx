@@ -1,6 +1,6 @@
 import { AcademyMark } from '@/components/icons/AcademyMarks';
 import AcademyPhoto from '@/components/public/AcademyPhoto';
-import { Fragment } from 'react';
+import { Fragment, useRef, useEffect, useState } from 'react';
 
 const chapters = [
   {
@@ -36,13 +36,30 @@ const chapters = [
 ] as const;
 
 export default function TrainingStory({ home = false }: { home?: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(
+    () => typeof IntersectionObserver === 'undefined'
+  );
+  useEffect(() => {
+    if (near || !host.current) return;
+    // Some browsers preload every overlapping sticky frame before the first paint.
+    // The CSS frames reserve space while the initial hero gets network priority.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setNear(true);
+      },
+      { rootMargin: '800px 0px' }
+    );
+    observer.observe(host.current);
+    return () => observer.disconnect();
+  }, [near]);
   const Title = home ? 'h3' : 'h4';
   return (
-    <div className="training-story">
+    <div ref={host} className="training-story">
       {chapters.map(({ scene, mark, title, description, step, detail }, i) => (
         <Fragment key={scene}>
           <div className={'story-frame frame-' + scene}>
-            <AcademyPhoto scene={scene} />
+            {near && <AcademyPhoto scene={scene} />}
           </div>
           <div className="story-chapter">
             <div className="flex items-center gap-5 text-ember">

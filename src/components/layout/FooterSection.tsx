@@ -100,26 +100,30 @@ function UpdatedDate() {
   );
 }
 
-function FooterSection() {
+function FooterSection({ showCta = true }: { showCta?: boolean }) {
   return (
     <footer className="border-t border-bone/10 bg-ink-deep">
       <div className="public-page-container">
-        <div className="flex flex-wrap items-center justify-between gap-6 border-b border-bone/10 py-10 sm:py-14">
-          <div>
-            <h2 className="gs-display text-3xl sm:text-4xl">Ready to start?</h2>
-            <p className="mt-2 text-bone/70">
-              Join our academy and begin your martial arts journey today.
-            </p>
+        {showCta && (
+          <div className="flex flex-wrap items-center justify-between gap-6 border-b border-bone/10 py-10 sm:py-14">
+            <div>
+              <h2 className="gs-display text-3xl sm:text-4xl">
+                Ready to start?
+              </h2>
+              <p className="mt-2 text-bone/70">
+                Join our academy and begin your martial arts journey today.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <a className="gs-btn-ghost" href="tel:+916394135988">
+                Call now
+              </a>
+              <Link className="gs-btn" to="/contact">
+                Contact us <ArrowUpRight className="size-4" aria-hidden />
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a className="gs-btn-ghost" href="tel:+916394135988">
-              Call now
-            </a>
-            <Link className="gs-btn" to="/contact">
-              Contact us <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-        </div>
+        )}
         <div className="grid grid-cols-2 gap-x-5 gap-y-10 py-10 text-sm text-bone/70 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-12">
           <div className="col-span-full max-w-md lg:col-span-1">
             <Link

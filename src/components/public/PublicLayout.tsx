@@ -39,7 +39,9 @@ export default function PublicLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <FooterSection />
+      <FooterSection
+        showCta={!['/', '/enroll', '/contact'].includes(pathname)}
+      />
     </div>
   );
 }

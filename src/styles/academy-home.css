@@ -200,3 +200,25 @@
     animation: enter 0.27s var(--ease);
   }
 }
+
+@media (max-width: 34rem) {
+  .home-updates .feed-chooser {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    gap: 0.5rem;
+  }
+  .feed-chooser button {
+    grid-column: span 1;
+    font-size: 0.81rem;
+    min-width: 0;
+    padding-inline: 0.25rem;
+  }
+  .feed-chooser button:nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+
+  .training-cover .gs-eyebrow {
+    font-size: 0.625rem;
+  }
+}
