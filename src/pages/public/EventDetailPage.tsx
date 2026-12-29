@@ -12,7 +12,7 @@ import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
 
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
-import { generateEventStructuredData } from '@/utils/seoUtils';
+import { detailPage } from '@/seo/metadata';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
@@ -62,29 +62,9 @@ export default function EventDetail() {
     );
 
   const dateInfo = eventDates(event.from_date, event.end_date, event.date);
-  const eventStructuredData = generateEventStructuredData({
-    id: event.id,
-    title: event.title,
-    description: event.description,
-    from_date: event.from_date || event.date,
-    to_date: event.end_date,
-    location: event.location || 'Ghatak Sports Academy India, Lucknow',
-    image_url: event.image_url,
-  });
-
   return (
     <>
-      <Seo
-        title={`${event.title} | Ghatak Sports Academy India™`}
-        description={
-          event.description ||
-          `Join us for ${event.title} - An exciting event at Ghatak Sports Academy India, your premier martial arts training institute.`
-        }
-        image={event.image_url || undefined}
-        imageAlt={event.title}
-        canonical={`/event/${event.id}`}
-        structuredData={[eventStructuredData]}
-      />
+      <Seo page={detailPage('event', event)} />
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">

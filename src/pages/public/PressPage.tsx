@@ -94,73 +94,10 @@ const testimonials = [
   },
 ];
 
-const SITE_URL = 'https://ghataksportsacademy.com';
-
-const reviewSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  '@id': `${SITE_URL}/#organization`,
-  name: 'Ghatak Sports Academy India',
-  url: SITE_URL,
-  image: `${SITE_URL}/assets/images/social-preview.png`,
-  logo: `${SITE_URL}/assets/images/logo.webp`,
-  telephone: '+91-63941-35988',
-  priceRange: '₹₹',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress:
-      'Badshah Kheda, Takrohi Road, near Balaji Chauraha, Indira Nagar',
-    addressLocality: 'Lucknow',
-    addressRegion: 'Uttar Pradesh',
-    postalCode: '226028',
-    addressCountry: 'IN',
-  },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '5.0',
-    reviewCount: testimonials.length.toString(),
-    bestRating: '5',
-    worstRating: '1',
-  },
-  review: testimonials.map((t) => ({
-    '@type': 'Review',
-    author: { '@type': 'Person', name: t.name },
-    reviewBody: t.quote,
-    datePublished: '2024-12-01',
-    itemReviewed: {
-      '@type': 'LocalBusiness',
-      name: 'Ghatak Sports Academy India',
-      image: `${SITE_URL}/assets/images/social-preview.png`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Lucknow',
-        addressRegion: 'Uttar Pradesh',
-        addressCountry: 'IN',
-      },
-    },
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: t.rating.toString(),
-      bestRating: '5',
-      worstRating: '1',
-    },
-  })),
-};
-
 export default function PressPage() {
   return (
     <div className="min-h-dvh bg-ink-deep text-bone font-body">
-      <Seo
-        title="Press Kit & Testimonials | Ghatak Sports Academy India"
-        description="Download official press assets, founder bio, championship photos and read verified testimonials from students, parents and corporate clients of GSAI Lucknow."
-        canonical="/press"
-        keywords={[
-          'ghatak sports academy press kit',
-          'gsai testimonials',
-          'martial arts media lucknow',
-        ]}
-        structuredData={[reviewSchema]}
-      />
+      <Seo page="/press" />
 
       <div className="relative pt-4 sm:pt-7 pb-20 font-body text-bone">
         <div className="relative z-10 public-page-container">

@@ -1,17 +1,18 @@
+import { ADDRESS } from '@/seo/identity';
 import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useState } from 'react';
 import { MapPin, Navigation, Clock, Sparkles, ArrowRight } from 'lucide-react';
 
 const mainCampus =
-  'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar, Lucknow, Uttar Pradesh 226028';
+  ADDRESS;
 const branchCampus = 'Hardasi Kheda, Deva Road, Matiyari, Lucknow';
 
 const campusInfo = [
   {
     title: 'Main Campus',
     address: mainCampus,
-    timing: 'Mon-Sat: 6:00 AM - 9:00 PM',
+    timing: 'Confirm batch timings before visiting',
     features: [
       'Full Training Facilities',
       'Equipment Available',
@@ -23,7 +24,7 @@ const campusInfo = [
   {
     title: 'Branch Campus',
     address: branchCampus,
-    timing: 'Mon-Sat: 6:00 AM - 9:00 PM',
+    timing: 'Confirm batch timings before visiting',
     features: ['Training Facilities', 'Easy Access', 'Community Programs'],
     color: 'bg-ember/10',
     mapLink: 'https://maps.app.goo.gl/za115VoiZEWWJcZa6',

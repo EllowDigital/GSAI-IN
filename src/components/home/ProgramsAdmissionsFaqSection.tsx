@@ -1,6 +1,5 @@
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 
 import { GraduationCap, Trophy } from 'lucide-react';
 import {
@@ -85,16 +84,6 @@ const admissionsFaqs: Faq[] = [
   },
 ];
 
-const buildFaqSchema = (faqs: Faq[]) => ({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
-    '@type': 'Question',
-    name: f.question,
-    acceptedAnswer: { '@type': 'Answer', text: f.answer },
-  })),
-});
-
 const FaqGroup = ({
   title,
   icon,
@@ -133,7 +122,6 @@ const FaqGroup = ({
 );
 
 export default function ProgramsAdmissionsFaqSection() {
-  const allFaqs = [...programsFaqs, ...admissionsFaqs];
 
   return (
     <section
@@ -141,11 +129,6 @@ export default function ProgramsAdmissionsFaqSection() {
       aria-labelledby="programs-admissions-faq-heading"
       className="section-shell gs-section gs-section-alt"
     >
-      <Helmet>
-        <script type="application/ld+json">
-          {JSON.stringify(buildFaqSchema(allFaqs))}
-        </script>
-      </Helmet>
 
       <div className="section-stack relative z-10">
         <SectionHeader

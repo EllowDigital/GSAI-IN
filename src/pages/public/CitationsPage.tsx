@@ -1,3 +1,4 @@
+import { ADDRESS, BRAND, PHONE, ORIGIN, DIRECTIONS } from '@/seo/identity';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -17,14 +18,11 @@ import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
 // Canonical NAP (Name, Address, Phone) — must stay consistent everywhere
 const NAP = {
-  name: 'Ghatak Sports Academy India™',
-  address:
-    'Badshah Kheda, Takrohi Road, near Balaji Chauraha, Indira Nagar, Lucknow, Uttar Pradesh 226028, India',
-  phone: '+91 63941 35988',
+  name: BRAND, address: ADDRESS, phone: PHONE,
   altPhone: '+91 83550 62424',
   email: ACADEMY_CONTACT_EMAIL,
-  website: 'https://ghataksportsacademy.com',
-  hours: 'Mon–Sat 4:00 PM – 8:00 PM • Sun 7:00 AM – 11:00 AM',
+  website: ORIGIN,
+  hours: 'Call to confirm training times for your program.',
 };
 
 type Citation = {
@@ -41,9 +39,8 @@ type Citation = {
 const citations: Citation[] = [
   {
     name: 'Google Business Profile',
-    url: 'https://g.co/kgs/ghataksportsacademy',
+    url: DIRECTIONS,
     category: 'Map / Search',
-    verified: true,
   },
   {
     name: 'Bing Places for Business',
@@ -109,25 +106,21 @@ const citations: Citation[] = [
     name: 'Instagram',
     url: 'https://instagram.com/ghataksportsacademy',
     category: 'Social Profile',
-    verified: true,
   },
   {
     name: 'Facebook',
     url: 'https://facebook.com/ghataksportsacademy',
     category: 'Social Profile',
-    verified: true,
   },
   {
     name: 'X / Twitter',
     url: 'https://x.com/ghataksportsacademy',
     category: 'Social Profile',
-    verified: true,
   },
   {
     name: 'LinkedIn',
     url: 'https://www.linkedin.com/company/ghataksportsacademy',
     category: 'Social Profile',
-    verified: true,
   },
   {
     name: 'YouTube',
@@ -141,69 +134,10 @@ const grouped = citations.reduce<Record<string, Citation[]>>((acc, c) => {
   return acc;
 }, {});
 
-const napStructured = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  '@id': `${NAP.website}/#organization`,
-  name: NAP.name,
-  image: `${NAP.website}/assets/images/social-preview.png`,
-  logo: `${NAP.website}/assets/images/logo.webp`,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress:
-      'Badshah Kheda, Takrohi Road, near Balaji Chauraha, Indira Nagar',
-    addressLocality: 'Lucknow',
-    addressRegion: 'Uttar Pradesh',
-    postalCode: '226028',
-    addressCountry: 'IN',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 26.9051619,
-    longitude: 81.0177244,
-  },
-  telephone: NAP.phone,
-  email: NAP.email,
-  url: NAP.website,
-  priceRange: '₹₹',
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: [
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-      ],
-      opens: '16:00',
-      closes: '20:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: 'Sunday',
-      opens: '07:00',
-      closes: '11:00',
-    },
-  ],
-  sameAs: citations.map((c) => c.url),
-};
-
 export default function CitationsPage() {
   return (
     <div className="min-h-dvh bg-ink-deep text-bone font-body">
-      <Seo
-        title="Verified Citations & Listings | Ghatak Sports Academy India"
-        description="Official directory listings and verified business citations for Ghatak Sports Academy India in Lucknow. Consistent NAP details for local SEO."
-        canonical="/citations"
-        keywords={[
-          'ghatak sports academy citations',
-          'gsai listings',
-          'lucknow martial arts directory',
-        ]}
-        structuredData={[napStructured]}
-      />
+      <Seo page="/citations" />
 
       <div className="relative pt-4 sm:pt-7 pb-20 font-body text-bone">
         <div className="relative z-10 public-page-container">

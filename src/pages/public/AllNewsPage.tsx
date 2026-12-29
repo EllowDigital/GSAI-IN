@@ -5,18 +5,7 @@ import { NewsFeed } from '@/components/home/NewsSection';
 export default function AllNewsPage() {
   return (
     <>
-      <Seo
-        title="All News - Ghatak Sports Academy India"
-        description="Read all the latest news, announcements, and achievements from Ghatak Sports Academy India. Stay updated with our martial arts community updates."
-        canonical="/news"
-        keywords={[
-          'martial arts news',
-          'sports academy news',
-          'karate updates',
-          'taekwondo news',
-          'academy announcements',
-        ]}
-      />
+      <Seo page="/news" />
       <div className="academy-archive">
         <PublicPageIntro
           eyebrow="Academy news"

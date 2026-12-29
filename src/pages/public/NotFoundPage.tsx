@@ -9,12 +9,7 @@ const NotFound = () => {
 
   return (
     <div className="min-h-[80svh] bg-ink-deep flex items-center justify-center relative overflow-hidden px-4">
-      <Seo
-        title="Page Not Found | Ghatak Sports Academy India"
-        description="The requested page was not found. Return to Ghatak Sports Academy India homepage for programs, events, and enrollment details."
-        canonical="/404"
-        noIndex
-      />
+      <Seo noIndex title="Page Not Found" />
 
       <div className="relative z-10 text-center max-w-2xl mx-auto">
         <div>

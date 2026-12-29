@@ -93,18 +93,7 @@ const AllCompetitionsPage: React.FC = () => {
 
   return (
     <>
-      <Seo
-        title="All Competitions - Ghatak Sports Academy India"
-        description="Browse all competitions, tournaments and championships at Ghatak Sports Academy India. Register via Student Portal to participate."
-        canonical="/competitions"
-        keywords={[
-          'martial arts competitions',
-          'karate tournament',
-          'taekwondo championship',
-          'MMA competition',
-          'sports tournament lucknow',
-        ]}
-      />
+      <Seo page="/competitions" />
 
       <div className="academy-archive">
         <PublicPageIntro

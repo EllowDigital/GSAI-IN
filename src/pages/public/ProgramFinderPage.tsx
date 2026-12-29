@@ -101,11 +101,7 @@ export default function ProgramFinderPage() {
   }
   return (
     <>
-      <Seo
-        title="Find Your Martial Arts Program | GSAI Lucknow"
-        description="Get personalised AI program guidance at Ghatak Sports Academy. Share your age, goals and experience to find a suitable starting point."
-        canonical="/program-finder"
-      />
+      <Seo page="/program-finder" />
       <div className="public-page-container bg-ink-deep pb-20 pt-4 sm:pt-7 font-body text-bone">
         <div className="mx-auto max-w-7xl">
           <PublicPageIntro

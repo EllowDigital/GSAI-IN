@@ -12,7 +12,7 @@ import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
 
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
-import { generateArticleStructuredData } from '@/utils/seoUtils';
+import { detailPage } from '@/seo/metadata';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 
@@ -90,95 +90,9 @@ export default function BlogPost() {
       />
     );
 
-  const articleStructuredData = generateArticleStructuredData(
-    {
-      id: post.id,
-      title: post.title,
-      description: post.description,
-      content: post.content,
-      published_at: post.published_at,
-      image_url: post.image_url,
-      author: post.created_by || 'Ghatak Sports Academy India',
-    },
-    'blog'
-  );
-
-  const blogWebPageStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: post.title,
-    description:
-      post.description ||
-      `Read ${post.title} from Ghatak Sports Academy India.`,
-    url: `https://ghataksportsacademy.com/blog/${post.id}`,
-    inLanguage: 'en-IN',
-    isPartOf: {
-      '@type': 'WebSite',
-      name: 'Ghatak Sports Academy India™',
-      url: 'https://ghataksportsacademy.com',
-    },
-    about: {
-      '@type': 'Thing',
-      name: 'Martial arts training and fitness',
-    },
-    primaryImageOfPage: post.image_url || undefined,
-  };
-
-  const blogSpeakableStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: post.title,
-    url: `https://ghataksportsacademy.com/blog/${post.id}`,
-    speakable: {
-      '@type': 'SpeakableSpecification',
-      cssSelector: ['h1', 'article p:first-of-type'],
-    },
-  };
-
-  const blogFaqStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Where can I find all martial arts programs?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'You can explore all available programs on the All Programs page at https://ghataksportsacademy.com/programs.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How can I contact Ghatak Sports Academy India?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Use the contact section on the homepage or call +91 63941 35988 for enquiries and trial classes.',
-        },
-      },
-    ],
-  };
-
   return (
     <>
-      <Seo
-        title={`${post.title} | Ghatak Sports Academy India™`}
-        description={
-          post.description ||
-          `Read ${post.title} - Latest blog post from Ghatak Sports Academy India, your premier martial arts training institute.`
-        }
-        image={post.image_url || undefined}
-        imageAlt={post.title}
-        canonical={`/blog/${post.id}`}
-        type="article"
-        publishDate={post.published_at || undefined}
-        modifiedDate={post.published_at || undefined}
-        structuredData={[
-          articleStructuredData,
-          blogWebPageStructuredData,
-          blogSpeakableStructuredData,
-          blogFaqStructuredData,
-        ]}
-      />
+      <Seo page={detailPage('blog', post)} />
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">

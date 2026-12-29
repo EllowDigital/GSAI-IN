@@ -5,18 +5,7 @@ import { BlogsFeed } from '@/components/home/BlogNewsSection';
 export default function AllBlogsPage() {
   return (
     <>
-      <Seo
-        title="Blog | Martial Arts Tips & Stories | GSAI"
-        description="Martial arts insights, training tips, athlete journeys and academy highlights from Ghatak Sports Academy India."
-        canonical="/blogs"
-        keywords={[
-          'martial arts blog',
-          'karate training tips',
-          'taekwondo articles',
-          'sports academy blog',
-          'martial arts insights',
-        ]}
-      />
+      <Seo page="/blogs" />
       <div className="academy-archive">
         <PublicPageIntro
           eyebrow="Academy journal"

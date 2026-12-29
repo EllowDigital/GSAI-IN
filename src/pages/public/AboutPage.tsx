@@ -10,17 +10,7 @@ const RecognitionAffiliationsSection = lazy(
 export default function AboutPage() {
   return (
     <>
-      <Seo
-        title="About GSAI | Lucknow Martial Arts Academy"
-        description="Ghatak Sports Academy India (GSAI) is a government-recognised Lucknow academy training champions in Karate, Taekwondo, MMA, Boxing and Kalaripayattu."
-        canonical="/about"
-        keywords={[
-          'about Ghatak Sports Academy',
-          'martial arts academy Lucknow',
-          'GSAI founder',
-          'self defense academy India',
-        ]}
-      />
+      <Seo page="/about" />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           eyebrow="Our academy"

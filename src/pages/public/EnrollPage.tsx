@@ -45,8 +45,6 @@ import { toast } from '@/hooks/useToast';
 import { useDisciplines } from '@/hooks/useDisciplines';
 import { cn } from '@/lib/utils';
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
-import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
-import { buildFaqStructuredData, enrollFaqs } from '@/utils/faqStructuredData';
 
 const isStep1Ready = (form: Partial<EnrollFormData>) =>
   (form.studentName?.trim().length || 0) >= 2 && !!form.age && !!form.gender;
@@ -257,98 +255,6 @@ export default function EnrollPage() {
   const step2Completed = isStep2Ready(form);
   const step3Completed = isStep3Ready(form);
 
-  const enrollKeywords = [
-    'ghatak',
-    'ghatak sports',
-    'ghatak sports academy',
-    'ghatak sports academy india',
-    'ghatak sports academy admission',
-    'ghatak sports academy enroll',
-    'ghatak admission',
-    'ghatak sports admission',
-    'ghatak sports academy admission',
-    'ghatak sports academy india admission',
-    'ghatak enroll',
-    'ghatak sports enroll',
-    'ghatak sports academy india enroll',
-    'martial arts admission lucknow',
-    'boxing academy enrollment',
-    'self defense training admission',
-    'grappling classes enroll',
-    'martial arts coaching lucknow',
-    'sports academy admission lucknow',
-    'ghatak admission form',
-    'ghatak enrollment form',
-  ];
-
-  const enrollStructuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'LocalBusiness',
-        '@id': 'https://ghataksportsacademy.com/#organization',
-        name: 'Ghatak Sports Academy India',
-        alternateName: 'Ghatak Sports',
-        url: 'https://ghataksportsacademy.com',
-        email: ACADEMY_CONTACT_EMAIL,
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: 'Lucknow',
-          addressLocality: 'Lucknow',
-          addressRegion: 'Uttar Pradesh',
-          addressCountry: 'IN',
-        },
-        sameAs: [
-          'https://ghataksportsacademy.com',
-          'https://ghataksportsacademy.com/enroll',
-        ],
-        knowsAbout: [
-          'Martial Arts Training',
-          'Boxing Academy',
-          'Grappling Classes',
-          'Self Defense',
-        ],
-      },
-      {
-        '@type': 'SportsActivityLocation',
-        name: 'Ghatak Sports Academy India',
-        url: 'https://ghataksportsacademy.com/enroll',
-        sport: ['Martial Arts', 'Boxing', 'Grappling', 'Self Defense'],
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: 'Lucknow',
-          addressRegion: 'Uttar Pradesh',
-          addressCountry: 'IN',
-        },
-      },
-      {
-        '@type': 'Service',
-        name: 'Ghatak Sports Academy Enrollment',
-        provider: {
-          '@type': 'LocalBusiness',
-          '@id': 'https://ghataksportsacademy.com/#organization',
-          name: 'Ghatak Sports Academy India',
-        },
-        url: 'https://ghataksportsacademy.com/enroll',
-        description:
-          'Official enrollment page for Ghatak Sports Academy India. Apply for Boxing, Grappling, Self Defense, and Martial Arts training in Lucknow.',
-        areaServed: {
-          '@type': 'City',
-          name: 'Lucknow',
-        },
-      },
-      {
-        '@type': 'WebPage',
-        '@id': 'https://ghataksportsacademy.com/enroll',
-        name: 'Ghatak Sports Admission & Enroll',
-        url: 'https://ghataksportsacademy.com/enroll',
-        description:
-          'Official Ghatak Sports admission & enroll page. Apply now for martial arts training in Lucknow.',
-        isPartOf: { '@id': 'https://ghataksportsacademy.com/#organization' },
-      },
-    ],
-  };
-
   const handleFieldChange = useCallback(
     (field: keyof EnrollFormData, value: string) => {
       setForm((prev) => ({ ...prev, [field]: value }));
@@ -454,16 +360,7 @@ export default function EnrollPage() {
 
   return (
     <div className="min-h-dvh bg-ink-deep selection:bg-ember/30">
-      <Seo
-        title="Enroll Online — Martial Arts & Boxing Admission in Lucknow | GSAI"
-        description="Apply online for admission at Ghatak Sports Academy India, Lucknow. Karate, Taekwondo, Boxing, MMA, BJJ, Kickboxing & Self-Defense classes for kids, teens & adults."
-        canonical="/enroll"
-        keywords={enrollKeywords}
-        structuredData={[
-          enrollStructuredData,
-          buildFaqStructuredData(enrollFaqs),
-        ]}
-      />
+      <Seo page="/enroll" />
 
       <div className="public-page-container relative pb-20 pt-4 sm:pt-7 font-body text-bone">
         <div className="max-w-7xl mx-auto">

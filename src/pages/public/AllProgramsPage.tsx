@@ -5,10 +5,6 @@ import { Search } from 'lucide-react';
 import { programs } from '@/constants/programsData';
 import ProgramCompareDrawer from '@/components/home/ProgramCompareDrawer';
 import Seo from '@/components/seo/Seo';
-import {
-  buildFaqStructuredData,
-  programsFaqs,
-} from '@/utils/faqStructuredData';
 
 export default function AllProgramsPage() {
   const categories = useMemo(
@@ -46,20 +42,7 @@ export default function AllProgramsPage() {
 
   return (
     <>
-      <Seo
-        title="All Martial Arts Programs in Lucknow — Karate, MMA, Boxing & More | GSAI"
-        description="Browse every program at Ghatak Sports Academy India, Lucknow — Karate, Taekwondo, MMA, Boxing, Kickboxing, BJJ, Kalaripayattu, Self-Defense & Fitness. Filter, compare and enroll."
-        canonical="/programs"
-        keywords={[
-          'martial arts programs Lucknow',
-          'karate classes Lucknow',
-          'MMA training Lucknow',
-          'boxing academy Lucknow',
-          'BJJ classes Lucknow',
-          'self defense classes Lucknow',
-        ]}
-        structuredData={[buildFaqStructuredData(programsFaqs)]}
-      />
+      <Seo page="/programs" />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           scene="guard"

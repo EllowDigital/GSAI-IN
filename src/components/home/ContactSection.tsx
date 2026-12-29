@@ -1,3 +1,4 @@
+import { ADDRESS } from '@/seo/identity';
 import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useState } from 'react';
@@ -35,7 +36,7 @@ const contactInfo = [
     icon: MapPin,
     title: 'Visit Us',
     details: [
-      'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar, Lucknow, Uttar Pradesh 226028',
+      ADDRESS,
     ],
     action: '#location',
     color: 'bg-ember/10',
@@ -44,7 +45,7 @@ const contactInfo = [
   {
     icon: Clock,
     title: 'Training Hours',
-    details: ['Mon-Sat: 6:00 AM - 9:00 PM', 'Sunday: Closed'],
+    details: ['Call to confirm the next class for your program.'],
     action: 'tel:+916394135988',
     color: 'bg-ember/10',
     btnText: 'Confirm your batch',

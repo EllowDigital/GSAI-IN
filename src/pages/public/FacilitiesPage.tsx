@@ -32,16 +32,7 @@ const facilities = [
 export default function FacilitiesPage() {
   return (
     <>
-      <Seo
-        title="Our Facilities | Martial Arts Dojo & Training Centres in Lucknow"
-        description="Tour the training facilities at Ghatak Sports Academy India — matted dojos, professional equipment, women-safe areas and two convenient Lucknow centres."
-        canonical="/facilities"
-        keywords={[
-          'martial arts dojo Lucknow',
-          'GSAI facilities',
-          'training centre Indira Nagar',
-        ]}
-      />
+      <Seo page="/facilities" />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           scene="field"

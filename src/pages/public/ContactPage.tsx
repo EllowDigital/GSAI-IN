@@ -8,16 +8,7 @@ const LocationSection = lazy(() => import('@/components/home/LocationSection'));
 export default function ContactPage() {
   return (
     <>
-      <Seo
-        title="Contact Us | Ghatak Sports Academy India — Lucknow"
-        description="Get in touch with Ghatak Sports Academy India in Lucknow. Call, WhatsApp, email or visit our Indira Nagar and Matiyari centres for admissions and queries."
-        canonical="/contact"
-        keywords={[
-          'contact GSAI',
-          'martial arts academy Lucknow contact',
-          'karate classes phone Lucknow',
-        ]}
-      />
+      <Seo page="/contact" />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           eyebrow="Visit & connect"

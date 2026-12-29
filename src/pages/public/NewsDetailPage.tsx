@@ -12,7 +12,7 @@ import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
 
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
-import { generateArticleStructuredData } from '@/utils/seoUtils';
+import { detailPage } from '@/seo/metadata';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
@@ -61,95 +61,9 @@ export default function NewsDetail() {
       />
     );
 
-  const newsStructuredData = generateArticleStructuredData(
-    {
-      id: news.id,
-      title: news.title,
-      description: news.short_description,
-      content: news.short_description || news.title,
-      published_at: news.date,
-      image_url: news.image_url,
-      author: news.created_by || 'Ghatak Sports Academy India',
-    },
-    'news'
-  );
-
-  const newsWebPageStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: news.title,
-    description:
-      news.short_description ||
-      `Read the latest update from Ghatak Sports Academy India: ${news.title}.`,
-    url: `https://ghataksportsacademy.com/news/${news.id}`,
-    inLanguage: 'en-IN',
-    isPartOf: {
-      '@type': 'WebSite',
-      name: 'Ghatak Sports Academy India™',
-      url: 'https://ghataksportsacademy.com',
-    },
-    about: {
-      '@type': 'Thing',
-      name: 'Martial arts academy news and updates',
-    },
-    primaryImageOfPage: news.image_url || undefined,
-  };
-
-  const newsSpeakableStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: news.title,
-    url: `https://ghataksportsacademy.com/news/${news.id}`,
-    speakable: {
-      '@type': 'SpeakableSpecification',
-      cssSelector: ['h1', 'article p:first-of-type'],
-    },
-  };
-
-  const newsFaqStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Where can I see upcoming academy events?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Visit https://ghataksportsacademy.com/events to view all upcoming events, workshops, and tournament announcements.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How do I start training at Ghatak Sports Academy India?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Go to the contact section on the homepage and request a trial class, or call +91 63941 35988 for direct support.',
-        },
-      },
-    ],
-  };
-
   return (
     <>
-      <Seo
-        title={`${news.title} | Ghatak Sports Academy India™`}
-        description={
-          news.short_description ||
-          `Read the latest news: ${news.title} from Ghatak Sports Academy India, your premier martial arts training institute.`
-        }
-        image={news.image_url || undefined}
-        imageAlt={news.title}
-        canonical={`/news/${news.id}`}
-        type="article"
-        publishDate={news.date}
-        modifiedDate={news.date}
-        structuredData={[
-          newsStructuredData,
-          newsWebPageStructuredData,
-          newsSpeakableStructuredData,
-          newsFaqStructuredData,
-        ]}
-      />
+      <Seo page={detailPage('news', news)} />
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">

@@ -10,16 +10,7 @@ const CompetitionResultsSection = lazy(
 export default function AchievementsPage() {
   return (
     <>
-      <Seo
-        title="Achievements & Championships | GSAI Lucknow"
-        description="Medals, championships and student success stories at Ghatak Sports Academy India — proof of consistent excellence in martial arts training."
-        canonical="/achievements"
-        keywords={[
-          'GSAI achievements',
-          'martial arts champions Lucknow',
-          'karate gold medal India',
-        ]}
-      />
+      <Seo page="/achievements" />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           scene="podium"

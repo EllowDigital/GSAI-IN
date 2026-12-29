@@ -1,3 +1,4 @@
+import { programPage } from '@/seo/pages';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import { PracticeArc } from '@/components/icons/AcademyMarks';
 import AcademyPhoto, {
@@ -18,10 +19,6 @@ import InternalLinksBlock from '@/components/common/InternalLinksBlock';
 import ProgramEnquiryForm from '@/components/home/ProgramEnquiryForm';
 import ProgramTestimonials from '@/components/home/ProgramTestimonials';
 import Seo from '@/components/seo/Seo';
-import {
-  buildFaqStructuredData,
-  programsFaqs,
-} from '@/utils/faqStructuredData';
 
 const scenes: Partial<Record<string, AcademyScene>> = {
   karate: 'ritual',
@@ -38,63 +35,9 @@ export default function ProgramDetail() {
 
   const scene = scenes[program.slug];
   const otherPrograms = programs.filter((p) => p.slug !== slug).slice(0, 3);
-  const programUrl = `https://ghataksportsacademy.com/programs/${program.slug}`;
-  const programImage =
-    'https://ghataksportsacademy.com/assets/images/social-preview.png';
-
-  const productStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: `${program.title} Training Program`,
-    description: program.fullDescription,
-    category: 'Martial Arts Training Program',
-    image: [programImage],
-    brand: {
-      '@type': 'Brand',
-      name: 'Ghatak Sports Academy India',
-    },
-    url: programUrl,
-  };
-
-  const courseStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Course',
-    name: `${program.title} Course`,
-    description: program.fullDescription,
-    provider: {
-      '@type': 'Organization',
-      name: 'Ghatak Sports Academy India',
-      sameAs: 'https://ghataksportsacademy.com',
-    },
-    hasCourseInstance: {
-      '@type': 'CourseInstance',
-      courseMode: 'offline',
-      location: {
-        '@type': 'Place',
-        name: 'Ghatak Sports Academy India, Lucknow',
-      },
-    },
-  };
-
   return (
     <>
-      <Seo
-        title={`${program.title} Classes in Lucknow — ${program.ageGroup} | GSAI`}
-        description={`${program.title} training in Lucknow at Ghatak Sports Academy India. ${program.fullDescription.slice(0, 120)}`}
-        canonical={`/programs/${program.slug}`}
-        keywords={[
-          `${program.title} classes Lucknow`,
-          `${program.title} training`,
-          `${program.title} academy`,
-          'Ghatak Sports Academy India',
-          'martial arts Lucknow',
-        ]}
-        structuredData={[
-          productStructuredData,
-          courseStructuredData,
-          buildFaqStructuredData(programsFaqs),
-        ]}
-      />
+      <Seo page={programPage(program)} />
 
       <div className="bg-ink-deep font-body text-bone">
         <header className="public-page-container pb-10 pt-5 sm:pt-8">

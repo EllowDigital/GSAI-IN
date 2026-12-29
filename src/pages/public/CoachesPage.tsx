@@ -36,17 +36,7 @@ const coaches = [
 export default function CoachesPage() {
   return (
     <>
-      <Seo
-        title="Our Coaches | Certified Martial Arts Instructors in Lucknow — GSAI"
-        description="Meet the certified, experienced coaches at Ghatak Sports Academy India — national champions and licensed instructors for Karate, Taekwondo, Boxing, BJJ and MMA in Lucknow."
-        canonical="/coaches"
-        keywords={[
-          'martial arts coach Lucknow',
-          'karate instructor Lucknow',
-          'BJJ coach India',
-          'GSAI coaches',
-        ]}
-      />
+      <Seo page="/coaches" />
       <div className="bg-ink-deep font-body text-bone">
         <PublicPageIntro
           scene="class"

@@ -16,11 +16,7 @@ const members = [
 export default function MembersPage() {
   return (
     <>
-      <Seo
-        title="Academy Members | Ghatak Sports Academy India"
-        description="Meet the people behind Ghatak Sports Academy India, including founder and director Mr. Nitesh Yadav."
-        canonical="/members"
-      />
+      <Seo page="/members" />
       <PublicPageIntro
         eyebrow="Our members"
         ctaTo="/coaches"

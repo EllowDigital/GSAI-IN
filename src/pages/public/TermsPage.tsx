@@ -62,11 +62,7 @@ const sections = [
 
 const TermsPage: React.FC = () => (
   <div className="min-h-dvh bg-ink-deep text-bone font-body relative overflow-hidden">
-    <Seo
-      title="Terms & Conditions | Ghatak Sports Academy India"
-      description="Read the terms and conditions for training, fees, conduct, safety, and participation at Ghatak Sports Academy India."
-      canonical="/terms"
-    />
+    <Seo page="/terms" />
 
     <PublicPageIntro
       ctaTo="/contact"

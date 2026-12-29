@@ -1,3 +1,4 @@
+import { ADDRESS } from '@/seo/identity';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -140,19 +141,14 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
               Ghatak Sports Academy India™
             </Link>
             <p className="my-5 leading-relaxed">
-              Empowering youth and athletes through structured training,
-              discipline, and innovation. Join our thriving community to unlock
-              your strength and potential.
+              Martial arts, combat sports and fitness coaching for children, teenagers and adults in Lucknow.
             </p>
             <address className="not-italic leading-relaxed">
               <Link className="block hover:text-ember" to="/locations/lucknow">
-                Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar,
-                Lucknow, Uttar Pradesh 226028
+                {ADDRESS}
               </Link>
               <p className="mt-3">
-                Mon–Sat · 4:00 PM – 8:00 PM
-                <br />
-                Sun · 7:00 AM – 11:00 AM
+                <Link to="/contact" className="hover:text-ember">Check batch timings and directions</Link>
               </p>
               <a
                 className="mt-3 flex min-h-10 items-center text-bone hover:text-ember"
