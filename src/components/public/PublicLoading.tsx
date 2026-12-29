@@ -1,6 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 
-type Layout = 'cards' | 'gallery' | 'quotes' | 'detail' | 'page' | 'home';
+type Layout =
+  'mosaic' | 'cards' | 'gallery' | 'quotes' | 'detail' | 'page' | 'home';
 
 function Lines() {
   return (
@@ -31,6 +32,30 @@ export function PublicSkeleton({
     >
       {layout === 'home' ? (
         <div aria-hidden className="gs-placeholder min-h-svh" />
+      ) : layout === 'mosaic' ? (
+        <div aria-hidden>
+          <div className="home-gallery">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className={
+                  i === 0
+                    ? 'gs-card gallery-feature overflow-hidden'
+                    : 'gs-card overflow-hidden'
+                }
+              >
+                <div
+                  className={
+                    i === 0
+                      ? 'gs-placeholder aspect-[4/3]'
+                      : 'gs-placeholder aspect-square'
+                  }
+                />
+              </div>
+            ))}
+          </div>
+          <div className="gs-placeholder mx-auto mt-6 h-12 w-48 sm:mt-8" />
+        </div>
       ) : full ? (
         <div
           aria-hidden

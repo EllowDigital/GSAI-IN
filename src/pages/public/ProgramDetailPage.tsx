@@ -98,10 +98,7 @@ export default function ProgramDetail() {
 
       <div className="bg-ink-deep font-body text-bone">
         <header className="public-page-container pb-10 pt-5 sm:pt-8">
-          <Link
-            to="/programs"
-            className="inline-flex min-h-11 items-center gap-2 text-sm text-bone/75 hover:text-ember"
-          >
+          <Link to="/programs" className="intro-crumb hover:text-ember">
             <ArrowLeft className="size-4" aria-hidden /> Back to programs
           </Link>
           <div className="mt-6 grid items-center gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-16">

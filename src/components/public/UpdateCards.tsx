@@ -156,9 +156,9 @@ export function UpdateCard({
             type="button"
             className="gs-link"
             aria-label={(busy ? 'Opening ' : 'Read more about ') + title}
-            disabled={busy}
+            aria-disabled={busy}
             aria-busy={busy}
-            onClick={onRead}
+            onClick={busy ? undefined : onRead}
           >
             {busy ? 'Opening…' : 'Read more'}
             <ArrowRight aria-hidden size={16} />

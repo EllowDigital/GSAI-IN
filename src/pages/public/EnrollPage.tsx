@@ -205,6 +205,8 @@ export default function EnrollPage() {
   const [submitWarning, setSubmitWarning] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const saving = React.useRef(false);
+  const [saveError, setSaveError] = useState('');
   const {
     disciplineOptions,
     isLoading: loadingPrograms,
@@ -370,7 +372,8 @@ export default function EnrollPage() {
 
   const validateAndSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSaving) return;
+    if (saving.current) return;
+    setSaveError('');
     const result = enrollSchema.safeParse(form);
     if (!result.success) {
       const flatErrors: Record<string, string> = {};
@@ -387,7 +390,8 @@ export default function EnrollPage() {
       return;
     }
 
-    setExpandAllSections(false);
+    // Keep the current panels open so a failed submission is immediately retryable.
+    saving.current = true;
     setSubmitWarning('');
 
     setIsSaving(true);
@@ -404,11 +408,14 @@ export default function EnrollPage() {
       toast.error(message);
     };
 
+    const request = new AbortController();
+    const timeout = window.setTimeout(() => request.abort(), 30000);
     try {
       const enrollmentId = crypto.randomUUID();
       const { error: insertError } = await supabase
         .from('enrollment_requests')
-        .insert(enrollmentRow(d, enrollmentId));
+        .insert(enrollmentRow(d, enrollmentId))
+        .abortSignal(request.signal);
 
       if (insertError) {
         const friendlyInsertError = mapSupabaseErrorToFriendly(insertError);
@@ -432,13 +439,15 @@ export default function EnrollPage() {
       requestAnimationFrame(() =>
         document.getElementById('admission-confirmation')?.focus()
       );
-    } catch (err: any) {
-      const friendlyError = mapSupabaseErrorToFriendly(err);
-      toast.error(
-        friendlyError?.message ||
-          'We could not submit your enrollment right now. Please try again.'
-      );
+    } catch (err) {
+      const message = request.signal.aborted
+        ? 'We could not confirm your application. Please contact the academy before submitting again.'
+        : mapSupabaseErrorToFriendly(err)?.message ||
+          'We could not submit your enrollment right now. Please try again.';
+      setSaveError(message);
     } finally {
+      window.clearTimeout(timeout);
+      saving.current = false;
       setIsSaving(false);
     }
   };
@@ -938,6 +947,10 @@ export default function EnrollPage() {
                             >
                               <SelectTrigger
                                 id="enroll-program"
+                                aria-busy={loadingPrograms}
+                                disabled={
+                                  loadingPrograms || !disciplineOptions.length
+                                }
                                 aria-required="true"
                                 aria-invalid={!!errors.program}
                                 aria-describedby={
@@ -1018,8 +1031,17 @@ export default function EnrollPage() {
                           </div>
 
                           <div className="pt-4">
+                            {saveError && (
+                              <p
+                                role="alert"
+                                className="mb-4 rounded-xl border border-ember/30 bg-ember/10 p-4 text-sm text-bone"
+                              >
+                                {saveError}
+                              </p>
+                            )}
                             <Button
                               type="submit"
+                              aria-busy={isSaving}
                               disabled={isSaving}
                               className="gs-btn group w-full hover:bg-ember-strong"
                             >

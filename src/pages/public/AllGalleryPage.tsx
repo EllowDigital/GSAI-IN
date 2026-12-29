@@ -219,6 +219,7 @@ export default function AllGalleryPage() {
             {/* Grid Size */}
             <div className="flex rounded-lg bg-bone/5 border border-bone/10 p-0.5 min-h-12">
               <button
+                type="button"
                 aria-label="Large thumbnails"
                 aria-pressed={gridSize === 'large'}
                 onClick={() => setGridSize('large')}
@@ -231,6 +232,7 @@ export default function AllGalleryPage() {
                 <Grid2X2 className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 aria-label="Small thumbnails"
                 aria-pressed={gridSize === 'small'}
                 onClick={() => setGridSize('small')}
@@ -302,7 +304,7 @@ export default function AllGalleryPage() {
                 retry={() => void refresh()}
               />
             ) : filteredImages.length === 0 ? (
-              <div className="text-center py-20 md:py-32 px-4">
+              <div className="gs-card text-center py-14 px-4">
                 <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-bone/5 flex items-center justify-center">
                   <Images className="w-10 h-10 text-bone/65" />
                 </div>

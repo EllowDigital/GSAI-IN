@@ -38,7 +38,10 @@ const DEFAULT_WIDTHS = [400, 800, 1200, 1600];
  */
 export function SmartImage(props: SmartImageProps) {
   const { src, transform } = props;
-  const optimized = optimizeSupabaseImageUrl(src, transform);
+  const optimized = React.useMemo(
+    () => optimizeSupabaseImageUrl(src, transform),
+    [src, transform]
+  );
   // A fresh request gets fresh retry state before paint, even for cached images.
   return <ImageRequest key={optimized} {...props} optimized={optimized} />;
 }

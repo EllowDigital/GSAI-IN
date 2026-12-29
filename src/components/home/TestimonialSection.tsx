@@ -257,8 +257,8 @@ export default function TestimonialSection() {
             </CarouselContent>
 
             <div className="hidden md:block">
-              <CarouselPrevious className="absolute -left-3 lg:-left-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
-              <CarouselNext className="absolute -right-3 lg:-right-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
+              <CarouselPrevious className="absolute -left-3 lg:-left-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-11 h-11 transition-all" />
+              <CarouselNext className="absolute -right-3 lg:-right-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-11 h-11 transition-all" />
             </div>
           </Carousel>
 

@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
+import { UpdateGrid, UpdateCard } from '@/components/public/UpdateCards';
+import { SmartImage } from '@/components/ui/smart-image';
+import { eventDates, publicDate } from '@/utils/publicDate';
 import AllProgramsPage from './AllProgramsPage';
 import EnrollPage from './EnrollPage';
 import { programs } from '@/constants/programsData';
@@ -98,4 +101,79 @@ it('keeps a blank admission step open and moves focus to the first invalid contr
     host.querySelector('#enroll-step-button-2')?.getAttribute('aria-expanded')
   ).toBe('false');
   expect(supabase.from).not.toHaveBeenCalled();
+});
+
+it('replaces loading cards immediately and retains useful results after a failed refresh', async () => {
+  const refetch = vi.fn();
+  const grid = (loading: boolean, error: boolean, rows: string[] = []) => (
+    <UpdateGrid
+      label="news"
+      empty="No news yet"
+      query={{
+        isLoading: loading,
+        isFetching: loading,
+        error: error ? new Error('test') : null,
+        refetch,
+      }}
+    >
+      {rows.map((title) => (
+        <UpdateCard
+          key={title}
+          title={title}
+          image={null}
+          date="Today"
+          href="/news/1"
+          description="Test news"
+          onRead={() => {}}
+        />
+      ))}
+    </UpdateGrid>
+  );
+  await show(grid(true, false));
+  expect(
+    host.querySelector('[role="status"]')?.getAttribute('aria-label')
+  ).toBe('Loading news');
+  expect(host.querySelector('.gs-placeholder')).toBeTruthy();
+  await show(grid(false, false));
+  expect(host.textContent).toContain('No news yet');
+  expect(host.querySelector('.gs-placeholder')).toBeNull();
+  await show(grid(false, true));
+  act(() => host.querySelector('button')!.click());
+  expect(refetch).toHaveBeenCalledTimes(1);
+  await show(grid(false, true, ['First story']));
+  expect(host.querySelector('article a')?.getAttribute('href')).toBe('/news/1');
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+});
+
+it('clears pending image retries when changing photos and shows the newly loaded image immediately', async () => {
+  vi.useFakeTimers();
+  try {
+    const photo = (src: string) => <SmartImage src={src} alt="Training" />;
+    await show(photo('/first.webp'));
+    act(() => {
+      host.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+    await show(photo('/next.webp'));
+    const second = host.querySelector('img')!;
+    act(() => {
+      second.dispatchEvent(new Event('load'));
+      vi.advanceTimersByTime(800);
+    });
+    expect(second.getAttribute('src')).toBe('/next.webp');
+    expect(second.classList.contains('opacity-100')).toBe(true);
+    expect(host.querySelector('.motion-safe\\:animate-pulse')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('uses the academy calendar, handles missing dates and only labels real ranges as multi-day', () => {
+  const day = '2027-01-16';
+  expect(publicDate('2027-01-15T21:30:00Z')).toBe(publicDate(day));
+  expect(eventDates(null, day, day)).toEqual({
+    display: publicDate(day),
+    isMultiDay: false,
+  });
+  expect(eventDates('bad', 'bad').display).toBe('Date to be confirmed');
+  expect(eventDates(day, '2027-01-17').isMultiDay).toBe(true);
 });

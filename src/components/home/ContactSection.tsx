@@ -56,20 +56,14 @@ export default function ContactSection({
 }: {
   standalone?: boolean;
 }) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-  });
-
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
+  const [sending, setSending] = useState(false);
+  React.useEffect(() => {
+    if (!sending) return;
+    // The external form returns via a redirect. Re-enable it on back/forward restoration.
+    const restore = () => setSending(false);
+    window.addEventListener('pageshow', restore);
+    return () => window.removeEventListener('pageshow', restore);
+  }, [sending]);
   return (
     <section
       id="contact"
@@ -149,6 +143,10 @@ export default function ContactSection({
                 method="POST"
                 className="space-y-5"
                 onSubmit={(e) => {
+                  if (sending) {
+                    e.preventDefault();
+                    return;
+                  }
                   const formData = new FormData(e.currentTarget);
                   const name = formData.get('name') as string;
                   const email = formData.get('email') as string;
@@ -166,6 +164,7 @@ export default function ContactSection({
                     }
                     return;
                   }
+                  setSending(true);
                 }}
               >
                 <input
@@ -196,8 +195,6 @@ export default function ContactSection({
                       name="name"
                       autoComplete="name"
                       pattern=".*\S.*"
-                      value={formData.name}
-                      onChange={handleInputChange}
                       required
                       className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                       placeholder="John Doe"
@@ -215,8 +212,6 @@ export default function ContactSection({
                       id="email"
                       name="email"
                       autoComplete="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
                       required
                       className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                       placeholder="john@example.com"
@@ -236,8 +231,6 @@ export default function ContactSection({
                     id="phone"
                     name="phone"
                     autoComplete="tel"
-                    value={formData.phone}
-                    onChange={handleInputChange}
                     className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                     placeholder="+91 98765 43210"
                   />
@@ -254,8 +247,6 @@ export default function ContactSection({
                     id="message"
                     onInput={(e) => e.currentTarget.setCustomValidity('')}
                     name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
                     required
                     rows={5}
                     className="w-full px-4 py-3 rounded-sm resize-y focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
@@ -265,10 +256,12 @@ export default function ContactSection({
 
                 <button
                   type="submit"
+                  disabled={sending}
+                  aria-busy={sending}
                   className="gs-btn w-full justify-center gap-2 py-3.5"
                 >
                   <Send className="w-5 h-5" />
-                  Send Message
+                  {sending ? 'Sending…' : 'Send Message'}
                 </button>
               </form>
             </div>
@@ -318,10 +311,7 @@ export default function ContactSection({
                   Check out our comprehensive FAQ section for answers to common
                   questions about programs, fees, facilities, and more.
                 </p>
-                <Link
-                  to="/faq"
-                  className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
-                >
+                <Link to="/faq" className="gs-link">
                   <span>View FAQ</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -336,10 +326,7 @@ export default function ContactSection({
                   We have two convenient locations in Lucknow. Find the one
                   nearest to you and get directions.
                 </p>
-                <Link
-                  to="/locations/lucknow"
-                  className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
-                >
+                <Link to="/locations/lucknow" className="gs-link">
                   <span>View Locations</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>

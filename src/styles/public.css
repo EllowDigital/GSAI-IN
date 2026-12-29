@@ -100,7 +100,7 @@ html:has(.public-site) {
 }
 .public-content {
   padding-top: var(--nav-clearance);
-  min-height: 95svh;
+  min-height: 100svh;
 }
 .public-content-home {
   padding-top: 0;
@@ -464,6 +464,7 @@ a.intro-crumb,
     inset 0 1px 0 hsl(var(--bone) / 0.04),
     0 10px 26px -20px #0009;
 }
+.public-site .gs-card.border-ember,
 .public-site .gs-card:focus-within {
   border-color: hsl(var(--ember) / 0.76);
 }
@@ -572,5 +573,34 @@ a.intro-crumb,
   .public-site .gs-btn-ghost {
     background: hsl(var(--ink-elevated));
     backdrop-filter: none;
+  }
+}
+
+.public-content button[role='combobox'] {
+  height: auto;
+  text-align: start;
+  white-space: normal;
+  gap: 0.5rem;
+}
+.public-content button[role='combobox'] > span {
+  display: block;
+  overflow: visible;
+}
+body:has(.public-site) [data-surface='modal'],
+body:has(.public-site) [data-surface='drawer'] {
+  background-image: linear-gradient(
+    150deg,
+    hsl(var(--bone) / 0.045),
+    transparent 45%
+  );
+  box-shadow:
+    inset 0 1px 0 hsl(var(--bone) / 0.09),
+    0 20px 70px #0006;
+}
+@media (max-width: 359px) {
+  .public-site :is(.gs-btn, .gs-btn-ghost) {
+    max-width: 100%;
+    white-space: normal;
+    padding-inline: 1rem;
   }
 }

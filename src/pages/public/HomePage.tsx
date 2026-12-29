@@ -24,7 +24,7 @@ function SectionSkeleton({ height }: { height: number }) {
       style={{ minHeight: height }}
       aria-hidden="true"
     >
-      <div className="mx-auto max-w-7xl space-y-5 animate-pulse">
+      <div className="mx-auto max-w-7xl space-y-5 motion-safe:animate-pulse">
         <div className="h-3 w-28 rounded-sm bg-ink-elevated" />
         <div className="h-12 w-2/3 rounded-sm bg-ink-elevated" />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -461,7 +461,7 @@ export default function Index() {
         <HeroSection />
         <ProgramsSection />
         <AcademyStory />
-        <DeferredSection id="updates" minHeight={720}>
+        <DeferredSection id="updates" minHeight={920}>
           <AcademyUpdates />
         </DeferredSection>
         <DeferredSection id="contact" minHeight={800}>

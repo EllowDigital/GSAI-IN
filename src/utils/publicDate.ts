@@ -23,9 +23,7 @@ export function eventDates(
   const end = parse(to);
   if (start && end && end > start && date.format(start) !== date.format(end)) {
     return {
-      display:
-        date.formatRange?.(start, end) ??
-        date.format(start) + ' – ' + date.format(end),
+      display: date.format(start) + ' – ' + date.format(end),
       isMultiDay: true,
     };
   }

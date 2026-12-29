@@ -52,7 +52,10 @@ export default function ProgramFinderPage() {
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke(
         'recommend-programs',
-        { body: { age: Number(age), interests, experience, consent } }
+        {
+          body: { age: Number(age), interests, experience, consent },
+          timeout: 30000,
+        }
       );
       if (error) {
         let message =
@@ -252,14 +255,14 @@ export default function ProgramFinderPage() {
                     role="status"
                     className="mb-6 flex items-center gap-3 text-sm text-bone/70"
                   >
-                    <Sparkles className="h-4 w-4 animate-pulse text-ember" />
+                    <Sparkles className="h-4 w-4 motion-safe:animate-pulse text-ember" />
                     Matching your goals and preparing your guidance…
                   </p>
                   {[0, 1, 2].map((i) => (
                     <div
                       key={i}
                       aria-hidden="true"
-                      className="mb-4 animate-pulse rounded-lg bg-ink-elevated p-5"
+                      className="mb-4 motion-safe:animate-pulse rounded-lg bg-ink-elevated p-5"
                     >
                       <div className="mb-3 h-6 w-1/2 rounded bg-ink-line/50" />
                       <div className="h-14 rounded bg-ink-line/30" />

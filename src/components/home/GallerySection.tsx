@@ -49,7 +49,7 @@ export default function GallerySection() {
         />
 
         {isLoading ? (
-          <PublicSkeleton label="gallery" layout="gallery" />
+          <PublicSkeleton label="gallery" layout="mosaic" />
         ) : (
           !galleryImages.length && (
             <ListingNotice

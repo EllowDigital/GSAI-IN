@@ -61,7 +61,7 @@ export default function AcademyUpdates() {
             fallback={
               <PublicSkeleton
                 label={feeds[selected].label}
-                layout={selected === 0 ? 'gallery' : 'cards'}
+                layout={selected === 0 ? 'mosaic' : 'cards'}
               />
             }
           >

@@ -80,9 +80,9 @@ export default function ProgramCompareDrawer({
       <Dialog open={showFull} onOpenChange={setShowFull}>
         <DialogContent
           aria-describedby={undefined}
-          className="max-w-4xl grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden border-white/10 bg-ink p-0 text-bone"
+          className="max-w-4xl grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden border-bone/10 bg-ink p-0 text-bone"
         >
-          <DialogTitle className="flex items-center gap-2 border-b border-white/10 py-4 pl-4 pr-14">
+          <DialogTitle className="flex items-center gap-2 border-b border-bone/10 py-4 pl-4 pr-14">
             <ArrowLeftRight className="size-5 shrink-0 text-ember" />
             Program comparison
           </DialogTitle>
@@ -134,7 +134,7 @@ export default function ProgramCompareDrawer({
                 Program details side by side
               </caption>
               <thead>
-                <tr className="border-b border-white/10">
+                <tr className="border-b border-bone/10">
                   <th className="text-left text-bone/70 font-medium p-4 min-w-[138px]">
                     Feature
                   </th>
@@ -148,7 +148,7 @@ export default function ProgramCompareDrawer({
                         slug={p.slug}
                         className="mx-auto mb-1 h-10 w-10 text-ember"
                       />
-                      <span className="text-white font-bold">{p.title}</span>
+                      <span className="text-bone font-bold">{p.title}</span>
                     </th>
                   ))}
                 </tr>
@@ -179,7 +179,7 @@ export default function ProgramCompareDrawer({
                   icon={<CalendarDays className="w-4 h-4" />}
                   values={selectedPrograms.map((p) => p.schedule)}
                 />
-                <tr className="border-b border-white/5">
+                <tr className="border-b border-bone/5">
                   <th
                     scope="row"
                     className="p-4 text-left text-bone/75 font-medium align-top"
@@ -192,7 +192,7 @@ export default function ProgramCompareDrawer({
                         {p.benefits.map((b) => (
                           <li
                             key={b}
-                            className="flex items-start gap-1.5 text-gray-300 text-xs"
+                            className="flex items-start gap-1.5 text-bone/75 text-xs"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5 text-ember flex-shrink-0 mt-0.5" />
                             {b}
@@ -222,7 +222,7 @@ function CompareRow({
 }) {
   const allSame = values.every((v) => v === values[0]);
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-bone/5">
       <th scope="row" className="p-4 text-left text-bone/75 font-medium">
         <span className="inline-flex items-center gap-1.5">
           {icon}

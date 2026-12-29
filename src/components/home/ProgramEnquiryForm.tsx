@@ -41,14 +41,14 @@ export default function ProgramEnquiryForm({
   };
 
   return (
-    <section id="contact" className="py-12 md:py-20 border-t border-white/5">
+    <section id="contact" className="py-12 md:py-20 border-t border-bone/10">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="gs-card max-w-2xl mx-auto p-5 sm:p-9">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 bg-ember/10 rounded-xl flex items-center justify-center text-ember">
               <MessageCircle className="w-5 h-5" />
             </div>
-            <h2 className="text-2xl font-bold text-white">
+            <h2 className="text-2xl font-bold text-bone">
               Enquire About <span className="text-ember">{programTitle}</span>
             </h2>
           </div>
@@ -96,7 +96,7 @@ export default function ProgramEnquiryForm({
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Enter your full name"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all"
+                className="w-full px-4 py-3"
               />
             </div>
             <div>
@@ -119,7 +119,7 @@ export default function ProgramEnquiryForm({
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="e.g. 9876543210"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all"
+                className="w-full px-4 py-3"
               />
             </div>
             <div>
@@ -137,7 +137,7 @@ export default function ProgramEnquiryForm({
                 value={formData.message}
                 onChange={handleChange}
                 placeholder="Any questions about this program?"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-ember/50 focus:ring-1 focus:ring-ember/30 transition-all resize-none"
+                className="w-full px-4 py-3 resize-y"
               />
             </div>
             <button type="submit" className="gs-btn w-full">
