@@ -115,7 +115,7 @@ export default function RecognitionAffiliationsSection() {
           {highlights.map((highlight, index) => (
             <div
               key={highlight.title}
-              className="group bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col items-center text-center h-full"
+              className="group gs-card p-6 sm:p-8 transition-all duration-300 hover:border-ember/50 flex flex-col items-center text-center h-full"
             >
               <div
                 className={`w-14 h-14 sm:w-16 sm:h-16 ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
@@ -134,7 +134,7 @@ export default function RecognitionAffiliationsSection() {
         </div>
 
         {/* Logo Carousel Section */}
-        <div className="bg-ink-elevated/60 rounded-2xl p-4 sm:p-8 md:p-12 border border-ink-line/50 relative overflow-hidden">
+        <div className="gs-card p-4 sm:p-8 md:p-12 relative overflow-hidden">
           <div className="relative z-10 text-center mb-10 md:mb-12">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-4">
               Our Prestigious Affiliations

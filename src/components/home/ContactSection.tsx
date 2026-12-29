@@ -95,7 +95,7 @@ export default function ContactSection({
             {contactInfo.map((info, index) => (
               <div
                 key={index}
-                className="group relative bg-ink-elevated/60 rounded-2xl p-6 transition-all duration-300 border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
+                className="group relative gs-card p-6 transition-all duration-300 flex flex-col h-full"
               >
                 <div
                   className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
@@ -199,7 +199,7 @@ export default function ContactSection({
                       value={formData.name}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                      className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                       placeholder="John Doe"
                     />
                   </div>
@@ -218,7 +218,7 @@ export default function ContactSection({
                       value={formData.email}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                      className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                       placeholder="john@example.com"
                     />
                   </div>
@@ -238,7 +238,7 @@ export default function ContactSection({
                     autoComplete="tel"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                    className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                     placeholder="+91 98765 43210"
                   />
                 </div>
@@ -258,7 +258,7 @@ export default function ContactSection({
                     onChange={handleInputChange}
                     required
                     rows={5}
-                    className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm resize-y focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                    className="w-full px-4 py-3 rounded-sm resize-y focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                     placeholder="Tell us about your interest in our programs..."
                   />
                 </div>
@@ -278,7 +278,7 @@ export default function ContactSection({
           {standalone ? (
             <div className="space-y-6 sm:space-y-8 flex flex-col justify-center">
               {/* Trial Class CTA */}
-              <div className="rounded-2xl p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
+              <div className="gs-card p-6 sm:p-8 overflow-hidden group">
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 mb-4">
                     <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />
@@ -310,7 +310,7 @@ export default function ContactSection({
               </div>
 
               {/* FAQ CTA */}
-              <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
+              <div className="gs-card p-6 sm:p-8 transition-colors duration-300">
                 <h3 className="text-xl gs-display text-bone mb-3">
                   Have Questions?
                 </h3>
@@ -328,7 +328,7 @@ export default function ContactSection({
               </div>
 
               {/* Location CTA */}
-              <div className="bg-ink-elevated/60 rounded-2xl p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
+              <div className="gs-card p-6 sm:p-8 transition-colors duration-300">
                 <h3 className="text-xl gs-display text-bone mb-3">
                   Find Our Locations
                 </h3>

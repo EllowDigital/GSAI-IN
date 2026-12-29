@@ -1,7 +1,7 @@
 import '@/styles/public.css';
 import '@/styles/story.css';
 import { Suspense, useEffect, useRef } from 'react';
-import Preloader from '@/components/common/Preloader';
+import {PublicSkeleton} from './PublicLoading';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import FooterSection from '@/components/layout/FooterSection';
@@ -35,7 +35,7 @@ export default function PublicLayout() {
           isHome ? 'public-content public-content-home' : 'public-content'
         }
       >
-        <Suspense key={pathname} fallback={<Preloader inline />}>
+        <Suspense key={pathname} fallback={<PublicSkeleton label="page" layout={isHome?"home":/^\/(blog|event|news)\//.test(pathname)?"detail":"page"} />}>
           <Outlet />
         </Suspense>
       </main>

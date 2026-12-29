@@ -17,7 +17,7 @@ export type EventRow = Pick<
   | 'tag'
   | 'location'
 >;
-type NewsRow = Pick<
+export type NewsRow = Pick<
   Tables<'news'>,
   | 'id'
   | 'title'

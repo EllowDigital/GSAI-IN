@@ -46,7 +46,7 @@ const HomePageWrapper: React.FC = () => {
     );
   }
   return (
-    <div className="dark bg-ink-deep min-h-screen">
+    <div className="bg-ink-deep min-h-screen">
       {showSuccessBanner && (
         <div role="status" className="fixed top-24 left-0 right-0 z-[60] px-4">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-xl border border-ember/20 bg-ink-deep/95 p-4 shadow-lg shadow-ember/10 backdrop-blur-md">

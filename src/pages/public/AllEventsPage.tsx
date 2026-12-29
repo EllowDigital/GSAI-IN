@@ -1,67 +1,10 @@
-import { Link } from 'react-router-dom';
-import PublicPageIntro from '@/components/public/PublicPageIntro';
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Calendar, Clock, MapPin, ArrowRight, Sparkles } from 'lucide-react';
-
 import { Seo } from '@/components/seo/Seo';
-import { EventModal } from '@/components/modals/EventModal';
-import { useEventsQuery } from '@/hooks/usePublicContent';
-import { formatErrorForDisplay } from '@/utils/errorHandling';
-import Spinner from '@/components/ui/spinner';
+ import PublicPageIntro from '@/components/public/PublicPageIntro';
+ import { EventsFeed } from '@/components/home/EventsSection';
 
-import type { EventRow } from '@/hooks/usePublicContent';
-const AllEventsPage: React.FC = () => {
-  const navigate = useNavigate();
-  const [selectedEvent, setSelectedEvent] = React.useState<EventRow | null>(
-    null
-  );
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
-
-  const {
-    data: events = [],
-    isLoading,
-    error,
-    refetch,
-    isFetching,
-  } = useEventsQuery();
-
-  const formatDateRange = (from?: string | null, to?: string | null) => {
-    if (!from) return { start: '', end: null, single: true };
-
-    const start = new Date(from);
-    const end = to ? new Date(to) : null;
-
-    const format = (date: Date, withYear = false) =>
-      date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        ...(withYear && { year: 'numeric' }),
-      });
-
-    return end && start.getTime() !== end.getTime()
-      ? { start: format(start), end: format(end, true), single: false }
-      : { start: format(start, true), end: null, single: true };
-  };
-
-  const handleReadMore = (event: EventRow) => {
-    setSelectedEvent(event);
-    setIsModalOpen(true);
-  };
-
-  const handleViewFullPage = (id: string) => {
-    setIsModalOpen(false);
-    navigate(`/event/${id}`);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedEvent(null);
-  };
-
-  return (
-    <>
-      <Seo
+ export default function AllEventsPage(){
+  return <>
+    <Seo
         title="All Events - Ghatak Sports Academy India"
         description="Browse all upcoming events, tournaments, and workshops at Ghatak Sports Academy India. Join our martial arts community for exciting competitions and training sessions."
         canonical="/events"
@@ -73,167 +16,16 @@ const AllEventsPage: React.FC = () => {
           'sports academy events',
         ]}
       />
-
-      <div className="academy-archive">
-        <PublicPageIntro
+    <div className="academy-archive">
+      <PublicPageIntro
           scene="kick"
           eyebrow="Academy events"
           title="Events &"
           accent="Tournaments"
           description="Discover tournaments, workshops and special events. Join our martial arts community and be part of the action."
         />
-
-        {/* Events Content */}
-        <section className="public-page-container pb-20">
-          <div className="max-w-7xl mx-auto">
-            {/* Loading State */}
-            {isLoading && (
-              <div
-                role="status"
-                className="flex min-h-80 items-center justify-center py-16"
-              >
-                <div className="flex flex-col items-center gap-4">
-                  <Spinner className="text-ember" />
-                  <span className="text-bone/60 font-medium">
-                    Loading all events...
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Error State */}
-            {error && (
-              <div className="text-center py-16">
-                <div className="w-20 h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-ember/20">
-                  <Calendar className="w-10 h-10 text-ember" />
-                </div>
-                <h2 className="text-2xl font-bold text-bone mb-3">
-                  Unable to Load Events
-                </h2>
-                <p className="text-bone/60 mb-6 max-w-md mx-auto">
-                  {formatErrorForDisplay(error)}
-                </p>
-                <button
-                  type="button"
-                  disabled={isFetching}
-                  onClick={() => void refetch()}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-ember text-ember-foreground rounded-xl font-semibold hover:bg-ember transition-all duration-300 "
-                >
-                  Try Again
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-
-            {/* No Events State */}
-            {!error && !isLoading && events.length === 0 && (
-              <div className="text-center py-16">
-                <div className="w-24 h-24 bg-bone/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-bone/10">
-                  <Calendar className="w-12 h-12 text-ember" />
-                </div>
-                <h2 className="text-2xl font-bold text-bone mb-3">
-                  No Events Scheduled
-                </h2>
-                <p className="text-bone/60 max-w-md mx-auto mb-6">
-                  We're planning exciting events and tournaments. Stay tuned for
-                  updates!
-                </p>
-                <div className="inline-flex items-center gap-2 text-ember font-semibold bg-ember/10 px-4 py-2 rounded-full border border-ember/20">
-                  <Sparkles className="w-5 h-5" />
-                  <span>Coming Soon</span>
-                </div>
-              </div>
-            )}
-
-            {/* Events Grid */}
-            {events.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {events.map((event) => {
-                  const date = formatDateRange(event.from_date, event.end_date);
-                  return (
-                    <div
-                      key={event.id}
-                      className="group relative bg-ink rounded-2xl border border-bone/10 overflow-hidden hover:border-ember/50 transition-all duration-300 "
-                    >
-                      {/* Image */}
-                      <div className="relative aspect-video overflow-hidden">
-                        <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent z-10" />
-                        {event.image_url ? (
-                          <img
-                            src={event.image_url}
-                            alt={event.title}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-ink-elevated">
-                            <Calendar className="w-12 h-12 text-bone/20" />
-                          </div>
-                        )}
-                        <div className="absolute top-4 left-4 z-20 bg-ink-deep/60 backdrop-blur-md border border-bone/10 text-bone rounded-lg px-3 py-1 text-sm font-medium">
-                          <Calendar className="w-4 h-4 inline-block mr-2 text-ember" />
-                          {date.single
-                            ? date.start
-                            : `${date.start} - ${date.end}`}
-                        </div>
-                        {event.tag && (
-                          <div className="absolute top-4 right-4 z-20 bg-ember text-ember-foreground px-3 py-1 rounded-full text-xs font-bold ">
-                            {event.tag}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Content */}
-                      <div className="p-6 relative z-20">
-                        <div className="flex items-center text-sm text-ember mb-3 font-medium">
-                          <Clock className="w-4 h-4 mr-2" />
-                          Academy event
-                        </div>
-                        <h2 className="text-xl font-bold text-bone mb-3 line-clamp-2 group-hover:text-ember transition-colors">
-                          <Link
-                            className="hover:underline underline-offset-4 focus-visible:underline"
-                            to={'/event/' + event.id}
-                          >
-                            {event.title}
-                          </Link>
-                        </h2>
-                        <p className="text-bone/60 text-sm line-clamp-3 mb-6 leading-relaxed">
-                          {event.description}
-                        </p>
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-bone/10">
-                          <div className="flex items-center text-bone/60 text-sm">
-                            <MapPin className="w-4 h-4 mr-2 text-bone/65" />
-                            <span className="truncate max-w-[140px]">
-                              {event.location || 'Ghatak Sports Academy'}
-                            </span>
-                          </div>
-                          <button
-                            aria-label={'Read more about ' + event.title}
-                            onClick={() => handleReadMore(event)}
-                            className="gs-link group/btn"
-                          >
-                            Read More
-                            <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-
-      <EventModal
-        event={selectedEvent}
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        onViewFullPage={handleViewFullPage}
-      />
-    </>
-  );
-};
-
-export default AllEventsPage;
+      <section className="public-page-container pb-20" aria-label="All events"><EventsFeed/></section>
+    </div>
+  </>
+ }
+ 

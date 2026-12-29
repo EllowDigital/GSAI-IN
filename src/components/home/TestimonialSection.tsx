@@ -177,7 +177,7 @@ export default function TestimonialSection() {
           ].map(({ label, value, icon: Icon }) => (
             <div
               key={label}
-              className="text-center bg-ink-elevated/60 rounded-2xl border border-ink-line/50 p-4 sm:p-6 transition-all"
+              className="text-center gs-card p-4 sm:p-6 transition-all"
             >
               <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-ember mx-auto mb-2" />
               <div className="text-xl sm:text-2xl font-bold text-bone mb-1">
@@ -211,7 +211,7 @@ export default function TestimonialSection() {
                   className="pl-4 basis-full md:basis-1/2 lg:basis-1/3"
                 >
                   <div className="h-full">
-                    <Card className="h-full bg-ink-elevated/60 border-ink-line/50 transition-all duration-300 rounded-2xl flex flex-col">
+                    <Card className="gs-card h-full transition-all duration-300 rounded-2xl flex flex-col">
                       <CardHeader className="pb-4">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex items-center gap-3 sm:gap-4">

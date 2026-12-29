@@ -275,7 +275,7 @@ export default function PressPage() {
           {/* Press Contact */}
           <section
             aria-labelledby="press-contact"
-            className="rounded-2xl bg-ink border border-bone/10 p-6 md:p-10 text-center"
+            className="gs-card p-6 md:p-10 text-center"
           >
             <h2
               id="press-contact"

@@ -558,7 +558,7 @@ export default function EnrollPage() {
                         </div>
                       )}
                     </>
-                    <Card className="bg-ink text-bone border-bone/10 shadow-none rounded-2xl overflow-hidden">
+                    <Card className="gs-card text-bone overflow-hidden">
                       <p className="border-b border-bone/10 p-5 text-sm leading-relaxed text-bone/75">
                         Provide at least one mobile number and one email address
                         for the student or parent. Both email addresses will

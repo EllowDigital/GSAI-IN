@@ -55,7 +55,7 @@ export default function LocationSection() {
           {campusInfo.map((campus, index) => (
             <div
               key={campus.title}
-              className="group bg-ink-elevated/60 rounded-2xl p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col h-full"
+              className="group gs-card p-6 sm:p-8 transition-all duration-300 hover:border-ember/50 flex flex-col h-full"
             >
               <div className="flex items-start gap-4 sm:gap-6 mb-6">
                 <div
@@ -118,7 +118,7 @@ export default function LocationSection() {
         </div>
 
         {/* Interactive Map Section */}
-        <div className="bg-ink-elevated/60 rounded-2xl p-4 sm:p-6 md:p-8 border border-ink-line/50">
+        <div className="gs-card p-4 sm:p-6 md:p-8">
           <div className="text-center mb-6 md:mb-8">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-3">
               Interactive Map

@@ -40,7 +40,7 @@ export default function FaqSection({
               <div key={`${item.category}-${idx}`}>
                 <AccordionItem
                   value={`faq-${item.category}-${idx}`}
-                  className="group bg-ink-elevated/60 rounded-2xl border border-ink-line/50 hover:border-ember/60 transition-all duration-300 overflow-hidden"
+                  className="group gs-card transition-all duration-300 overflow-hidden"
                 >
                   <AccordionTrigger className="px-4 py-5 sm:px-7 text-left hover:no-underline hover:bg-ink-elevated/60 transition-colors duration-300 [&[data-state=open]]:bg-ink-elevated/60">
                     <div className="flex items-start gap-4 w-full pr-2">

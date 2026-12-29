@@ -218,7 +218,7 @@ export default function CitationsPage() {
           {/* Canonical NAP card */}
           <section
             aria-labelledby="nap-heading"
-            className="rounded-2xl bg-ink border border-bone/10 p-6 md:p-8 mb-12"
+            className="gs-card p-6 md:p-8 mb-12"
           >
             <div className="flex items-center gap-2 mb-4">
               <ShieldCheck className="w-5 h-5 text-ember" />

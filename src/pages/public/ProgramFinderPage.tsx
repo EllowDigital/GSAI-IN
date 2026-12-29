@@ -117,7 +117,7 @@ export default function ProgramFinderPage() {
           <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <form
               onSubmit={submit}
-              className="rounded-xl border border-ink-line/50 bg-ink p-5 sm:p-7"
+              className="gs-card p-5 sm:p-7"
             >
               <div className="mb-6 flex flex-wrap gap-2 items-center justify-between">
                 <h2 className="font-display text-2xl">Your starting point</h2>
@@ -250,7 +250,7 @@ export default function ProgramFinderPage() {
               aria-busy={mutation.isPending}
             >
               {mutation.isPending ? (
-                <div className="rounded-xl border border-ink-line/50 bg-ink p-6">
+                <div className="gs-card p-6">
                   <p
                     role="status"
                     className="mb-6 flex items-center gap-3 text-sm text-bone/70"
@@ -305,7 +305,7 @@ export default function ProgramFinderPage() {
                     {advice.recommendations.map((p, i) => (
                       <article
                         key={p.slug}
-                        className="rounded-xl border border-ink-line/50 bg-ink p-5 sm:p-6"
+                        className="gs-card p-5 sm:p-6"
                       >
                         <div className="flex items-center gap-4">
                           <ProgramIcon
