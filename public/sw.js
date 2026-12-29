@@ -124,7 +124,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Discovery documents must never receive a cached app shell or the offline HTML page.
-  if (requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith('/.well-known/')) return;
+  if (
+    requestUrl.origin !== self.location.origin ||
+    requestUrl.pathname.startsWith('/.well-known/')
+  )
+    return;
 
   const isDocument = request.mode === 'navigate';
   const isStaticAsset =
