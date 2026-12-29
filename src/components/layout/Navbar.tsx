@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { useNavbar } from '@/hooks/useNavbar';
 import { DesktopNavbar } from './navigation/DesktopNavbar';
 import { MobileNavbar } from './navigation/MobileNavbar';
 import '@/styles/academy-nav.css';
 
 export default function Navbar() {
-  const { mobileOpen, setMobileOpen } = useNavbar();
   const nav = useRef<HTMLElement>(null);
   const start = useRef<HTMLDivElement>(null);
 
@@ -28,7 +26,7 @@ export default function Navbar() {
       />
       <nav ref={nav} className="academy-nav" aria-label="Main navigation">
         <DesktopNavbar />
-        <MobileNavbar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+        <MobileNavbar />
       </nav>
     </>
   );

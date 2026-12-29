@@ -1,24 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 export function useNavbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  // Close mobile menu when screen size changes to desktop
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1280 && mobileOpen) {
-        setMobileOpen(false);
-      }
-    };
-
-    if (!mobileOpen) return;
-    const close = () => setMobileOpen(false);
-    window.addEventListener('resize', handleResize);
+  const panel = useRef<HTMLDialogElement>(null);
+  // Defer the contents until first use. Keep them for closing transitions and repeat visits.
+  const [state, setState] = useState<'initial' | 'open' | 'closed'>('initial');
+  const mobileOpen = state === 'open';
+  useLayoutEffect(() => {
+    const dialog = panel.current;
+    if (!dialog) return;
+    if (!mobileOpen) {
+      dialog.close();
+      return;
+    }
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const close = () => setState('closed');
+    desktop.addEventListener('change', close);
     window.addEventListener('popstate', close);
     return () => {
-      window.removeEventListener('resize', handleResize);
+      desktop.removeEventListener('change', close);
       window.removeEventListener('popstate', close);
     };
   }, [mobileOpen]);
-
-  return { mobileOpen, setMobileOpen };
+  return {
+    panel,
+    mounted: state !== 'initial',
+    mobileOpen,
+    openMenu: () => setState('open'),
+    closeMenu: () => setState('closed'),
+  };
 }

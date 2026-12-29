@@ -16,22 +16,11 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import {
-  Dialog,
-  DialogTrigger,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+import { createPortal } from 'react-dom';
+import { useNavbar } from '@/hooks/useNavbar';
 import { NavLinkItem } from './NavLinkItem';
 import { academyLinks, navLinks } from '@/constants/navLinks';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
-
-interface MobileNavbarProps {
-  mobileOpen: boolean;
-  setMobileOpen: (open: boolean) => void;
-}
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Home,
@@ -46,11 +35,10 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Contact: Phone,
 };
 
-export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
-  const closeMenu = () => setMobileOpen(false);
-
+export function MobileNavbar() {
+  const { panel, mounted, mobileOpen, openMenu, closeMenu } = useNavbar();
   return (
-    <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
+    <>
       <div className="xl:hidden w-full font-body text-bone">
         <div className="flex h-[var(--nav-height)] items-center justify-between gap-1">
           <Link
@@ -85,142 +73,175 @@ export function MobileNavbar({ mobileOpen, setMobileOpen }: MobileNavbarProps) {
             >
               Enroll <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-            <DialogTrigger asChild>
-              <button
-                type="button"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-bone/20 bg-ink-elevated text-bone transition-colors hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
-                aria-label="Open mobile menu"
-              >
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </DialogTrigger>
+
+            <button
+              type="button"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-bone/20 bg-ink-elevated text-bone transition-colors hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+              aria-label="Open mobile menu"
+              aria-haspopup="dialog"
+              aria-expanded={mobileOpen}
+              onClick={openMenu}
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>
 
-      <DialogContent
-        data-surface="navigation"
-        className="left-auto top-0 w-auto max-w-none translate-x-0 translate-y-0 flex flex-col gap-0 overflow-y-auto overscroll-contain rounded-3xl border-bone/20 bg-ink p-0 font-body text-bone [&>button]:hidden"
-      >
-        <header className="shrink-0 border-b border-ink-line px-5 pb-5 pt-5 pr-20">
-          <DialogClose
-            aria-label="Close navigation"
-            className="absolute right-4 top-5 grid size-11 place-items-center rounded-full border border-bone/15"
+      {mounted &&
+        createPortal(
+          <dialog
+            ref={panel}
+            data-surface="navigation"
+            aria-labelledby="mobile-nav-title"
+            aria-describedby="mobile-nav-description"
+            onClose={closeMenu}
+            onClick={(e) => {
+              if (e.target !== e.currentTarget) return;
+              const { top, bottom, left, right } =
+                e.currentTarget.getBoundingClientRect();
+              if (
+                e.clientX < left ||
+                e.clientX > right ||
+                e.clientY < top ||
+                e.clientY > bottom
+              )
+                closeMenu();
+            }}
+            className="fixed max-w-none flex-col overflow-y-auto overscroll-contain p-0 font-body text-bone"
           >
-            <X className="size-5" aria-hidden />
-          </DialogClose>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ember">
-            Ghatak Sports Academy India
-          </p>
-          <DialogTitle className="text-3xl font-semibold tracking-tight">
-            Explore GSAI
-          </DialogTitle>
-          <DialogDescription className="mt-1 text-xs text-bone/60">
-            Explore the academy. Find your discipline.
-          </DialogDescription>
-        </header>
-
-        <div className="shrink-0 grow px-4 py-4">
-          <Link
-            to="/program-finder"
-            onClick={closeMenu}
-            className="mb-5 flex min-h-[72px] items-center gap-3 rounded-xl border border-ember/30 bg-ember/10 px-4 py-3 transition-colors hover:bg-ember/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
-          >
-            <Sparkles
-              className="h-5 w-5 shrink-0 text-ember"
-              aria-hidden="true"
-            />
-            <span className="flex-1">
-              <span className="block text-sm font-semibold">
-                Find your program
-              </span>
-              <span className="mt-0.5 block text-xs text-bone/60">
-                Personalised guidance with AI
-              </span>
-            </span>
-            <ArrowUpRight className="h-4 w-4 text-ember" aria-hidden="true" />
-          </Link>
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/70">
-            Quick links
-          </p>
-          <nav
-            aria-label="Mobile navigation"
-            className="grid grid-cols-2 gap-2 max-[384px]:grid-cols-1"
-          >
-            {navLinks.map((link) => {
-              const Icon = iconMap[link.name] || Home;
-              return (
-                <NavLinkItem
-                  key={link.name}
-                  name={link.name}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className="group flex min-h-12 items-center gap-2 rounded-2xl border border-bone/10 bg-bone/5 px-2.5 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
-                >
-                  <Icon
-                    className="h-[18px] w-[18px] shrink-0 text-ember"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 text-[13px] sm:text-sm font-medium">
-                    {link.name}
-                  </span>
-                </NavLinkItem>
-              );
-            })}
-          </nav>
-          <p className="mb-2 mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/60">
-            Academy
-          </p>
-          <div className="grid gap-1">
-            {academyLinks.map(({ name, href }) => (
-              <NavLinkItem
-                key={href}
-                href={href}
-                name={name}
+            <header className="shrink-0 border-b border-ink-line px-5 pb-5 pt-5 pr-20">
+              <button
+                type="button"
                 onClick={closeMenu}
-                className="flex min-h-11 items-center justify-between rounded-xl hover:bg-bone/5 px-3 text-sm text-bone hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                aria-label="Close navigation"
+                className="absolute right-4 top-5 grid size-11 place-items-center rounded-full border border-bone/15"
               >
-                {name}{' '}
-                <ArrowUpRight className="size-4 text-ember" aria-hidden />
-              </NavLinkItem>
-            ))}
-          </div>
-          <div className="mt-5 flex flex-col gap-2 border-t border-ink-line pt-4">
-            <a
-              href="tel:+916394135988"
-              className="flex min-h-11 items-center gap-2 text-sm text-bone/70 hover:text-bone"
-            >
-              <Phone className="h-4 w-4 text-ember" aria-hidden="true" /> +91
-              63941 35988
-            </a>
-            <a
-              href={`mailto:${ACADEMY_CONTACT_EMAIL}`}
-              className="flex min-h-11 items-center break-all text-xs text-bone/60 hover:text-bone"
-            >
-              {ACADEMY_CONTACT_EMAIL}
-            </a>
-          </div>
-        </div>
+                <X className="size-5" aria-hidden />
+              </button>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ember">
+                Ghatak Sports Academy India
+              </p>
+              <h2
+                id="mobile-nav-title"
+                className="text-3xl font-semibold tracking-tight"
+              >
+                Explore GSAI
+              </h2>
+              <p
+                id="mobile-nav-description"
+                className="mt-1 text-xs text-bone/60"
+              >
+                Explore the academy. Find your discipline.
+              </p>
+            </header>
 
-        <footer className="shrink-0 space-y-2 border-t border-ink-line bg-bone/5 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Link
-            to="/enroll"
-            onClick={closeMenu}
-            className="flex min-h-12 items-center justify-between rounded-full bg-ember px-4 text-sm font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
-          >
-            Start your journey{' '}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/student"
-            onClick={closeMenu}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm text-bone/70 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
-          >
-            <GraduationCap className="h-4 w-4" aria-hidden="true" />
-            Student Portal
-          </Link>
-        </footer>
-      </DialogContent>
-    </Dialog>
+            <div className="shrink-0 grow px-4 py-4">
+              <Link
+                to="/program-finder"
+                onClick={closeMenu}
+                className="mb-5 flex min-h-[72px] items-center gap-3 rounded-xl border border-ember/30 bg-ember/10 px-4 py-3 transition-colors hover:bg-ember/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+              >
+                <Sparkles
+                  className="h-5 w-5 shrink-0 text-ember"
+                  aria-hidden="true"
+                />
+                <span className="flex-1">
+                  <span className="block text-sm font-semibold">
+                    Find your program
+                  </span>
+                  <span className="mt-0.5 block text-xs text-bone/60">
+                    Personalised guidance with AI
+                  </span>
+                </span>
+                <ArrowUpRight
+                  className="h-4 w-4 text-ember"
+                  aria-hidden="true"
+                />
+              </Link>
+              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/70">
+                Quick links
+              </p>
+              <nav
+                aria-label="Mobile navigation"
+                className="grid grid-cols-2 gap-2 max-[384px]:grid-cols-1"
+              >
+                {navLinks.map((link) => {
+                  const Icon = iconMap[link.name] || Home;
+                  return (
+                    <NavLinkItem
+                      key={link.name}
+                      name={link.name}
+                      href={link.href}
+                      onClick={closeMenu}
+                      className="group flex min-h-12 items-center gap-2 rounded-2xl border border-bone/10 bg-bone/5 px-2.5 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                    >
+                      <Icon
+                        className="h-[18px] w-[18px] shrink-0 text-ember"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 text-[13px] sm:text-sm font-medium">
+                        {link.name}
+                      </span>
+                    </NavLinkItem>
+                  );
+                })}
+              </nav>
+              <p className="mb-2 mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/60">
+                Academy
+              </p>
+              <div className="grid gap-1">
+                {academyLinks.map(({ name, href }) => (
+                  <NavLinkItem
+                    key={href}
+                    href={href}
+                    name={name}
+                    onClick={closeMenu}
+                    className="flex min-h-11 items-center justify-between rounded-xl hover:bg-bone/5 px-3 text-sm text-bone hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                  >
+                    {name}{' '}
+                    <ArrowUpRight className="size-4 text-ember" aria-hidden />
+                  </NavLinkItem>
+                ))}
+              </div>
+              <div className="mt-5 flex flex-col gap-2 border-t border-ink-line pt-4">
+                <a
+                  href="tel:+916394135988"
+                  className="flex min-h-11 items-center gap-2 text-sm text-bone/70 hover:text-bone"
+                >
+                  <Phone className="h-4 w-4 text-ember" aria-hidden="true" />{' '}
+                  +91 63941 35988
+                </a>
+                <a
+                  href={`mailto:${ACADEMY_CONTACT_EMAIL}`}
+                  className="flex min-h-11 items-center break-all text-xs text-bone/60 hover:text-bone"
+                >
+                  {ACADEMY_CONTACT_EMAIL}
+                </a>
+              </div>
+            </div>
+
+            <footer className="shrink-0 space-y-2 border-t border-ink-line bg-bone/5 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <Link
+                to="/enroll"
+                onClick={closeMenu}
+                className="flex min-h-12 items-center justify-between rounded-full bg-ember px-4 text-sm font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
+              >
+                Start your journey{' '}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/student"
+                onClick={closeMenu}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm text-bone/70 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+              >
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                Student Portal
+              </Link>
+            </footer>
+          </dialog>,
+          document.body
+        )}
+    </>
   );
 }

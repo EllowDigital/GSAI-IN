@@ -116,3 +116,68 @@ it('keeps navigation current on individual article and event pages', async () =>
     ).toBe(group);
   }
 });
+
+it('mounts the mobile menu on demand and releases its listeners on dismissal or desktop resize', async () => {
+  const media = new EventTarget();
+  const add = vi.spyOn(media, 'addEventListener');
+  const remove = vi.spyOn(media, 'removeEventListener');
+  vi.stubGlobal('matchMedia', () => media);
+  // jsdom provides the dialog element but does not implement its modal methods.
+  const dialog = HTMLDialogElement.prototype;
+  const show = Object.getOwnPropertyDescriptor(dialog, 'showModal');
+  const close = Object.getOwnPropertyDescriptor(dialog, 'close');
+  Object.defineProperties(dialog, {
+    showModal: {
+      configurable: true,
+      value: function (this: HTMLDialogElement) {
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value: function (this: HTMLDialogElement) {
+        this.open = false;
+      },
+    },
+  });
+  try {
+    const trigger = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Open mobile menu"]'
+    )!;
+    const panel = () =>
+      document.querySelector<HTMLDialogElement>(
+        'dialog[data-surface="navigation"]'
+      );
+    expect(panel()).toBeNull();
+    act(() => trigger.click());
+    expect(panel()?.open).toBe(true);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    act(() =>
+      panel()
+        ?.querySelector<HTMLButtonElement>(
+          'button[aria-label="Close navigation"]'
+        )
+        ?.click()
+    );
+    expect(panel()?.open).toBe(false);
+    act(() => trigger.click());
+    act(() => {
+      media.dispatchEvent(new Event('change'));
+    });
+    expect(panel()?.open).toBe(false);
+    act(() => trigger.click());
+    act(() => {
+      window.dispatchEvent(new Event('popstate'));
+    });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(remove.mock.calls).toEqual(add.mock.calls);
+  } finally {
+    for (const [name, descriptor] of [
+      ['showModal', show],
+      ['close', close],
+    ] as const) {
+      if (descriptor) Object.defineProperty(dialog, name, descriptor);
+      else Reflect.deleteProperty(dialog, name);
+    }
+  }
+});
