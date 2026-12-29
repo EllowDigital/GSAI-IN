@@ -29,7 +29,6 @@ const LINK_RULES: LinkRule[] = [
   { key: 'fat-loss', pattern: /\bfat\s+loss\b/i, href: '/programs/fat-loss' },
 ];
 
-
 function findEarliestMatch(
   text: string,
   usedKeys: Set<string>
