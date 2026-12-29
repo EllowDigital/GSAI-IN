@@ -1,4 +1,4 @@
-import {PublicSkeleton} from '@/components/public/PublicLoading';
+import { PublicSkeleton } from '@/components/public/PublicLoading';
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -57,7 +57,15 @@ export default function AcademyUpdates() {
           aria-label={feeds[selected].label}
           className="academy-feed"
         >
-          <Suspense fallback={<PublicSkeleton label={feeds[selected].label} layout={selected===0?"gallery":"cards"}/>}><Feed />
+          <Suspense
+            fallback={
+              <PublicSkeleton
+                label={feeds[selected].label}
+                layout={selected === 0 ? 'gallery' : 'cards'}
+              />
+            }
+          >
+            <Feed />
           </Suspense>
         </div>
       </div>

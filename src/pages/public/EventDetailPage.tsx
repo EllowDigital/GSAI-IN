@@ -1,3 +1,6 @@
+import { PublicSkeleton } from '@/components/public/PublicLoading';
+import { eventDates } from '@/utils/publicDate';
+import { SmartImage } from '@/components/ui/smart-image';
 import { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, MapPin, Share2, Clock } from 'lucide-react';
@@ -42,55 +45,10 @@ export default function EventDetail() {
     [enrichedEventDescription]
   );
 
-  const formatDateRange = (
-    fromDate: string | null,
-    endDate: string | null,
-    fallbackDate: string
-  ) => {
-    const startDate = fromDate || fallbackDate;
-    const start = new Date(startDate);
-
-    if (endDate && endDate !== startDate) {
-      const end = new Date(endDate);
-      return {
-        display: `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
-        isMultiDay: true,
-      };
-    }
-
-    return {
-      display: start.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      }),
-      isMultiDay: false,
-    };
-  };
-
   const handleShare = () =>
     sharePage(event?.title ?? '', event?.description ?? '');
 
-  if (loading) {
-    return (
-      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
-        <div className="public-page-container pt-9 sm:pt-14 pb-20">
-          <div className="max-w-4xl mx-auto">
-            <div className="animate-pulse space-y-8">
-              <div className="h-8 bg-bone/10 rounded w-3/4"></div>
-              <div className="aspect-video bg-bone/10 rounded-2xl"></div>
-              <div className="space-y-4">
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-2/3"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  if (loading) return <PublicSkeleton label="event" layout="detail" />;
   if (!event)
     return (
       <ContentUnavailable
@@ -103,7 +61,7 @@ export default function EventDetail() {
       />
     );
 
-  const dateInfo = formatDateRange(event.from_date, event.end_date, event.date);
+  const dateInfo = eventDates(event.from_date, event.end_date, event.date);
   const eventStructuredData = generateEventStructuredData({
     id: event.id,
     title: event.title,
@@ -131,24 +89,14 @@ export default function EventDetail() {
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
           <div className="max-w-7xl mx-auto">
-            {/* Navigation */}
-            <div className="mb-8">
-              <Button
-                asChild
-                variant="ghost"
-                className="px-0 min-h-11 text-bone/75 hover:text-ember hover:bg-transparent"
-              >
-                <Link to="/events">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Events
-                </Link>
-              </Button>
-            </div>
-
+            <Link className="intro-crumb hover:text-ember" to="/events">
+              <ArrowLeft aria-hidden className="size-4" />
+              Back to Events
+            </Link>
             {/* Header */}
             <header className="mb-10">
               <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <h1 className="mb-4">{event.title}</h1>
+                <h1 className="gs-title">{event.title}</h1>
                 {event.tag && (
                   <Badge
                     variant="secondary"
@@ -198,11 +146,12 @@ export default function EventDetail() {
             {event.image_url && (
               <div className="mb-12">
                 <div className="aspect-video w-full overflow-hidden rounded-2xl  border border-bone/10">
-                  <img
+                  <SmartImage
                     src={event.image_url}
                     alt={event.title}
-                    className="w-full h-full object-cover"
-                    decoding="async"
+                    imgClassName="object-cover"
+                    loading="eager"
+                    sizes="(min-width: 1000px) 900px, 94vw"
                     {...{ fetchpriority: 'high' }}
                   />
                 </div>
@@ -271,7 +220,7 @@ export default function EventDetail() {
 
               {/* Sidebar */}
               <div className="space-y-6">
-                <div className="p-6 bg-gradient-to-br from-bone/5 to-bone/0 rounded-2xl border border-bone/10 backdrop-blur-sm">
+                <div className="gs-card p-5 sm:p-6">
                   <h3 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
                     Event Information
                   </h3>
@@ -297,7 +246,7 @@ export default function EventDetail() {
                   </div>
                 </div>
 
-                <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10">
+                <div className="gs-card p-5 sm:p-6">
                   <h3 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
                     Contact Information
                   </h3>

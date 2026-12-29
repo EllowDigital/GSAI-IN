@@ -1,9 +1,14 @@
+import {
+  PublicSkeleton,
+  ListingNotice,
+} from '@/components/public/PublicLoading';
+import { usePublicCollection } from '@/hooks/usePublicContent';
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+
 import { supabase } from '@/services/supabase/client';
 
 import { Trophy, Calendar, MapPin, ArrowRight, Users } from 'lucide-react';
-import { format } from 'date-fns';
+import { eventDates } from '@/utils/publicDate';
 import { Link } from 'react-router-dom';
 import { SmartImage } from '@/components/ui/smart-image';
 
@@ -21,38 +26,45 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function UpcomingCompetitionsSection() {
-  const { data: competitions = [], isLoading } = useQuery({
-    queryKey: ['public-upcoming-competitions'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('competitions')
-        .select(
-          'id, name, date, end_date, location_text, description, image_url, status, max_participants'
-        )
-        .in('status', ['upcoming', 'ongoing'])
-        .order('date', { ascending: true })
-        .limit(3);
-      if (error) throw error;
-      return data || [];
-    },
-    staleTime: 1000 * 60 * 10,
-    gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
+  const {
+    data: competitions = [],
+    isLoading,
+    error,
+    refetch,
+    isFetching,
+  } = usePublicCollection(['public-upcoming-competitions'], async (signal) => {
+    const { data, error } = await supabase
+      .from('competitions')
+      .select(
+        'id, name, date, end_date, location_text, description, image_url, status, max_participants'
+      )
+      .in('status', ['upcoming', 'ongoing'])
+      .order('date', { ascending: true })
+      .limit(3)
+      .abortSignal(signal)
+      .retry(false);
+    if (error) throw error;
+    return data || [];
   });
-
-  if (isLoading)
-    return (
-      <p role="status" className="py-16 text-center text-bone/70">
-        Loading competitions…
-      </p>
-    );
-
   const allLink = (
     <Link to="/competitions" className="gs-link">
       View all competitions <ArrowRight className="h-4 w-4" />
     </Link>
   );
 
+  if (!competitions.length && (isLoading || error))
+    return (
+      <>
+        {isLoading && <PublicSkeleton label="competitions" layout="cards" />}
+        {error && !competitions.length && (
+          <ListingNotice
+            label="competitions"
+            retry={() => void refetch()}
+            busy={isFetching}
+          />
+        )}
+      </>
+    );
   if (competitions.length === 0) {
     return (
       <section id="competitions" className="feed-content">
@@ -106,20 +118,18 @@ export default function UpcomingCompetitionsSection() {
               </div>
 
               <div className="flex flex-grow flex-col p-5">
-                <h3 className="gs-display line-clamp-2 text-3xl leading-none text-bone">
+                <h3 className="gs-display text-xl leading-none text-bone">
                   {comp.name}
                 </h3>
                 {comp.description && (
-                  <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-bone/60">
+                  <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-bone/70">
                     {comp.description}
                   </p>
                 )}
                 <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 border-t border-ink-line/40 pt-4 text-sm text-bone/70 [&:not(:first-child)]:mt-4">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-ember" />
-                    {format(new Date(comp.date), 'MMM d, yyyy')}
-                    {comp.end_date &&
-                      ` – ${format(new Date(comp.end_date), 'MMM d')}`}
+                    {eventDates(comp.date, comp.end_date).display}
                   </span>
                   {comp.location_text && (
                     <span className="flex items-center gap-1.5">

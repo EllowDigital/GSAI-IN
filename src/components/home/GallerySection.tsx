@@ -1,14 +1,12 @@
+import {
+  PublicSkeleton,
+  ListingNotice,
+} from '@/components/public/PublicLoading';
 import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
 
-import {
-  Camera,
-  Maximize2,
-  ImageIcon,
-  ArrowRight,
-  ChevronRight,
-} from 'lucide-react';
+import { Maximize2, ImageIcon, ArrowRight, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGalleryQuery } from '@/hooks/usePublicContent';
 
@@ -16,7 +14,13 @@ import { SmartImage } from '@/components/ui/smart-image';
 
 export default function GallerySection() {
   const navigate = useNavigate();
-  const { data: images, isLoading, error, refetch } = useGalleryQuery();
+  const {
+    data: images,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGalleryQuery();
   const galleryImages = images ?? [];
   const [selectedImageIndex, setSelectedImageIndex] = React.useState<
     number | null
@@ -44,66 +48,25 @@ export default function GallerySection() {
           description="A glimpse into our training sessions, tournaments, and the vibrant community at Ghatak Sports Academy."
         />
 
-        {/* Loading State */}
-        {isLoading && (
-          <div
-            className="grid grid-cols-2 gap-4 md:grid-cols-4"
-            role="status"
-            aria-label="Loading gallery"
-          >
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="aspect-square animate-pulse rounded-md bg-ink-elevated"
-              />
-            ))}
-          </div>
+        {isLoading ? (
+          <PublicSkeleton label="gallery" layout="gallery" />
+        ) : (
+          !galleryImages.length && (
+            <ListingNotice
+              empty="No photos yet"
+              label="gallery"
+              busy={isFetching}
+              retry={error ? () => void refetch() : undefined}
+            />
+          )
         )}
-
-        {/* Error State */}
-        {error && (
-          <div className="text-center py-12 sm:py-16">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 text-ember" />
-            </div>
-            <h3 className="text-xl sm:text-2xl gs-display text-bone mb-2 sm:mb-3">
-              Unable to Load Gallery
-            </h3>
-            <p className="text-bone/60 mb-4 sm:mb-6 max-w-md mx-auto text-sm sm:text-base">
-              {error.message}
-            </p>
-            <button
-              onClick={() => refetch()}
-              className="gs-btn justify-center gap-2"
-            >
-              Try Again
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!error && !isLoading && galleryImages.length === 0 && (
-          <div className="text-center py-12 sm:py-16">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Camera className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
-            </div>
-            <h3 className="text-xl sm:text-2xl gs-display text-bone mb-2 sm:mb-3">
-              Gallery Empty
-            </h3>
-            <p className="text-bone/60 max-w-md mx-auto mb-4 sm:mb-6 text-sm sm:text-base">
-              We're capturing new moments. Check back soon!
-            </p>
-          </div>
-        )}
-
         {/* Gallery Grid */}
         {galleryImages.length > 0 && (
           <div className="home-gallery">
             {galleryImages.slice(0, 5).map((image, idx) => (
               <div
                 key={image.id}
-                className={`group relative overflow-hidden rounded-2xl cursor-pointer border border-ink-line/50 ${
+                className={`group gs-card overflow-hidden cursor-pointer ${
                   idx === 0 ? 'gallery-feature' : ''
                 }`}
 
@@ -124,6 +87,11 @@ export default function GallerySection() {
                   }`}
                 >
                   <SmartImage
+                    errorFallback={
+                      <span className="flex h-full items-center justify-center bg-ink-elevated p-3 text-center text-sm text-bone/70">
+                        Image unavailable
+                      </span>
+                    }
                     src={image.image_url}
                     transform={{
                       width: idx === 0 ? 1200 : 800,
@@ -145,7 +113,7 @@ export default function GallerySection() {
                     }
                   />
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-gradient-to-t from-ink-deep/95 to-transparent group-focus-visible:opacity-100">
-                    <p className="text-bone font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                    <p className="text-bone font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 group-focus-visible:translate-y-0 transition-transform duration-300">
                       {image.caption || 'Ghatak Sports Academy'}
                     </p>
                     <div className="w-8 sm:w-12 h-1 mt-2 sm:mt-3 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left bg-ink-elevated" />

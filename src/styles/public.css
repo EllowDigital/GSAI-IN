@@ -1,3 +1,74 @@
+/* Radix renders menus and dialogs next to the app root. Inherit the same
+   public palette there, and release it when a portal route mounts. */
+.public-site,
+body:has(.public-site) {
+  color-scheme: dark;
+  --background: var(--ink-deep);
+  --foreground: var(--bone);
+  --card: var(--ink);
+  --card-foreground: var(--bone);
+  --popover: var(--ink-elevated);
+  --popover-foreground: var(--bone);
+  --primary: var(--ember);
+  --primary-foreground: var(--ember-foreground);
+  --secondary: var(--ink-elevated);
+  --secondary-foreground: var(--bone);
+  --muted: var(--ink-elevated);
+  --muted-foreground: 36 6% 74%;
+  --accent: 20 18% 21%;
+  --accent-foreground: var(--ember-strong);
+  --input: var(--ink-line);
+  --border: var(--ink-line);
+  --ring: var(--ember);
+}
+body:has(.public-site) [role='listbox'] {
+  color: hsl(var(--bone));
+  background:
+    linear-gradient(148deg, hsl(var(--bone) / 0.04), transparent 50%),
+    hsl(var(--ink) / 0.98);
+  border: 1px solid hsl(var(--bone) / 0.18);
+  box-shadow:
+    0 14px 36px -8px #0009,
+    inset 0 1px 0 #ffffff0c;
+  max-height: min(22rem, var(--radix-select-content-available-height, 64dvh));
+  max-width: calc(100vw - 1.5rem);
+  border-radius: 1rem;
+  z-index: 100;
+}
+body:has(.public-site) [role='option'] {
+  cursor: pointer;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body:has(.public-site) [role='option'][data-highlighted] {
+  color: hsl(var(--accent-foreground));
+  background-color: hsl(var(--accent));
+  outline: none;
+}
+body:has(.public-site) [role='dialog'] {
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+body:has(.public-site) [role='dialog'] :focus-visible {
+  outline: 2px solid hsl(var(--ember));
+  outline-offset: 2px;
+}
+.public-site .gs-placeholder {
+  border-radius: 0.75rem;
+  background: hsl(var(--bone) / 0.07);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-site .gs-placeholder {
+    animation: gs-loading 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes gs-loading {
+    to {
+      opacity: 0.52;
+    }
+  }
+}
 /* Public typography and spacing are independent of the two portal themes. */
 .public-site {
   --content: 76rem;
@@ -7,7 +78,6 @@
     var(--safe-area-right)
   );
   --ease: cubic-bezier(0.22, 0.68, 0.2, 1);
-  color-scheme: dark;
   font-variant-numeric: lining-nums;
   overflow-wrap: anywhere;
 }
@@ -117,14 +187,9 @@ html:has(.public-site) {
 .gs-card {
   position: relative;
   border-radius: 1.25rem;
-  background: hsl(var(--ink-elevated) / 0.63);
-  border: 1px solid hsl(var(--bone) / 0.105);
   transition:
     border-color 0.25s,
     background-color 0.25s;
-}
-.gs-card:focus-within {
-  border-color: hsl(var(--ember) / 0.7);
 }
 .gs-btn,
 .gs-btn-ghost,
@@ -191,6 +256,7 @@ html:has(.public-site) {
   font-size: 0.825rem;
   margin-bottom: clamp(1rem, 2.5cqi, 2rem);
 }
+a.intro-crumb,
 .intro-crumb a {
   display: inline-flex;
   align-items: center;
@@ -236,7 +302,7 @@ html:has(.public-site) {
   max-width: 100%;
   min-width: 0;
   border-radius: 0.8rem;
-  border: 1px solid hsl(var(--bone) / 0.24);
+  border: 1px solid hsl(var(--bone) / 0.36);
   color: hsl(var(--bone));
   background-color: hsl(var(--ink-deep) / 0.65);
   min-height: 3rem;
@@ -253,7 +319,7 @@ html:has(.public-site) {
   border-color: hsl(var(--ember));
   outline-offset: 2px;
 }
-.public-content [aria-invalid='true'] {
+.public-content :is(input, select, textarea, button)[aria-invalid='true'] {
   border-color: hsl(var(--ember));
 }
 .public-content .prose {
@@ -385,12 +451,7 @@ html:has(.public-site) {
 }
 .public-site .gs-card,
 .public-content .local-guide details,
-.public-content .feed-chooser,
-.public-content :is(#contact, #enroll) .bg-ink-elevated\/60,
-.public-content :is(article, section) .rounded-2xl.border.bg-ink,
-.public-content #admission-form > .rounded-2xl,
-.public-content #program-guidance,
-.public-content form:has(#finder-age) {
+.public-content .feed-chooser {
   background-image: linear-gradient(
     148deg,
     hsl(var(--bone) / 0.055),
@@ -403,7 +464,7 @@ html:has(.public-site) {
     inset 0 1px 0 hsl(var(--bone) / 0.04),
     0 10px 26px -20px #0009;
 }
-.public-content .gs-card:focus-within {
+.public-site .gs-card:focus-within {
   border-color: hsl(var(--ember) / 0.76);
 }
 .public-site .gs-btn {

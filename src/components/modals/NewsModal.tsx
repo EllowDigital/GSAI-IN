@@ -1,3 +1,5 @@
+import { publicDate } from '@/utils/publicDate';
+import { SmartImage } from '@/components/ui/smart-image';
 import React from 'react';
 import { X, Calendar } from 'lucide-react';
 import {
@@ -45,34 +47,28 @@ export function NewsModal({
 
   if (!news) return null;
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
-
   const content = (
     <div className="space-y-6">
       {news.image_url && (
-        <div className="aspect-video w-full overflow-hidden rounded-2xl border border-white/10">
-          <img
+        <div className="aspect-video w-full overflow-hidden rounded-2xl border border-bone/10">
+          <SmartImage
             src={news.image_url}
             alt={news.title}
-            className="w-full h-full object-cover"
+            imgClassName="object-cover"
+            loading="eager"
+            sizes="(min-width: 1000px) 900px, 94vw"
           />
         </div>
       )}
 
       <div className="space-y-4">
         <div>
-          <div className="flex items-start justify-between gap-4 mb-3">
+          <div className="flex items-start flex-wrap justify-between gap-3 mb-3">
             <h2 className="text-2xl font-bold text-bone">{news.title}</h2>
             {news.status && (
               <Badge
                 variant={news.status === 'published' ? 'default' : 'secondary'}
-                className="shrink-0 bg-ember/10 text-ember border-ember/20"
+                className="max-w-full whitespace-normal bg-ember/10 text-ember border-ember/20"
               >
                 {news.status}
               </Badge>
@@ -81,12 +77,12 @@ export function NewsModal({
 
           <div className="flex items-center gap-2 text-bone/70">
             <Calendar className="h-4 w-4 text-ember" />
-            <span className="text-sm">{formatDate(news.date)}</span>
+            <span className="text-sm">{publicDate(news.date)}</span>
           </div>
         </div>
 
         {news.short_description && (
-          <div className="p-4 bg-white/5 rounded-2xl border-l-4 border-ember">
+          <div className="p-4 bg-bone/5 rounded-2xl border-l-4 border-ember">
             <p className="text-bone/80 leading-relaxed">
               {news.short_description}
             </p>
@@ -107,10 +103,10 @@ export function NewsModal({
           </div>
         )}
 
-        <div className="pt-4 border-t border-white/10">
+        <div className="pt-4 border-t border-bone/10">
           <Button
             onClick={() => onViewFullPage(news.id)}
-            className="w-full sm:w-auto min-h-12 rounded-full bg-ember px-5 text-ember-foreground border-0 hover:bg-ember-strong"
+            className="w-full sm:w-auto h-auto whitespace-normal min-h-12 rounded-full bg-ember px-5 text-ember-foreground border-0 hover:bg-ember-strong"
           >
             View Full News Article
           </Button>
@@ -124,13 +120,13 @@ export function NewsModal({
       <Drawer open={isOpen} onOpenChange={onClose}>
         <DrawerContent
           aria-describedby={undefined}
-          className="max-h-[90dvh] bg-ink border-white/10 text-bone"
+          className="max-h-[90dvh] bg-ink border-bone/10 text-bone"
         >
           <DrawerHeader className="text-left">
             <DrawerTitle className="sr-only">{news.title}</DrawerTitle>
             <DrawerClose
               aria-label="Close"
-              className="absolute right-2 top-1 grid size-11 place-items-center rounded-full text-bone/80 hover:bg-white/10 hover:text-bone focus-visible:ring-2 focus-visible:ring-ember"
+              className="absolute right-2 top-1 grid size-11 place-items-center rounded-full text-bone/80 hover:bg-bone/10 hover:text-bone focus-visible:ring-2 focus-visible:ring-ember"
             >
               <X className="h-4 w-4" />
             </DrawerClose>
@@ -145,12 +141,12 @@ export function NewsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl pt-12 overflow-y-auto bg-ink border-white/10 text-bone">
+      <DialogContent className="max-w-4xl pt-12 overflow-y-auto bg-ink border-bone/10 text-bone">
         <DialogHeader className="sr-only">
           <DialogTitle>{news.title}</DialogTitle>
           <DialogDescription>
-            Published on {formatDate(news.date)}.{' '}
-            {news.short_description || 'Expanded news preview for admins.'}
+            Published on {publicDate(news.date)}.{' '}
+            {news.short_description || 'Academy news preview.'}
           </DialogDescription>
         </DialogHeader>
         {content}

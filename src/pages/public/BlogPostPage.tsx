@@ -1,3 +1,6 @@
+import { PublicSkeleton } from '@/components/public/PublicLoading';
+import { publicDate } from '@/utils/publicDate';
+import { SmartImage } from '@/components/ui/smart-image';
 import { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, Clock, Share2, User } from 'lucide-react';
@@ -64,15 +67,6 @@ export default function BlogPost() {
     [enrichedContent]
   );
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
-
   const getReadingTime = (content: string) => {
     const wordsPerMinute = 200;
     const words = content.replace(/<[^>]*>/g, '').split(/\s+/).length;
@@ -83,26 +77,7 @@ export default function BlogPost() {
   const handleShare = () =>
     sharePage(post?.title ?? '', post?.description ?? '');
 
-  if (loading) {
-    return (
-      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
-        <div className="public-page-container pt-9 sm:pt-14 pb-20">
-          <div className="max-w-4xl mx-auto">
-            <div className="animate-pulse space-y-8">
-              <div className="h-8 bg-bone/10 rounded w-3/4"></div>
-              <div className="aspect-video bg-bone/10 rounded-2xl"></div>
-              <div className="space-y-4">
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-2/3"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  if (loading) return <PublicSkeleton label="post" layout="detail" />;
   if (!post)
     return (
       <ContentUnavailable
@@ -208,30 +183,20 @@ export default function BlogPost() {
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
         <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
           <div className="max-w-7xl mx-auto">
-            {/* Navigation */}
-            <div className="mb-8">
-              <Button
-                asChild
-                variant="ghost"
-                className="px-0 min-h-11 text-bone/75 hover:text-ember hover:bg-transparent"
-              >
-                <Link to="/blogs">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Blogs
-                </Link>
-              </Button>
-            </div>
-
+            <Link className="intro-crumb hover:text-ember" to="/blogs">
+              <ArrowLeft aria-hidden className="size-4" />
+              Back to Blogs
+            </Link>
             {/* Header */}
             <header className="mb-10">
-              <h1 className="mb-4">{post.title}</h1>
+              <h1 className="gs-title">{post.title}</h1>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-bone/70 mb-8 border-b border-bone/10 pb-8">
                 {post.published_at && (
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-ember" />
                     <span className="text-sm font-medium">
-                      {formatDate(post.published_at)}
+                      {publicDate(post.published_at)}
                     </span>
                   </div>
                 )}
@@ -264,7 +229,7 @@ export default function BlogPost() {
               </div>
 
               {post.description && (
-                <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10 backdrop-blur-sm">
+                <div className="gs-card p-5 sm:p-6">
                   <p className="text-bone/75 text-lg leading-relaxed italic">
                     "{post.description}"
                   </p>
@@ -276,11 +241,12 @@ export default function BlogPost() {
             {post.image_url && (
               <div className="mb-12">
                 <div className="aspect-video w-full overflow-hidden rounded-2xl  border border-bone/10">
-                  <img
+                  <SmartImage
                     src={post.image_url}
                     alt={post.title}
-                    className="w-full h-full object-cover"
-                    decoding="async"
+                    imgClassName="object-cover"
+                    loading="eager"
+                    sizes="(min-width: 1000px) 900px, 94vw"
                     {...{ fetchpriority: 'high' }}
                   />
                 </div>

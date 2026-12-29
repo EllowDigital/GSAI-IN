@@ -180,6 +180,23 @@ export function useBlogsQuery(limit?: number) {
   );
 }
 
+/** Small independent collections that don't use realtime subscriptions. */
+export function usePublicCollection<T>(
+  key: readonly string[],
+  read: (signal: AbortSignal) => Promise<T[]>
+) {
+  return useQuery({
+    queryKey: key,
+    queryFn: ({ signal }) => readPublic(signal, read),
+    enabled: IS_SUPABASE_CONFIGURED,
+    staleTime: 600000,
+    gcTime: 1800000,
+    refetchOnWindowFocus: false,
+    networkMode: 'always',
+    retry: retryRead,
+  });
+}
+
 const detailOptions = {
   staleTime: 120000,
   refetchOnMount: true,

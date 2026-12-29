@@ -115,10 +115,7 @@ export default function ProgramFinderPage() {
             description="New to martial arts or ready for your next challenge? Share a little about yourself and let our AI guide suggest an academy program that fits."
           />
           <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <form
-              onSubmit={submit}
-              className="gs-card p-5 sm:p-7"
-            >
+            <form onSubmit={submit} className="gs-card p-5 sm:p-7">
               <div className="mb-6 flex flex-wrap gap-2 items-center justify-between">
                 <h2 className="font-display text-2xl">Your starting point</h2>
                 <span className="text-xs text-bone/65">3 quick questions</span>
@@ -303,10 +300,7 @@ export default function ProgramFinderPage() {
                   </div>
                   <div className="space-y-4">
                     {advice.recommendations.map((p, i) => (
-                      <article
-                        key={p.slug}
-                        className="gs-card p-5 sm:p-6"
-                      >
+                      <article key={p.slug} className="gs-card p-5 sm:p-6">
                         <div className="flex items-center gap-4">
                           <ProgramIcon
                             slug={p.slug}

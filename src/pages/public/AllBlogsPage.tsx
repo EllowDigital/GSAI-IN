@@ -1,10 +1,11 @@
 import { Seo } from '@/components/seo/Seo';
- import PublicPageIntro from '@/components/public/PublicPageIntro';
- import { BlogsFeed } from '@/components/home/BlogNewsSection';
+import PublicPageIntro from '@/components/public/PublicPageIntro';
+import { BlogsFeed } from '@/components/home/BlogNewsSection';
 
- export default function AllBlogsPage(){
-  return <>
-    <Seo
+export default function AllBlogsPage() {
+  return (
+    <>
+      <Seo
         title="Blog | Martial Arts Tips & Stories | GSAI"
         description="Martial arts insights, training tips, athlete journeys and academy highlights from Ghatak Sports Academy India."
         canonical="/blogs"
@@ -16,15 +17,20 @@ import { Seo } from '@/components/seo/Seo';
           'martial arts insights',
         ]}
       />
-    <div className="academy-archive">
-      <PublicPageIntro
+      <div className="academy-archive">
+        <PublicPageIntro
           eyebrow="Academy journal"
           title="Blog &"
           accent="Insights"
           description="Explore stories, training tips and inspiration from our academy—community highlights, athlete journeys and martial arts wisdom."
         />
-      <section className="public-page-container pb-20" aria-label="All articles"><BlogsFeed/></section>
-    </div>
-  </>
- }
- 
+        <section
+          className="public-page-container pb-20"
+          aria-label="All articles"
+        >
+          <BlogsFeed />
+        </section>
+      </div>
+    </>
+  );
+}

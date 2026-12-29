@@ -1,3 +1,7 @@
+import {
+  PublicSkeleton,
+  ListingNotice,
+} from '@/components/public/PublicLoading';
 import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React, { useState, useMemo, useDeferredValue } from 'react';
@@ -6,8 +10,6 @@ import { SmartImage } from '@/components/ui/smart-image';
 import {
   Images,
   X,
-  RefreshCw,
-  AlertCircle,
   Search,
   Filter,
   Grid3X3,
@@ -18,7 +20,7 @@ import {
   SortDesc,
 } from 'lucide-react';
 import { useGalleryQuery } from '@/hooks/usePublicContent';
-import { formatErrorForDisplay } from '@/utils/errorHandling';
+import { publicDate } from '@/utils/publicDate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -30,7 +32,6 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Seo } from '@/components/seo/Seo';
-import { optimizeSupabaseImageUrl } from '@/utils/supabaseImage';
 
 type GalleryImage = {
   id: string;
@@ -54,6 +55,7 @@ export default function AllGalleryPage() {
     isLoading: loading,
     error,
     refetch: refresh,
+    isFetching,
   } = useGalleryQuery();
 
   // Get unique tags for filtering
@@ -81,8 +83,8 @@ export default function AllGalleryPage() {
 
     // Sort images
     filtered.sort((a, b) => {
-      const dateA = new Date(a.created_at || '').getTime();
-      const dateB = new Date(b.created_at || '').getTime();
+      const dateA = new Date(a.created_at || '').getTime() || 0;
+      const dateB = new Date(b.created_at || '').getTime() || 0;
       return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
     });
 
@@ -291,47 +293,15 @@ export default function AllGalleryPage() {
         </section>
         <section className="public-page-container pb-20">
           <div className="max-w-7xl mx-auto">
-            {/* Error State */}
-            {error && (
-              <div className="mb-8 p-6 bg-ember/10 border border-ember/20 rounded-2xl">
-                <div className="flex items-center gap-4 text-ember">
-                  <AlertCircle className="w-6 h-6 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="font-bold text-base md:text-lg">
-                      Failed to load gallery images
-                    </p>
-                    <p className="text-sm text-ember mt-1">
-                      {formatErrorForDisplay(error)}
-                    </p>
-                  </div>
-                  <Button
-                    onClick={() => refresh()}
-                    variant="outline"
-                    size="sm"
-                    className="border-ember/20 text-ember hover:bg-ember/10 hover:text-ember"
-                  >
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                    Retry
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {/* Loading State */}
             {loading ? (
-              <div
-                aria-hidden="true"
-                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-              >
-                {Array.from({ length: 6 }, (_, i) => (
-                  <div
-                    key={i}
-                    className="aspect-[4/3] animate-pulse rounded-2xl bg-ink-elevated"
-                  />
-                ))}
-              </div>
-            ) : error && !allImages.length ? null : filteredImages.length ===
-              0 ? (
+              <PublicSkeleton label="gallery" layout="gallery" count={6} />
+            ) : error && !allImages.length ? (
+              <ListingNotice
+                label="gallery"
+                busy={isFetching}
+                retry={() => void refresh()}
+              />
+            ) : filteredImages.length === 0 ? (
               <div className="text-center py-20 md:py-32 px-4">
                 <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-bone/5 flex items-center justify-center">
                   <Images className="w-10 h-10 text-bone/65" />
@@ -371,7 +341,7 @@ export default function AllGalleryPage() {
                   <div
                     key={img.id}
 
-                    className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-ink border border-bone/5 transition-colors hover:border-ember/50"
+                    className="group gs-card overflow-hidden"
                   >
                     <div
                       className={`relative overflow-hidden bg-bone/5 ${
@@ -379,6 +349,11 @@ export default function AllGalleryPage() {
                       }`}
                     >
                       <SmartImage
+                        errorFallback={
+                          <span className="flex h-full items-center justify-center bg-ink-elevated p-3 text-center text-sm text-bone/70">
+                            Image unavailable
+                          </span>
+                        }
                         src={img.image_url}
                         srcSetWidths={
                           gridSize === 'large'
@@ -458,7 +433,7 @@ export default function AllGalleryPage() {
                       <div className="pointer-events-none absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="bg-ink-deep/60 backdrop-blur-sm text-bone/75 text-xs px-2.5 py-1 rounded-full flex items-center border border-bone/10">
                           <Calendar className="w-3 h-3 mr-1.5 text-ember" />
-                          {new Date(img.created_at).toLocaleDateString()}
+                          {publicDate(img.created_at)}
                         </div>
                       </div>
                     )}
@@ -479,23 +454,25 @@ export default function AllGalleryPage() {
           >
             {/* Image Container */}
             <div
-              className="mx-auto min-w-0 max-w-6xl"
+              className="mx-auto min-w-0 w-full max-w-6xl"
 
               onClick={(e) => e.stopPropagation()}
             >
-              <img
-                src={optimizeSupabaseImageUrl(selectedImage.image_url, {
+              <SmartImage
+                src={selectedImage.image_url}
+                transform={{
                   width: 2200,
-                  height: 1500,
                   quality: 80,
                   format: 'webp',
                   resize: 'contain',
-                })}
+                }}
                 alt={selectedImage.caption || 'Gallery image'}
-                className="mx-auto max-w-full max-h-[max(5rem,calc(100dvh-12rem))] object-contain rounded-xl md:rounded-2xl shadow-2xl shadow-ink-deep/50 border border-bone/10"
-                decoding="async"
+                loading="eager"
+                sizes="(min-width:1280px) 1152px, 92vw"
+                srcSetWidths={[640, 1024, 1600, 2200]}
+                className="h-[max(5rem,calc(100dvh-12rem))] w-full"
+                imgClassName="object-contain rounded-xl"
               />
-
               {/* Image Info Overlay */}
               {(selectedImage.caption || selectedImage.tag) && (
                 <div className="mt-2 max-h-20 overflow-auto px-2 [overflow-wrap:anywhere]">
@@ -514,9 +491,7 @@ export default function AllGalleryPage() {
                     {selectedImage.created_at && (
                       <div className="flex items-center">
                         <Calendar className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
-                        {new Date(
-                          selectedImage.created_at
-                        ).toLocaleDateString()}
+                        {publicDate(selectedImage.created_at)}
                       </div>
                     )}
                   </div>
