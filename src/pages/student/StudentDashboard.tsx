@@ -168,12 +168,9 @@ export default function StudentDashboard() {
       <Seo
         title={
           (tabs.find(([key]) => key === active)?.[1] ?? 'Updates') +
-          ' | Student portal | GSAI'
+          ' | Student portal'
         }
-        description="Your academy updates, events and training history."
-        canonical="/student/dashboard"
         noIndex
-        noFollow
       />
       <a
         href="#student-content"
@@ -186,7 +183,7 @@ export default function StudentDashboard() {
         <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
           <img
             src="/assets/images/logo.webp"
-            alt="GSAI"
+            alt="Ghatak Sports Academy India"
             width="40"
             height="40"
             className="size-10 object-contain"

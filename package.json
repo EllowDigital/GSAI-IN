@@ -26,7 +26,7 @@
     "build:fast": "vite build --mode production --emptyOutDir=false",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
-    "sitemap": "node generate-sitemap.js",
+    "sitemap": "node --experimental-strip-types generate-sitemap.js",
     "clean": "rimraf dist",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",

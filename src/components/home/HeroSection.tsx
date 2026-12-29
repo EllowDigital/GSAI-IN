@@ -75,7 +75,7 @@ function AcademyFilm() {
             loop
             preload="none"
             src="/assets/hero/intro.mp4"
-            aria-label="Ghatak Sports Academy highlights"
+            aria-label="Ghatak Sports Academy India highlights"
             onError={() => setFailed(true)}
           />
         )}
@@ -130,22 +130,22 @@ export default function HeroSection() {
             <RankStripes /> Ghatak Sports Academy India
           </p>
           <h1 id="academy-title">
-            Train with <br />
-            purpose.
+            Martial arts <br />
+            in Lucknow.
             <br />
             <span>
-              Rise with <br />
-              discipline.
+              Train with <br />
+              purpose.
             </span>
           </h1>
           <p className="hero-description">
-            Martial arts training in Lucknow for stronger bodies, confident
-            minds and a lifelong spirit of discipline. Find your path, from your
-            first class to your next challenge.
+            Explore karate, taekwondo, boxing and MMA classes for children,
+            teens and adults. Compare training times or ask a coach about your
+            first session.
           </p>
           <div className="hero-actions">
             <Link to="/enroll" className="gs-btn">
-              Start your journey <ArrowRight className="size-4" aria-hidden />
+              Apply for admission <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link to="/programs" className="gs-btn-ghost">
               Explore programs

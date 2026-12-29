@@ -1,3 +1,4 @@
+import { sources, publicCopy } from '@/seo/publicRecords';
 import { isTimeoutError, withTimeout } from '@/utils/withTimeout';
 import { useEffect } from 'react';
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -27,10 +28,8 @@ export type NewsRow = Pick<
   | 'status'
   | 'created_by'
 >;
-const eventFields =
-  'id,title,description,date,from_date,end_date,image_url,tag,location';
-const newsFields =
-  'id,title,short_description,date,image_url,status,created_by';
+const eventFields = sources.event.fields;
+const newsFields = sources.news.fields;
 type PublicTable =
   'news' | 'events' | 'blogs' | 'gallery_images' | 'competitions';
 
@@ -72,7 +71,9 @@ export function usePublicList<T>(
   const query = useQuery({
     queryKey: preview ? [namespace, 'public', 'preview', preview] : fullKey,
     queryFn: ({ signal }) =>
-      readPublic(signal, (request) => read(preview, request)),
+      readPublic(signal, (request) => read(preview, request)).then((rows) =>
+        rows.map(publicCopy)
+      ),
     select: limit ? (rows) => rows.slice(0, limit) : undefined,
     staleTime: 120000,
     gcTime: 1800000,
@@ -187,7 +188,8 @@ export function usePublicCollection<T>(
 ) {
   return useQuery({
     queryKey: key,
-    queryFn: ({ signal }) => readPublic(signal, read),
+    queryFn: ({ signal }) =>
+      readPublic(signal, read).then((rows) => rows.map(publicCopy)),
     enabled: IS_SUPABASE_CONFIGURED,
     staleTime: 600000,
     gcTime: 1800000,
@@ -273,7 +275,7 @@ async function readDetail<T>(
 ): Promise<T | null> {
   const { data, error } = await request;
   if (error) throw error;
-  return data;
+  return publicCopy(data);
 }
 
 export function publicBlog(id: string) {
@@ -286,9 +288,7 @@ export function publicBlog(id: string) {
         readDetail(
           supabase
             .from('blogs')
-            .select(
-              'id,title,description,content,image_url,published_at,created_by'
-            )
+            .select(sources.blog.fields)
             .eq('id', id)
             .lte('published_at', new Date().toISOString())
             .abortSignal(request)

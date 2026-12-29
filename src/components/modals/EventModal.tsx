@@ -102,7 +102,7 @@ export function EventModal({
             <span className="font-medium text-bone">Location</span>
           </div>
           <p className="text-sm text-bone/70">
-            {event.location || 'Ghatak Sports Academy India, Lucknow, UP'}
+            {event.location || 'Venue to be confirmed'}
           </p>
         </div>
 

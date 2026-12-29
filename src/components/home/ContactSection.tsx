@@ -35,10 +35,8 @@ const contactInfo = [
   {
     icon: MapPin,
     title: 'Visit Us',
-    details: [
-      ADDRESS,
-    ],
-    action: '#location',
+    details: [ADDRESS],
+    action: '/contact#location',
     color: 'bg-ember/10',
     btnText: 'Get Directions',
   },
@@ -178,7 +176,7 @@ export default function ContactSection({
                 <input
                   type="hidden"
                   name="_subject"
-                  value="New Contact Form Submission - Ghatak Sports Academy"
+                  value="New Contact Form Submission - Ghatak Sports Academy India"
                 />
                 <input type="hidden" name="_cc" value={ADMIN_CC_EMAIL} />
 

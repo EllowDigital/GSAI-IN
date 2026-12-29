@@ -49,9 +49,9 @@ export default function AllProgramsPage() {
           ctaTo="/program-finder"
           ctaLabel="Try the AI program finder"
           eyebrow="Training programs"
-          title="Find your discipline."
-          accent="Build your strength."
-          description="Explore martial arts and fitness training for your age, interests and experience. Compare your options or ask our AI program guide where to start."
+          title="Martial arts & fitness"
+          accent="in Lucknow."
+          description="Compare karate, taekwondo, boxing, MMA and more by age, experience and schedule. Select up to three programs or ask the guide where to start."
         />
         <div
           className={

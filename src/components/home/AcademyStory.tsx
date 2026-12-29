@@ -12,7 +12,7 @@ export default function AcademyStory() {
       <div className="section-stack">
         <div className="grid items-end gap-5 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="gs-eyebrow mb-4">The GSAI approach</p>
+            <p className="gs-eyebrow mb-4">How we train</p>
             <h2 id="story-title" className="gs-title">
               From the first bow{' '}
               <span className="block text-ember">to the black belt.</span>

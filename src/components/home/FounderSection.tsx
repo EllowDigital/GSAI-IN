@@ -104,7 +104,7 @@ export default function FounderSection({
               </span>{' '}
               Your journey to strength, honor, and self-mastery begins at{' '}
               <strong className="font-semibold text-bone">
-                Ghatak Sports Academy India™
+                Ghatak Sports Academy India
               </strong>
             </p>
           </div>

@@ -1,3 +1,4 @@
+import { brandText } from '@/seo/identity';
 type LinkRule = {
   key: string;
   pattern: RegExp;
@@ -28,7 +29,6 @@ const LINK_RULES: LinkRule[] = [
   { key: 'fat-loss', pattern: /\bfat\s+loss\b/i, href: '/programs/fat-loss' },
 ];
 
-const SKIP_PARENTS = new Set(['a', 'script', 'style', 'code', 'pre']);
 
 function findEarliestMatch(
   text: string,
@@ -71,18 +71,32 @@ export function injectContextualInternalLinks(
 
   if (!root) return html;
 
+  // The page already has a single article title. Keep CMS headings subordinate.
+  for (const heading of root.querySelectorAll('h1')) {
+    const subheading = doc.createElement('h2');
+    subheading.append(...heading.childNodes);
+    heading.replaceWith(subheading);
+  }
+  root
+    .querySelectorAll('img[alt]')
+    .forEach((img) =>
+      img.setAttribute('alt', brandText(img.getAttribute('alt') || ''))
+    );
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const textNodes: Text[] = [];
 
   let currentNode = walker.nextNode();
   while (currentNode) {
     const textNode = currentNode as Text;
-    const parentTag = textNode.parentElement?.tagName.toLowerCase();
+    if (
+      textNode.nodeValue &&
+      !textNode.parentElement?.closest('pre,code,script,style')
+    )
+      textNode.nodeValue = brandText(textNode.nodeValue);
 
     if (
       textNode.nodeValue?.trim() &&
-      parentTag &&
-      !SKIP_PARENTS.has(parentTag)
+      !textNode.parentElement?.closest('a,pre,code,script,style')
     ) {
       textNodes.push(textNode);
     }

@@ -68,7 +68,7 @@ export default function BlogNewsSection() {
           eyebrow="Latest Insights"
           title="Blog &"
           accent="Insights"
-          description="Explore stories, expert tips, and inspiration from Ghatak Sports Academy—community highlights, athlete journeys, and martial arts wisdom."
+          description="Explore stories, expert tips, and inspiration from Ghatak Sports Academy India—community highlights, athlete journeys, and martial arts wisdom."
         />
         <BlogsFeed preview />
       </div>

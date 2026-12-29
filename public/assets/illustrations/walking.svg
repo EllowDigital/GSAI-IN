@@ -103,7 +103,7 @@
   </g>
   <circle cx="40" cy="37" r="7.5" fill="#2563EB" fill-opacity="0.16" />
   <circle cx="40" cy="37" r="3.6" fill="#1D4ED8" />
-  <text x="54" y="41" fill="#1E3A8A" font-size="11" font-family="Inter, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-weight="700" letter-spacing="0.09em">GSAI JOURNEY</text>
+  <text x="54" y="41" fill="#1E3A8A" font-size="11" font-family="Inter, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-weight="700" letter-spacing="0.09em">STUDENT JOURNEY</text>
 
   <rect x="220" y="25" width="76" height="24" rx="12" fill="#DBEAFE" fill-opacity="0.90" stroke="#BFDBFE" stroke-width="1" />
   <text x="258" y="40.5" text-anchor="middle" fill="#1D4ED8" font-size="9" font-family="Inter, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-weight="700" letter-spacing="0.08em">ON TRACK</text>

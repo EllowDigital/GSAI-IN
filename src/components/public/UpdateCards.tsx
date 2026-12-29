@@ -146,7 +146,7 @@ export function UpdateCard({
             ) : minutes ? (
               <>
                 <User aria-hidden className="size-4 text-ember" />
-                GSAI Team
+                Ghatak Sports Academy India Team
               </>
             ) : (
               'Academy update'

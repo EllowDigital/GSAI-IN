@@ -35,7 +35,7 @@ export const PageTracker: React.FC = () => {
      * This ensures GA4 doesn't log the title of the previous page.
      */
     const trackingTimeout = setTimeout(() => {
-      const pageTitle = document.title || 'GSAI Portal';
+      const pageTitle = document.title || 'Ghatak Sports Academy India Portal';
 
       // Execute the GTM Push
       trackPageView(currentPath, pageTitle);

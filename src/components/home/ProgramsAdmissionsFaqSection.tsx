@@ -36,7 +36,7 @@ const programsFaqs: Faq[] = [
   {
     question: 'Are your coaches certified?',
     answer:
-      'Yes. All coaches hold national/international certifications (WKF, WT, IBJJF, AIBA pathways) and have a record of medals at state, national and international championships.',
+      'Our instructors specialise in different disciplines. Visit the coaches page for individual qualifications or ask who will lead your batch.',
   },
   {
     question: 'Do you offer corporate or school self-defense workshops?',
@@ -49,7 +49,7 @@ const admissionsFaqs: Faq[] = [
   {
     question: 'How do I enroll at Ghatak Sports Academy India?',
     answer:
-      'Visit the /enroll page and complete the online admission form with student, guardian and program details. Our admissions team will call you within 24 hours to confirm your batch, fees and start date.',
+      'Open the admissions page and complete the online admission form with student, guardian and program details. The admissions team will help you confirm your batch, fees and start date.',
   },
   {
     question: 'What documents are required for admission?',
@@ -64,7 +64,7 @@ const admissionsFaqs: Faq[] = [
   {
     question: 'What are the enrollment and monthly fees?',
     answer:
-      'Fees vary by program, batch frequency and age group. We follow a transparent hierarchy of Student Custom > Program Fee > Global Default. Final fees are confirmed during onboarding.',
+      'Fees vary by program, batch frequency and age group. Ask the admissions team to confirm the total for your chosen schedule, including any one-time charges.',
   },
   {
     question: 'Can I enroll in more than one martial art at the same time?',
@@ -122,19 +122,17 @@ const FaqGroup = ({
 );
 
 export default function ProgramsAdmissionsFaqSection() {
-
   return (
     <section
       id="programs-admissions-faq"
       aria-labelledby="programs-admissions-faq-heading"
       className="section-shell gs-section gs-section-alt"
     >
-
       <div className="section-stack relative z-10">
         <SectionHeader
           eyebrow="Programs & Admissions"
-          title="Everything Parents & Students"
-          accent="Ask Us"
+          title="Programs and"
+          accent="admissions"
           headingId="programs-admissions-faq-heading"
           description="Real questions we get every week from parents and students in Lucknow about our martial arts programs and the admission process."
         />

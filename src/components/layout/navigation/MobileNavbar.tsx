@@ -43,35 +43,35 @@ export function MobileNavbar() {
         <div className="flex h-[var(--nav-height)] items-center justify-between gap-1">
           <Link
             to="/"
-            className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
-            aria-label="Go to homepage"
+            className="flex min-w-0 items-center gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+            aria-label="Ghatak Sports Academy India home"
             onClick={closeMenu}
           >
             <img
               src="/assets/images/crest.webp"
-              alt="Ghatak Sports Academy India Logo"
+              alt=""
               width={36}
               height={36}
-              className="h-10 w-10 shrink-0 object-contain"
+              className="size-10 max-[360px]:size-8 max-[320px]:hidden shrink-0 object-contain"
               loading="eager"
               decoding="async"
             />
-            <span className="flex min-w-0 flex-col">
-              <span className="font-display text-xl leading-none">
-                GSAI<span className="text-ember">.</span>
-              </span>
-              <span className="hidden min-[480px]:block mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-bone/60">
-                Ghatak Sports Academy
-              </span>
+            <span className="font-display text-[14px] min-[380px]:text-[16px] leading-[1.08] tracking-tight max-[330px]:text-[12px]">
+              Ghatak Sports{' '}
+              <span className="block text-ember">Academy India</span>
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/enroll"
-              className="flex min-h-11 items-center gap-1 rounded-full bg-ember px-3 text-xs font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
-              aria-label="Enroll at Ghatak Sports Academy"
+              className="flex min-h-11 items-center gap-1 rounded-full bg-ember px-3 max-[360px]:px-2 text-xs font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
+              aria-label="Enroll at Ghatak Sports Academy India"
             >
-              Enroll <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Enroll{' '}
+              <ArrowUpRight
+                className="h-3.5 w-3.5 max-[360px]:hidden"
+                aria-hidden="true"
+              />
             </Link>
 
             <button
@@ -126,13 +126,13 @@ export function MobileNavbar() {
                 id="mobile-nav-title"
                 className="text-3xl font-semibold tracking-tight"
               >
-                Explore GSAI
+                Explore the academy
               </h2>
               <p
                 id="mobile-nav-description"
                 className="mt-1 text-xs text-bone/60"
               >
-                Explore the academy. Find your discipline.
+                Programs, admissions and student resources
               </p>
             </header>
 

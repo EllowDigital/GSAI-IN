@@ -22,7 +22,7 @@ export function DesktopNavbar() {
       <Link
         to="/"
         className="flex shrink-0 items-center gap-2 rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
-        aria-label="GSAI home"
+        aria-label="Ghatak Sports Academy India home"
       >
         <img
           src="/assets/images/crest.webp"
@@ -31,8 +31,8 @@ export function DesktopNavbar() {
           height={44}
           className="size-11"
         />
-        <span className="font-display text-xl leading-none">
-          GSAI<span className="text-ember">.</span>
+        <span className="font-display text-[14px] min-[380px]:text-[16px] leading-[1.08] tracking-tight max-[330px]:text-[12px]">
+          Ghatak Sports <span className="block text-ember">Academy India</span>
         </span>
       </Link>
       <div className="flex items-center gap-px">
@@ -87,7 +87,7 @@ export function DesktopNavbar() {
         </Link>
         <Link
           to="/enroll"
-          aria-label="Enroll at Ghatak Sports Academy"
+          aria-label="Enroll at Ghatak Sports Academy India"
           className="inline-flex min-h-11 items-center gap-1 rounded-full bg-ember px-4 text-sm font-semibold text-ember-foreground transition-colors hover:bg-ember-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
         >
           Enroll <ArrowUpRight className="size-4" aria-hidden />

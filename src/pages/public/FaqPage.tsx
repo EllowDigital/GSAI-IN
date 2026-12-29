@@ -16,8 +16,8 @@ export default function FaqPage() {
           eyebrow="Questions & answers"
           ctaTo="/contact"
           ctaLabel="Ask a question"
-          title="Frequently asked"
-          accent="questions."
+          title="Training and"
+          accent="admission FAQs."
           description="Find answers about fees, age groups, classes, facilities and how to enroll."
         />
         <FaqSection standalone />

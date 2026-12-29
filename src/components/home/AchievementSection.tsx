@@ -49,7 +49,7 @@ const achievements = [
     icon: Crown,
     title: 'Academy Excellence',
     description:
-      'Ghatak Sports Academy recognized as the leading martial arts training center in the region.',
+      'Ghatak Sports Academy India recognized as the leading martial arts training center in the region.',
     category: 'Institution',
     year: '2025',
   },

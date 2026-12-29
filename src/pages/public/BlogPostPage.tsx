@@ -212,9 +212,9 @@ export default function BlogPost() {
               <div className="absolute top-0 right-0 w-64 h-64 bg-ember/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold text-bone mb-3">
+                <h2 className="text-2xl font-bold text-bone mb-3">
                   Ready to Start Your Martial Arts Journey?
-                </h3>
+                </h2>
                 <p className="text-bone/60 mb-6 max-w-2xl">
                   Join Ghatak Sports Academy India and train with certified
                   professional coaches. Transform your life through discipline

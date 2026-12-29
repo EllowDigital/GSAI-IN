@@ -18,7 +18,9 @@ import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
 // Canonical NAP (Name, Address, Phone) — must stay consistent everywhere
 const NAP = {
-  name: BRAND, address: ADDRESS, phone: PHONE,
+  name: BRAND,
+  address: ADDRESS,
+  phone: PHONE,
   altPhone: '+91 83550 62424',
   email: ACADEMY_CONTACT_EMAIL,
   website: ORIGIN,
@@ -33,12 +35,11 @@ type Citation = {
     | 'Business Directory'
     | 'Sports Directory'
     | 'Social Profile';
-  verified?: boolean;
 };
 
 const citations: Citation[] = [
   {
-    name: 'Google Business Profile',
+    name: 'Indira Nagar on Google Maps',
     url: DIRECTIONS,
     category: 'Map / Search',
   },
@@ -88,12 +89,12 @@ const citations: Citation[] = [
     category: 'Business Directory',
   },
   {
-    name: 'Sportskeeda Profile',
+    name: 'Sportskeeda',
     url: 'https://www.sportskeeda.com/',
     category: 'Sports Directory',
   },
   {
-    name: 'Khelo India Center Listing',
+    name: 'Khelo India',
     url: 'https://kheloindia.gov.in/',
     category: 'Sports Directory',
   },
@@ -124,7 +125,7 @@ const citations: Citation[] = [
   },
   {
     name: 'YouTube',
-    url: 'https://youtube.com/@ghataksportsacademy',
+    url: 'https://www.youtube.com/@ghatakgsai',
     category: 'Social Profile',
   },
 ];
@@ -146,7 +147,7 @@ export default function CitationsPage() {
             eyebrow="Directory listings"
             title="Citations &"
             accent="Directory listings"
-            description="Our verified presence across business directories, map services and sports listings. Use the details below when citing or linking to the academy."
+            description="Use our address and phone numbers to plan a visit. The links below also include third-party map searches, directories and sports organisations."
           />
 
           {/* Canonical NAP card */}
@@ -249,12 +250,6 @@ export default function CitationsPage() {
                       >
                         <span className="flex items-center gap-2 text-bone group-hover:text-ember">
                           {c.name}
-                          {c.verified && (
-                            <ShieldCheck
-                              className="w-4 h-4 text-emerald-400"
-                              aria-label="Verified listing"
-                            />
-                          )}
                         </span>
                         <ExternalLink className="w-4 h-4 text-bone/60 group-hover:text-ember" />
                       </a>
@@ -273,7 +268,7 @@ export default function CitationsPage() {
             >
               {NAP.email}
             </a>{' '}
-            so we can keep our NAP details consistent across the web.
+            so we can keep our contact information up to date.
           </p>
         </div>
       </div>

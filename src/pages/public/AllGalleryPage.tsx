@@ -358,7 +358,9 @@ export default function AllGalleryPage() {
                           resize: 'cover',
                         }}
                         alt={
-                          img.caption || `Academy gallery image ${index + 1}`
+                          img.caption ||
+                          img.tag ||
+                          `Ghatak Sports Academy India gallery photo ${index + 1}`
                         }
                         loading="lazy"
                         decoding="async"
@@ -456,7 +458,11 @@ export default function AllGalleryPage() {
                   format: 'webp',
                   resize: 'contain',
                 }}
-                alt={selectedImage.caption || 'Gallery image'}
+                alt={
+                  selectedImage.caption ||
+                  selectedImage.tag ||
+                  'Ghatak Sports Academy India gallery photo'
+                }
                 loading="eager"
                 sizes="(min-width:1280px) 1152px, 92vw"
                 srcSetWidths={[640, 1024, 1600, 2200]}

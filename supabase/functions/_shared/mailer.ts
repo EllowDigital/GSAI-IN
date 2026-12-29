@@ -431,7 +431,7 @@ export function renderLetter(letter: Letter) {
   const after = login ? details() : '';
 
   const phoneTel = toTelHref(ACADEMY_PHONE);
-  const footerLocation = pair('GSAI · Lucknow, India', 'GSAI · लखनऊ, भारत');
+  const footerLocation = pair('Ghatak Sports Academy India · Lucknow, India', 'Ghatak Sports Academy India · लखनऊ, भारत');
   const footerPhoneLabel = pair('Phone', 'फ़ोन');
   const footerHelp = pair(
     'Reply to this email or call us if you have any questions.',
@@ -498,7 +498,7 @@ export function renderLetter(letter: Letter) {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td width="54" valign="middle">
-                    <img width="42" height="42" style="display:block;background:#ffffff;border-radius:10px;border:1px solid rgba(255,255,255,0.12)" alt="GSAI" src="${site}/icons/android-chrome-192x192.png">
+                    <img width="42" height="42" style="display:block;background:#ffffff;border-radius:10px;border:1px solid rgba(255,255,255,0.12)" alt="Ghatak Sports Academy India" src="${site}/icons/android-chrome-192x192.png">
                   </td>
                   <td valign="middle" style="padding-left:2px;color:#ffffff">
                     <div style="font-size:16px;font-weight:bold;line-height:1.3;letter-spacing:-0.01em">${escape(ACADEMY_NAME)}</div>

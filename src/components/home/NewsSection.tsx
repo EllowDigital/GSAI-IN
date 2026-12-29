@@ -55,7 +55,7 @@ export default function NewsSection() {
           eyebrow="Latest Updates"
           title="News &"
           accent="Highlights"
-          description="Stay updated with the latest announcements, achievements, and inspiring moments from Ghatak Sports Academy."
+          description="Stay updated with the latest announcements, achievements, and inspiring moments from Ghatak Sports Academy India."
         />
         <NewsFeed preview />
       </div>

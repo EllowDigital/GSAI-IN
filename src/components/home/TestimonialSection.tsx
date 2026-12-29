@@ -24,7 +24,7 @@ const testimonials = [
   {
     name: 'Shriti Yadav',
     quote:
-      'Joining Ghatak Sports Academy India has been a life-changing experience. The coaches are highly skilled and motivating. Proud to be part of the GSAI family!',
+      'Joining Ghatak Sports Academy India has been a life-changing experience. The coaches are highly skilled and motivating. Proud to be part of the Ghatak Sports Academy India family!',
     role: 'Taekwondo Student',
     program: 'Taekwondo',
     experience: '2+ years',
@@ -54,7 +54,7 @@ const testimonials = [
   {
     name: 'Shivansh Yadav',
     quote:
-      'The training, events, and community spirit at GSAI are unmatched. I feel stronger and more confident every day.',
+      'The training, events, and community spirit at Ghatak Sports Academy India are unmatched. I feel stronger and more confident every day.',
     role: 'Martial Arts Enthusiast',
     program: 'Mixed Martial Arts',
     experience: '2+ years',
@@ -64,7 +64,7 @@ const testimonials = [
   {
     name: 'Dr. Priya Sharma',
     quote:
-      "The holistic approach to fitness and mental well-being at GSAI is remarkable. It's not just about physical training but overall personality development.",
+      "The holistic approach to fitness and mental well-being at Ghatak Sports Academy India is remarkable. It's not just about physical training but overall personality development.",
     role: 'Fitness Enthusiast & Doctor',
     program: 'Fitness Training',
     experience: '1+ years',
@@ -74,7 +74,7 @@ const testimonials = [
   {
     name: 'Rahul Kumar',
     quote:
-      'From being a complete beginner to competing at state level - GSAI has transformed my journey. The personal attention and world-class training make all the difference.',
+      'From being a complete beginner to competing at state level - Ghatak Sports Academy India has transformed my journey. The personal attention and world-class training make all the difference.',
     role: 'Competitive Athlete',
     program: 'Competition Training',
     experience: '4+ years',
@@ -162,7 +162,7 @@ export default function TestimonialSection() {
         <SectionHeader
           eyebrow="Community Voices"
           title="What Our"
-          accent="GSAI Community Says"
+          accent="Ghatak Sports Academy India Community Says"
           headingId="testimonial-heading"
           description="Real voices from students, parents, and athletes who’ve grown with Ghatak Sports Academy India."
         />

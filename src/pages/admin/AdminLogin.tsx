@@ -33,8 +33,8 @@ export default function AdminLogin() {
   const { state } = useLocation();
   useEffect(() => {
     document.title = isEditorPortal
-      ? 'Sign in | GSAI CMS'
-      : 'Sign in | GSAI Admin';
+      ? 'Sign in | Ghatak Sports Academy India CMS'
+      : 'Sign in | Ghatak Sports Academy India Admin';
     const update = () => setOnline(navigator.onLine);
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
@@ -80,10 +80,10 @@ export default function AdminLogin() {
             src="/assets/images/logo.webp"
             width="52"
             height="52"
-            alt="GSAI"
+            alt="Ghatak Sports Academy India"
           />
           <div>
-            <p className="text-base font-bold">Ghatak Sports Academy</p>
+            <p className="text-base font-bold">Ghatak Sports Academy India</p>
             <p className="text-sm text-muted-foreground">
               {isEditorPortal ? 'Website CMS' : 'Administration'}
             </p>

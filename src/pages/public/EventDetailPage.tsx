@@ -1,3 +1,4 @@
+import { ADDRESS, PHONE } from '@/seo/identity';
 import { PublicSkeleton } from '@/components/public/PublicLoading';
 import { eventDates } from '@/utils/publicDate';
 import { SmartImage } from '@/components/ui/smart-image';
@@ -106,7 +107,7 @@ export default function EventDetail() {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-5 w-5 text-ember" />
                   <span className="text-sm font-medium text-bone">
-                    {event.location || 'Ghatak Sports Academy India, Lucknow'}
+                    {event.location || 'Venue to be confirmed'}
                   </span>
                 </div>
 
@@ -148,7 +149,7 @@ export default function EventDetail() {
                       Event Details
                     </h2>
                     <div className="prose prose-lg max-w-none prose-invert prose-p:text-bone/75 prose-headings:text-bone">
-                      <p
+                      <div
                         className="leading-relaxed whitespace-pre-wrap"
                         dangerouslySetInnerHTML={{
                           __html: sanitizedEventDescription,
@@ -161,49 +162,26 @@ export default function EventDetail() {
                 <section>
                   <h2 className="text-2xl font-bold text-bone mb-6 flex items-center gap-2">
                     <span className="w-1 h-8 bg-ember rounded-full"></span>
-                    What to Expect
+                    Planning a visit
                   </h2>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">
-                        Professional Training
-                      </h3>
-                      <p className="text-sm text-bone/60">
-                        Learn from certified martial arts coaches
-                      </p>
-                    </div>
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">
-                        All Skill Levels
-                      </h3>
-                      <p className="text-sm text-bone/60">
-                        Suitable for beginners to advanced practitioners
-                      </p>
-                    </div>
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">
-                        Equipment Provided
-                      </h3>
-                      <p className="text-sm text-bone/60">
-                        All necessary training equipment included
-                      </p>
-                    </div>
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">Certificate</h3>
-                      <p className="text-sm text-bone/60">
-                        Receive completion certificate
-                      </p>
-                    </div>
-                  </div>
+                  <p className="leading-relaxed text-bone/75">
+                    Check the event dates and venue before travelling. Ask the
+                    organiser about age groups, equipment and registration
+                    deadlines. For future dates, see the{' '}
+                    <Link className="text-ember hover:underline" to="/events">
+                      academy events calendar
+                    </Link>
+                    .
+                  </p>
                 </section>
               </div>
 
               {/* Sidebar */}
               <div className="space-y-6">
                 <div className="gs-card p-5 sm:p-6">
-                  <h3 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
+                  <h2 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
                     Event Information
-                  </h3>
+                  </h2>
                   <div className="space-y-4 text-sm">
                     <div className="flex justify-between items-center">
                       <span className="text-bone/60">Duration:</span>
@@ -214,7 +192,7 @@ export default function EventDetail() {
                     <div className="flex justify-between items-center">
                       <span className="text-bone/60">Venue:</span>
                       <span className="font-medium text-bone text-right">
-                        GSAI Campus
+                        {event.location || 'Check with the academy'}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
@@ -227,27 +205,27 @@ export default function EventDetail() {
                 </div>
 
                 <div className="gs-card p-5 sm:p-6">
-                  <h3 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
+                  <h2 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
                     Contact Information
-                  </h3>
+                  </h2>
                   <div className="space-y-3 text-sm">
                     <p className="text-bone/75 flex flex-col gap-1">
                       <strong className="text-bone">Phone:</strong>
                       <span className="text-bone/60 hover:text-ember transition-colors">
-                        +91 6394135988
+                        <a href="tel:+916394135988">{PHONE}</a>
                       </span>
                     </p>
                     <p className="text-bone/75 flex flex-col gap-1">
                       <strong className="text-bone">Email:</strong>
                       <span className="text-bone/60 hover:text-ember transition-colors">
-                        {ACADEMY_CONTACT_EMAIL}
+                        <a href={'mailto:' + ACADEMY_CONTACT_EMAIL}>
+                          {ACADEMY_CONTACT_EMAIL}
+                        </a>
                       </span>
                     </p>
                     <p className="text-bone/75 flex flex-col gap-1">
                       <strong className="text-bone">Address:</strong>
-                      <span className="text-bone/60">
-                        Badshah kheda, Takrohi Rd, Indira Nagar, Lucknow
-                      </span>
+                      <span className="text-bone/60">{ADDRESS}</span>
                     </p>
                   </div>
                 </div>
@@ -289,9 +267,9 @@ export default function EventDetail() {
               <div className="absolute top-0 right-0 w-64 h-64 bg-ember/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold text-bone mb-2">
-                  Interested in This Event?
-                </h3>
+                <h2 className="text-2xl font-bold text-bone mb-2">
+                  Questions about events?
+                </h2>
                 <p className="text-bone/60 mb-6 max-w-2xl">
                   Contact us to register or learn more about upcoming events at
                   Ghatak Sports Academy India.

@@ -11,7 +11,7 @@ export default function AllNewsPage() {
           eyebrow="Academy news"
           title="News &"
           accent="Highlights"
-          description="Stay updated with the latest announcements, achievements and inspiring moments from Ghatak Sports Academy."
+          description="Stay updated with the latest announcements, achievements and inspiring moments from Ghatak Sports Academy India."
         />
         <section className="public-page-container pb-20" aria-label="All news">
           <NewsFeed />

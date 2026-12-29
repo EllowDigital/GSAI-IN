@@ -4,7 +4,8 @@ import { PracticeArc } from '@/components/icons/AcademyMarks';
 import AcademyPhoto, {
   type AcademyScene,
 } from '@/components/public/AcademyPhoto';
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import NotFound from './NotFoundPage';
 
 import {
   ArrowLeft,
@@ -31,10 +32,17 @@ export default function ProgramDetail() {
   const { slug } = useParams<{ slug: string }>();
   const program = programs.find((p) => p.slug === slug);
 
-  if (!program) return <Navigate to="/programs" replace />;
+  if (!program) return <NotFound />;
 
   const scene = scenes[program.slug];
-  const otherPrograms = programs.filter((p) => p.slug !== slug).slice(0, 3);
+  const otherPrograms = programs
+    .filter((p) => p.slug !== slug)
+    .sort(
+      (a, b) =>
+        Number(b.category === program.category) -
+        Number(a.category === program.category)
+    )
+    .slice(0, 3);
   return (
     <>
       <Seo page={programPage(program)} />
@@ -56,7 +64,9 @@ export default function ProgramDetail() {
                 </span>
                 <span className="gs-tag">{program.category}</span>
               </div>
-              <h1 className="mb-5 mt-4">{program.title}</h1>
+              <h1 className="mb-5 mt-4">
+                {program.title} <span className="text-ember">in Lucknow</span>
+              </h1>
               <p className="max-w-2xl leading-relaxed text-bone/75 sm:text-lg">
                 {program.fullDescription}
               </p>
@@ -185,7 +195,7 @@ export default function ProgramDetail() {
               items={[
                 {
                   to: `/enroll?program=${encodeURIComponent(program.title)}`,
-                  label: 'Ghatak Sports Admission & Enroll',
+                  label: 'Online admission form',
                   description:
                     'Start your enrollment at Ghatak Sports Academy India. Apply now for admission.',
                 },

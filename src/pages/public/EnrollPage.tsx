@@ -376,9 +376,9 @@ export default function EnrollPage() {
                   <PublicPageIntro
                     embedded
                     eyebrow="Academy admissions"
-                    title="Apply for"
-                    accent="admission."
-                    description="Apply for martial arts and fitness training for kids, teens and adults. Have your contact details and Aadhaar number ready."
+                    title="Apply for training"
+                    accent="in Lucknow."
+                    description="Complete the admission form with student and guardian details, your Aadhaar number and your preferred martial arts or fitness program. Confirm fees and class timings with the academy."
                     ctaTo="/faq"
                     ctaLabel="Admissions questions"
                   />

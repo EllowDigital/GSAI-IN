@@ -138,17 +138,20 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
                 width="48"
                 height="48"
               />
-              Ghatak Sports Academy India™
+              Ghatak Sports Academy India
             </Link>
             <p className="my-5 leading-relaxed">
-              Martial arts, combat sports and fitness coaching for children, teenagers and adults in Lucknow.
+              Martial arts, combat sports and fitness coaching for children,
+              teenagers and adults in Lucknow.
             </p>
             <address className="not-italic leading-relaxed">
               <Link className="block hover:text-ember" to="/locations/lucknow">
                 {ADDRESS}
               </Link>
               <p className="mt-3">
-                <Link to="/contact" className="hover:text-ember">Check batch timings and directions</Link>
+                <Link to="/contact" className="hover:text-ember">
+                  Check batch timings and directions
+                </Link>
               </p>
               <a
                 className="mt-3 flex min-h-10 items-center text-bone hover:text-ember"
@@ -205,8 +208,8 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-bone/10 py-6 text-xs text-bone/70">
           <p className="mr-auto">
-            © {new Date().getFullYear()} Ghatak Sports Academy India™. All
-            rights reserved.
+            © {new Date().getFullYear()} Ghatak Sports Academy India. All rights
+            reserved.
           </p>
           <Link to="/privacy" className="py-3 hover:text-ember">
             Privacy Policy

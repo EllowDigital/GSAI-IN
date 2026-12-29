@@ -1,72 +1,72 @@
-import { useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 
-const DEFAULT_TITLE = 'GSAI Portal';
+const DEFAULT_TITLE = 'Ghatak Sports Academy India Portal';
 
 function getDashboardAdminTitle(pathname: string): string {
   if (pathname === '/admin/dashboard')
-    return 'Admin Dashboard | GSAI Admin Portal';
+    return 'Admin Dashboard | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/enrollments'))
-    return 'Enrollment Requests | GSAI Admin Portal';
+    return 'Enrollment Requests | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/students'))
-    return 'Students | GSAI Admin Portal';
+    return 'Students | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/fees'))
-    return 'Fees Manager | GSAI Admin Portal';
+    return 'Fees Manager | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/progression'))
-    return 'Progression | GSAI Admin Portal';
+    return 'Progression | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/disciplines'))
-    return 'Disciplines | GSAI Admin Portal';
+    return 'Disciplines | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/events'))
-    return 'Events | GSAI Admin Portal';
+    return 'Events | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/competitions'))
-    return 'Competitions | GSAI Admin Portal';
+    return 'Competitions | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/blogs'))
-    return 'Blogs | GSAI Admin Portal';
+    return 'Blogs | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/news'))
-    return 'News | GSAI Admin Portal';
+    return 'News | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/gallery'))
-    return 'Gallery | GSAI Admin Portal';
+    return 'Gallery | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/testimonials'))
-    return 'Testimonials | GSAI Admin Portal';
+    return 'Testimonials | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/announcements'))
-    return 'Announcements | GSAI Admin Portal';
+    return 'Announcements | Ghatak Sports Academy India Admin Portal';
   if (pathname.startsWith('/admin/dashboard/about'))
-    return 'About Academy | GSAI Admin Portal';
-  return 'Admin Portal | GSAI Admin Portal';
+    return 'About Academy | Ghatak Sports Academy India Admin Portal';
+  return 'Admin Portal | Ghatak Sports Academy India Admin Portal';
 }
 
 function resolveRouteTitle(pathname: string): string {
   if (pathname === '/student')
-    return 'Ghatak Sports Student Portal | GSAI Portal';
-  if (pathname === '/student/login') return 'Student Login | GSAI Portal';
-  if (pathname === '/student/set-password') return 'Set Password | GSAI Portal';
+    return 'Student Portal | Ghatak Sports Academy India Portal';
+  if (pathname === '/student/login')
+    return 'Student Login | Ghatak Sports Academy India Portal';
+  if (pathname === '/student/set-password')
+    return 'Set Password | Ghatak Sports Academy India Portal';
   if (pathname === '/student/dashboard')
-    return 'Student Dashboard | GSAI Portal';
+    return 'Student Dashboard | Ghatak Sports Academy India Portal';
 
-  if (pathname === '/admin/login') return 'Admin Access | GSAI Security';
+  if (pathname === '/admin/login')
+    return 'Admin Access | Ghatak Sports Academy India Security';
   if (pathname.startsWith('/admin/dashboard'))
     return getDashboardAdminTitle(pathname);
 
-  if (pathname.startsWith('/admin')) return 'Admin Portal | GSAI Admin Portal';
-  if (pathname.startsWith('/student')) return 'Student Portal | GSAI Portal';
+  if (pathname.startsWith('/admin'))
+    return 'Admin Portal | Ghatak Sports Academy India Admin Portal';
+  if (pathname.startsWith('/student'))
+    return 'Student Portal | Ghatak Sports Academy India Portal';
 
   return DEFAULT_TITLE;
 }
 
 const RouteTitleManager = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    // Public pages own their metadata through Helmet.
-    if (!/^\/(?:admin|cms|student)(?:\/|$)/.test(location.pathname)) return;
-    const nextTitle = resolveRouteTitle(location.pathname) || DEFAULT_TITLE;
-
-    if (document.title !== nextTitle) {
-      document.title = nextTitle;
-    }
-  }, [location.pathname]);
-
-  return null;
+  const { pathname } = useLocation();
+  if (!/^\/(?:admin|cms|student)(?:\/|$)/i.test(pathname)) return null;
+  return (
+    <Helmet>
+      <title>{resolveRouteTitle(pathname)}</title>
+      <meta name="robots" content="noindex, nofollow" />
+    </Helmet>
+  );
 };
 
 export default RouteTitleManager;

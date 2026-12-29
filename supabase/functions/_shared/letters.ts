@@ -98,7 +98,7 @@ export function submission(e: Enrollment): Letter {
 
 function signIn(c: Credentials): Letter {
   return {
-    subject: 'Your GSAI student login details',
+    subject: 'Your Ghatak Sports Academy India student login details',
     intro: 'Use the details below to activate your student account.',
     rows: [
       ['Student ID', c.loginId],
@@ -113,7 +113,7 @@ function signIn(c: Credentials): Letter {
       supportNote.en,
     ],
     hi: {
-      subject: 'आपके GSAI छात्र खाते का लॉगिन विवरण',
+      subject: 'आपके Ghatak Sports Academy India छात्र खाते का लॉगिन विवरण',
       intro: 'अपना छात्र खाता सक्रिय करने के लिए नीचे दिए गए विवरण का उपयोग करें।',
       notes: [
         'चरण 1: पोर्टल खोलें और अपनी छात्र आईडी तथा अस्थायी पासवर्ड से लॉग इन करें।',
@@ -140,14 +140,14 @@ export function welcome(
     ...login,
     language: e.preferred_language,
     subject: approval
-      ? `Enrollment approved · Welcome to GSAI${programSuffix}`
-      : `Your GSAI student account is ready${programSuffix}`,
+      ? `Enrollment approved · Welcome to Ghatak Sports Academy India${programSuffix}`
+      : `Your Ghatak Sports Academy India student account is ready${programSuffix}`,
     intro: `Welcome, ${e.student_name}! Your student account is now active${program ? ` for ${program}` : ''}. Follow the steps below to set your password.`,
     hi: {
       ...login.hi!,
       subject: approval
-        ? `प्रवेश स्वीकृत · GSAI में आपका स्वागत है${programSuffix}`
-        : `आपका GSAI छात्र खाता तैयार है${programSuffix}`,
+        ? `प्रवेश स्वीकृत · Ghatak Sports Academy India में आपका स्वागत है${programSuffix}`
+        : `आपका Ghatak Sports Academy India छात्र खाता तैयार है${programSuffix}`,
       intro: `नमस्ते ${e.student_name}, आपका स्वागत है! ${program ? `${program} के लिए ` : ''}आपका छात्र खाता सक्रिय हो गया है। पासवर्ड सेट करने के लिए नीचे दिए गए चरणों का पालन करें।`,
     },
     rows: [...login.rows!, ...contactRows(e)!],
@@ -158,12 +158,12 @@ export function freshPin(c: Credentials): Letter {
   const login = signIn(c);
   return {
     ...login,
-    subject: 'New GSAI first-login PIN (expires in 15 min)',
+    subject: 'New Ghatak Sports Academy India first-login PIN (expires in 15 min)',
     intro:
       'Your previous PIN has been replaced. Use the new details below to complete your login.',
     hi: {
       ...login.hi!,
-      subject: 'नया GSAI फर्स्ट-लॉगिन पिन (15 मिनट तक मान्य)',
+      subject: 'नया Ghatak Sports Academy India फर्स्ट-लॉगिन पिन (15 मिनट तक मान्य)',
       intro:
         'आपका पुराना पिन बदल दिया गया है। लॉग इन पूरा करने के लिए नीचे दिए गए नए विवरण का उपयोग करें।',
     },
@@ -174,8 +174,8 @@ export function freshPin(c: Credentials): Letter {
 export function passwordChanged(login: string, setup: boolean): Letter {
   return {
     subject: setup
-      ? 'Your GSAI password has been updated'
-      : 'Action needed · Your GSAI password was reset',
+      ? 'Your Ghatak Sports Academy India password has been updated'
+      : 'Action needed · Your Ghatak Sports Academy India password was reset',
     intro: setup
       ? 'Your new password is saved and ready to use. No further action is required.'
       : 'An administrator has reset your password. Follow the steps below to regain access securely.',
@@ -193,8 +193,8 @@ export function passwordChanged(login: string, setup: boolean): Letter {
         ],
     hi: {
       subject: setup
-        ? 'आपका GSAI पासवर्ड अपडेट हो गया है'
-        : 'आवश्यक सूचना · आपका GSAI पासवर्ड रीसेट किया गया है',
+        ? 'आपका Ghatak Sports Academy India पासवर्ड अपडेट हो गया है'
+        : 'आवश्यक सूचना · आपका Ghatak Sports Academy India पासवर्ड रीसेट किया गया है',
       intro: setup
         ? 'आपका नया पासवर्ड सुरक्षित हो गया है और अब आप इससे लॉग इन कर सकते हैं।'
         : 'व्यवस्थापक ने आपका पासवर्ड रीसेट किया है। सुरक्षित रूप से लॉग इन करने के लिए नीचे दिए गए चरणों का पालन करें।',
@@ -240,7 +240,7 @@ export function accessLetter(data: AccessNotice): Letter {
   }
 
   return {
-    subject: 'Your GSAI website publishing access',
+    subject: 'Your Ghatak Sports Academy India website publishing access',
     intro: `Hello ${data.display_name}, the academy has granted you access to the website CMS. Review your assigned permissions below.`,
     rows: [
       [
@@ -258,7 +258,7 @@ export function accessLetter(data: AccessNotice): Letter {
       supportNote.en,
     ],
     hi: {
-      subject: 'GSAI वेबसाइट पर प्रकाशन की अनुमति',
+      subject: 'Ghatak Sports Academy India वेबसाइट पर प्रकाशन की अनुमति',
       intro: `नमस्ते ${data.display_name}, अकादमी ने आपको वेबसाइट के सीएमएस (CMS) का उपयोग करने की अनुमति दी है। नीचे अपनी अनुमतियाँ देखें।`,
       notes: [
         'लॉग इन: नीचे दिए गए सीएमएस लिंक पर अपनी छात्र आईडी और मौजूदा पासवर्ड से लॉग इन करें। पहली बार लॉग इन कर रहे हैं, तो पहले छात्र पोर्टल में पासवर्ड बनाएँ।',
@@ -286,7 +286,7 @@ export function stageLetter(
       : `Update on your${program ? ` ${program}` : ''} enrollment request`,
     intro: contacted
       ? 'We have received your enrollment request. Please call or contact the academy to confirm the next steps.'
-      : 'Thank you for your interest in GSAI. We are unable to approve this enrollment at this time—please contact the academy if you would like more guidance.',
+      : 'Thank you for your interest in Ghatak Sports Academy India. We are unable to approve this enrollment at this time—please contact the academy if you would like more guidance.',
     rows: [
       ['Student', e.student_name],
       ['Programme', e.program],
@@ -304,7 +304,7 @@ export function stageLetter(
         : `${program ? `${program} ` : ''}प्रवेश आवेदन की स्थिति`,
       intro: contacted
         ? 'आपका प्रवेश आवेदन प्राप्त हो गया है। आगे की प्रक्रिया की पुष्टि के लिए कृपया अकादमी से संपर्क करें।'
-        : 'GSAI में रुचि दिखाने के लिए धन्यवाद। फिलहाल हम आपका प्रवेश आवेदन स्वीकार नहीं कर सकते—अधिक जानकारी या मार्गदर्शन के लिए अकादमी से संपर्क करें।',
+        : 'Ghatak Sports Academy India में रुचि दिखाने के लिए धन्यवाद। फिलहाल हम आपका प्रवेश आवेदन स्वीकार नहीं कर सकते—अधिक जानकारी या मार्गदर्शन के लिए अकादमी से संपर्क करें।',
       notes: [
         contacted
           ? 'तेज़ सहायता के लिए संपर्क करते समय छात्र का नाम और कार्यक्रम का विवरण तैयार रखें।'

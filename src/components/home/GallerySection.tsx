@@ -45,7 +45,7 @@ export default function GallerySection() {
           eyebrow="Our Gallery"
           title="Academy"
           accent="Moments"
-          description="A glimpse into our training sessions, tournaments, and the vibrant community at Ghatak Sports Academy."
+          description="A glimpse into our training sessions, tournaments, and the vibrant community at Ghatak Sports Academy India."
         />
 
         {isLoading ? (
@@ -72,7 +72,7 @@ export default function GallerySection() {
 
                 role="button"
                 tabIndex={0}
-                aria-label={`View photo ${idx + 1}: ${image.caption || 'Ghatak Sports Academy'}`}
+                aria-label={`View photo ${idx + 1}: ${image.caption || 'Ghatak Sports Academy India'}`}
                 onClick={() => handleImageClick(idx)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -103,7 +103,11 @@ export default function GallerySection() {
                     srcSetWidths={
                       idx === 0 ? [600, 900, 1200, 1600] : [320, 480, 640, 800]
                     }
-                    alt={image.caption || 'Gallery Image'}
+                    alt={
+                      image.caption ||
+                      image.tag ||
+                      'Ghatak Sports Academy India gallery photo'
+                    }
                     telemetryContext="gallery-grid"
                     imgClassName="object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                     sizes={
@@ -114,7 +118,7 @@ export default function GallerySection() {
                   />
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-gradient-to-t from-ink-deep/95 to-transparent group-focus-visible:opacity-100">
                     <p className="text-bone font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 group-focus-visible:translate-y-0 transition-transform duration-300">
-                      {image.caption || 'Ghatak Sports Academy'}
+                      {image.caption || 'Ghatak Sports Academy India'}
                     </p>
                     <div className="w-8 sm:w-12 h-1 mt-2 sm:mt-3 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left bg-ink-elevated" />
                   </div>
@@ -173,7 +177,11 @@ export default function GallerySection() {
                 }}
                 srcSetWidths={[800, 1200, 1800]}
                 sizes="100vw"
-                alt={galleryImages[selectedImageIndex].caption || 'Gallery'}
+                alt={
+                  galleryImages[selectedImageIndex].caption ||
+                  galleryImages[selectedImageIndex].tag ||
+                  'Ghatak Sports Academy India gallery photo'
+                }
                 loading="eager"
                 maxRetries={3}
                 telemetryContext="gallery-lightbox"

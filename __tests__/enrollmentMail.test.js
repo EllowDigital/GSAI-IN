@@ -111,7 +111,7 @@ describe('academy mail', () => {
     ]) {
       const { html, text } = renderLetter(letter);
       expect(html).toContain('Ghatak Sports Academy India');
-      expect(html).toContain('alt="GSAI"');
+      expect(html).toContain('alt="Ghatak Sports Academy India"');
       expect(html).toContain('@media');expect(text).toContain(letter.hi.subject);
       expect(html).toContain('#97132a');
       expect(html).toContain('&lt;Test&gt;');

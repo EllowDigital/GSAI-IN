@@ -18,7 +18,7 @@ import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
 const pressKitAssets = [
   {
-    label: 'GSAI Logo (WebP)',
+    label: 'Ghatak Sports Academy India Logo (WebP)',
     href: '/assets/images/logo.webp',
     icon: ImageIcon,
     type: 'Logo',
@@ -76,7 +76,7 @@ const testimonials = [
     role: 'Corporate Workshop Client',
     rating: 5,
     quote:
-      'We hosted GSAI for a self-defense workshop at our office. Incredibly professional, engaging and tailored to our team. Will book again next year.',
+      'We hosted Ghatak Sports Academy India for a self-defense workshop at our office. Incredibly professional, engaging and tailored to our team. Will book again next year.',
   },
   {
     name: 'Saurabh Mishra',

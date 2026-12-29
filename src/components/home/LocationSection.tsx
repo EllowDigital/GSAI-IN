@@ -4,8 +4,7 @@ import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useState } from 'react';
 import { MapPin, Navigation, Clock, Sparkles, ArrowRight } from 'lucide-react';
 
-const mainCampus =
-  ADDRESS;
+const mainCampus = ADDRESS;
 const branchCampus = 'Hardasi Kheda, Deva Road, Matiyari, Lucknow';
 
 const campusInfo = [
@@ -132,7 +131,7 @@ export default function LocationSection() {
           <div className="relative w-full rounded-md overflow-hidden h-[300px] sm:h-[360px] border border-ink-line/50 bg-ink-deep/20 group">
             {showMap ? (
               <iframe
-                title="Ghatak Sports Academy Locations Map"
+                title="Ghatak Sports Academy India Locations Map"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3558.268!2d81.035803!3d26.8949872!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3999596def6ea9c7%3A0x23d2ceb539bff92!2sGhatak%20Sports%20Academy%20India!5e0!3m2!1sen!2sin!4v1734875064321!5m2!1sen!2sin"
                 width="100%"
                 height="100%"

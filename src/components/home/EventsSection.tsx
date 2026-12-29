@@ -32,7 +32,7 @@ export function EventsFeed({ preview = false }: { preview?: boolean }) {
             href={'/event/' + row.id}
             date={eventDates(row.from_date, row.end_date, row.date).display}
             tag={row.tag}
-            location={row.location || 'Ghatak Sports Academy'}
+            location={row.location || 'Venue to be confirmed'}
             description={row.description}
             onRead={() => setSelected(row)}
           />

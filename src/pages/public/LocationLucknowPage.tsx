@@ -1,4 +1,4 @@
-import { ADDRESS,DIRECTIONS,PHONE } from '@/seo/identity';
+import { ADDRESS, DIRECTIONS, PHONE } from '@/seo/identity';
 import SeoContentSection from '@/components/home/SeoContentSection';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
@@ -39,9 +39,16 @@ export default function LocationLucknow() {
             <address className="mt-3 not-italic text-bone/75">
               {ADDRESS}
             </address>
-            <h2 className="mt-4 text-lg font-semibold text-bone">Plan your visit</h2>
+            <h2 className="mt-4 text-lg font-semibold text-bone">
+              Plan your visit
+            </h2>
             <p className="mt-2 text-bone/75 text-sm">
-              Call <a href="tel:+916394135988" className="text-ember">{PHONE}</a> before visiting to confirm a trial or the next batch for your age group.
+              Call{' '}
+              <a href="tel:+916394135988" className="text-ember">
+                {PHONE}
+              </a>{' '}
+              before visiting to confirm a trial or the next batch for your age
+              group.
             </p>
             <a
               className="gs-btn-ghost mt-6"

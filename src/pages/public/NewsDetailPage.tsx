@@ -1,3 +1,4 @@
+import { ADDRESS, PHONE } from '@/seo/identity';
 import { PublicSkeleton } from '@/components/public/PublicLoading';
 import { publicDate } from '@/utils/publicDate';
 import { SmartImage } from '@/components/ui/smart-image';
@@ -115,14 +116,6 @@ export default function NewsDetail() {
                   Share
                 </Button>
               </div>
-
-              {news.short_description && (
-                <div className="gs-card p-5 sm:p-6">
-                  <p className="text-bone/75 text-lg leading-relaxed italic">
-                    "{news.short_description}"
-                  </p>
-                </div>
-              )}
             </header>
 
             {/* Featured Image */}
@@ -143,34 +136,18 @@ export default function NewsDetail() {
 
             {/* Content */}
             <article className="mb-12">
-              {/* Since the news table only has short_description, we'll expand on that */}
-              <div className="prose prose-lg max-w-none prose-invert prose-p:text-bone/75 prose-headings:text-bone">
-                <p
-                  className="leading-relaxed text-lg"
-                  dangerouslySetInnerHTML={{ __html: sanitizedNewsContent }}
-                />
-
-                <div className="mt-10 p-8 bg-gradient-to-br from-ember/10 to-ink-elevated/60 rounded-2xl border border-ink-line/50">
-                  <h3 className="text-xl font-bold text-ember mb-4">
-                    Stay Connected with Ghatak Sports Academy India
-                  </h3>
-                  <p className="text-bone/75 leading-relaxed">
-                    Follow our latest news and announcements to stay updated
-                    with all the exciting developments at Ghatak Sports Academy
-                    India. From tournament results to new program launches, we
-                    keep our community informed about everything happening in
-                    our martial arts family.
-                  </p>
-                </div>
-              </div>
+              <div
+                className="prose prose-lg max-w-none prose-invert leading-relaxed text-bone/80"
+                dangerouslySetInnerHTML={{ __html: sanitizedNewsContent }}
+              />
             </article>
 
             {/* Related Information */}
             <div className="grid md:grid-cols-2 gap-6 mb-12">
               <div className="gs-card p-5 sm:p-6 hover:border-ember/30 transition-colors">
-                <h3 className="text-lg font-bold text-bone mb-3">
+                <h2 className="text-lg font-bold text-bone mb-3">
                   About Our Programs
-                </h3>
+                </h2>
                 <p className="text-bone/60 text-sm leading-relaxed mb-4">
                   Discover our comprehensive martial arts programs including
                   Karate, Taekwondo, Self-Defense, and Fitness training designed
@@ -187,27 +164,27 @@ export default function NewsDetail() {
               </div>
 
               <div className="gs-card p-5 sm:p-6 hover:border-ember/30 transition-colors">
-                <h3 className="text-lg font-bold text-bone mb-3">
+                <h2 className="text-lg font-bold text-bone mb-3">
                   Get in Touch
-                </h3>
+                </h2>
                 <div className="space-y-3 text-sm text-bone/60 mb-4">
                   <p className="flex flex-col gap-1">
                     <strong className="text-bone">Phone:</strong>
                     <span className="hover:text-ember transition-colors">
-                      +91 6394135988
+                      <a href="tel:+916394135988">{PHONE}</a>
                     </span>
                   </p>
                   <p className="flex flex-col gap-1">
                     <strong className="text-bone">Email:</strong>
                     <span className="hover:text-ember transition-colors">
-                      {ACADEMY_CONTACT_EMAIL}
+                      <a href={'mailto:' + ACADEMY_CONTACT_EMAIL}>
+                        {ACADEMY_CONTACT_EMAIL}
+                      </a>
                     </span>
                   </p>
                   <p className="flex flex-col gap-1">
                     <strong className="text-bone">Location:</strong>
-                    <span>
-                      Badshah kheda, Takrohi Rd, Indira Nagar, Lucknow
-                    </span>
+                    <span>{ADDRESS}</span>
                   </p>
                 </div>
                 <Button
@@ -256,9 +233,9 @@ export default function NewsDetail() {
               <div className="absolute top-0 right-0 w-64 h-64 bg-ember/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold text-bone mb-2">
+                <h2 className="text-2xl font-bold text-bone mb-2">
                   Join Our Martial Arts Community
-                </h3>
+                </h2>
                 <p className="text-bone/60 mb-6 max-w-2xl">
                   Be part of Ghatak Sports Academy India and start your journey
                   in martial arts with professional guidance.
@@ -269,7 +246,7 @@ export default function NewsDetail() {
                     className="bg-ember text-ember-foreground border-0 hover:bg-ember-strong "
                     size="lg"
                   >
-                    <Link to="/contact">Start Your Journey</Link>
+                    <Link to="/contact">Ask about admission</Link>
                   </Button>
                   <Button
                     asChild

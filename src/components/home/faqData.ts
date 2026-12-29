@@ -2,13 +2,13 @@ export const faqs = [
   {
     question: 'What are the enrollment fees?',
     answer:
-      'Enrollment fees vary by program. Please contact us or visit the academy for the most current fee structure.',
+      'Fees depend on the program and batch. Ask for the registration fee, monthly fee and any equipment costs for your chosen class before enrolling.',
     category: 'fees',
   },
   {
-    question: 'What age groups do you train?',
+    question: 'What age can children start karate or taekwondo?',
     answer:
-      'We train children, teens, and adults - typically ages 5 and up. Programs are tailored by age and experience.',
+      'Taekwondo starts at age four, karate at five and boxing at eight. Teens and adults can compare age and experience requirements on each program page.',
     category: 'programs',
   },
   {
@@ -20,7 +20,7 @@ export const faqs = [
   {
     question: 'What sports are included?',
     answer:
-      'We offer a diverse range: Karate, Taekwondo, Kickboxing, MMA, Boxing, Grappling, Kalaripayattu, Self-defense, as well as Cricket and Kabaddi.',
+      'Our catalogue covers karate, taekwondo, kickboxing, MMA, boxing, grappling, Kalaripayattu, self-defence and fitness. Contact us about the availability of cricket and kabaddi.',
     category: 'programs',
   },
   {

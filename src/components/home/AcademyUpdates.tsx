@@ -27,7 +27,7 @@ export default function AcademyUpdates() {
           <div>
             <p className="gs-eyebrow mb-4">Our community</p>
             <h2 className="gs-title" id="updates-heading">
-              Life at <span className="text-ember">GSAI.</span>
+              Academy <span className="text-ember">updates.</span>
             </h2>
           </div>
           <Link to="/achievements" className="gs-link">
