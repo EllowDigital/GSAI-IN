@@ -75,6 +75,10 @@ function AdminWorkspace() {
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1024px)');
     const closeDrawer = () => setSidebarOpen(false);
+    const onHistoryChange = () => {
+      closeDrawer();
+      setCommandOpen(false);
+    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         !(event.metaKey || event.ctrlKey) ||
@@ -105,9 +109,11 @@ function AdminWorkspace() {
       }
     };
     desktop.addEventListener('change', closeDrawer);
+    window.addEventListener('popstate', onHistoryChange);
     window.addEventListener('keydown', onKeyDown);
     return () => {
       desktop.removeEventListener('change', closeDrawer);
+      window.removeEventListener('popstate', onHistoryChange);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [setSidebarMode]);
@@ -275,7 +281,10 @@ function AdminWorkspace() {
               </dl>
             </details>
           )}
-          <Suspense fallback={<AdminLoading label={'Loading ' + pageTitle} />}>
+          <Suspense
+            key={pathname}
+            fallback={<AdminLoading label={'Loading ' + pageTitle} />}
+          >
             <Outlet />
           </Suspense>
         </main>

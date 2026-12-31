@@ -1,35 +1,32 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { ADDRESS, PHONE } from '@/seo/identity';
+import { PublicSkeleton } from '@/components/public/PublicLoading';
+import { eventDates } from '@/utils/publicDate';
+import { SmartImage } from '@/components/ui/smart-image';
+import { useMemo } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, MapPin, Share2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { supabase } from '@/services/supabase/client';
-import { toast } from 'sonner';
+import { usePublicEvent } from '@/hooks/usePublicContent';
+import { ContentUnavailable } from '@/components/public/ContentUnavailable';
+import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
-import { motion } from 'framer-motion';
+
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
-import { generateEventStructuredData } from '@/utils/seoUtils';
+import { detailPage } from '@/seo/metadata';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
-interface Event {
-  id: string;
-  title: string;
-  description: string | null;
-  date: string;
-  from_date: string | null;
-  end_date: string | null;
-  image_url: string | null;
-  tag: string | null;
-  location: string | null;
-}
-
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const [event, setEvent] = useState<Event | null>(null);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: event,
+    isLoading: loading,
+    isFetching,
+    error,
+    refetch,
+  } = usePublicEvent(id ?? '');
   const rawEventDescription = event?.description || '';
 
   const enrichedEventDescription = useMemo(
@@ -49,178 +46,38 @@ export default function EventDetail() {
     [enrichedEventDescription]
   );
 
-  useEffect(() => {
-    if (!id) return;
+  const handleShare = () =>
+    sharePage(event?.title ?? '', event?.description ?? '');
 
-    const fetchEvent = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('events')
-          .select('*')
-          .eq('id', id)
-          .single();
-
-        if (error) throw error;
-        setEvent(data);
-      } catch (error) {
-        console.error('Error fetching event:', error);
-        toast.error('Failed to load event details');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEvent();
-  }, [id, navigate]);
-
-  const formatDateRange = (
-    fromDate: string | null,
-    endDate: string | null,
-    fallbackDate: string
-  ) => {
-    const startDate = fromDate || fallbackDate;
-    const start = new Date(startDate);
-
-    if (endDate && endDate !== startDate) {
-      const end = new Date(endDate);
-      return {
-        display: `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
-        isMultiDay: true,
-      };
-    }
-
-    return {
-      display: start.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      }),
-      isMultiDay: false,
-    };
-  };
-
-  const handleShare = async () => {
-    if (navigator.share && event) {
-      try {
-        await navigator.share({
-          title: event.title,
-          text: event.description || '',
-          url: window.location.href,
-        });
-      } catch (error) {
-        copyToClipboard();
-      }
-    } else {
-      copyToClipboard();
-    }
-  };
-
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success('Link copied to clipboard!');
-  };
-
-  if (loading) {
+  if (loading) return <PublicSkeleton label="event" layout="detail" />;
+  if (!event)
     return (
-      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
-        <div className="container mx-auto px-4 py-20">
-          <div className="max-w-4xl mx-auto">
-            <div className="animate-pulse space-y-8">
-              <div className="h-8 bg-bone/10 rounded w-3/4"></div>
-              <div className="aspect-video bg-bone/10 rounded-2xl"></div>
-              <div className="space-y-4">
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-2/3"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ContentUnavailable
+        title="Event"
+        archive="/events"
+        label="Events"
+        failed={!!error}
+        pending={isFetching}
+        onRetry={() => void refetch()}
+      />
     );
-  }
 
-  if (!event) {
-    return (
-      <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="text-center relative z-10">
-          <h1 className="text-3xl font-normal text-bone mb-4 font-display uppercase">
-            Event not found
-          </h1>
-          <Button
-            onClick={() => navigate('/')}
-            variant="outline"
-            className="border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back Home
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const dateInfo = formatDateRange(event.from_date, event.end_date, event.date);
-  const eventStructuredData = generateEventStructuredData({
-    id: event.id,
-    title: event.title,
-    description: event.description,
-    from_date: event.from_date || event.date,
-    to_date: event.end_date,
-    location: (event as any).location || 'Ghatak Sports Academy India, Lucknow',
-    image_url: event.image_url,
-  });
-
+  const dateInfo = eventDates(event.from_date, event.end_date, event.date);
   return (
     <>
-      <Seo
-        title={`${event.title} | Ghatak Sports Academy India™`}
-        description={
-          event.description ||
-          `Join us for ${event.title} - An exciting event at Ghatak Sports Academy India, your premier martial arts training institute.`
-        }
-        canonical={`/event/${event.id}`}
-        structuredData={[eventStructuredData]}
-      />
+      <Seo page={detailPage('event', event)} />
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="container mx-auto px-4 py-20 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-4xl mx-auto"
-          >
-            {/* Navigation */}
-            <div className="mb-8">
-              <Button
-                onClick={() => navigate('/events')}
-                variant="ghost"
-                className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Events
-              </Button>
-            </div>
-
+        <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
+          <div className="max-w-7xl mx-auto">
+            <Link className="intro-crumb hover:text-ember" to="/events">
+              <ArrowLeft aria-hidden className="size-4" />
+              Back to Events
+            </Link>
             {/* Header */}
             <header className="mb-10">
               <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <h1 className="text-3xl md:text-5xl font-normal text-bone leading-tight font-display uppercase">
-                  {event.title}
-                </h1>
+                <h1 className="gs-title">{event.title}</h1>
                 {event.tag && (
                   <Badge
                     variant="secondary"
@@ -231,7 +88,7 @@ export default function EventDetail() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 text-bone/60 mb-8 border-b border-bone/10 pb-8">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-bone/70 mb-8 border-b border-bone/10 pb-8">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-ember" />
                   <div>
@@ -239,7 +96,7 @@ export default function EventDetail() {
                       {dateInfo.display}
                     </span>
                     {dateInfo.isMultiDay && (
-                      <div className="flex items-center gap-1 text-xs text-ember/80 mt-0.5">
+                      <div className="flex items-center gap-1 text-xs text-ember mt-0.5">
                         <Clock className="h-3 w-3" />
                         <span>Multi-day event</span>
                       </div>
@@ -250,7 +107,7 @@ export default function EventDetail() {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-5 w-5 text-ember" />
                   <span className="text-sm font-medium text-bone">
-                    {event.location || 'Ghatak Sports Academy India, Lucknow'}
+                    {event.location || 'Venue to be confirmed'}
                   </span>
                 </div>
 
@@ -258,7 +115,7 @@ export default function EventDetail() {
                   onClick={handleShare}
                   variant="ghost"
                   size="sm"
-                  className="ml-auto text-ember hover:text-ember hover:bg-ember/10"
+                  className="ml-auto min-h-11 text-ember hover:text-ember hover:bg-ember/10"
                 >
                   <Share2 className="h-4 w-4 mr-2" />
                   Share
@@ -269,11 +126,14 @@ export default function EventDetail() {
             {/* Featured Image */}
             {event.image_url && (
               <div className="mb-12">
-                <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-2xl shadow-none border border-bone/10">
-                  <img
+                <div className="aspect-video w-full overflow-hidden rounded-2xl  border border-bone/10">
+                  <SmartImage
                     src={event.image_url}
                     alt={event.title}
-                    className="w-full h-full object-cover"
+                    imgClassName="object-cover"
+                    loading="eager"
+                    sizes="(min-width: 1000px) 900px, 94vw"
+                    {...{ fetchpriority: 'high' }}
                   />
                 </div>
               </div>
@@ -289,7 +149,7 @@ export default function EventDetail() {
                       Event Details
                     </h2>
                     <div className="prose prose-lg max-w-none prose-invert prose-p:text-bone/75 prose-headings:text-bone">
-                      <p
+                      <div
                         className="leading-relaxed whitespace-pre-wrap"
                         dangerouslySetInnerHTML={{
                           __html: sanitizedEventDescription,
@@ -302,49 +162,26 @@ export default function EventDetail() {
                 <section>
                   <h2 className="text-2xl font-bold text-bone mb-6 flex items-center gap-2">
                     <span className="w-1 h-8 bg-ember rounded-full"></span>
-                    What to Expect
+                    Planning a visit
                   </h2>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">
-                        Professional Training
-                      </h3>
-                      <p className="text-sm text-bone/60">
-                        Learn from certified martial arts coaches
-                      </p>
-                    </div>
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">
-                        All Skill Levels
-                      </h3>
-                      <p className="text-sm text-bone/60">
-                        Suitable for beginners to advanced practitioners
-                      </p>
-                    </div>
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">
-                        Equipment Provided
-                      </h3>
-                      <p className="text-sm text-bone/60">
-                        All necessary training equipment included
-                      </p>
-                    </div>
-                    <div className="p-5 bg-bone/5 rounded-xl border border-bone/10 hover:border-ember/30 transition-colors">
-                      <h3 className="font-bold text-bone mb-2">Certificate</h3>
-                      <p className="text-sm text-bone/60">
-                        Receive completion certificate
-                      </p>
-                    </div>
-                  </div>
+                  <p className="leading-relaxed text-bone/75">
+                    Check the event dates and venue before travelling. Ask the
+                    organiser about age groups, equipment and registration
+                    deadlines. For future dates, see the{' '}
+                    <Link className="text-ember hover:underline" to="/events">
+                      academy events calendar
+                    </Link>
+                    .
+                  </p>
                 </section>
               </div>
 
               {/* Sidebar */}
               <div className="space-y-6">
-                <div className="p-6 bg-gradient-to-br from-bone/5 to-bone/0 rounded-2xl border border-bone/10 backdrop-blur-sm">
-                  <h3 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
+                <div className="gs-card p-5 sm:p-6">
+                  <h2 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
                     Event Information
-                  </h3>
+                  </h2>
                   <div className="space-y-4 text-sm">
                     <div className="flex justify-between items-center">
                       <span className="text-bone/60">Duration:</span>
@@ -355,7 +192,7 @@ export default function EventDetail() {
                     <div className="flex justify-between items-center">
                       <span className="text-bone/60">Venue:</span>
                       <span className="font-medium text-bone text-right">
-                        GSAI Campus
+                        {event.location || 'Check with the academy'}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
@@ -367,28 +204,28 @@ export default function EventDetail() {
                   </div>
                 </div>
 
-                <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10">
-                  <h3 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
+                <div className="gs-card p-5 sm:p-6">
+                  <h2 className="text-lg font-bold text-bone mb-4 border-b border-bone/10 pb-2">
                     Contact Information
-                  </h3>
+                  </h2>
                   <div className="space-y-3 text-sm">
                     <p className="text-bone/75 flex flex-col gap-1">
                       <strong className="text-bone">Phone:</strong>
                       <span className="text-bone/60 hover:text-ember transition-colors">
-                        +91 6394135988
+                        <a href="tel:+916394135988">{PHONE}</a>
                       </span>
                     </p>
                     <p className="text-bone/75 flex flex-col gap-1">
                       <strong className="text-bone">Email:</strong>
                       <span className="text-bone/60 hover:text-ember transition-colors">
-                        {ACADEMY_CONTACT_EMAIL}
+                        <a href={'mailto:' + ACADEMY_CONTACT_EMAIL}>
+                          {ACADEMY_CONTACT_EMAIL}
+                        </a>
                       </span>
                     </p>
                     <p className="text-bone/75 flex flex-col gap-1">
                       <strong className="text-bone">Address:</strong>
-                      <span className="text-bone/60">
-                        Badshah kheda, Takrohi Rd, Indira Nagar, Lucknow
-                      </span>
+                      <span className="text-bone/60">{ADDRESS}</span>
                     </p>
                   </div>
                 </div>
@@ -397,7 +234,7 @@ export default function EventDetail() {
 
             {/* Call to Action */}
             <InternalLinksBlock
-              title="Related Internal Links"
+              title="More from the academy"
               items={[
                 {
                   to: '/events',
@@ -430,33 +267,33 @@ export default function EventDetail() {
               <div className="absolute top-0 right-0 w-64 h-64 bg-ember/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold text-bone mb-2">
-                  Interested in This Event?
-                </h3>
+                <h2 className="text-2xl font-bold text-bone mb-2">
+                  Questions about events?
+                </h2>
                 <p className="text-bone/60 mb-6 max-w-2xl">
                   Contact us to register or learn more about upcoming events at
                   Ghatak Sports Academy India.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
-                    onClick={() => navigate('/#contact')}
-                    className="flex-1 sm:flex-none bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
+                    asChild
+                    className="flex-1 sm:flex-none bg-ember text-ember-foreground border-0 hover:bg-ember-strong "
                     size="lg"
                   >
-                    Contact Us
+                    <Link to="/contact">Contact Us</Link>
                   </Button>
                   <Button
-                    onClick={() => navigate('/#programs')}
+                    asChild
                     variant="outline"
                     className="bg-transparent flex-1 sm:flex-none border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
                     size="lg"
                   >
-                    View All Programs
+                    <Link to="/programs">View All Programs</Link>
                   </Button>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </>

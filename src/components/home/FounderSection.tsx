@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { SectionHeader } from '@/components/home/SectionHeader';
 
 const founderImg = '/assets/images/founder-720.webp';
@@ -9,15 +9,21 @@ const stats = [
   { number: '1500+', label: 'Students Trained' },
 ];
 
-export default function FounderSection() {
+export default function FounderSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   return (
     <section
       id="founder"
+      data-standalone={standalone || undefined}
       className="section-shell gs-section gs-section-alt"
       aria-labelledby="founder-heading"
     >
       <div className="section-stack">
         <SectionHeader
+          compact={standalone}
           eyebrow="Leadership"
           title="Meet Our"
           accent="Visionary Leader"
@@ -26,13 +32,7 @@ export default function FounderSection() {
         />
 
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
-          <motion.div
-            className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
-          >
+          <div className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
             <div
               className="absolute -bottom-3 -right-3 h-full w-full rounded-md border border-ember sm:-bottom-4 sm:-right-4"
               aria-hidden="true"
@@ -44,19 +44,13 @@ export default function FounderSection() {
                 width={720}
                 height={900}
                 className="h-full w-full object-cover object-top"
-                loading="lazy"
+                loading={standalone ? 'eager' : 'lazy'}
                 decoding="async"
               />
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            className="lg:col-span-7"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
+          <div className="lg:col-span-7">
             <p className="gs-tag">Founder &amp; Director</p>
             <h3 className="gs-display mt-4 text-5xl leading-none text-bone sm:text-6xl">
               Mr. Nitesh Yadav
@@ -110,10 +104,10 @@ export default function FounderSection() {
               </span>{' '}
               Your journey to strength, honor, and self-mastery begins at{' '}
               <strong className="font-semibold text-bone">
-                Ghatak Sports Academy India™
+                Ghatak Sports Academy India
               </strong>
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

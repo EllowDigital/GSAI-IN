@@ -1,0 +1,204 @@
+/* Match the floating bar and its portalled menus without styling portal dashboards. */
+.public-site {
+  --nav-gap: max(0.75rem, env(safe-area-inset-top, 0px));
+  --nav-clearance: calc(var(--nav-gap) + var(--nav-height) + 1.15rem);
+}
+.academy-nav,
+div.academy-popover,
+dialog[data-surface='navigation'] {
+  --glass: rgb(23 23 25 / 0.92);
+  background:
+    linear-gradient(
+      165deg,
+      rgb(255 255 255 / 0.09),
+      transparent 42%,
+      rgb(255 255 255 / 0.035)
+    ),
+    var(--glass);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.11),
+    inset 0 -1px 0 rgb(255 255 255 / 0.03),
+    0 12px 34px -14px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+.academy-nav {
+  position: fixed;
+  z-index: 70;
+  top: var(--nav-gap);
+  inset-inline: max(0.75rem, env(safe-area-inset-left))
+    max(0.75rem, env(safe-area-inset-right));
+  margin-inline: auto;
+  max-width: 80rem;
+  border-radius: 999px;
+  padding-inline: 0.95rem 0.6rem;
+  transition:
+    background-color 0.34s ease,
+    box-shadow 0.32s ease,
+    border-color 0.32s ease,
+    translate 0.32s var(--ease);
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .academy-nav {
+    --glass: rgb(18 18 20 / 0.57);
+  }
+  .academy-nav[data-scrolled] {
+    --glass: rgb(16 16 18 / 0.83);
+  }
+  div.academy-popover,
+  dialog[data-surface='navigation'] {
+    --glass: rgb(18 18 20 / 0.86);
+  }
+}
+.academy-nav[data-scrolled] {
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 8px 28px -8px rgb(0 0 0 / 0.52);
+}
+.academy-nav :is(a, button) {
+  transition:
+    background-color 0.22s,
+    border-color 0.22s,
+    color 0.22s,
+    transform 0.24s var(--ease);
+}
+.academy-nav :is(a, button):active {
+  transform: scale(0.97);
+}
+.academy-nav .nav-link[aria-current],
+.academy-nav .nav-link[data-current],
+.academy-nav .nav-link[data-state='open'] {
+  color: hsl(var(--ember));
+  background: hsl(var(--ember) / 0.115);
+  box-shadow:
+    inset 0 0 0 1px hsl(var(--ember) / 0.23),
+    inset 0 1px 0 hsl(var(--bone) / 0.12);
+}
+.academy-nav a svg,
+.nav-link svg {
+  transition: transform 0.25s var(--ease);
+}
+.academy-nav button[data-state='open'] svg {
+  transform: rotate(180deg);
+}
+div.academy-popover [role='menuitem'][aria-current] {
+  color: hsl(var(--ember));
+}
+div.academy-popover [role='menuitem'] {
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+div.academy-popover [role='menuitem']:first-child {
+  color: hsl(var(--ember));
+  background: hsl(var(--ember) / 0.1);
+  margin-bottom: 0.35rem;
+}
+div.academy-popover [role='menuitem']:first-child:focus {
+  background: hsl(var(--ember) / 0.18);
+}
+html:has(dialog[data-surface='navigation'][open]) {
+  overflow: hidden;
+}
+dialog[data-surface='navigation'][open] {
+  display: flex;
+}
+dialog[data-surface='navigation']::backdrop {
+  background: rgb(2 6 23 / 0.55);
+}
+dialog[data-surface='navigation'] {
+  margin: 0;
+  bottom: auto;
+  translate: none;
+  left: auto;
+  right: max(0.75rem, env(safe-area-inset-right));
+  top: max(0.75rem, env(safe-area-inset-top));
+  width: min(
+    28rem,
+    calc(100% - 1.5rem - env(safe-area-inset-right) - env(safe-area-inset-left))
+  );
+  max-height: calc(
+    100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  transform: none;
+  transform-origin: top right;
+  border-radius: 1.8rem;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--ink-line)) transparent;
+  color-scheme: dark;
+}
+dialog[data-surface='navigation'] > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: hsl(var(--ink) / 0.98);
+}
+dialog[data-surface='navigation'] > header + div {
+  min-height: min-content;
+}
+dialog[data-surface='navigation'] > header button {
+  background: rgb(255 255 255 / 0.08);
+}
+@media (min-width: 640px) {
+  .public-site {
+    --nav-gap: max(1.15rem, env(safe-area-inset-top));
+  }
+  .academy-nav {
+    inset-inline: max(1.5rem, env(safe-area-inset-left))
+      max(1.5rem, env(safe-area-inset-right));
+    padding-inline: 1.4rem 0.8rem;
+  }
+  .academy-nav[data-scrolled] {
+    translate: 0 -4px;
+  }
+}
+@media (hover: hover) {
+  .academy-nav a:hover .lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+  .academy-nav .nav-link:hover {
+    background-color: rgb(255 255 255 / 0.09);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .academy-nav {
+    animation: glass-arrive 0.48s var(--ease);
+  }
+  dialog[data-surface='navigation'] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+    transition:
+      transform 0.2s ease,
+      opacity 0.16s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  dialog[data-surface='navigation'][open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    dialog[data-surface='navigation'][open] {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+    }
+  }
+}
+@keyframes glass-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .academy-nav,
+  div.academy-popover,
+  dialog[data-surface='navigation'] {
+    background: hsl(var(--ink));
+    backdrop-filter: none;
+  }
+}

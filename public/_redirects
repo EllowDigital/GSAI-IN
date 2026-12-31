@@ -26,12 +26,22 @@ https://www.ghatakgsai.netlify.app/*    https://ghataksportsacademy.com/:splat 3
 # --------------------------------------------------
 # 4. Route normalization / cleanup
 # --------------------------------------------------
-/contact     /         301
-/corporate   /         301
-/event       /events   301
-/event/      /events   301
+/pages/privacy.html /privacy 301!
+/pages/privacy /privacy 301!
+/pages/terms.html /terms 301!
+/pages/terms /terms 301!
+/event /events 301
+/index.html / 301!
 
-# --------------------------------------------------
-# 5. SPA fallback (MUST remain last)
-# --------------------------------------------------
-/* /index.html 200
+# Static pages resolve from their own generated HTML. Keep public and private shells separate.
+/blog/:id /detail.html 200
+/news/:id /detail.html 200
+/event/:id /detail.html 200
+/admin /portal.html 200
+/admin/* /portal.html 200
+/student /portal.html 200
+/student/* /portal.html 200
+/cms /portal.html 200
+/cms/* /portal.html 200
+
+# Netlify serves the generated 404.html with a genuine 404 for unmatched paths.

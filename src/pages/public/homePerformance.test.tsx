@@ -2,11 +2,17 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { HelmetProvider } from 'react-helmet-async';
+import LocationLucknowPage from './LocationLucknowPage';
+import { programs } from '@/constants/programsData';
 import HomePageWrapper from './HomePageWrapper';
-import { usePublicList } from '@/hooks/usePublicContent';
+import {
+  usePublicEvent,
+  usePublicNews,
+  usePublicList,
+} from '@/hooks/usePublicContent';
 
 const api = vi.hoisted(() => ({
   auth: {
@@ -58,7 +64,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
-it('renders the hero before auth resolves without a prop warning or below-fold reads', async () => {
+it('renders the public home page without auth redirects, prop warnings or below-fold reads', async () => {
   const errors = vi.spyOn(console, 'error');
   await act(async () =>
     root.render(
@@ -76,8 +82,16 @@ it('renders the hero before auth resolves without a prop warning or below-fold r
   expect(container.querySelector('video')?.getAttribute('preload')).toBe(
     'none'
   );
+  expect(container.querySelector('#about-academy')).toBeNull();
+  expect(container.querySelectorAll('#programs li a')).toHaveLength(
+    programs.length
+  );
+  expect(
+    container.querySelectorAll('.training-story .story-frame')
+  ).toHaveLength(3);
+  expect(container.querySelector('.training-story img')).toBeNull();
   expect(api.auth.getSession).not.toHaveBeenCalled();
-  expect(api.auth.onAuthStateChange).toHaveBeenCalledTimes(1);
+  expect(api.auth.onAuthStateChange).not.toHaveBeenCalled();
   expect(api.from).not.toHaveBeenCalled();
 });
 it('reuses fresh listings, keeps one live subscription through rerenders and batches changes', async () => {
@@ -145,5 +159,58 @@ it('does not treat six preview cards as the full listing', async () => {
       )
     );
   }
-  expect(read.mock.calls).toEqual([[6], [undefined]]);
+  expect(read.mock.calls.map(([size]) => size)).toEqual([6, undefined]);
+});
+
+it('keeps old Lucknow training guide links usable off the home page', async () => {
+  await act(async () =>
+    root.render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={['/#about-academy']}>
+          <Routes>
+            <Route path="/" element={<HomePageWrapper />} />
+            <Route
+              path="/locations/lucknow"
+              element={<LocationLucknowPage />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </HelmetProvider>
+    )
+  );
+  expect(container.querySelector('#about-academy')).toBeTruthy();
+  expect(
+    container.querySelectorAll('#about-academy details summary')
+  ).toHaveLength(9);
+  expect(container.querySelector('#hero')).toBeNull();
+});
+it('uses fresh public rows for news and event details without renewing their timestamps', async () => {
+  const updatedAt = Date.now() - 12000;
+  for (const table of ['events', 'news'])
+    client.setQueryData(
+      [table, 'public', 'all'],
+      [{ id: 'first', title: table }],
+      { updatedAt }
+    );
+  function Detail() {
+    const event = usePublicEvent('first');
+    const news = usePublicNews('first');
+    return (
+      <p>
+        {event.data?.title} {news.data?.title}
+      </p>
+    );
+  }
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={client}>
+        <Detail />
+      </QueryClientProvider>
+    )
+  );
+  expect(container.textContent).toBe('events news');
+  expect(api.from).not.toHaveBeenCalled();
+  expect(
+    client.getQueryState(['events', 'public', 'detail', 'first'])?.dataUpdatedAt
+  ).toBe(updatedAt);
 });

@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './styles/index.css';
-import { initializeBuildOptimizations } from './utils/buildOptimization';
 import { BrowserRouter } from 'react-router-dom';
 import { syncManifestForPath } from '@/utils/pwa';
 import { initializeClarity } from '@/utils/clarity';
@@ -24,13 +23,6 @@ const runWhenIdle = (task: () => void, fallbackDelay = 150) => {
     fallbackDelay
   );
 };
-
-// Initialize build optimizations
-try {
-  initializeBuildOptimizations();
-} catch (error) {
-  console.error('Failed to initialize build optimizations:', error);
-}
 
 // Defer Clarity analytics to idle time to protect first render performance.
 runWhenIdle(() => initializeClarity(), 800);

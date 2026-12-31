@@ -1,25 +1,8 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
-
-const features = [
-  {
-    title: 'Holistic Training',
-    description:
-      'Merging traditional martial arts with modern fitness for total self-improvement and mastery.',
-  },
-  {
-    title: 'Values-Driven Growth',
-    description:
-      'Fostering respect, confidence, and personal excellence in every student who walks through our doors.',
-  },
-  {
-    title: 'Empowerment for All',
-    description:
-      'Programs tailored for every age and skill level, guiding you on a journey of self-mastery.',
-  },
-];
+import AcademyPhoto from '@/components/public/AcademyPhoto';
+import TrainingStory from './TrainingStory';
 
 const stats = [
   { number: '50+', label: 'Active Students' },
@@ -28,31 +11,31 @@ const stats = [
   { number: '2025', label: 'Established, March' },
 ];
 
-export default function AboutSection() {
+export default function AboutSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   return (
     <section
       id="about"
       role="region"
       aria-label="About Ghatak Sports Academy India"
+      data-standalone={standalone || undefined}
       className="section-shell gs-section"
     >
       <div className="section-stack">
         <SectionHeader
+          compact={standalone}
           eyebrow="About Us"
           title="Where Tradition Meets"
           accent="Excellence"
           description="Empowering champions since inception through the transformative power of martial arts, personal development, and unwavering dedication to excellence."
         />
 
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <motion.div
-            className="lg:col-span-7"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h3 className="gs-display text-3xl leading-none text-bone sm:text-4xl">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+          <div className="lg:col-span-6">
+            <h3 className="gs-display text-2xl leading-tight text-bone sm:text-3xl">
               Building Confident, Disciplined &amp; Skilled Individuals
             </h3>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-bone/65 sm:text-lg">
@@ -62,56 +45,42 @@ export default function AboutSection() {
               inside and outside the dojo.
             </p>
 
-            <ol className="mt-8 divide-y divide-ink-line/40 border-y border-ink-line/40">
-              {features.map((feature, index) => (
-                <li key={feature.title} className="flex gap-5 py-5 sm:gap-8">
-                  <span className="gs-display w-10 shrink-0 text-3xl leading-none text-ember sm:text-4xl">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <h4 className="text-lg font-semibold text-bone">
-                      {feature.title}
-                    </h4>
-                    <p className="mt-1 leading-relaxed text-bone/60">
-                      {feature.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </motion.div>
+            <div className="photo-panel mt-8 aspect-[3/2]">
+              <AcademyPhoto scene="team" priority={standalone} />
+            </div>
+            <p className="mt-7 text-sm text-bone/70">
+              <span lang="hi" className="mr-2 text-ember">
+                शक्ति, साहस और अनुशासन।
+              </span>{' '}
+              Strength is born from discipline.
+            </p>
+          </div>
 
-          <motion.div
-            className="grid grid-cols-2 gap-3 self-start sm:gap-4 lg:col-span-5"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-6">
             {stats.map((stat, index) => (
               <div
                 key={stat.label}
                 className={
                   index === 0
-                    ? 'rounded-md bg-ember p-5 text-ember-foreground sm:p-7'
-                    : 'gs-card p-5 sm:p-7'
+                    ? 'rounded-2xl bg-ember p-4 text-ember-foreground sm:p-7'
+                    : 'gs-card p-4 sm:p-7'
                 }
               >
-                <div className="gs-display text-5xl leading-none sm:text-6xl">
+                <div className="gs-display text-4xl leading-none sm:text-5xl">
                   {stat.number}
                 </div>
                 <div
                   className={
                     index === 0
-                      ? 'mt-3 text-sm font-semibold uppercase tracking-widest'
-                      : 'mt-3 text-sm font-semibold uppercase tracking-widest text-bone/60'
+                      ? 'mt-2 text-sm font-medium'
+                      : 'mt-2 text-sm font-medium text-bone/60'
                   }
                 >
                   {stat.label}
                 </div>
               </div>
             ))}
-            <div className="gs-card col-span-2 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+            <div className="gs-card col-span-2 flex flex-col gap-4 p-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-7">
               <div>
                 <h3 className="gs-display text-2xl leading-none text-bone sm:text-3xl">
                   Ready to Begin Your Journey?
@@ -120,12 +89,13 @@ export default function AboutSection() {
                   Find the discipline that fits you.
                 </p>
               </div>
-              <a href="#programs" className="gs-btn shrink-0">
+              <Link to="/programs" className="gs-btn shrink-0">
                 Explore Programs <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
+        <TrainingStory />
       </div>
     </section>
   );

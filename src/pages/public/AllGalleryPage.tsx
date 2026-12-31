@@ -1,25 +1,26 @@
+import {
+  PublicSkeleton,
+  ListingNotice,
+} from '@/components/public/PublicLoading';
 import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
-import React, { useState, useMemo, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import React, { useState, useMemo, useDeferredValue } from 'react';
+
+import { SmartImage } from '@/components/ui/smart-image';
 import {
   Images,
   X,
-  RefreshCw,
-  AlertCircle,
   Search,
   Filter,
   Grid3X3,
   Grid2X2,
-  ArrowLeft,
   Calendar,
   Tag,
   SortAsc,
   SortDesc,
 } from 'lucide-react';
 import { useGalleryQuery } from '@/hooks/usePublicContent';
-import { formatErrorForDisplay } from '@/utils/errorHandling';
+import { publicDate } from '@/utils/publicDate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -31,7 +32,6 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Seo } from '@/components/seo/Seo';
-import { optimizeSupabaseImageUrl } from '@/utils/supabaseImage';
 
 type GalleryImage = {
   id: string;
@@ -45,6 +45,7 @@ export default function AllGalleryPage() {
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
+  const query = useDeferredValue(searchTerm.trim().toLowerCase());
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
   const [gridSize, setGridSize] = useState<'small' | 'large'>('large');
@@ -54,6 +55,7 @@ export default function AllGalleryPage() {
     isLoading: loading,
     error,
     refetch: refresh,
+    isFetching,
   } = useGalleryQuery();
 
   // Get unique tags for filtering
@@ -72,22 +74,22 @@ export default function AllGalleryPage() {
   const filteredImages = useMemo(() => {
     const filtered = allImages.filter((img) => {
       const matchesSearch =
-        !searchTerm ||
-        img.caption?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        img.tag?.toLowerCase().includes(searchTerm.toLowerCase());
+        !query ||
+        img.caption?.toLowerCase().includes(query) ||
+        img.tag?.toLowerCase().includes(query);
       const matchesTag = selectedTag === 'all' || img.tag === selectedTag;
       return matchesSearch && matchesTag;
     });
 
     // Sort images
     filtered.sort((a, b) => {
-      const dateA = new Date(a.created_at || '').getTime();
-      const dateB = new Date(b.created_at || '').getTime();
+      const dateA = new Date(a.created_at || '').getTime() || 0;
+      const dateB = new Date(b.created_at || '').getTime() || 0;
       return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
     });
 
     return filtered;
-  }, [allImages, searchTerm, selectedTag, sortBy]);
+  }, [allImages, query, selectedTag, sortBy]);
 
   const openLightbox = (image: GalleryImage, index: number) => {
     setSelectedImage(image);
@@ -108,320 +110,197 @@ export default function AllGalleryPage() {
     setSelectedImage(filteredImages[newIndex]);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.4,
-        ease: 'easeOut' as const,
-      },
-    },
-  };
-
   return (
     <>
-      <Seo
-        title="Gallery - Academy Moments"
-        description="Explore our complete collection of academy moments, training sessions, events, and achievements. Discover the energy and community spirit that defines our academy."
-        canonical="/gallery"
-        keywords={[
-          'martial arts academy',
-          'gallery',
-          'training photos',
-          'events',
-          'achievements',
-          'community',
-        ]}
-      />
+      <Seo page="/gallery" />
 
       <div className="min-h-dvh bg-ink-deep text-bone">
-        {/* Header Section */}
-        <section className="pt-28 md:pt-32 pb-8 md:pb-10 px-4 md:px-6 lg:px-8 relative overflow-hidden">
-          {/* Background elements */}
-          <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-            <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-ember/10 rounded-full blur-[120px]" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-ember/10 rounded-full blur-[120px]" />
-          </div>
+        <PublicPageIntro
+          eyebrow="Life at the academy"
+          title="Academy"
+          accent="Moments"
+          description="Explore training sessions, competitions and achievements. Witness the journey of our academy community."
+        />
 
-          <div className="max-w-7xl mx-auto relative z-10">
-            {/* Back Button */}
-            <motion.div
-              className="mb-8 md:mb-12"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="bg-bone/5 border-bone/10 hover:bg-bone/10 text-bone/75 hover:text-bone transition-colors"
+        <section
+          className="public-page-container mb-7"
+          aria-label="Gallery filters"
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto]">
+            {/* Search */}
+            <div className="relative group">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-bone/65 group-focus-within:text-ember transition-colors" />
+              <Input
+                aria-label="Search gallery by caption or tag"
+                type="search"
+                placeholder="Search images"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-bone/5 border-bone/10 text-bone placeholder:text-bone/65 focus:border-ember/50 focus:ring-ember/20 h-11 transition-all"
+              />
+            </div>
+
+            {/* Tag Filter */}
+            <Select value={selectedTag} onValueChange={setSelectedTag}>
+              <SelectTrigger
+                aria-label="Filter by category"
+                className="bg-bone/5 border-bone/10 text-bone h-11 focus:ring-ember/20 focus:border-ember/50"
               >
-                <Link to="/#gallery">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Home
-                </Link>
-              </Button>
-            </motion.div>
-
-            {/* Header Content */}
-            <PublicPageIntro
-              embedded
-              eyebrow="Life at the academy"
-              title="Academy"
-              accent="Moments"
-              description="Explore training sessions, competitions and achievements. Witness the journey of our academy community."
-            />
-
-            {/* Stats */}
-            <motion.div
-              className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mb-12 md:mb-16"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <div className="text-center p-6 bg-bone/5 backdrop-blur-sm rounded-2xl border border-bone/10 hover:border-ember/30 transition-colors group">
-                <div className="text-3xl md:text-4xl font-bold text-bone mb-2 group-hover:text-ember transition-colors">
-                  {allImages.length}
+                <div className="flex items-center">
+                  <Filter className="w-4 h-4 mr-2 text-bone/65" />
+                  <SelectValue placeholder="Filter by tag" />
                 </div>
-                <div className="text-sm text-bone/45 uppercase tracking-wider font-medium">
-                  Total Images
-                </div>
-              </div>
-              <div className="text-center p-6 bg-bone/5 backdrop-blur-sm rounded-2xl border border-bone/10 hover:border-ember/30 transition-colors group">
-                <div className="text-3xl md:text-4xl font-bold text-bone mb-2 group-hover:text-ember transition-colors">
-                  {uniqueTags.length}
-                </div>
-                <div className="text-sm text-bone/45 uppercase tracking-wider font-medium">
-                  Categories
-                </div>
-              </div>
-              <div className="text-center p-6 bg-bone/5 backdrop-blur-sm rounded-2xl border border-bone/10 hover:border-ember/30 transition-colors group">
-                <div className="text-3xl md:text-4xl font-bold text-bone mb-2 group-hover:text-ember transition-colors">
-                  {filteredImages.length}
-                </div>
-                <div className="text-sm text-bone/45 uppercase tracking-wider font-medium">
-                  Filtered Results
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Controls Section */}
-        <section className="pb-8 md:pb-12 px-4 md:px-6 lg:px-8 relative z-10">
-          <div className="max-w-7xl mx-auto">
-            <motion.div
-              className="bg-ink/80 backdrop-blur-xl rounded-2xl border border-bone/10 p-6 mb-8 md:mb-12 shadow-2xl shadow-ink-deep/50"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* Search */}
-                <div className="relative group">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-bone/45 group-focus-within:text-ember transition-colors" />
-                  <Input
-                    placeholder="Search images..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-bone/5 border-bone/10 text-bone placeholder:text-bone/45 focus:border-ember/50 focus:ring-ember/20 h-11 transition-all"
-                  />
-                </div>
-
-                {/* Tag Filter */}
-                <Select value={selectedTag} onValueChange={setSelectedTag}>
-                  <SelectTrigger className="bg-bone/5 border-bone/10 text-bone h-11 focus:ring-ember/20 focus:border-ember/50">
-                    <div className="flex items-center">
-                      <Filter className="w-4 h-4 mr-2 text-bone/45" />
-                      <SelectValue placeholder="Filter by tag" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="bg-ink border-bone/10 text-bone">
-                    <SelectItem
-                      value="all"
-                      className="focus:bg-bone/10 focus:text-bone"
-                    >
-                      All Categories
-                    </SelectItem>
-                    {uniqueTags.map((tag) => (
-                      <SelectItem
-                        key={tag}
-                        value={tag}
-                        className="focus:bg-bone/10 focus:text-bone"
-                      >
-                        {tag}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                {/* Sort */}
-                <Select
-                  value={sortBy}
-                  onValueChange={(value: 'newest' | 'oldest') =>
-                    setSortBy(value)
-                  }
+              </SelectTrigger>
+              <SelectContent className="bg-ink border-bone/10 text-bone">
+                <SelectItem
+                  value="all"
+                  className="focus:bg-bone/10 focus:text-bone"
                 >
-                  <SelectTrigger className="bg-bone/5 border-bone/10 text-bone h-11 focus:ring-ember/20 focus:border-ember/50">
-                    <div className="flex items-center">
-                      {sortBy === 'newest' ? (
-                        <SortDesc className="w-4 h-4 mr-2 text-bone/45" />
-                      ) : (
-                        <SortAsc className="w-4 h-4 mr-2 text-bone/45" />
-                      )}
-                      <SelectValue />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="bg-ink border-bone/10 text-bone">
-                    <SelectItem
-                      value="newest"
-                      className="focus:bg-bone/10 focus:text-bone"
-                    >
-                      Newest First
-                    </SelectItem>
-                    <SelectItem
-                      value="oldest"
-                      className="focus:bg-bone/10 focus:text-bone"
-                    >
-                      Oldest First
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-
-                {/* Grid Size */}
-                <div className="flex rounded-lg bg-bone/5 border border-bone/10 p-1 h-11">
-                  <button
-                    onClick={() => setGridSize('large')}
-                    className={`flex-1 flex items-center justify-center rounded transition-all duration-200 ${
-                      gridSize === 'large'
-                        ? 'bg-bone/10 text-ember shadow-sm'
-                        : 'text-bone/45 hover:text-bone hover:bg-bone/5'
-                    }`}
+                  All Categories
+                </SelectItem>
+                {uniqueTags.map((tag) => (
+                  <SelectItem
+                    key={tag}
+                    value={tag}
+                    className="focus:bg-bone/10 focus:text-bone"
                   >
-                    <Grid2X2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setGridSize('small')}
-                    className={`flex-1 flex items-center justify-center rounded transition-all duration-200 ${
-                      gridSize === 'small'
-                        ? 'bg-bone/10 text-ember shadow-sm'
-                        : 'text-bone/45 hover:text-bone hover:bg-bone/5'
-                    }`}
-                  >
-                    <Grid3X3 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+                    {tag}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-              {/* Active Filters */}
-              {(searchTerm || selectedTag !== 'all') && (
-                <div className="flex flex-wrap gap-2 mt-6 pt-4 border-t border-bone/10">
-                  {searchTerm && (
-                    <Badge
-                      variant="secondary"
-                      className="bg-ember/10 text-ember border-ember/20 text-xs px-3 py-1"
-                    >
-                      Search: "{searchTerm}"
-                      <button
-                        onClick={() => setSearchTerm('')}
-                        className="ml-2 inline-flex items-center justify-center p-2 rounded focus:outline-none hover:text-ember transition-colors"
-                        aria-label="Clear search"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </Badge>
+            {/* Sort */}
+            <Select
+              value={sortBy}
+              onValueChange={(value: 'newest' | 'oldest') => setSortBy(value)}
+            >
+              <SelectTrigger
+                aria-label="Sort photos"
+                className="bg-bone/5 border-bone/10 text-bone h-11 focus:ring-ember/20 focus:border-ember/50"
+              >
+                <div className="flex items-center">
+                  {sortBy === 'newest' ? (
+                    <SortDesc className="w-4 h-4 mr-2 text-bone/65" />
+                  ) : (
+                    <SortAsc className="w-4 h-4 mr-2 text-bone/65" />
                   )}
-                  {selectedTag !== 'all' && (
-                    <Badge
-                      variant="secondary"
-                      className="bg-ember/10 text-ember border-ember/20 text-xs px-3 py-1"
-                    >
-                      Tag: {selectedTag}
-                      <button
-                        onClick={() => setSelectedTag('all')}
-                        className="ml-2 inline-flex items-center justify-center p-2 rounded focus:outline-none hover:text-ember transition-colors"
-                        aria-label="Clear tag filter"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </Badge>
-                  )}
+                  <SelectValue />
                 </div>
-              )}
-            </motion.div>
+              </SelectTrigger>
+              <SelectContent className="bg-ink border-bone/10 text-bone">
+                <SelectItem
+                  value="newest"
+                  className="focus:bg-bone/10 focus:text-bone"
+                >
+                  Newest First
+                </SelectItem>
+                <SelectItem
+                  value="oldest"
+                  className="focus:bg-bone/10 focus:text-bone"
+                >
+                  Oldest First
+                </SelectItem>
+              </SelectContent>
+            </Select>
+
+            {/* Grid Size */}
+            <div className="flex rounded-lg bg-bone/5 border border-bone/10 p-0.5 min-h-12">
+              <button
+                type="button"
+                aria-label="Large thumbnails"
+                aria-pressed={gridSize === 'large'}
+                onClick={() => setGridSize('large')}
+                className={`min-h-11 min-w-12 flex-1 flex items-center justify-center rounded-md transition-colors duration-200 ${
+                  gridSize === 'large'
+                    ? 'bg-bone/10 text-ember shadow-sm'
+                    : 'text-bone/65 hover:text-bone hover:bg-bone/5'
+                }`}
+              >
+                <Grid2X2 className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Small thumbnails"
+                aria-pressed={gridSize === 'small'}
+                onClick={() => setGridSize('small')}
+                className={`min-h-11 min-w-12 flex-1 flex items-center justify-center rounded-md transition-colors duration-200 ${
+                  gridSize === 'small'
+                    ? 'bg-bone/10 text-ember shadow-sm'
+                    : 'text-bone/65 hover:text-bone hover:bg-bone/5'
+                }`}
+              >
+                <Grid3X3 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-        </section>
 
-        {/* Gallery Content */}
-        <section className="pb-20 md:pb-32 px-4 md:px-6 lg:px-8 relative z-10">
-          <div className="max-w-7xl mx-auto">
-            {/* Error State */}
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-8 p-6 bg-ember/10 border border-ember/20 rounded-2xl"
-              >
-                <div className="flex items-center gap-4 text-ember">
-                  <AlertCircle className="w-6 h-6 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="font-bold text-base md:text-lg">
-                      Failed to load gallery images
-                    </p>
-                    <p className="text-sm text-ember/80 mt-1">
-                      {formatErrorForDisplay(error)}
-                    </p>
-                  </div>
-                  <Button
-                    onClick={() => refresh()}
-                    variant="outline"
-                    size="sm"
-                    className="border-ember/20 text-ember hover:bg-ember/10 hover:text-ember"
+          {/* Active Filters */}
+          {(searchTerm || selectedTag !== 'all') && (
+            <div className="flex flex-wrap gap-2 mt-6 pt-4 border-t border-bone/10">
+              {searchTerm && (
+                <Badge
+                  variant="secondary"
+                  className="bg-ember/10 text-ember border-ember/20 text-xs px-3 py-1"
+                >
+                  Search: "{searchTerm}"
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="ml-2 inline-flex items-center justify-center p-2 rounded focus:outline-none hover:text-ember transition-colors"
+                    aria-label="Clear search"
                   >
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                    Retry
-                  </Button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Loading State */}
+                    <X className="w-4 h-4" />
+                  </button>
+                </Badge>
+              )}
+              {selectedTag !== 'all' && (
+                <Badge
+                  variant="secondary"
+                  className="bg-ember/10 text-ember border-ember/20 text-xs px-3 py-1"
+                >
+                  Tag: {selectedTag}
+                  <button
+                    onClick={() => setSelectedTag('all')}
+                    className="ml-2 inline-flex items-center justify-center p-2 rounded focus:outline-none hover:text-ember transition-colors"
+                    aria-label="Clear tag filter"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </Badge>
+              )}
+            </div>
+          )}
+          <p className="mt-5 text-sm text-bone/70" role="status">
+            {loading
+              ? 'Loading photos…'
+              : filteredImages.length +
+                ' of ' +
+                allImages.length +
+                ' images · ' +
+                uniqueTags.length +
+                ' categories'}
+          </p>
+        </section>
+        <section className="public-page-container pb-20">
+          <div className="max-w-7xl mx-auto">
             {loading ? (
-              <div className="flex justify-center items-center py-20 md:py-32">
-                <div className="relative">
-                  <div className="w-16 h-16 border-4 border-bone/10 rounded-full animate-spin border-t-yellow-500"></div>
-                  <div className="absolute inset-0 w-16 h-16 border-4 border-transparent rounded-full animate-ping border-t-red-500/50"></div>
-                </div>
-              </div>
+              <PublicSkeleton label="gallery" layout="gallery" count={6} />
+            ) : error && !allImages.length ? (
+              <ListingNotice
+                label="gallery"
+                busy={isFetching}
+                retry={() => void refresh()}
+              />
             ) : filteredImages.length === 0 ? (
-              <motion.div
-                className="text-center py-20 md:py-32 px-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
+              <div className="gs-card text-center py-14 px-4">
                 <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-bone/5 flex items-center justify-center">
-                  <Images className="w-10 h-10 text-bone/45" />
+                  <Images className="w-10 h-10 text-bone/65" />
                 </div>
-                <h3 className="text-2xl md:text-3xl font-bold text-bone mb-4">
+                <h2 className="text-2xl md:text-3xl font-bold text-bone mb-4">
                   {searchTerm || selectedTag !== 'all'
                     ? 'No Results Found'
                     : 'No Images Yet'}
-                </h3>
+                </h2>
                 <p className="text-base text-bone/60 max-w-md mx-auto mb-8">
                   {searchTerm || selectedTag !== 'all'
                     ? 'Try adjusting your search terms or filters'
@@ -433,48 +312,55 @@ export default function AllGalleryPage() {
                       setSearchTerm('');
                       setSelectedTag('all');
                     }}
-                    variant="outline"
-                    className="border-bone/10 text-bone hover:bg-bone/10"
+                    variant="ghost"
+                    className="gs-btn-ghost hover:bg-bone/10 hover:text-bone"
                   >
                     Clear Filters
                   </Button>
                 )}
-              </motion.div>
+              </div>
             ) : (
-              <motion.div
+              <div
                 className={`grid gap-4 md:gap-6 ${
                   gridSize === 'large'
                     ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
                     : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
                 }`}
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
               >
                 {filteredImages.map((img, index) => (
-                  <motion.div
+                  <div
                     key={img.id}
-                    variants={itemVariants}
-                    className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-ink border border-bone/5 shadow-lg hover:shadow-none transition-all duration-500 cursor-pointer"
-                    onClick={() => openLightbox(img, index)}
-                    whileHover={{ y: -4, scale: 1.01 }}
-                    whileTap={{ scale: 0.98 }}
+
+                    className="group gs-card overflow-hidden"
                   >
                     <div
                       className={`relative overflow-hidden bg-bone/5 ${
                         gridSize === 'large' ? 'aspect-[4/3]' : 'aspect-square'
                       }`}
                     >
-                      <img
-                        src={optimizeSupabaseImageUrl(img.image_url, {
+                      <SmartImage
+                        errorFallback={
+                          <span className="flex h-full items-center justify-center bg-ink-elevated p-3 text-center text-sm text-bone/70">
+                            Image unavailable
+                          </span>
+                        }
+                        src={img.image_url}
+                        srcSetWidths={
+                          gridSize === 'large'
+                            ? [400, 800, 1200]
+                            : [240, 480, 700]
+                        }
+                        transform={{
                           width: gridSize === 'large' ? 1200 : 700,
                           height: gridSize === 'large' ? 900 : 700,
                           quality: 72,
                           format: 'webp',
                           resize: 'cover',
-                        })}
+                        }}
                         alt={
-                          img.caption || `Academy gallery image ${index + 1}`
+                          img.caption ||
+                          img.tag ||
+                          `Ghatak Sports Academy India gallery photo ${index + 1}`
                         }
                         loading="lazy"
                         decoding="async"
@@ -483,7 +369,7 @@ export default function AllGalleryPage() {
                             ? '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
                             : '(min-width: 1280px) 20vw, (min-width: 768px) 25vw, 50vw'
                         }
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        imgClassName="object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-ink-deep/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-90 group-hover:scale-100">
@@ -525,18 +411,27 @@ export default function AllGalleryPage() {
                       </div>
                     )}
 
-                    {/* Date overlay */}
+                    <button
+                      type="button"
+                      aria-label={
+                        'View photo ' +
+                        (index + 1) +
+                        (img.caption ? ' — ' + img.caption : '')
+                      }
+                      className="absolute inset-0 size-full rounded-xl focus-visible:outline-offset-[-4px]"
+                      onClick={() => openLightbox(img, index)}
+                    />
                     {img.created_at && (
-                      <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="pointer-events-none absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="bg-ink-deep/60 backdrop-blur-sm text-bone/75 text-xs px-2.5 py-1 rounded-full flex items-center border border-bone/10">
                           <Calendar className="w-3 h-3 mr-1.5 text-ember" />
-                          {new Date(img.created_at).toLocaleDateString()}
+                          {publicDate(img.created_at)}
                         </div>
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
             )}
           </div>
         </section>
@@ -550,27 +445,30 @@ export default function AllGalleryPage() {
             onNavigate={navigateImage}
           >
             {/* Image Container */}
-            <motion.div
-              className="mx-auto min-w-0 max-w-6xl"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.3 }}
+            <div
+              className="mx-auto min-w-0 w-full max-w-6xl"
+
               onClick={(e) => e.stopPropagation()}
             >
-              <img
-                src={optimizeSupabaseImageUrl(selectedImage.image_url, {
+              <SmartImage
+                src={selectedImage.image_url}
+                transform={{
                   width: 2200,
-                  height: 1500,
                   quality: 80,
                   format: 'webp',
                   resize: 'contain',
-                })}
-                alt={selectedImage.caption || 'Gallery image'}
-                className="mx-auto max-w-full max-h-[max(5rem,calc(100dvh-12rem))] object-contain rounded-xl md:rounded-2xl shadow-2xl shadow-ink-deep/50 border border-bone/10"
-                decoding="async"
+                }}
+                alt={
+                  selectedImage.caption ||
+                  selectedImage.tag ||
+                  'Ghatak Sports Academy India gallery photo'
+                }
+                loading="eager"
+                sizes="(min-width:1280px) 1152px, 92vw"
+                srcSetWidths={[640, 1024, 1600, 2200]}
+                className="h-[max(5rem,calc(100dvh-12rem))] w-full"
+                imgClassName="object-contain rounded-xl"
               />
-
               {/* Image Info Overlay */}
               {(selectedImage.caption || selectedImage.tag) && (
                 <div className="mt-2 max-h-20 overflow-auto px-2 [overflow-wrap:anywhere]">
@@ -589,15 +487,13 @@ export default function AllGalleryPage() {
                     {selectedImage.created_at && (
                       <div className="flex items-center">
                         <Calendar className="w-3 h-3 md:w-4 md:h-4 mr-2 text-ember" />
-                        {new Date(
-                          selectedImage.created_at
-                        ).toLocaleDateString()}
+                        {publicDate(selectedImage.created_at)}
                       </div>
                     )}
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
           </GalleryViewer>
         )}
       </div>

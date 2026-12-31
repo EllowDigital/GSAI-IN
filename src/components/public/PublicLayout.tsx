@@ -1,5 +1,7 @@
+import '@/styles/public.css';
+import '@/styles/story.css';
 import { Suspense, useEffect, useRef } from 'react';
-import Preloader from '@/components/common/Preloader';
+import { PublicSkeleton } from './PublicLoading';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import FooterSection from '@/components/layout/FooterSection';
@@ -14,7 +16,7 @@ export default function PublicLayout() {
       main.current?.focus({ preventScroll: true });
     previous.current = pathname;
   }, [pathname]);
-  const isHome = pathname === '/' || pathname === '/corporate';
+  const isHome = pathname === '/';
 
   return (
     <div className="public-site min-h-dvh bg-ink-deep font-body text-bone">
@@ -33,11 +35,27 @@ export default function PublicLayout() {
           isHome ? 'public-content public-content-home' : 'public-content'
         }
       >
-        <Suspense fallback={<Preloader inline />}>
+        <Suspense
+          key={pathname}
+          fallback={
+            <PublicSkeleton
+              label="page"
+              layout={
+                isHome
+                  ? 'home'
+                  : /^\/(blog|event|news)\//.test(pathname)
+                    ? 'detail'
+                    : 'page'
+              }
+            />
+          }
+        >
           <Outlet />
         </Suspense>
       </main>
-      <FooterSection />
+      <FooterSection
+        showCta={!['/', '/enroll', '/contact'].includes(pathname)}
+      />
     </div>
   );
 }

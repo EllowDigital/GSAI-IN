@@ -1,64 +1,46 @@
-import { useLocation, Link } from 'react-router-dom';
-import { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useNavigate, Link } from 'react-router-dom';
+
 import { Home, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Seo from '@/components/seo/Seo';
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      '404 Error: User attempted to access non-existent route:',
-      location.pathname
-    );
-  }, [location.pathname]);
+  const navigate = useNavigate();
 
   return (
-    <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden px-4">
-      <Seo
-        title="Page Not Found | Ghatak Sports Academy India"
-        description="The requested page was not found. Return to Ghatak Sports Academy India homepage for programs, events, and enrollment details."
-        canonical="/404"
-        noIndex
-      />
-
-      {/* Decorative Background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-      </div>
+    <div className="min-h-[80svh] bg-ink-deep flex items-center justify-center relative overflow-hidden px-4">
+      <Seo noIndex title="Page Not Found" />
 
       <div className="relative z-10 text-center max-w-2xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h1 className="text-[120px] sm:text-[150px] md:text-[200px] font-normal text-ember leading-none select-none font-display uppercase">
-            404
-          </h1>
+        <div>
+          <p className="gs-eyebrow mb-5">Error 404</p>
 
-          <div className="-mt-8 sm:-mt-12 md:-mt-20 relative">
-            <h2 className="text-3xl md:text-4xl font-bold text-bone mb-4">
+          <div className="relative">
+            <h1 className="text-3xl md:text-4xl font-bold text-bone mb-4">
               Page Not Found
-            </h2>
+            </h1>
             <p className="text-bone/60 text-lg mb-8 max-w-md mx-auto">
               The page you are looking for might have been removed, had its name
               changed, or is temporarily unavailable.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/">
-                <Button className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none h-12 px-8 rounded-full w-full sm:w-auto">
+              <Button
+                asChild
+                className="bg-ember text-ember-foreground border-0 hover:bg-ember-strong  h-12 px-8 rounded-full w-full sm:w-auto"
+              >
+                <Link to="/">
                   <Home className="mr-2 h-4 w-4" />
                   Back to Home
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <Button
                 variant="outline"
-                onClick={() => window.history.back()}
+                onClick={() =>
+                  window.history.state?.idx > 0
+                    ? navigate(-1)
+                    : navigate('/', { replace: true })
+                }
                 className="bg-transparent border-bone/10 text-bone hover:bg-bone/5 hover:text-ember h-12 px-8 rounded-full w-full sm:w-auto"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -66,7 +48,7 @@ const NotFound = () => {
               </Button>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

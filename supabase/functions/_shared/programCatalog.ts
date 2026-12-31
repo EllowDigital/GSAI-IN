@@ -4,7 +4,7 @@ export const programCatalog = [
     "slug": "karate",
     "title": "Karate",
     "desc": "Traditional strikes & self-discipline",
-    "fullDescription": "Karate is a traditional Japanese martial art that emphasises powerful strikes, blocks, and kicks. At GSAI, our Karate programme builds discipline, focus, and physical conditioning through structured kata (forms) and kumite (sparring). Students progress through a belt system while developing mental resilience alongside combat skills.",
+    "fullDescription": "Karate is a traditional Japanese martial art that emphasises powerful strikes, blocks, and kicks. At Ghatak Sports Academy India, our Karate programme builds discipline, focus, and physical conditioning through structured kata (forms) and kumite (sparring). Students progress through a belt system while developing mental resilience alongside combat skills.",
     "benefits": [
       "Improved focus & concentration",
       "Full-body conditioning",
@@ -34,7 +34,7 @@ export const programCatalog = [
     "slug": "boxing",
     "title": "Boxing",
     "desc": "Build stamina & precision",
-    "fullDescription": "Boxing at GSAI develops raw power, speed, and cardiovascular endurance. Our programme covers footwork, jab-cross combos, defensive slipping, and heavy bag work. Whether you want to compete or simply get fit, our coaches tailor training to your goals while instilling discipline and grit.",
+    "fullDescription": "Boxing at Ghatak Sports Academy India develops raw power, speed, and cardiovascular endurance. Our programme covers footwork, jab-cross combos, defensive slipping, and heavy bag work. Whether you want to compete or simply get fit, our coaches tailor training to your goals while instilling discipline and grit.",
     "benefits": [
       "Explosive upper-body power",
       "Cardio & stamina boost",
@@ -79,7 +79,7 @@ export const programCatalog = [
     "slug": "mma",
     "title": "MMA",
     "desc": "Striking & grappling combined",
-    "fullDescription": "Mixed Martial Arts at GSAI integrates striking, clinch work, and ground fighting into a complete combat system. Our advanced programme is designed for serious athletes looking to compete or push their limits. Training covers cage strategy, conditioning, and fight IQ under experienced MMA coaches.",
+    "fullDescription": "Mixed Martial Arts at Ghatak Sports Academy India integrates striking, clinch work, and ground fighting into a complete combat system. Our advanced programme is designed for serious athletes looking to compete or push their limits. Training covers cage strategy, conditioning, and fight IQ under experienced MMA coaches.",
     "benefits": [
       "Complete fighting system",
       "Elite-level conditioning",

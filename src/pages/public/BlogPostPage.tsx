@@ -1,24 +1,30 @@
+import { PublicSkeleton } from '@/components/public/PublicLoading';
+import { publicDate } from '@/utils/publicDate';
+import { SmartImage } from '@/components/ui/smart-image';
 import { useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, Clock, Share2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { publicBlog } from '@/hooks/usePublicContent';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { ContentUnavailable } from '@/components/public/ContentUnavailable';
+import { sharePage } from '@/utils/sharePage';
 import Seo from '@/components/seo/Seo';
-import { motion } from 'framer-motion';
+
 import InternalLinksBlock from '@/components/common/InternalLinksBlock';
-import { generateArticleStructuredData } from '@/utils/seoUtils';
+import { detailPage } from '@/seo/metadata';
 import { injectContextualInternalLinks } from '@/utils/internalLinking';
 import { sanitizeHtmlForClient } from '@/utils/browserSanitizeHtml';
 
 export default function BlogPost() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const { data: post, isLoading: loading } = useQuery({
-    ...publicBlog(id ?? ''),
-    enabled: !!id,
-  });
+  const {
+    data: post,
+    isLoading: loading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery(publicBlog(id ?? ''));
   const rawContent = post?.content || '';
 
   const enrichedContent = useMemo(
@@ -61,15 +67,6 @@ export default function BlogPost() {
     [enrichedContent]
   );
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
-
   const getReadingTime = (content: string) => {
     const wordsPerMinute = 200;
     const words = content.replace(/<[^>]*>/g, '').split(/\s+/).length;
@@ -77,199 +74,43 @@ export default function BlogPost() {
     return `${minutes} min read`;
   };
 
-  const handleShare = async () => {
-    if (navigator.share && post) {
-      try {
-        await navigator.share({
-          title: post.title,
-          text: post.description || '',
-          url: window.location.href,
-        });
-      } catch (error) {
-        copyToClipboard();
-      }
-    } else {
-      copyToClipboard();
-    }
-  };
+  const handleShare = () =>
+    sharePage(post?.title ?? '', post?.description ?? '');
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success('Link copied to clipboard!');
-  };
-
-  if (loading) {
+  if (loading) return <PublicSkeleton label="post" layout="detail" />;
+  if (!post)
     return (
-      <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
-        <div className="container mx-auto px-4 py-20">
-          <div className="max-w-4xl mx-auto">
-            <div className="animate-pulse space-y-8">
-              <div className="h-8 bg-bone/10 rounded w-3/4"></div>
-              <div className="aspect-video bg-bone/10 rounded-2xl"></div>
-              <div className="space-y-4">
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-full"></div>
-                <div className="h-4 bg-bone/10 rounded w-2/3"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ContentUnavailable
+        title="Blog post"
+        archive="/blogs"
+        label="Blog"
+        failed={!!error}
+        pending={isFetching}
+        onRetry={() => void refetch()}
+      />
     );
-  }
-
-  if (!post) {
-    return (
-      <div className="min-h-dvh bg-ink-deep flex items-center justify-center relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/20 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="text-center relative z-10">
-          <h1 className="text-3xl font-normal text-bone mb-4 font-display uppercase">
-            Blog post not found
-          </h1>
-          <Button
-            onClick={() => navigate('/')}
-            variant="outline"
-            className="border-bone/20 text-bone hover:bg-bone/10 hover:text-ember"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back Home
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const articleStructuredData = generateArticleStructuredData(
-    {
-      id: post.id,
-      title: post.title,
-      description: post.description,
-      content: post.content,
-      published_at: post.published_at,
-      image_url: post.image_url,
-      author: post.created_by || 'Ghatak Sports Academy India',
-    },
-    'blog'
-  );
-
-  const blogWebPageStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: post.title,
-    description:
-      post.description ||
-      `Read ${post.title} from Ghatak Sports Academy India.`,
-    url: `https://ghataksportsacademy.com/blog/${post.id}`,
-    inLanguage: 'en-IN',
-    isPartOf: {
-      '@type': 'WebSite',
-      name: 'Ghatak Sports Academy India™',
-      url: 'https://ghataksportsacademy.com',
-    },
-    about: {
-      '@type': 'Thing',
-      name: 'Martial arts training and fitness',
-    },
-    primaryImageOfPage: post.image_url || undefined,
-  };
-
-  const blogSpeakableStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: post.title,
-    url: `https://ghataksportsacademy.com/blog/${post.id}`,
-    speakable: {
-      '@type': 'SpeakableSpecification',
-      cssSelector: ['h1', 'article p:first-of-type'],
-    },
-  };
-
-  const blogFaqStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Where can I find all martial arts programs?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'You can explore all available programs on the All Programs page at https://ghataksportsacademy.com/programs.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How can I contact Ghatak Sports Academy India?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Use the contact section on the homepage or call +91 63941 35988 for enquiries and trial classes.',
-        },
-      },
-    ],
-  };
 
   return (
     <>
-      <Seo
-        title={`${post.title} | Ghatak Sports Academy India™`}
-        description={
-          post.description ||
-          `Read ${post.title} - Latest blog post from Ghatak Sports Academy India, your premier martial arts training institute.`
-        }
-        canonical={`/blog/${post.id}`}
-        type="article"
-        publishDate={post.published_at || undefined}
-        modifiedDate={post.published_at || undefined}
-        structuredData={[
-          articleStructuredData,
-          blogWebPageStructuredData,
-          blogSpeakableStructuredData,
-          blogFaqStructuredData,
-        ]}
-      />
+      <Seo page={detailPage('blog', post)} />
 
       <div className="min-h-dvh bg-ink-deep relative overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-ember/10 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="container mx-auto px-4 py-20 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-4xl mx-auto"
-          >
-            {/* Navigation */}
-            <div className="mb-8">
-              <Button
-                onClick={() => navigate('/blogs')}
-                variant="ghost"
-                className="mb-4 text-bone/60 hover:text-ember hover:bg-bone/5"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Blogs
-              </Button>
-            </div>
-
+        <div className="public-page-container pt-5 sm:pt-8 pb-20 reading-page">
+          <div className="max-w-7xl mx-auto">
+            <Link className="intro-crumb hover:text-ember" to="/blogs">
+              <ArrowLeft aria-hidden className="size-4" />
+              Back to Blogs
+            </Link>
             {/* Header */}
             <header className="mb-10">
-              <h1 className="text-3xl md:text-5xl font-normal text-bone mb-6 leading-tight font-display uppercase">
-                {post.title}
-              </h1>
+              <h1 className="gs-title">{post.title}</h1>
 
-              <div className="flex flex-wrap items-center gap-6 text-bone/60 mb-8 border-b border-bone/10 pb-8">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-bone/70 mb-8 border-b border-bone/10 pb-8">
                 {post.published_at && (
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-ember" />
                     <span className="text-sm font-medium">
-                      {formatDate(post.published_at)}
+                      {publicDate(post.published_at)}
                     </span>
                   </div>
                 )}
@@ -294,7 +135,7 @@ export default function BlogPost() {
                   onClick={handleShare}
                   variant="ghost"
                   size="sm"
-                  className="ml-auto text-ember hover:text-ember hover:bg-ember/10"
+                  className="ml-auto min-h-11 text-ember hover:text-ember hover:bg-ember/10"
                 >
                   <Share2 className="h-4 w-4 mr-2" />
                   Share
@@ -302,7 +143,7 @@ export default function BlogPost() {
               </div>
 
               {post.description && (
-                <div className="p-6 bg-bone/5 rounded-2xl border border-bone/10 backdrop-blur-sm">
+                <div className="gs-card p-5 sm:p-6">
                   <p className="text-bone/75 text-lg leading-relaxed italic">
                     "{post.description}"
                   </p>
@@ -313,11 +154,14 @@ export default function BlogPost() {
             {/* Featured Image */}
             {post.image_url && (
               <div className="mb-12">
-                <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-2xl shadow-none border border-bone/10">
-                  <img
+                <div className="aspect-video w-full overflow-hidden rounded-2xl  border border-bone/10">
+                  <SmartImage
                     src={post.image_url}
                     alt={post.title}
-                    className="w-full h-full object-cover"
+                    imgClassName="object-cover"
+                    loading="eager"
+                    sizes="(min-width: 1000px) 900px, 94vw"
+                    {...{ fetchpriority: 'high' }}
                   />
                 </div>
               </div>
@@ -335,7 +179,7 @@ export default function BlogPost() {
 
             {/* Call to Action */}
             <InternalLinksBlock
-              title="Related Internal Links"
+              title="More from the academy"
               items={[
                 {
                   to: '/blogs',
@@ -368,24 +212,24 @@ export default function BlogPost() {
               <div className="absolute top-0 right-0 w-64 h-64 bg-ember/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold text-bone mb-3">
+                <h2 className="text-2xl font-bold text-bone mb-3">
                   Ready to Start Your Martial Arts Journey?
-                </h3>
+                </h2>
                 <p className="text-bone/60 mb-6 max-w-2xl">
                   Join Ghatak Sports Academy India and train with certified
                   professional coaches. Transform your life through discipline
                   and strength.
                 </p>
                 <Button
-                  onClick={() => navigate('/#contact')}
-                  className="bg-ember text-bone border-0 hover:bg-ember-strong shadow-lg shadow-none"
+                  asChild
+                  className="bg-ember text-ember-foreground border-0 hover:bg-ember-strong "
                   size="lg"
                 >
-                  Contact Us Today
+                  <Link to="/contact">Contact Us Today</Link>
                 </Button>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </>

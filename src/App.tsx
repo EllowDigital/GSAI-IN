@@ -1,3 +1,4 @@
+import { sources, detailPath, publicCopy } from '@/seo/publicRecords';
 import { useEffect, lazy, Suspense } from 'react';
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -47,6 +48,7 @@ const ProgramFinderPage = lazy(
 const CitationsPage = lazy(() => import('@/pages/public/CitationsPage'));
 const PressPage = lazy(() => import('@/pages/public/PressPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
+const CorporatePage = lazy(() => import('@/pages/public/CorporatePage'));
 const CoachesPage = lazy(() => import('@/pages/public/CoachesPage'));
 const MembersPage = lazy(() => import('@/pages/public/MembersPage'));
 const FacilitiesPage = lazy(() => import('@/pages/public/FacilitiesPage'));
@@ -88,6 +90,25 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Reuse the anonymous record returned with a direct detail request.
+const seed = document.getElementById('academy-record');
+if (seed) {
+  try {
+    const match = detailPath.exec(location.pathname);
+    const row = JSON.parse(seed.textContent || 'null');
+    if (match && row?.id === match[2].toLowerCase()) {
+      const { table } = sources[match[1].toLowerCase() as keyof typeof sources];
+      queryClient.setQueryData(
+        [table, 'public', 'detail', row.id],
+        publicCopy(row)
+      );
+    }
+  } catch {
+    /* A missing or invalid seed falls back to the normal query. */
+  }
+  seed.remove();
+}
 
 const App = () => {
   const { pathname } = useLocation();
@@ -158,7 +179,7 @@ const App = () => {
                     />
                     <Route path="/faq" element={<FaqPage />} />
                     <Route path="/contact" element={<ContactPage />} />
-                    <Route path="/corporate" element={<HomePageWrapper />} />
+                    <Route path="/corporate" element={<CorporatePage />} />
 
                     {/* Legacy static path aliases */}
                     <Route

@@ -111,7 +111,7 @@ describe('academy mail', () => {
     ]) {
       const { html, text } = renderLetter(letter);
       expect(html).toContain('Ghatak Sports Academy India');
-      expect(html).toContain('alt="GSAI"');
+      expect(html).toContain('alt="Ghatak Sports Academy India"');
       expect(html).toContain('@media');expect(text).toContain(letter.hi.subject);
       expect(html).toContain('#97132a');
       expect(html).toContain('&lt;Test&gt;');
@@ -148,9 +148,11 @@ describe('academy mail', () => {
       expect(cms.html).toContain(value);
       expect(cms.text).toContain(value);
     }
-    expect(cms.text).toContain('News — view, edit');
-    expect(cms.text).toContain('Blogs — view, create and publish');
-    expect(cms.text).not.toContain('delete');
+    expect(cms.text).toContain('News: View, Edit');
+    expect(cms.text).toContain('Blogs: View, Create & publish');
+    expect(cms.text).toContain('समाचार: देखना, संपादन करना');
+    expect(cms.text).toContain('ब्लॉग: देखना, बनाना और प्रकाशित करना');
+    expect(cms.text.toLowerCase()).not.toContain('delete');
   });
   it.each(['automated', 'onboarding', 'updates'])(
     'uses verified-domain identity and separate BCC for %s',

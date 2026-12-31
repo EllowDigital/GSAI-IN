@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { WifiOff } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
 
 export default function OfflineBanner() {
   // Initialize state safely checking for SSR environments
@@ -24,15 +23,10 @@ export default function OfflineBanner() {
   }, []);
 
   return (
-    <AnimatePresence>
+    <>
       {isOffline && (
-        <motion.div
-          // We use x: "-50%" to keep it perfectly centered while animating Y and Scale
-          initial={{ opacity: 0, y: 40, scale: 0.95, x: '-50%' }}
-          animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
-          exit={{ opacity: 0, y: 20, scale: 0.95, x: '-50%' }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-[9999] flex w-[calc(100vw-2rem)] max-w-sm items-center gap-3 rounded-full border border-destructive/30 bg-background/95 px-4 py-3 shadow-2xl shadow-destructive/20 backdrop-blur-xl lg:bottom-10 sm:w-auto sm:px-5"
+        <div
+          className="pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[9999] flex w-[calc(100vw-2rem)] max-w-sm items-center gap-3 rounded-full border border-destructive/30 bg-background/95 px-4 py-3 shadow-2xl shadow-destructive/20 backdrop-blur-xl lg:bottom-10 sm:w-auto sm:px-5"
           role="alert"
           aria-live="assertive"
         >
@@ -47,8 +41,8 @@ export default function OfflineBanner() {
               Please check your internet connection.
             </span>
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

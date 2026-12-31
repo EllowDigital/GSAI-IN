@@ -1,0 +1,274 @@
+/* Inline editorial photographs, each with a reserved frame before it downloads. */
+.photo-panel,
+.story-frame {
+  position: relative;
+  overflow: hidden;
+  background: hsl(var(--ink-elevated));
+  border-radius: clamp(1rem, 1.7vw, 1.65rem);
+}
+.academy-photo {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.intro-photo {
+  aspect-ratio: 1.94;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+.intro-photo:has([data-photo='class']),
+.intro-photo:has([data-photo='kick']) {
+  aspect-ratio: 1.5;
+}
+.intro-photo [data-photo='class'],
+.intro-photo [data-photo='kick'] {
+  object-position: center 10%;
+}
+.program-photo [data-photo='kick'] {
+  object-position: center 18%;
+}
+.program-photo {
+  aspect-ratio: 2.35;
+  border-radius: 0;
+}
+.program-emblem {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  position: relative;
+}
+.practice-arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: hsl(var(--ember) / 0.8);
+}
+.rank-stripes {
+  width: 2.7rem;
+  flex: none;
+}
+.hero-copy .gs-eyebrow::before {
+  display: none;
+}
+.hero-copy .gs-eyebrow {
+  gap: 0.6rem;
+}
+@media (max-width: 400px) {
+  .hero-copy .gs-eyebrow {
+    font-size: 0.61rem;
+    letter-spacing: 0.12em;
+  }
+  .rank-stripes {
+    width: 2.2rem;
+  }
+}
+@container (min-width:46rem) {
+  .intro-body.intro-visual {
+    grid-template-columns: 1.04fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.25rem clamp(1.3rem, 5cqi, 4.5rem);
+  }
+  .intro-visual .gs-title {
+    font-size: clamp(2.25rem, 4.65cqi, 3.8rem);
+  }
+  .intro-visual > :nth-child(2) {
+    align-self: start;
+  }
+  .intro-visual .intro-photo {
+    grid-row: 1/3;
+    grid-column: 2;
+    align-self: stretch;
+    min-height: 22cqi;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .intro-photo .academy-photo {
+    position: absolute;
+    inset: 0;
+  }
+  .intro-visual .intro-photo:has([data-photo='class']),
+  .intro-visual .intro-photo:has([data-photo='kick']) {
+    aspect-ratio: auto;
+    min-height: 29cqi;
+  }
+}
+.training-story {
+  margin-top: clamp(3rem, 6vw, 6rem);
+  display: grid;
+  gap: 1.5rem;
+}
+.story-counter {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.story-frame {
+  aspect-ratio: 1.5;
+  width: 100%;
+}
+.story-chapter {
+  margin-bottom: 1.25rem;
+  align-self: center;
+}
+@media (min-width: 48rem) {
+  .training-story {
+    grid-template-columns: 1.28fr 1fr;
+    gap: 3rem 6vw;
+  }
+  .story-frame {
+    grid-column: 1;
+  }
+  .story-chapter {
+    grid-column: 2;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rank-stripes path {
+    animation: stripe-in 0.48s var(--ease) both;
+  }
+  .rank-stripes path:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .rank-stripes path:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .practice-arc {
+    animation: turn-arc 1s var(--ease);
+  }
+  @supports (animation-timeline: view()) {
+    .photo-panel .academy-photo {
+      animation: photo-approach linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .story-chapter,
+    .public-content .gs-card {
+      animation: chapter-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .story-mark path {
+      animation: draw-mark linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    @media (min-width: 48rem) {
+      .hero-scene > img {
+        animation: hero-drift linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+    }
+    /* The text takes its natural space. The frames share one sticky grid area.
+       Crossfades follow scroll progress in both directions without a JS loop. */
+    @media (min-width: 56rem) and (min-height: 38rem) {
+      .training-story {
+        --frame-height: min(54svh, 39vw, 30rem);
+        view-timeline-name: --training;
+        grid-template-rows: repeat(3, minmax(54svh, auto));
+        row-gap: 0;
+      }
+      .story-frame {
+        grid-row: 1 / 4;
+        align-self: start;
+        position: sticky;
+        top: calc((100svh - var(--frame-height)) / 2 + 2rem);
+        height: var(--frame-height);
+        aspect-ratio: auto;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --training;
+      }
+      .frame-class {
+        animation-name: story-class;
+      }
+      .frame-kick {
+        animation-name: story-kick;
+      }
+      .story-frame .academy-photo {
+        animation: story-track linear both;
+        animation-timeline: --training;
+      }
+    }
+  }
+}
+@keyframes stripe-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+@keyframes turn-arc {
+  from {
+    opacity: 0.4;
+    transform: rotate(-50deg);
+  }
+}
+@keyframes photo-approach {
+  from {
+    transform: scale(1.06) translateY(-2%);
+  }
+  to {
+    transform: scale(1.06) translateY(2%);
+  }
+}
+@keyframes chapter-enter {
+  from {
+    opacity: 0.78;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes draw-mark {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hero-drift {
+  to {
+    transform: translateY(6%) scale(1.045);
+  }
+}
+
+@keyframes story-class {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  44%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes story-kick {
+  0%,
+  56% {
+    opacity: 0;
+  }
+  65%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes story-track {
+  0% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

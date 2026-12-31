@@ -1,6 +1,8 @@
+import { ADDRESS } from '@/seo/identity';
+import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+
 import {
   Mail,
   Phone,
@@ -12,61 +14,6 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { ACADEMY_CONTACT_EMAIL, ADMIN_CC_EMAIL } from '@/config/contact';
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-      delayChildren: 0.3,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
-
-const quickContactVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-    },
-  },
-};
-
-const formVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
-
-const ctaVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
 
 const contactInfo = [
   {
@@ -88,111 +35,96 @@ const contactInfo = [
   {
     icon: MapPin,
     title: 'Visit Us',
-    details: [
-      'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar, Lucknow, Uttar Pradesh 226028',
-    ],
-    action: '#location',
+    details: [ADDRESS],
+    action: '/contact#location',
     color: 'bg-ember/10',
     btnText: 'Get Directions',
   },
   {
     icon: Clock,
     title: 'Training Hours',
-    details: ['Mon-Sat: 6:00 AM - 9:00 PM', 'Sunday: Closed'],
-    action: null,
+    details: ['Call to confirm the next class for your program.'],
+    action: 'tel:+916394135988',
     color: 'bg-ember/10',
-    btnText: null,
+    btnText: 'Confirm your batch',
   },
 ];
 
-export default function ContactSection() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-  });
-
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
+export default function ContactSection({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
+  const [sending, setSending] = useState(false);
+  React.useEffect(() => {
+    if (!sending) return;
+    // The external form returns via a redirect. Re-enable it on back/forward restoration.
+    const restore = () => setSending(false);
+    window.addEventListener('pageshow', restore);
+    return () => window.removeEventListener('pageshow', restore);
+  }, [sending]);
   return (
     <section
       id="contact"
+      data-standalone={standalone || undefined}
       className="section-shell gs-section"
       aria-labelledby="contact-heading"
     >
-      {/* Background Effects */}
-
       <div className="section-stack relative z-10">
-        {/* Header */}
-        <SectionHeader
-          eyebrow="Get In Touch"
-          title="Contact"
-          accent="Us Today"
-          headingId="contact-heading"
-          description="Ready to start your martial arts journey? Get in touch with us for enrollment, trial classes, or any questions about our programs."
-        />
+        {standalone && (
+          <SectionHeader
+            compact
+            eyebrow="Get In Touch"
+            title="Contact"
+            accent="Us Today"
+            headingId="contact-heading"
+            description="Ready to start your martial arts journey? Get in touch with us for enrollment, trial classes, or any questions about our programs."
+          />
+        )}
 
         {/* Info Cards */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 md:mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
-        >
-          {contactInfo.map((info, index) => (
-            <motion.div
-              key={index}
-              className="group relative bg-ink-elevated/60 rounded-md p-6 transition-all duration-300 border border-ink-line/50 hover:border-ember/60 flex flex-col h-full"
-              variants={quickContactVariants}
-              whileHover={{ y: -3 }}
-            >
+        {standalone && (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:grid-cols-2">
+            {contactInfo.map((info, index) => (
               <div
-                className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                key={index}
+                className="group relative gs-card p-6 transition-all duration-300 flex flex-col h-full"
               >
-                <info.icon className="w-6 h-6 sm:w-7 sm:h-7 text-bone" />
-              </div>
-              <h3 className="text-lg sm:text-xl gs-display text-bone mb-2 group-hover:text-ember transition-colors">
-                {info.title}
-              </h3>
-              <div className="space-y-1 mb-4 flex-grow">
-                {info.details.map((detail, idx) => (
-                  <p key={idx} className="text-bone/60 text-sm leading-relaxed">
-                    {detail}
-                  </p>
-                ))}
-              </div>
-              {info.action && (
-                <div className="mt-auto pt-4 border-t border-ink-line/50">
-                  <a
-                    href={info.action}
-                    className="inline-flex items-center gap-2 text-ember font-semibold hover:text-ember transition-colors text-sm"
-                  >
-                    <span>{info.btnText}</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </a>
+                <div
+                  className={`w-12 h-12 sm:w-14 sm:h-14 ${info.color} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
+                >
+                  <info.icon className="w-6 h-6 sm:w-7 sm:h-7 text-bone" />
                 </div>
-              )}
-            </motion.div>
-          ))}
-        </motion.div>
+                <h3 className="text-lg sm:text-xl gs-display text-bone mb-2 group-hover:text-ember transition-colors">
+                  {info.title}
+                </h3>
+                <div className="space-y-1 mb-4 flex-grow">
+                  {info.details.map((detail, idx) => (
+                    <p
+                      key={idx}
+                      className="text-bone/60 text-sm leading-relaxed"
+                    >
+                      {detail}
+                    </p>
+                  ))}
+                </div>
+                {info.action && (
+                  <div className="mt-auto pt-4 border-t border-ink-line/50">
+                    <a href={info.action} className="gs-link">
+                      <span>{info.btnText}</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Contact Form & CTA Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Form */}
-          <motion.div
-            className="bg-ink-elevated/60 rounded-md p-6 sm:p-8 lg:p-10 border border-ink-line/50 relative overflow-hidden"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
-            variants={formVariants}
-          >
+          <div className="gs-card p-5 sm:p-8">
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-ink-elevated">
@@ -204,10 +136,16 @@ export default function ContactSection() {
               </div>
 
               <form
+                id="message-form"
+                aria-label="Message the academy"
                 action={`https://formsubmit.co/${ACADEMY_CONTACT_EMAIL}`}
                 method="POST"
                 className="space-y-5"
                 onSubmit={(e) => {
+                  if (sending) {
+                    e.preventDefault();
+                    return;
+                  }
                   const formData = new FormData(e.currentTarget);
                   const name = formData.get('name') as string;
                   const email = formData.get('email') as string;
@@ -215,11 +153,17 @@ export default function ContactSection() {
 
                   if (!name?.trim() || !email?.trim() || !message?.trim()) {
                     e.preventDefault();
-                    alert(
-                      'Please fill in all required fields before submitting.'
-                    );
+                    const missing =
+                      e.currentTarget.querySelector<HTMLTextAreaElement>(
+                        '#message'
+                      );
+                    if (missing) {
+                      missing.setCustomValidity('Please enter your message.');
+                      missing.reportValidity();
+                    }
                     return;
                   }
+                  setSending(true);
                 }}
               >
                 <input
@@ -232,7 +176,7 @@ export default function ContactSection() {
                 <input
                   type="hidden"
                   name="_subject"
-                  value="New Contact Form Submission - Ghatak Sports Academy"
+                  value="New Contact Form Submission - Ghatak Sports Academy India"
                 />
                 <input type="hidden" name="_cc" value={ADMIN_CC_EMAIL} />
 
@@ -248,10 +192,10 @@ export default function ContactSection() {
                       type="text"
                       id="name"
                       name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
+                      autoComplete="name"
+                      pattern=".*\S.*"
                       required
-                      className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                      className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                       placeholder="John Doe"
                     />
                   </div>
@@ -266,10 +210,9 @@ export default function ContactSection() {
                       type="email"
                       id="email"
                       name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
+                      autoComplete="email"
                       required
-                      className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                      className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                       placeholder="john@example.com"
                     />
                   </div>
@@ -286,9 +229,8 @@ export default function ContactSection() {
                     type="tel"
                     id="phone"
                     name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                    autoComplete="tel"
+                    className="w-full px-4 py-3 rounded-sm focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                     placeholder="+91 98765 43210"
                   />
                 </div>
@@ -302,103 +244,124 @@ export default function ContactSection() {
                   </label>
                   <textarea
                     id="message"
+                    onInput={(e) => e.currentTarget.setCustomValidity('')}
                     name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
                     required
                     rows={5}
-                    className="w-full px-4 py-3 bg-ink-elevated/60 border border-ink-line/50 rounded-sm resize-none focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
+                    className="w-full px-4 py-3 rounded-sm resize-y focus:ring-2 focus:ring-ember focus:border-transparent transition-all outline-none text-bone placeholder-bone/60"
                     placeholder="Tell us about your interest in our programs..."
                   />
                 </div>
 
                 <button
                   type="submit"
+                  disabled={sending}
+                  aria-busy={sending}
                   className="gs-btn w-full justify-center gap-2 py-3.5"
                 >
                   <Send className="w-5 h-5" />
-                  Send Message
+                  {sending ? 'Sending…' : 'Send Message'}
                 </button>
               </form>
             </div>
-          </motion.div>
+          </div>
 
           {/* CTA Section */}
-          <motion.div
-            className="space-y-6 sm:space-y-8 flex flex-col justify-center"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
-            variants={ctaVariants}
-          >
-            {/* Trial Class CTA */}
-            <div className="rounded-md p-8 border border-ink-line/50 relative overflow-hidden group bg-ink-elevated">
-              <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-4">
-                  <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />
-                  <h3 className="text-2xl gs-display text-bone">
-                    Book a Free Trial
-                  </h3>
-                </div>
-                <p className="text-bone/60 text-base sm:text-lg mb-6 leading-relaxed">
-                  Experience our world-class training firsthand. Book your free
-                  trial class today and discover the perfect martial arts
-                  program for you.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <a
-                    href="tel:+916394135988"
-                    className="gs-btn justify-center gap-2"
-                  >
-                    <Phone className="w-4 h-4" />
-                    <span>Call Now</span>
-                  </a>
-                  <a
-                    href="#programs"
-                    className="gs-btn-ghost justify-center gap-2"
-                  >
-                    <span>View Programs</span>
-                  </a>
+          {standalone ? (
+            <div className="space-y-6 sm:space-y-8 flex flex-col justify-center">
+              {/* Trial Class CTA */}
+              <div className="gs-card p-6 sm:p-8 overflow-hidden group">
+                <div className="relative z-10">
+                  <div className="flex items-center gap-3 mb-4">
+                    <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-ember" />
+                    <h3 className="text-2xl gs-display text-bone">
+                      Book a Free Trial
+                    </h3>
+                  </div>
+                  <p className="text-bone/60 text-base sm:text-lg mb-6 leading-relaxed">
+                    Experience our world-class training firsthand. Book your
+                    free trial class today and discover the perfect martial arts
+                    program for you.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <a
+                      href="tel:+916394135988"
+                      className="gs-btn justify-center gap-2"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>Call Now</span>
+                    </a>
+                    <Link
+                      to="/programs"
+                      className="gs-btn-ghost justify-center gap-2"
+                    >
+                      <span>View Programs</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* FAQ CTA */}
-            <div className="bg-ink-elevated/60 rounded-md p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
-              <h3 className="text-xl gs-display text-bone mb-3">
-                Have Questions?
-              </h3>
-              <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
-                Check out our comprehensive FAQ section for answers to common
-                questions about programs, fees, facilities, and more.
-              </p>
-              <a
-                href="#faq"
-                className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
-              >
-                <span>View FAQ</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-            </div>
+              {/* FAQ CTA */}
+              <div className="gs-card p-6 sm:p-8 transition-colors duration-300">
+                <h3 className="text-xl gs-display text-bone mb-3">
+                  Have Questions?
+                </h3>
+                <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
+                  Check out our comprehensive FAQ section for answers to common
+                  questions about programs, fees, facilities, and more.
+                </p>
+                <Link to="/faq" className="gs-link">
+                  <span>View FAQ</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
 
-            {/* Location CTA */}
-            <div className="bg-ink-elevated/60 rounded-md p-8 border border-ink-line/50 hover:border-ember/60 transition-colors duration-300">
-              <h3 className="text-xl gs-display text-bone mb-3">
-                Find Our Locations
-              </h3>
-              <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
-                We have two convenient locations in Lucknow. Find the one
-                nearest to you and get directions.
-              </p>
-              <a
-                href="#location"
-                className="inline-flex items-center gap-2 text-ember font-bold hover:text-ember transition-colors"
-              >
-                <span>View Locations</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
+              {/* Location CTA */}
+              <div className="gs-card p-6 sm:p-8 transition-colors duration-300">
+                <h3 className="text-xl gs-display text-bone mb-3">
+                  Find Our Locations
+                </h3>
+                <p className="text-bone/60 mb-4 leading-relaxed text-sm sm:text-base">
+                  We have two convenient locations in Lucknow. Find the one
+                  nearest to you and get directions.
+                </p>
+                <Link to="/locations/lucknow" className="gs-link">
+                  <span>View Locations</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
-          </motion.div>
+          ) : (
+            <div className="order-first self-center">
+              <p className="gs-eyebrow mb-5">Admissions & enquiries</p>
+              <h2 id="contact-heading" className="gs-title">
+                Your first class{' '}
+                <span className="block text-ember">starts here.</span>
+              </h2>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-bone/75">
+                Tell us what you want to learn. We’ll help you choose a class,
+                find a batch or arrange a free trial in Lucknow.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link to="/enroll" className="gs-btn">
+                  Apply for admission{' '}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <a className="gs-btn-ghost" href="tel:+916394135988">
+                  <Phone aria-hidden className="size-4" />
+                  Call us
+                </a>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-x-6">
+                <Link to="/contact#location" className="gs-link">
+                  Directions <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <Link to="/faq" className="gs-link">
+                  Fees & FAQs <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

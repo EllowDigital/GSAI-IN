@@ -1,3 +1,4 @@
+import PublicPageIntro from '@/components/public/PublicPageIntro';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -10,14 +11,14 @@ import {
   FileText,
   Image as ImageIcon,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+
 import Seo from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
 
 const pressKitAssets = [
   {
-    label: 'GSAI Logo (PNG, transparent)',
+    label: 'Ghatak Sports Academy India Logo (WebP)',
     href: '/assets/images/logo.webp',
     icon: ImageIcon,
     type: 'Logo',
@@ -75,7 +76,7 @@ const testimonials = [
     role: 'Corporate Workshop Client',
     rating: 5,
     quote:
-      'We hosted GSAI for a self-defense workshop at our office. Incredibly professional, engaging and tailored to our team. Will book again next year.',
+      'We hosted Ghatak Sports Academy India for a self-defense workshop at our office. Incredibly professional, engaging and tailored to our team. Will book again next year.',
   },
   {
     name: 'Saurabh Mishra',
@@ -93,110 +94,21 @@ const testimonials = [
   },
 ];
 
-const SITE_URL = 'https://ghataksportsacademy.com';
-
-const reviewSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  '@id': `${SITE_URL}/#organization`,
-  name: 'Ghatak Sports Academy India',
-  url: SITE_URL,
-  image: `${SITE_URL}/assets/images/social-preview.png`,
-  logo: `${SITE_URL}/assets/images/logo.webp`,
-  telephone: '+91-63941-35988',
-  priceRange: '₹₹',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Naubasta Kala, Sector-H, Jankipuram',
-    addressLocality: 'Lucknow',
-    addressRegion: 'Uttar Pradesh',
-    postalCode: '226021',
-    addressCountry: 'IN',
-  },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '5.0',
-    reviewCount: testimonials.length.toString(),
-    bestRating: '5',
-    worstRating: '1',
-  },
-  review: testimonials.map((t) => ({
-    '@type': 'Review',
-    author: { '@type': 'Person', name: t.name },
-    reviewBody: t.quote,
-    datePublished: '2024-12-01',
-    itemReviewed: {
-      '@type': 'LocalBusiness',
-      name: 'Ghatak Sports Academy India',
-      image: `${SITE_URL}/assets/images/social-preview.png`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Lucknow',
-        addressRegion: 'Uttar Pradesh',
-        addressCountry: 'IN',
-      },
-    },
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: t.rating.toString(),
-      bestRating: '5',
-      worstRating: '1',
-    },
-  })),
-};
-
 export default function PressPage() {
   return (
     <div className="min-h-dvh bg-ink-deep text-bone font-body">
-      <Seo
-        title="Press Kit & Testimonials | Ghatak Sports Academy India"
-        description="Download official press assets, founder bio, championship photos and read verified testimonials from students, parents and corporate clients of GSAI Lucknow."
-        canonical="/press"
-        keywords={[
-          'ghatak sports academy press kit',
-          'gsai testimonials',
-          'martial arts media lucknow',
-        ]}
-        structuredData={[reviewSchema]}
-      />
+      <Seo page="/press" />
 
-      <div className="relative pt-28 pb-20 font-body text-bone">
-        <div className="absolute inset-0 pointer-events-none opacity-30">
-          <div className="absolute top-10 right-10 w-96 h-96 bg-ember/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 left-10 w-80 h-80 bg-ember/10 rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="bg-transparent border-bone/10 text-bone/75 hover:bg-bone/10 hover:text-bone mb-8"
-          >
-            <Link to="/">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Link>
-          </Button>
-
-          <motion.header
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-14"
-          >
-            <span className="text-sm font-semibold text-ember tracking-widest uppercase">
-              For Media, Schools & Partners
-            </span>
-            <h1 className="text-4xl md:text-6xl font-normal mt-3 mb-4 text-ember font-display uppercase">
-              GSAI Press Kit & Testimonials
-            </h1>
-            <p className="text-bone/60 max-w-2xl mx-auto text-base md:text-lg">
-              Everything journalists, schools, sponsors and corporate partners
-              need to feature, partner with or write about Ghatak Sports Academy
-              India.
-            </p>
-          </motion.header>
+      <div className="relative pt-4 sm:pt-7 pb-20 font-body text-bone">
+        <div className="relative z-10 public-page-container">
+          <PublicPageIntro
+            scene="press"
+            embedded
+            eyebrow="For media & partners"
+            title="Press kit &"
+            accent="Testimonials"
+            description="Everything journalists, schools, sponsors and corporate partners need to feature, partner with or write about Ghatak Sports Academy India."
+          />
 
           {/* Press Kit Downloads */}
           <section aria-labelledby="press-kit-heading" className="mb-16">
@@ -210,6 +122,7 @@ export default function PressPage() {
               {pressKitAssets.map((asset) => {
                 const Icon = asset.icon;
                 const isMail = asset.href.startsWith('mailto:');
+                const ActionIcon = isMail ? Mail : Download;
                 return (
                   <a
                     key={asset.label}
@@ -223,21 +136,26 @@ export default function PressPage() {
                       : {})}
                     className="flex items-center gap-4 rounded-2xl border border-bone/10 bg-bone/5 hover:bg-bone/10 hover:border-ember/30 p-5 transition-colors group"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-ember to-ember flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-6 h-6 text-bone" />
+                    <div className="w-12 h-12 rounded-xl bg-ember/15 flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-ember" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-bone font-semibold group-hover:text-ember truncate">
+                      <p className="text-bone font-semibold group-hover:text-ember">
                         {asset.label}
                       </p>
-                      <p className="text-bone/45 text-sm">{asset.type}</p>
+                      <p className="text-bone/65 text-sm">
+                        {isMail ? 'Request by email' : asset.type}
+                      </p>
                     </div>
-                    <Download className="w-5 h-5 text-bone/60 group-hover:text-ember" />
+                    <ActionIcon
+                      aria-hidden
+                      className="w-5 h-5 text-bone/60 group-hover:text-ember"
+                    />
                   </a>
                 );
               })}
             </div>
-            <p className="text-sm text-bone/45 mt-4">
+            <p className="text-sm text-bone/65 mt-4">
               Need a custom asset, interview or quote? Email{' '}
               <a
                 href={`mailto:${ACADEMY_CONTACT_EMAIL}`}
@@ -259,12 +177,9 @@ export default function PressPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {testimonials.map((t, i) => (
-                <motion.figure
+                <figure
                   key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: i * 0.05 }}
+
                   className="rounded-2xl border border-bone/10 bg-gradient-to-br from-bone/5 to-transparent p-6 flex flex-col"
                 >
                   <Quote
@@ -287,9 +202,9 @@ export default function PressPage() {
                   </div>
                   <figcaption className="mt-3">
                     <p className="text-bone font-semibold text-sm">{t.name}</p>
-                    <p className="text-bone/45 text-xs">{t.role}</p>
+                    <p className="text-bone/65 text-xs">{t.role}</p>
                   </figcaption>
-                </motion.figure>
+                </figure>
               ))}
             </div>
           </section>
@@ -297,7 +212,7 @@ export default function PressPage() {
           {/* Press Contact */}
           <section
             aria-labelledby="press-contact"
-            className="rounded-2xl bg-gradient-to-br from-ember/20 via-ink-deep to-ember/20 border border-bone/10 p-6 md:p-10 text-center"
+            className="gs-card p-6 md:p-10 text-center"
           >
             <h2
               id="press-contact"
@@ -312,7 +227,7 @@ export default function PressPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
                 href={`mailto:${ACADEMY_CONTACT_EMAIL}?subject=Press%20Enquiry`}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-ember text-bone font-semibold hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-ember text-ember-foreground font-semibold hover:opacity-90 transition-opacity"
               >
                 <Mail className="w-4 h-4" /> Email Press Desk
               </a>

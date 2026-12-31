@@ -98,6 +98,17 @@ it('serves cached build assets and keeps portal and callback responses out of th
   expect((await fetchPath('/')).status).toBe(200);
 });
 
+it('leaves discovery requests to the network even for direct browser navigation', async () => {
+  const { fetchPath, fetch, saved } = setupWorker();
+  for (const file of ['ard.json', 'ai-catalog.json']) {
+    for (const mode of ['navigate', 'cors']) {
+      expect(await fetchPath('/.well-known/' + file, mode)).toBeUndefined();
+    }
+  }
+  expect(fetch).not.toHaveBeenCalled();
+  expect(saved.size).toBe(0);
+});
+
 it('limits notification navigation to the academy origin', async () => {
   const { events, self, origin } = setupWorker();
   for (const url of ['https://outside.test', '/student/dashboard?tab=events']) {

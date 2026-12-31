@@ -1,39 +1,17 @@
+import { ADDRESS } from '@/seo/identity';
+import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
-import React from 'react';
+import React, { useState } from 'react';
 import { MapPin, Navigation, Clock, Sparkles, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
 
-const mainCampus =
-  'Badshah kheda, Takrohi Rd, nearby Balaji Chauraha, Indira Nagar, Lucknow, Uttar Pradesh 226028';
+const mainCampus = ADDRESS;
 const branchCampus = 'Hardasi Kheda, Deva Road, Matiyari, Lucknow';
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-      delayChildren: 0.3,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
 
 const campusInfo = [
   {
     title: 'Main Campus',
     address: mainCampus,
-    timing: 'Mon-Sat: 6:00 AM - 9:00 PM',
+    timing: 'Confirm batch timings before visiting',
     features: [
       'Full Training Facilities',
       'Equipment Available',
@@ -45,7 +23,7 @@ const campusInfo = [
   {
     title: 'Branch Campus',
     address: branchCampus,
-    timing: 'Mon-Sat: 6:00 AM - 9:00 PM',
+    timing: 'Confirm batch timings before visiting',
     features: ['Training Facilities', 'Easy Access', 'Community Programs'],
     color: 'bg-ember/10',
     mapLink: 'https://maps.app.goo.gl/za115VoiZEWWJcZa6',
@@ -53,6 +31,7 @@ const campusInfo = [
 ];
 
 export default function LocationSection() {
+  const [showMap, setShowMap] = useState(false);
   return (
     <section
       id="location"
@@ -72,23 +51,15 @@ export default function LocationSection() {
         />
 
         {/* Campus Cards */}
-        <motion.div
-          className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-12 md:mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-12 md:mb-16">
           {campusInfo.map((campus, index) => (
-            <motion.div
+            <div
               key={campus.title}
-              className="group bg-ink-elevated/60 rounded-md p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col h-full"
-              variants={itemVariants}
-              whileHover={{ y: -3 }}
+              className="group gs-card p-6 sm:p-8 transition-all duration-300 hover:border-ember/50 flex flex-col h-full"
             >
               <div className="flex items-start gap-4 sm:gap-6 mb-6">
                 <div
-                  className={`w-14 h-14 sm:w-16 sm:h-16 ${campus.color} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0`}
+                  className={`w-14 h-14 sm:w-16 sm:h-16 ${campus.color} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-[1.035] transition-transform duration-300 flex-shrink-0`}
                 >
                   <MapPin className="w-7 h-7 sm:w-8 sm:h-8 text-bone" />
                 </div>
@@ -135,24 +106,19 @@ export default function LocationSection() {
                   href={campus.mapLink}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={'Get directions to ' + campus.title}
                   className="gs-btn w-full justify-center gap-2 py-3"
                 >
                   <Navigation className="w-4 h-4" />
                   <span>Get Directions</span>
                 </a>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Interactive Map Section */}
-        <motion.div
-          className="bg-ink-elevated/60 rounded-md p-4 sm:p-6 md:p-8 border border-ink-line/50"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
-        >
+        <div className="gs-card p-4 sm:p-6 md:p-8">
           <div className="text-center mb-6 md:mb-8">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-3">
               Interactive Map
@@ -162,20 +128,34 @@ export default function LocationSection() {
             </p>
           </div>
 
-          <div className="relative w-full rounded-md overflow-hidden h-[300px] sm:h-[400px] md:h-[500px] border border-ink-line/50 bg-ink-deep/20 group">
-            <iframe
-              title="Ghatak Sports Academy Locations Map"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3558.268!2d81.035803!3d26.8949872!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3999596def6ea9c7%3A0x23d2ceb539bff92!2sGhatak%20Sports%20Academy%20India!5e0!3m2!1sen!2sin!4v1734875064321!5m2!1sen!2sin"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen={true}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="absolute inset-0 w-full h-full grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
-            />
-
-            {/* Overlay for better interaction hint */}
+          <div className="relative w-full rounded-md overflow-hidden h-[300px] sm:h-[360px] border border-ink-line/50 bg-ink-deep/20 group">
+            {showMap ? (
+              <iframe
+                title="Ghatak Sports Academy India Locations Map"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3558.268!2d81.035803!3d26.8949872!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3999596def6ea9c7%3A0x23d2ceb539bff92!2sGhatak%20Sports%20Academy%20India!5e0!3m2!1sen!2sin!4v1734875064321!5m2!1sen!2sin"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen={true}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="absolute inset-0 w-full h-full grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
+              />
+            ) : (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink-deep p-5 text-center">
+                <MapPin className="size-9 text-ember" aria-hidden />
+                <span className="text-lg font-semibold">
+                  Indira Nagar, Lucknow
+                </span>
+                <button
+                  type="button"
+                  className="gs-btn-ghost"
+                  onClick={() => setShowMap(true)}
+                >
+                  Load Google Maps
+                </button>
+              </div>
+            )}
             <div className="absolute inset-0 bg-ink-deep/5 pointer-events-none group-hover:bg-transparent transition-colors duration-300" />
           </div>
 
@@ -190,15 +170,15 @@ export default function LocationSection() {
               <span>View on Google Maps</span>
             </a>
 
-            <a
-              href="#contact"
+            <Link
+              to="/contact"
               className="gs-btn-ghost w-full sm:w-auto justify-center gap-2 px-8"
             >
               <Sparkles className="w-4 h-4" />
               <span>Contact Us</span>
-            </a>
+            </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

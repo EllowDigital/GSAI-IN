@@ -23,7 +23,7 @@ const BrandingPanel = () => (
       width="68"
       height="68"
       className="mb-10 rounded-xl bg-white p-1"
-      alt="GSAI"
+      alt="Ghatak Sports Academy India"
     />
     <p className="mb-3 text-sm font-semibold tracking-wide text-teal-300">
       Ghatak Sports Academy India
@@ -42,31 +42,6 @@ const BrandingPanel = () => (
     </ul>
   </section>
 );
-
-const studentPortalStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'Ghatak Sports Student Portal Login',
-  url: 'https://ghataksportsacademy.com/student/login',
-  description:
-    'Official Ghatak Sports student portal login page for Ghatak Sports Academy India.',
-  isPartOf: {
-    '@type': 'WebSite',
-    name: 'Ghatak Sports Academy India',
-    url: 'https://ghataksportsacademy.com',
-  },
-};
-const studentPortalStructuredDataList = [studentPortalStructuredData];
-const studentPortalKeywords = [
-  'ghatak sports academy student portal',
-  'ghatak sports student portal',
-  'ghatak sports student login',
-  'ghatak student login',
-  'ghatak sports academy login',
-  'ghatak sports student',
-  'gsai student portal',
-  'ghatak sports academy student dashboard',
-];
 
 export default function StudentLogin() {
   const { signIn, isLoading, isAuthenticated } = useStudentAuth();
@@ -118,14 +93,7 @@ export default function StudentLogin() {
 
   return (
     <div className="student-entry min-h-dvh bg-slate-50 font-sans text-slate-900 selection:bg-primary/20">
-      <Seo
-        title="Ghatak Sports Student Portal Login | GSAI"
-        description="Login to the official Ghatak Sports student portal to view progress, fees, events, competitions, and announcements."
-        canonical="/student/login"
-        keywords={studentPortalKeywords}
-        noIndex
-        structuredData={studentPortalStructuredDataList}
-      />
+      <Seo noIndex title="Student Login" />
       <div className="mx-auto grid min-h-dvh w-full max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:px-12">
         {/* Left Side: Static Branding */}
         <BrandingPanel />

@@ -16,20 +16,18 @@ const members = [
 export default function MembersPage() {
   return (
     <>
-      <Seo
-        title="Academy Members | Ghatak Sports Academy India"
-        description="Meet the people behind Ghatak Sports Academy India, including founder and director Mr. Nitesh Yadav."
-        canonical="/members"
-      />
+      <Seo page="/members" />
       <PublicPageIntro
         eyebrow="Our members"
+        ctaTo="/coaches"
+        ctaLabel="Explore our coaching team"
         title="The people behind"
         accent="your progress."
         description="Meet the academy’s leadership and the people who champion discipline, confidence and lifelong growth."
       />
       <section aria-label="Academy members">
         {members.map(({ id, Profile }) => (
-          <Profile key={id} />
+          <Profile key={id} standalone />
         ))}
       </section>
       <section className="public-page-container py-12 sm:py-16">

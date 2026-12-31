@@ -1,14 +1,12 @@
+import {
+  PublicSkeleton,
+  ListingNotice,
+} from '@/components/public/PublicLoading';
 import { GalleryViewer } from '@/components/modals/GalleryViewer';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import React from 'react';
-import { motion } from 'framer-motion';
-import {
-  Camera,
-  Maximize2,
-  ImageIcon,
-  ArrowRight,
-  ChevronRight,
-} from 'lucide-react';
+
+import { Maximize2, ImageIcon, ArrowRight, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGalleryQuery } from '@/hooks/usePublicContent';
 
@@ -16,7 +14,13 @@ import { SmartImage } from '@/components/ui/smart-image';
 
 export default function GallerySection() {
   const navigate = useNavigate();
-  const { data: images, isLoading, error, refetch } = useGalleryQuery();
+  const {
+    data: images,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGalleryQuery();
   const galleryImages = images ?? [];
   const [selectedImageIndex, setSelectedImageIndex] = React.useState<
     number | null
@@ -30,117 +34,45 @@ export default function GallerySection() {
     setSelectedImageIndex(null);
   };
 
-  const variants = {
-    container: {
-      hidden: {},
-      visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-      },
-    },
-    item: {
-      hidden: { opacity: 0, scale: 0.8 },
-      visible: { opacity: 1, scale: 1, transition: { duration: 0.5 } },
-    },
-    header: {
-      hidden: { opacity: 0, y: 30 },
-      visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-    },
-  };
-
   return (
-    <section id="gallery" className="section-shell gs-section">
+    <section id="gallery" className="feed-content">
       {/* Decorative Elements */}
 
       <div className="section-stack relative z-10">
         {/* Header */}
         <SectionHeader
+          compact
           eyebrow="Our Gallery"
           title="Academy"
           accent="Moments"
-          description="A glimpse into our training sessions, tournaments, and the vibrant community at Ghatak Sports Academy."
+          description="A glimpse into our training sessions, tournaments, and the vibrant community at Ghatak Sports Academy India."
         />
 
-        {/* Loading State */}
-        {isLoading && (
-          <div
-            className="grid grid-cols-2 gap-4 md:grid-cols-4"
-            role="status"
-            aria-label="Loading gallery"
-          >
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="aspect-square animate-pulse rounded-md bg-ink-elevated"
-              />
-            ))}
-          </div>
+        {isLoading ? (
+          <PublicSkeleton label="gallery" layout="mosaic" />
+        ) : (
+          !galleryImages.length && (
+            <ListingNotice
+              empty="No photos yet"
+              label="gallery"
+              busy={isFetching}
+              retry={error ? () => void refetch() : undefined}
+            />
+          )
         )}
-
-        {/* Error State */}
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center py-12 sm:py-16"
-          >
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 text-ember" />
-            </div>
-            <h3 className="text-xl sm:text-2xl gs-display text-bone mb-2 sm:mb-3">
-              Unable to Load Gallery
-            </h3>
-            <p className="text-bone/60 mb-4 sm:mb-6 max-w-md mx-auto text-sm sm:text-base">
-              {error.message}
-            </p>
-            <button
-              onClick={() => refetch()}
-              className="gs-btn justify-center gap-2"
-            >
-              Try Again
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </motion.div>
-        )}
-
-        {/* Empty State */}
-        {!error && !isLoading && galleryImages.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center py-12 sm:py-16"
-          >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-ember/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Camera className="w-10 h-10 sm:w-12 sm:h-12 text-ember" />
-            </div>
-            <h3 className="text-xl sm:text-2xl gs-display text-bone mb-2 sm:mb-3">
-              Gallery Empty
-            </h3>
-            <p className="text-bone/60 max-w-md mx-auto mb-4 sm:mb-6 text-sm sm:text-base">
-              We're capturing new moments. Check back soon!
-            </p>
-          </motion.div>
-        )}
-
         {/* Gallery Grid */}
         {galleryImages.length > 0 && (
-          <motion.div
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
-            variants={variants.container}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.01 }}
-          >
-            {galleryImages.slice(0, 8).map((image, idx) => (
-              <motion.div
+          <div className="home-gallery">
+            {galleryImages.slice(0, 5).map((image, idx) => (
+              <div
                 key={image.id}
-                className={`group relative overflow-hidden rounded-md cursor-pointer border border-ink-line/50 ${
-                  idx === 0 || idx === 7 ? 'md:col-span-2 md:row-span-2' : ''
+                className={`group gs-card overflow-hidden cursor-pointer ${
+                  idx === 0 ? 'gallery-feature' : ''
                 }`}
-                variants={variants.item}
+
                 role="button"
                 tabIndex={0}
-                aria-label={`View photo ${idx + 1}: ${image.caption || 'Ghatak Sports Academy'}`}
+                aria-label={`View photo ${idx + 1}: ${image.caption || 'Ghatak Sports Academy India'}`}
                 onClick={() => handleImageClick(idx)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -148,39 +80,45 @@ export default function GallerySection() {
                     handleImageClick(idx);
                   }
                 }}
-                whileHover={{ y: -5 }}
               >
                 <div
                   className={`relative w-full h-full ${
-                    idx === 0 || idx === 7 ? 'aspect-[4/3]' : 'aspect-square'
+                    idx === 0 ? 'aspect-[4/3]' : 'aspect-square'
                   }`}
                 >
                   <SmartImage
+                    errorFallback={
+                      <span className="flex h-full items-center justify-center bg-ink-elevated p-3 text-center text-sm text-bone/70">
+                        Image unavailable
+                      </span>
+                    }
                     src={image.image_url}
                     transform={{
-                      width: idx === 0 || idx === 7 ? 1200 : 800,
-                      height: idx === 0 || idx === 7 ? 900 : 800,
+                      width: idx === 0 ? 1200 : 800,
+                      height: idx === 0 ? 900 : 800,
                       quality: 72,
                       format: 'webp',
                       resize: 'cover',
                     }}
                     srcSetWidths={
-                      idx === 0 || idx === 7
-                        ? [600, 900, 1200, 1600]
-                        : [320, 480, 640, 800]
+                      idx === 0 ? [600, 900, 1200, 1600] : [320, 480, 640, 800]
                     }
-                    alt={image.caption || 'Gallery Image'}
+                    alt={
+                      image.caption ||
+                      image.tag ||
+                      'Ghatak Sports Academy India gallery photo'
+                    }
                     telemetryContext="gallery-grid"
-                    imgClassName="object-cover transition-transform duration-700 group-hover:scale-110"
+                    imgClassName="object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                     sizes={
-                      idx === 0 || idx === 7
-                        ? '(min-width: 768px) 66vw, 100vw'
-                        : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
+                      idx === 0
+                        ? '(min-width: 768px) 50vw, 100vw'
+                        : '(min-width: 768px) 25vw, 50vw'
                     }
                   />
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-ink-elevated">
-                    <p className="text-bone font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                      {image.caption || 'Ghatak Sports Academy'}
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-6 bg-gradient-to-t from-ink-deep/95 to-transparent group-focus-visible:opacity-100">
+                    <p className="text-bone font-medium text-sm sm:text-lg transform translate-y-4 group-hover:translate-y-0 group-focus-visible:translate-y-0 transition-transform duration-300">
+                      {image.caption || 'Ghatak Sports Academy India'}
                     </p>
                     <div className="w-8 sm:w-12 h-1 mt-2 sm:mt-3 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left bg-ink-elevated" />
                   </div>
@@ -188,27 +126,21 @@ export default function GallerySection() {
                     <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5 text-ember" />
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         )}
 
         {/* View All Button */}
         {galleryImages.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-            className="text-center mt-12 md:mt-16"
-          >
+          <div className="text-center mt-6 sm:mt-8">
             <button
               onClick={() => navigate('/gallery')}
               className="gs-btn px-8 py-3"
             >
               View Full Gallery
             </button>
-          </motion.div>
+          </div>
         )}
       </div>
 
@@ -227,12 +159,9 @@ export default function GallerySection() {
             )
           }
         >
-          <motion.div
+          <div
             key={selectedImageIndex}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+
             className="relative max-w-5xl min-w-0 w-full flex flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
@@ -248,7 +177,11 @@ export default function GallerySection() {
                 }}
                 srcSetWidths={[800, 1200, 1800]}
                 sizes="100vw"
-                alt={galleryImages[selectedImageIndex].caption || 'Gallery'}
+                alt={
+                  galleryImages[selectedImageIndex].caption ||
+                  galleryImages[selectedImageIndex].tag ||
+                  'Ghatak Sports Academy India gallery photo'
+                }
                 loading="eager"
                 maxRetries={3}
                 telemetryContext="gallery-lightbox"
@@ -306,7 +239,7 @@ export default function GallerySection() {
                 {galleryImages[selectedImageIndex].caption}
               </div>
             )}
-          </motion.div>
+          </div>
         </GalleryViewer>
       )}
     </section>

@@ -1,7 +1,7 @@
 {
   "id": "/cms/manifest.webmanifest",
-  "name": "GSAI Website Editor",
-  "short_name": "GSAI CMS",
+  "name": "Ghatak Sports Academy India Website Editor",
+  "short_name": "Ghatak Sports Academy India CMS",
   "description": "Manage assigned website content for Ghatak Sports Academy India.",
   "start_url": "/cms/login?source=pwa",
   "scope": "/cms/",

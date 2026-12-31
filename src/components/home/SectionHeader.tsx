@@ -1,8 +1,9 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { cn } from '@/lib/utils';
 
 type SectionHeaderProps = {
+  compact?: boolean;
   eyebrow: string;
   title: React.ReactNode;
   /** Part of the heading shown in the ember accent colour. */
@@ -15,6 +16,7 @@ type SectionHeaderProps = {
 
 /** Shared editorial heading for the public site's sections. */
 export function SectionHeader({
+  compact,
   eyebrow,
   title,
   accent,
@@ -23,16 +25,18 @@ export function SectionHeader({
   action,
   className,
 }: SectionHeaderProps) {
+  if (compact)
+    return (
+      <h2 id={headingId} className="sr-only">
+        {title} {accent}
+      </h2>
+    );
   return (
-    <motion.header
+    <header
       className={cn(
-        'mb-10 grid gap-6 border-b border-ink-line/40 pb-8 md:mb-14 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pb-10',
+        'section-heading mb-9 grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12',
         className
       )}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
     >
       <div className="lg:col-span-7">
         <p className="gs-eyebrow mb-4">{eyebrow}</p>
@@ -49,14 +53,14 @@ export function SectionHeader({
       {(description || action) && (
         <div className="lg:col-span-5">
           {description && (
-            <p className="max-w-xl text-base leading-relaxed text-bone/65 sm:text-lg">
+            <p className="max-w-xl text-base leading-relaxed text-bone/65 sm:text-[1.05rem]">
               {description}
             </p>
           )}
-          {action && <div className="mt-5">{action}</div>}
+          {action && <div className="mt-2">{action}</div>}
         </div>
       )}
-    </motion.header>
+    </header>
   );
 }
 

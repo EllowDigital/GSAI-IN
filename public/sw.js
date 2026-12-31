@@ -1,4 +1,4 @@
-const SW_VERSION = '2.6.0';
+const SW_VERSION = '2.7.0';
 const RUNTIME_CACHE = `gsai-runtime-${SW_VERSION}`;
 const STATIC_CACHE = `gsai-static-${SW_VERSION}`;
 const CACHE_PREFIX = 'gsai-';
@@ -33,13 +33,13 @@ self.addEventListener('push', (event) => {
     payload = event.data ? event.data.json() : {};
   } catch {
     payload = {
-      title: 'GSAI Update',
+      title: 'Ghatak Sports Academy India Update',
       body: event.data ? event.data.text() : 'You have a new notification.',
     };
   }
 
   if (!payload || typeof payload !== 'object') payload = {};
-  const title = payload.title || 'GSAI Notification';
+  const title = payload.title || 'Ghatak Sports Academy India Notification';
   const options = {
     body: payload.body || 'You have a new update.',
     icon: payload.icon || '/icons/android-chrome-192x192.png',
@@ -123,7 +123,12 @@ self.addEventListener('fetch', (event) => {
     }
   }
 
-  if (requestUrl.origin !== self.location.origin) return;
+  // Discovery documents must never receive a cached app shell or the offline HTML page.
+  if (
+    requestUrl.origin !== self.location.origin ||
+    requestUrl.pathname.startsWith('/.well-known/')
+  )
+    return;
 
   const isDocument = request.mode === 'navigate';
   const isStaticAsset =
@@ -141,6 +146,7 @@ self.addEventListener('fetch', (event) => {
     // Cache the public shell only. Portal, sign-in and callback URLs may contain private data.
     const publicPage =
       !requestUrl.search &&
+      !/^\/(?:blog|event|news)\//.test(requestUrl.pathname) &&
       !/^\/(?:admin|student|cms)(?:\/|$)/.test(requestUrl.pathname);
     const network = fetch(request);
     if (publicPage)
@@ -159,18 +165,19 @@ self.addEventListener('fetch', (event) => {
             const copy = response.clone();
             return caches
               .open(RUNTIME_CACHE)
-              .then((cache) => cache.put('/', copy));
+              .then((cache) => cache.put(requestUrl.pathname, copy));
           })
           .catch(() => {})
       );
     event.respondWith(
       network.catch(async () => {
         const cached =
-          publicPage && (await caches.match('/').catch(() => null));
+          publicPage &&
+          (await caches.match(requestUrl.pathname).catch(() => null));
         return (
           cached ||
           new Response(
-            '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GSAI offline</title><main style="margin:12vh auto;padding:24px;max-width:28rem;font:1rem system-ui;color:#0f172a"><strong>Ghatak Sports Academy</strong><h1>You are offline</h1><p>Reconnect to access the academy and your account.</p><a href="">Try again</a></main></html>',
+            '<!doctype html><html lang="en-IN"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghatak Sports Academy India offline</title><main style="margin:12vh auto;padding:24px;max-width:28rem;font:1rem system-ui;color:#0f172a"><strong>Ghatak Sports Academy India</strong><h1>You are offline</h1><p>Reconnect to access the academy and your account.</p><a href="">Try again</a></main></html>',
             {
               status: 503,
               headers: { 'Content-Type': 'text/html; charset=utf-8' },

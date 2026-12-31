@@ -36,7 +36,18 @@ const DEFAULT_WIDTHS = [400, 800, 1200, 1600];
  * - Generates a responsive srcSet so each device picks the best width.
  * - Shows a graceful placeholder (or custom errorFallback) if everything fails.
  */
-export function SmartImage({
+export function SmartImage(props: SmartImageProps) {
+  const { src, transform } = props;
+  const optimized = React.useMemo(
+    () => optimizeSupabaseImageUrl(src, transform),
+    [src, transform]
+  );
+  // A fresh request gets fresh retry state before paint, even for cached images.
+  return <ImageRequest key={optimized} {...props} optimized={optimized} />;
+}
+
+function ImageRequest({
+  optimized,
   src,
   alt,
   transform,
@@ -52,12 +63,7 @@ export function SmartImage({
   decoding = 'async',
   sizes,
   ...rest
-}: SmartImageProps) {
-  const optimized = React.useMemo(
-    () => (src ? optimizeSupabaseImageUrl(src, transform) : ''),
-    [src, transform]
-  );
-
+}: SmartImageProps & { optimized: string }) {
   const widths = srcSetWidths ?? DEFAULT_WIDTHS;
   const srcSet = React.useMemo(
     () =>
@@ -79,55 +85,27 @@ export function SmartImage({
   const [failed, setFailed] = React.useState(false);
   const [triedRaw, setTriedRaw] = React.useState(false);
   const timerRef = React.useRef<number | null>(null);
-  const imageRef = React.useRef<HTMLImageElement | null>(null);
-  const [manualRetryCount, setManualRetryCount] = React.useState(0);
-  const retryCountRef = React.useRef(0);
+  React.useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    []
+  );
 
-  React.useEffect(() => {
-    retryCountRef.current = manualRetryCount;
-  }, [manualRetryCount]);
-
-  const reset = React.useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    setCurrentSrc(optimized);
-    setUseSrcSet(true);
-    setAttempt(0);
-    // A cached image may finish before this reset runs, and will not emit
-    // another load event. Preserve that success instead of hiding it forever.
-    const image = imageRef.current;
-    setLoaded(!!image && image.complete && image.naturalWidth > 0);
-    setFailed(false);
-    setTriedRaw(false);
-  }, [optimized]);
-
-  React.useEffect(() => {
-    const frame = window.requestAnimationFrame(reset);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [reset]);
-
-  const manualRetry = React.useCallback(() => {
-    setManualRetryCount((count) => count + 1);
-    if (!src) return;
-    const sep = src.includes('?') ? '&' : '?';
+  function manualRetry() {
+    if (!optimized) return;
     setAttempt(0);
     setUseSrcSet(true);
     setLoaded(false);
     setFailed(false);
     setTriedRaw(false);
-    setCurrentSrc(`${optimized || src}${sep}rk=${Date.now()}`);
-  }, [optimized, src]);
+    setCurrentSrc(optimized);
+  }
 
   const handleError = React.useCallback(() => {
-    if (!triedRaw && src && currentSrc !== src) {
+    if (timerRef.current !== null) return;
+    setLoaded(false);
+    if (!triedRaw && src && (currentSrc !== src || (!!srcSet && useSrcSet))) {
       setTriedRaw(true);
       setUseSrcSet(false);
       setCurrentSrc(src);
@@ -138,11 +116,12 @@ export function SmartImage({
       const base = src || optimized;
       const sep = base.includes('?') ? '&' : '?';
       const delay = Math.min(300 * Math.pow(2, attempt), 4000);
-      const scheduledRetryCount = retryCountRef.current;
+
       timerRef.current = window.setTimeout(() => {
-        if (retryCountRef.current !== scheduledRetryCount) return;
+        timerRef.current = null;
         setAttempt(next);
         setUseSrcSet(false);
+        setTriedRaw(true);
         setCurrentSrc(`${base}${sep}r=${next}-${Date.now()}`);
       }, delay);
       return;
@@ -162,9 +141,11 @@ export function SmartImage({
     src,
     telemetryContext,
     triedRaw,
+    srcSet,
+    useSrcSet,
   ]);
 
-  if (!src || failed) {
+  if (!optimized || failed) {
     if (renderError) {
       return <>{renderError(manualRetry)}</>;
     }
@@ -178,16 +159,16 @@ export function SmartImage({
           wrapperClassName,
           className
         )}
-        role="img"
+        role="group"
         aria-label={alt}
       >
         <ImageIcon className="w-8 h-8" />
         <span className="text-xs px-2 text-center">Image unavailable</span>
-        {src && (
+        {optimized && (
           <button
             type="button"
             onClick={manualRetry}
-            className="mt-1 text-xs underline text-muted-foreground hover:text-foreground"
+            className="min-h-11 min-w-11 text-sm underline text-muted-foreground hover:text-foreground"
           >
             Retry
           </button>
@@ -200,20 +181,23 @@ export function SmartImage({
     <div className={cn('relative w-full h-full', wrapperClassName, className)}>
       {!loaded && (
         <div
-          className="absolute inset-0 animate-pulse bg-muted/50"
+          className="absolute inset-0 motion-safe:animate-pulse bg-muted"
           aria-hidden
         />
       )}
       <img
         {...rest}
-        ref={imageRef}
         src={currentSrc}
         srcSet={useSrcSet && srcSet ? srcSet : undefined}
         sizes={useSrcSet ? sizes : undefined}
         alt={alt}
         loading={loading}
         decoding={decoding}
-        onLoad={() => setLoaded(true)}
+        onLoad={() => {
+          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+          timerRef.current = null;
+          setLoaded(true);
+        }}
         onError={handleError}
         className={cn(
           'w-full h-full transition-opacity duration-500',

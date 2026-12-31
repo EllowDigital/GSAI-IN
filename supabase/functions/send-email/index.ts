@@ -1,6 +1,6 @@
 import { withCors } from '../_shared/cors.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { deliver, mailKey, site } from '../_shared/mailer.ts';
+import { deliver, mailKey, site, type Letter } from '../_shared/mailer.ts';
 import { recipients } from '../_shared/academyRules.ts';
 import {
   accessLetter,
@@ -64,6 +64,64 @@ function enforceRateLimit(key: string): boolean {
   return true;
 }
 
+function buildFeeLetter(params: {
+  studentName: string;
+  period: string;
+  amount: number;
+  message: string;
+  useDefaultMessage: boolean;
+}): Letter {
+  const studentName = params.studentName.trim();
+  const period = params.period.trim();
+  const formattedAmount = '₹' + params.amount.toLocaleString('en-IN');
+  const hasBalance = params.amount > 0;
+
+  return {
+    subject: hasBalance
+      ? `Training fee reminder · ${period} (${formattedAmount} due)`
+      : `Training fee update · ${period}`,
+    intro: params.useDefaultMessage
+      ? `Dear ${studentName} / Parent, this is a friendly reminder regarding the training fee for ${period}. Please complete the payment at your earliest convenience.`
+      : `Dear ${studentName} / Parent, please review the training fee details for ${period} and the message from the academy below.`,
+    hi: {
+      subject: hasBalance
+        ? `प्रशिक्षण शुल्क अनुस्मारक · ${period} (${formattedAmount} बकाया)`
+        : `प्रशिक्षण शुल्क विवरण · ${period}`,
+      intro: params.useDefaultMessage
+        ? `प्रिय ${studentName} / अभिभावक, यह ${period} के प्रशिक्षण शुल्क का अनुस्मारक है। कृपया जल्द से जल्द भुगतान पूरा करें।`
+        : `प्रिय ${studentName} / अभिभावक, कृपया नीचे ${period} के प्रशिक्षण शुल्क का विवरण और अकादमी का संदेश देखें।`,
+      notes: hasBalance
+        ? [
+            'चरण 1: शुल्क का पूरा विवरण देखने के लिए नीचे दिए गए बटन से अपना छात्र डैशबोर्ड खोलें।',
+            'चरण 2: अकादमी द्वारा निर्धारित माध्यम से अपना भुगतान पूरा करें।',
+            'महत्वपूर्ण: क्या आप भुगतान कर चुके हैं? कृपया रिकॉर्ड तुरंत अपडेट कराने के लिए भुगतान की पुष्टि के साथ अकादमी से संपर्क करें।',
+          ]
+        : [
+            'महत्वपूर्ण: ऊपर कोई बकाया राशि नहीं दिख रही है। रसीद या किसी भी जानकारी के लिए अकादमी से संपर्क करें।',
+          ],
+    },
+    rows: [
+      ['Student', studentName],
+      ['Outstanding balance', formattedAmount],
+      ['Fee period', period],
+      [
+        'Message from the academy',
+        params.useDefaultMessage ? '' : params.message,
+      ],
+    ],
+    notes: hasBalance
+      ? [
+          'Step 1: Open your student dashboard using the button below to check the full fee breakdown.',
+          'Step 2: Complete the payment using the academy-approved method.',
+          'Note: Already paid? Please contact the academy with your payment confirmation so your records can be updated promptly.',
+        ]
+      : [
+          'Note: No pending balance is shown above. Contact the academy if you need a receipt or have any questions.',
+        ],
+    action: ['View fee details', site + '/student/dashboard?tab=fees'],
+  };
+}
+
 Deno.serve(
   withCors(async (req) => {
     let userId = '';
@@ -81,7 +139,7 @@ Deno.serve(
       return errorResponse(
         429,
         'rate_limited',
-        'Too many email requests. Please retry later.'
+        'Too many email requests in the last minute. Please wait a moment and try again.'
       );
     }
 
@@ -90,7 +148,7 @@ Deno.serve(
       return errorResponse(
         500,
         'server_misconfigured',
-        'RESEND_API_KEY not configured'
+        'Email service is not configured (missing RESEND_API_KEY).'
       );
     }
 
@@ -101,21 +159,26 @@ Deno.serve(
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
         { auth: { persistSession: false, autoRefreshToken: false } }
       );
+
       if (body.kind === 'cms') {
-        if (!!body.userId === !!body.roleId)
+        if (!!body.userId === !!body.roleId) {
           return errorResponse(
             400,
             'invalid_target',
-            'Choose a student or role.'
+            'Select either a single student or a role—not both.'
           );
+        }
+
         const { data, error } = await db.rpc('cms_notice_recipients', {
           p_user: body.userId || null,
           p_role: body.roleId || null,
         });
         if (error) throw error;
+
         let sent = 0,
           failed = 0,
           missing = 0;
+
         for (const member of (data ?? []) as AccessNotice[]) {
           if (!member.grants.some((g) => g.endsWith('.read'))) continue;
           const addresses = recipients(
@@ -126,6 +189,7 @@ Deno.serve(
             missing++;
             continue;
           }
+
           const letter = accessLetter(member);
           const key = await mailKey(
             JSON.stringify([
@@ -147,8 +211,10 @@ Deno.serve(
           if (result.ok) sent++;
           else failed++;
         }
+
         return jsonResponse(200, { sent, failed, missing });
       }
+
       if (
         body.kind === 'enrollment' &&
         ['contacted', 'rejected'].includes(body.action)
@@ -159,8 +225,15 @@ Deno.serve(
           .eq('id', body.id)
           .eq('status', body.action)
           .single();
-        if (error || !data)
-          return errorResponse(409, 'stale', 'Refresh the enrollment.');
+
+        if (error || !data) {
+          return errorResponse(
+            409,
+            'stale',
+            'This enrollment record has changed. Refresh the list and try again.'
+          );
+        }
+
         const delivery = await sendEnrollment(
           db,
           data,
@@ -170,10 +243,12 @@ Deno.serve(
         );
         return jsonResponse(200, { delivery });
       }
+
       if (body.kind === 'fee') {
         const address = recipients(body.to);
         const message =
           typeof body.message === 'string' ? body.message.trim() : '';
+
         if (
           !address.length ||
           typeof body.period !== 'string' ||
@@ -186,40 +261,22 @@ Deno.serve(
           message.length > 3000 ||
           !Number.isFinite(body.amount) ||
           body.amount < 0
-        )
+        ) {
           return errorResponse(
             400,
             'invalid_fee',
-            'Check the email, balance and message.'
+            'Check the recipient email, student name, fee period (max 35 chars), non-negative balance, and message (max 3,000 chars).'
           );
-        const letter = {
-          subject:
-            'Training fee reminder · ' + String(body.period).slice(0, 35),
-          intro:
-            body.useDefaultMessage === true
-              ? 'Please clear the outstanding training fee at your earliest convenience. If you have already paid, contact the academy to confirm your payment.'
-              : 'Please review the outstanding training fee below.',
-          hi: {
-            subject: 'प्रशिक्षण शुल्क का अनुस्मारक · ' + body.period,
-            intro:
-              body.useDefaultMessage === true
-                ? 'कृपया बकाया प्रशिक्षण शुल्क जल्द जमा करें। अगर आपने भुगतान कर दिया है, तो पुष्टि के लिए अकादमी से संपर्क करें।'
-                : 'कृपया नीचे दिए गए बकाया प्रशिक्षण शुल्क का विवरण देखें।',
-          },
-          rows: [
-            ['Student', String(body.studentName)],
-            ['Outstanding balance', '₹' + body.amount.toLocaleString('en-IN')],
-            ['Fee period', String(body.period)],
-            [
-              'Message from the academy',
-              body.useDefaultMessage === true ? '' : message,
-            ],
-          ] as [string, string][],
-          action: [
-            'View fee details',
-            site + '/student/dashboard?tab=fees',
-          ] as [string, string],
-        };
+        }
+
+        const letter = buildFeeLetter({
+          studentName: body.studentName,
+          period: body.period,
+          amount: body.amount,
+          message,
+          useDefaultMessage: body.useDefaultMessage === true,
+        });
+
         const key = await mailKey(JSON.stringify([address, letter]));
         const result = await deliver(
           'automated',
@@ -229,16 +286,17 @@ Deno.serve(
         );
         return jsonResponse(result.ok ? 200 : 502, { success: result.ok });
       }
+
       return errorResponse(
         400,
         'invalid_payload',
-        'Unknown email action. Refresh your application.'
+        'Unknown email action. Please refresh the page and try again.'
       );
     } catch {
       return errorResponse(
         500,
         'unavailable',
-        'Delivery could not be confirmed.'
+        'Email delivery could not be confirmed. Please refresh and verify before retrying.'
       );
     }
   })

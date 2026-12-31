@@ -8,84 +8,64 @@ import {
   CarouselNext,
 } from '@/components/ui/carousel';
 import { Award, Shield, Trophy, Star } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
 
 const logos = [
   {
     name: 'Government of India',
-    url: '/assets/affiliations/india.png',
+    url: '/assets/affiliations/india.webp',
     category: 'government',
   },
   {
     name: 'Ministry of Youth Affairs & Sports',
-    url: '/assets/affiliations/ministry.png',
+    url: '/assets/affiliations/ministry.webp',
     category: 'government',
   },
   {
     name: 'Fit India',
-    url: '/assets/affiliations/fit-india.png',
+    url: '/assets/affiliations/fit-india.webp',
     category: 'fitness',
   },
   {
     name: 'Khelo India',
-    url: '/assets/affiliations/khelo-india.png',
+    url: '/assets/affiliations/khelo-india.webp',
     category: 'sports',
   },
   {
     name: 'MSME',
-    url: '/assets/affiliations/MSME.png',
+    url: '/assets/affiliations/MSME.webp',
     category: 'certification',
   },
   {
     name: 'ISO Certified',
-    url: '/assets/affiliations/iso.png',
+    url: '/assets/affiliations/iso.webp',
     category: 'certification',
   },
-  { name: 'SGFI', url: '/assets/affiliations/SGF.png', category: 'federation' },
+  {
+    name: 'SGFI',
+    url: '/assets/affiliations/SGF.webp',
+    category: 'federation',
+  },
   {
     name: 'UP Olympic Association',
-    url: '/assets/affiliations/up-olympic.png',
+    url: '/assets/affiliations/up-olympic.webp',
     category: 'sports',
   },
   {
     name: 'UP Kalaripayattu Federation',
-    url: '/assets/affiliations/up-kalarippayattu.png',
+    url: '/assets/affiliations/up-kalarippayattu.webp',
     category: 'federation',
   },
   {
     name: 'Taekwondo Federation',
-    url: '/assets/affiliations/takewondo.png',
+    url: '/assets/affiliations/takewondo.webp',
     category: 'federation',
   },
   {
     name: 'Indian Kalaripayattu Federation',
-    url: '/assets/affiliations/in-kalarippayattufed.png',
+    url: '/assets/affiliations/in-kalarippayattufed.webp',
     category: 'federation',
   },
 ];
-
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: 'easeOut',
-    },
-  },
-};
 
 const highlights = [
   {
@@ -131,22 +111,14 @@ export default function RecognitionAffiliationsSection() {
         />
 
         {/* Highlights Section */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-16 md:mb-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
-        >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-6">
           {highlights.map((highlight, index) => (
-            <motion.div
+            <div
               key={highlight.title}
-              className="group bg-ink-elevated/60 rounded-md p-6 sm:p-8 transition-all duration-300 border border-ink-line/50 hover:border-ember/50 flex flex-col items-center text-center h-full"
-              variants={itemVariants}
-              whileHover={{ y: -3 }}
+              className="group gs-card p-6 sm:p-8 transition-all duration-300 hover:border-ember/50 flex flex-col items-center text-center h-full"
             >
               <div
-                className={`w-14 h-14 sm:w-16 sm:h-16 ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                className={`w-14 h-14 sm:w-16 sm:h-16 ${highlight.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-[1.035] transition-transform duration-300`}
               >
                 <highlight.icon className="w-7 h-7 sm:w-8 sm:h-8 text-bone" />
               </div>
@@ -157,18 +129,12 @@ export default function RecognitionAffiliationsSection() {
               <p className="text-bone/60 leading-relaxed text-sm sm:text-base">
                 {highlight.description}
               </p>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Logo Carousel Section */}
-        <motion.div
-          className="bg-ink-elevated/60 rounded-md p-8 md:p-12 border border-ink-line/50 relative overflow-hidden"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
-        >
+        <div className="gs-card p-4 sm:p-8 md:p-12 relative overflow-hidden">
           <div className="relative z-10 text-center mb-10 md:mb-12">
             <h3 className="text-2xl md:text-3xl gs-display text-bone mb-4">
               Our Prestigious Affiliations
@@ -197,26 +163,25 @@ export default function RecognitionAffiliationsSection() {
                 {logos.map((logo, index) => (
                   <CarouselItem
                     key={logo.name}
-                    className="pl-4 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 flex justify-center"
+                    className="pl-4 basis-full min-[410px]:basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 flex justify-center"
                   >
-                    <motion.div
+                    <div
                       className="group flex flex-col items-center w-full max-w-[140px]"
                       title={logo.name}
-                      whileHover={{ scale: 1.05 }}
-                      transition={{ duration: 0.2 }}
                     >
                       <div className="relative w-full aspect-square bg-bone rounded-md p-4 transition-all duration-300 border border-ink-line/50 group-hover:border-ember/50 flex items-center justify-center mb-3">
                         <img
                           src={logo.url}
                           alt={logo.name}
                           loading="lazy"
+                          decoding="async"
                           className="max-w-full max-h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-500 opacity-80 group-hover:opacity-100"
                         />
                       </div>
                       <span className="text-xs sm:text-sm text-center text-bone/60 group-hover:text-ember transition-colors font-medium leading-tight line-clamp-2">
                         {logo.name}
                       </span>
-                    </motion.div>
+                    </div>
                   </CarouselItem>
                 ))}
               </CarouselContent>
@@ -227,7 +192,7 @@ export default function RecognitionAffiliationsSection() {
             </Carousel>
           </div>
 
-          <div className="text-center mt-10 md:mt-12 pt-8 border-t border-ink-line/50 relative z-10">
+          <div className="text-center mt-5 pt-6 border-t border-ink-line/50 relative z-10">
             <p className="text-bone/60 text-sm mb-6">
               These affiliations ensure our training programs meet the highest
               national and international standards.
@@ -245,7 +210,7 @@ export default function RecognitionAffiliationsSection() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

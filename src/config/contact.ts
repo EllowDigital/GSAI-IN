@@ -1,3 +1,4 @@
+import { CONTACT_FALLBACK } from '@/seo/identity';
 const getViteEnv = (
   key: 'VITE_ACADEMY_CONTACT_EMAIL' | 'VITE_ADMIN_CC_EMAIL',
   fallback: string
@@ -16,11 +17,11 @@ const getViteEnv = (
 
 export const ACADEMY_CONTACT_EMAIL = getViteEnv(
   'VITE_ACADEMY_CONTACT_EMAIL',
-  'ghatakgsai@gmail.com'
+  CONTACT_FALLBACK
 );
 export const ADMIN_CC_EMAIL = getViteEnv(
   'VITE_ADMIN_CC_EMAIL',
-  'ghatakgsai@gmail.com'
+  CONTACT_FALLBACK
 );
 
 export const RESEND_DOMAIN_SENDERS = {

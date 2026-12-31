@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/home/SectionHeader';
-import React, { useEffect, useCallback, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   Card,
   CardHeader,
@@ -15,15 +16,15 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from '@/components/ui/carousel';
-import { Star, Quote, User, Award } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
+import { Star, Quote, User, Award, Pause, Play } from 'lucide-react';
+
 import Autoplay from 'embla-carousel-autoplay';
 
 const testimonials = [
   {
     name: 'Shriti Yadav',
     quote:
-      'Joining Ghatak Sports Academy India has been a life-changing experience. The coaches are highly skilled and motivating. Proud to be part of the GSAI family!',
+      'Joining Ghatak Sports Academy India has been a life-changing experience. The coaches are highly skilled and motivating. Proud to be part of the Ghatak Sports Academy India family!',
     role: 'Taekwondo Student',
     program: 'Taekwondo',
     experience: '2+ years',
@@ -53,7 +54,7 @@ const testimonials = [
   {
     name: 'Shivansh Yadav',
     quote:
-      'The training, events, and community spirit at GSAI are unmatched. I feel stronger and more confident every day.',
+      'The training, events, and community spirit at Ghatak Sports Academy India are unmatched. I feel stronger and more confident every day.',
     role: 'Martial Arts Enthusiast',
     program: 'Mixed Martial Arts',
     experience: '2+ years',
@@ -63,7 +64,7 @@ const testimonials = [
   {
     name: 'Dr. Priya Sharma',
     quote:
-      "The holistic approach to fitness and mental well-being at GSAI is remarkable. It's not just about physical training but overall personality development.",
+      "The holistic approach to fitness and mental well-being at Ghatak Sports Academy India is remarkable. It's not just about physical training but overall personality development.",
     role: 'Fitness Enthusiast & Doctor',
     program: 'Fitness Training',
     experience: '1+ years',
@@ -73,7 +74,7 @@ const testimonials = [
   {
     name: 'Rahul Kumar',
     quote:
-      'From being a complete beginner to competing at state level - GSAI has transformed my journey. The personal attention and world-class training make all the difference.',
+      'From being a complete beginner to competing at state level - Ghatak Sports Academy India has transformed my journey. The personal attention and world-class training make all the difference.',
     role: 'Competitive Athlete',
     program: 'Competition Training',
     experience: '4+ years',
@@ -82,25 +83,12 @@ const testimonials = [
   },
 ];
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: 'easeOut' },
-  },
-};
-
 const StarRating = ({ rating }: { rating: number }) => (
-  <div className="flex gap-1">
+  <div
+    role="img"
+    aria-label={rating + ' out of 5 stars'}
+    className="flex gap-1"
+  >
     {[...Array(5)].map((_, i) => (
       <Star
         key={i}
@@ -117,14 +105,25 @@ export default function TestimonialSection() {
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
 
+  const [paused, setPaused] = React.useState(
+    () =>
+      typeof window === 'undefined' ||
+      !window.matchMedia ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const autoplayPlugin = useMemo(
-    () => Autoplay({ delay: 4000, stopOnInteraction: true }),
+    () => Autoplay({ delay: 6500, playOnInit: false, stopOnInteraction: true }),
     []
   );
 
   useEffect(() => {
     if (!api) return;
 
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const respectMotion = () => {
+      if (motion?.matches) setPaused(true);
+    };
+    motion?.addEventListener('change', respectMotion);
     const syncCurrent = () => setCurrent(api.selectedScrollSnap());
     const frame = window.requestAnimationFrame(syncCurrent);
 
@@ -133,8 +132,22 @@ export default function TestimonialSection() {
     return () => {
       window.cancelAnimationFrame(frame);
       api.off('select', syncCurrent);
+      motion?.removeEventListener('change', respectMotion);
     };
   }, [api]);
+
+  useEffect(() => {
+    if (!api || paused || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) autoplayPlugin.play();
+      else autoplayPlugin.stop();
+    });
+    observer.observe(api.rootNode());
+    return () => {
+      observer.disconnect();
+      autoplayPlugin.stop();
+    };
+  }, [api, autoplayPlugin, paused]);
 
   return (
     <section
@@ -144,36 +157,27 @@ export default function TestimonialSection() {
     >
       {/* Decorative Background */}
 
-      <div className="section-stack container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="section-stack">
         {/* Header */}
         <SectionHeader
           eyebrow="Community Voices"
           title="What Our"
-          accent="GSAI Community Says"
+          accent="Ghatak Sports Academy India Community Says"
           headingId="testimonial-heading"
           description="Real voices from students, parents, and athletes who’ve grown with Ghatak Sports Academy India."
         />
 
         {/* Stats */}
-        <motion.div
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12 md:mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={containerVariants}
-        >
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-12 md:mb-16">
           {[
             { label: 'Happy Students', value: '500+', icon: User },
             { label: 'Success Stories', value: '10+', icon: Award },
             { label: 'Average Rating', value: '5 ★', icon: Star },
             { label: 'Years Experience', value: '8+', icon: Quote },
           ].map(({ label, value, icon: Icon }) => (
-            <motion.div
+            <div
               key={label}
-              className="text-center bg-ink-elevated/60 rounded-md border border-ink-line/50 p-4 sm:p-6 transition-all"
-              variants={itemVariants}
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.2 }}
+              className="text-center gs-card p-4 sm:p-6 transition-all"
             >
               <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-ember mx-auto mb-2" />
               <div className="text-xl sm:text-2xl font-bold text-bone mb-1">
@@ -182,25 +186,23 @@ export default function TestimonialSection() {
               <div className="text-xs sm:text-sm text-bone/60 font-medium">
                 {label}
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Carousel */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
-          className="relative"
-        >
+        <div className="relative">
           <Carousel
             opts={{ align: 'start', loop: true }}
             plugins={[autoplayPlugin]}
             setApi={setApi}
             className="w-full"
+            onPointerDown={() => setPaused(true)}
+            onFocusCapture={() => setPaused(true)}
             onMouseEnter={() => autoplayPlugin.stop()}
-            onMouseLeave={() => autoplayPlugin.reset()}
+            onMouseLeave={() => {
+              if (!paused) autoplayPlugin.play();
+            }}
           >
             <CarouselContent className="-ml-4">
               {testimonials.map((t, i) => (
@@ -208,12 +210,8 @@ export default function TestimonialSection() {
                   key={`${t.name}-${i}`}
                   className="pl-4 basis-full md:basis-1/2 lg:basis-1/3"
                 >
-                  <motion.div
-                    whileHover={{ y: -3 }}
-                    transition={{ duration: 0.3 }}
-                    className="h-full"
-                  >
-                    <Card className="h-full bg-ink-elevated/60 border-ink-line/50 transition-all duration-300 rounded-md flex flex-col">
+                  <div className="h-full">
+                    <Card className="gs-card h-full transition-all duration-300 rounded-2xl flex flex-col">
                       <CardHeader className="pb-4">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex items-center gap-3 sm:gap-4">
@@ -253,43 +251,62 @@ export default function TestimonialSection() {
                         </CardDescription>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
                 </CarouselItem>
               ))}
             </CarouselContent>
 
             <div className="hidden md:block">
-              <CarouselPrevious className="absolute -left-4 lg:-left-12 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
-              <CarouselNext className="absolute -right-4 lg:-right-12 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-10 h-10 transition-all" />
+              <CarouselPrevious className="absolute -left-3 lg:-left-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-11 h-11 transition-all" />
+              <CarouselNext className="absolute -right-3 lg:-right-5 top-1/2 -translate-y-1/2 bg-ink-deep/50 border border-ink-line/50 text-ember hover:text-ember hover:bg-ink-deep/70 w-11 h-11 transition-all" />
             </div>
           </Carousel>
 
           {/* Progress Indicators */}
-          <div className="flex justify-center gap-2 mt-6 sm:mt-8">
-            {testimonials.map((_, index) => (
+          <div className="mt-6 flex flex-wrap items-center justify-center sm:mt-8">
+            {testimonials.map((t, index) => (
               <button
-                key={index}
-                onClick={() => api?.scrollTo(index)}
-                className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
-                  index === current
-                    ? 'w-6 sm:w-8 bg-gradient-to-r from-ember to-ember'
-                    : 'w-1.5 sm:w-2 bg-bone/20 hover:bg-bone/40'
-                }`}
-                aria-label={`Go to testimonial ${index + 1}`}
-              />
+                type="button"
+                key={t.name}
+                aria-label={`Read testimonial from ${t.name}`}
+                aria-current={index === current ? 'true' : undefined}
+                className="group flex h-11 w-8 items-center justify-center sm:w-11"
+                onClick={() => {
+                  setPaused(true);
+                  api?.scrollTo(
+                    index,
+                    window.matchMedia?.('(prefers-reduced-motion: reduce)')
+                      .matches
+                  );
+                }}
+              >
+                <span
+                  className={
+                    index === current
+                      ? 'h-2 w-6 rounded-full bg-ember'
+                      : 'size-2 rounded-full bg-bone/40 transition-colors group-hover:bg-bone'
+                  }
+                />
+              </button>
             ))}
+            <button
+              type="button"
+              aria-label={paused ? 'Play testimonials' : 'Pause testimonials'}
+              onClick={() => setPaused((value) => !value)}
+              className="ml-1 grid size-11 place-items-center rounded-full border border-bone/25 text-bone hover:border-ember"
+            >
+              {paused ? (
+                <Play aria-hidden className="size-4" />
+              ) : (
+                <Pause aria-hidden className="size-4" />
+              )}
+            </button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Call to Action */}
-        <motion.div
-          className="text-center mt-12 md:mt-20"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={itemVariants}
-        >
-          <div className="border border-ink-line/50 rounded-md p-6 sm:p-10 bg-ink-elevated">
+        <div className="text-center mt-12 md:mt-20">
+          <div className="border border-ink-line/50 rounded-2xl p-6 sm:p-10 bg-ink-elevated">
             <h3 className="text-xl sm:text-2xl md:text-3xl gs-display text-bone mb-3 sm:mb-4">
               Ready to Start Your Journey?
             </h3>
@@ -299,12 +316,12 @@ export default function TestimonialSection() {
               development.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-              <a
-                href="/#contact"
+              <Link
+                to="/contact"
                 className="gs-btn w-full sm:w-auto justify-center gap-2 py-2.5 sm:py-3"
               >
                 Join Our Community <Award className="w-4 h-4 sm:w-5 sm:h-5" />
-              </a>
+              </Link>
               <a
                 href="https://www.instagram.com/ghataksportsacademy/"
                 target="_blank"
@@ -315,7 +332,7 @@ export default function TestimonialSection() {
               </a>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
