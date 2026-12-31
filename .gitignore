@@ -27,7 +27,6 @@ temp/
 .temp/
 .cache/
 
-
 # Tool caches
 coverage/
 .nyc_output/
@@ -39,7 +38,6 @@ coverage/
 
 # Environment & secrets
 *.local
-.env
 .env-local
 .env.local
 .env.development.local
@@ -92,4 +90,3 @@ NETLIFY_SETUP.md
 /backups/
 /gitleaks-report.json
 /gitleaks-report.sarif
-*.env
