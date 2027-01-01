@@ -1,41 +1,59 @@
 # Roadmap
 
-## Public layout and academy members
-- Unify all public routes under one Charcoal & Ember layout and consistent introductions.
-- Move the founder profile off the homepage to `/members` and add discovery links.
-- Verify public pages on desktop and phone, including detail and error views.
-- Additional member profiles await the owner’s names, roles, biographies and photographs.
+## Completed Milestones
 
-## Completed website refresh
-- Refreshed the opening section with visible text, existing academy video, playback controls and photo fallback.
-- Updated public page introductions, program browsing, admissions, gallery and updates using Charcoal & Ember; preserved navbar and business logic.
-- Verified 20 public page paths at desktop and phone sizes, program search/comparison and video playback controls; 15 tests passed.
+### Public Layout, Navigation & Academy Members
 
-## AI program finder
-- Added age, interests and experience form with AI Gateway recommendations and enrolment links.
-- Deployed and checked a real recommendation; validated eligibility rules and desktop/mobile states.
+- Unified all public routes under `PublicLayout` (Charcoal & Ember design tokens) and shared `PublicPageIntro` headers (`src/components/public/`).
+- Separated academy leadership onto `/members` (`src/pages/public/MembersPage.tsx`) with cross-links to `/coaches` and navigation discovery.
+- Verified 20+ public routes across desktop and mobile viewports, including detail and error boundaries.
+- Additional member profiles await the academy owner's confirmed names, roles, biographies, and photographs.
 
-## Completed homepage revamp
-- Revamped all homepage sections and the footer; preserved navbar and hero.
-- Replaced programme emoji with martial arts SVG icons on homepage, listings, details and comparison.
-- Fixed disabled image transformation URLs; verified gallery, blog, event photos, gallery controls and FAQs at 1280px and 411px.
+### Homepage & Visual Refresh
 
-## Done
-- Printable directory submission pack + press kit (`/mnt/documents/GSAI-Directory-Submission-Pack.pdf`)
-- Verified `/enroll` already saves to `enrollment_requests` and notifies the academy via `send-enrollment-received-email`
-- Publish to Lovable URL (custom domain DNS pending, user action)
+- Refreshed hero presentation with video playback controls and responsive WebP image fallbacks (`src/components/home/HeroSection.tsx`).
+- Replaced programme emoji with custom slug-indexed martial arts SVG icons (`src/components/icons/ProgramIcons.tsx`) across homepage, programme listings, detail views, and comparison drawers.
+- Disabled unconfigured Supabase `/render/image` transformation URLs by default (`VITE_SUPABASE_IMAGE_TRANSFORMS`) to prevent 403 broken images.
 
-## Open
-- Keep student photos, certificates and progress files out of anonymous listings. Existing public object links still need a migration to private delivery with signed URLs, a compatibility check and recovery plan.
-- Review legacy student credentials, password protection settings, OTP expiry and the legacy encryption key with the academy owner. Verify backups and recovery before any credential rotation or index removal.
-- Admin content dashboard: Programs table + editor (currently hardcoded in `src/constants/programsData.ts`)
-- Admin content dashboard: Competitions polish
-- Admin content dashboard: student portal data editing
-- Parent admissions portal: parent login, document upload, application + child progress tracking, linked from `/enroll`
-- Google Business Profile claim (user action, NAP in the pack)
+### SEO Prerendering, Dynamic Edge SSR & AI Discovery
 
-## Open-source readiness
+- Added build-time HTML prerendering for static and programme pages (`buildPublicPages.ts`, `src/seo/*`) and Netlify Edge SSR/hydration (`netlify/edge-functions/academy-detail.ts`) for `/blog/:id`, `/event/:id`, and `/news/:id`.
+- Added AI discovery artifacts (`public/llms.txt`, `public/.well-known/ard.json`, and `/.well-known/ai-catalog.json` route).
 
-- Confirm software licensing rights and third-party asset permissions.
-- Complete the [release review](docs/OPEN_SOURCE_RELEASE.md) and verify the existing storage findings against deployed policies.
-- Validate isolated setup, contribution workflow and automated checks.
+### AI Program Finder & Admissions Reliability
+
+- Added `/program-finder` backed by `supabase/functions/recommend-programs` (`@lovable.dev/ai-gateway` embeddings + structured JSON recommendations) with age/experience eligibility rules and catalog parity tests (`src/utils/programFinderRules.test.ts`).
+- Hardened `/enroll` submissions (`enrollment_requests` Aadhaar guardrails, contact validation, idempotent Resend emails) and atomic student portal onboarding (`GSAI-YY-NNN` IDs + single-use 4-digit first-login PINs).
+
+### Isolated CMS & Portal Security
+
+- Separated `/admin`, `/cms`, and `/student` sessions (`portalClient.ts`, `cms_private.editor_sessions`), locked down private `fees` receipts and `certificates` behind signed URLs, and added SQL integration fixtures in `__tests__/integration/`.
+
+---
+
+## Active & Planned Work
+
+### Security & Storage Hardening
+
+- Audit legacy public object links for student photos, certificates, and progress media; complete migration to private delivery with signed URLs, compatibility verification, and rollback procedures.
+- Review legacy student credentials, password policies, OTP expiry, and legacy encryption keys (`encrypt_sensitive_data` / `decrypt_sensitive_data`) with the academy owner after verifying backups and recovery steps.
+
+### Admin Content & Portal Enhancements
+
+- **Programs table & editor**: Migrate programme catalog management from hardcoded `src/constants/programsData.ts` (keeping finder parity intact) into a managed admin workflow.
+- **Competitions polish**: Expand competition registration, results publishing, and certificate workflows.
+- **Student portal data editing**: Expand admin editing controls for student portal records.
+
+### Parent Admissions Portal
+
+- Parent login, document upload, and child application/progress tracking linked from `/enroll`.
+
+### Business Operations
+
+- Google Business Profile claim & NAP verification (owner action).
+
+### Open-Source Readiness
+
+- Confirm MIT software licensing rights and third-party asset permissions ([NOTICE.md](NOTICE.md)).
+- Complete the [Open-Source Release Checklist](docs/OPEN_SOURCE_RELEASE.md) and verify storage findings against deployed policies.
+- Validate isolated setup, contribution workflow, and automated test checks across clean environments (see [docs/TESTING_AND_DEPLOYMENT.md](docs/TESTING_AND_DEPLOYMENT.md)).
