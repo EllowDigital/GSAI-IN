@@ -285,3 +285,76 @@ it('returns to the requested fees tab after signing in from an email', async () 
   ).toBe('Fees');
   expect(adminQuery).not.toHaveBeenCalled();
 }, 15000);
+
+it('provides PIN visibility toggle, help guidance, friendly errors, and offline detection on login', async () => {
+  const fill = async (selector: string, value: string) => {
+    const input = container.querySelector<HTMLInputElement>(selector)!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value'
+      )!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+
+  api.auth.signInWithPassword.mockRejectedValueOnce(
+    Object.assign(new Error('Invalid login credentials'), { status: 400 })
+  );
+
+  await openPortal('/student/login');
+  await see('Student sign-in');
+
+  await fill('#loginId', 'GSAI-27-001');
+  await see('ID format ready');
+  await fill('#password', 'MyPassword1!');
+
+  const togglePw = container.querySelector<HTMLButtonElement>(
+    'button[aria-label="Show password"]'
+  )!;
+  expect(togglePw.getAttribute('aria-pressed')).toBe('false');
+  await act(async () => togglePw.click());
+  expect(container.querySelector<HTMLInputElement>('#password')!.type).toBe(
+    'text'
+  );
+
+  await act(async () => {
+    container
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  await see(
+    'Incorrect Student ID or password. Please check your details and try again.'
+  );
+
+  await fill('#password', 'GSAI-STUDENT-2027');
+  await see('First-time activation');
+  const togglePin = container.querySelector<HTMLButtonElement>(
+    'button[aria-label="Show PIN"]'
+  )!;
+  expect(container.querySelector<HTMLInputElement>('#activation')!.type).toBe(
+    'password'
+  );
+  await act(async () => togglePin.click());
+  expect(container.querySelector<HTMLInputElement>('#activation')!.type).toBe(
+    'text'
+  );
+
+  const helpBtn = container.querySelector<HTMLButtonElement>(
+    'button[aria-controls="student-login-help"]'
+  )!;
+  expect(helpBtn.getAttribute('aria-expanded')).toBe('false');
+  await act(async () => helpBtn.click());
+  expect(helpBtn.getAttribute('aria-expanded')).toBe('true');
+  expect(container.querySelector('a[href="/enroll"]')).not.toBeNull();
+  expect(
+    container.querySelector('a[href^="/cms"], a[href^="/admin"]')
+  ).toBeNull();
+
+  const onlineSpy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  await act(async () => {
+    window.dispatchEvent(new Event('offline'));
+  });
+  await see('You are offline. Reconnect to the internet to sign in.');
+  onlineSpy.mockRestore();
+});
