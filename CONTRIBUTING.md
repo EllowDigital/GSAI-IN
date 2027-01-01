@@ -1,11 +1,24 @@
 # Contributing to GSAI-IN
 
-Contributions to reusable software, accessibility, testing and documentation are welcome.
+Contributions to software, accessibility, testing, and documentation are welcome.
+
+## Workflow
 
 1. Search existing issues and discuss substantial changes before starting.
-2. Fork the project and create a focused branch from `dev`.
-3. Run `npm ci` and use a separate development Supabase project with synthetic records.
-4. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`.
-5. Open a pull request targeting `dev`, describe changes and disclose any checks you could not run.
+2. Fork the repository and create a focused branch from **`dev`**.
+3. Install dependencies with `npm ci` and configure `.env.local` against an isolated **development** Supabase project using synthetic test records.
+4. Review the relevant guides in [`docs/`](docs/README.md) — especially [Architecture](docs/ARCHITECTURE.md), [Development](docs/DEVELOPMENT.md), and [Testing & Deployment](docs/TESTING_AND_DEPLOYMENT.md).
+5. Run all required checks before opening your pull request:
+   - `npm run typecheck`
+   - `npm run lint`
+   - `npm test`
+   - `npm run build`
+6. Open a pull request targeting **`dev`**, clearly describe your changes, and disclose any checks you could not run.
 
-Maintainers promote reviewed changes from `dev` to `main`. Submit only materials you have rights to contribute, preserve required notices, and avoid modifying official academy branding without approval. Do not include credentials, student data, private images or production exports. Report security vulnerabilities privately using [SECURITY.md](SECURITY.md).
+## Boundaries & Standards
+
+- Maintainers promote reviewed changes from `dev` to `main`; never target `main` directly unless explicitly requested for a release.
+- Submit only materials you have the right to contribute, preserve existing notices, and do not modify official academy branding or restricted assets without approval (see [NOTICE.md](NOTICE.md)).
+- Keep reusable programme SVG icons in `src/components/icons/`, keep `src/constants/programsData.ts` in parity with `supabase/functions/_shared/programCatalog.ts`, and keep standalone public pages under `PublicLayout`.
+- Never commit credentials, `.env*` secrets, student records, Aadhaar numbers, private images, or production exports.
+- Report security vulnerabilities privately via [SECURITY.md](SECURITY.md).

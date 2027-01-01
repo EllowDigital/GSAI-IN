@@ -2,97 +2,134 @@
 
 # GSAI-IN
 
-**Sports academy management and digital administration**
+**Sports academy management, student portal, isolated CMS, and public web platform**
 
-A full-stack platform for academy websites, student portals and administrative workflows.
+Full-stack web application built by [EllowDigital](https://github.com/EllowDigital) for [Ghatak Sports Academy India](https://ghataksportsacademy.com/), designed for academy admissions, student self-service, administrative operations, and SEO-prerendered public publishing.
 
-[![Website](https://img.shields.io/badge/Website-GSAI-2563EB?style=for-the-badge)](https://ghataksportsacademy.com/)
+[![Website](https://img.shields.io/badge/Website-GSAI-E06834?style=for-the-badge)](https://ghataksportsacademy.com/)
 
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=flat-square)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?style=flat-square)
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square)
 
-[Features](#features) · [Development](#development) · [Architecture](#architecture) · [Security](#security) · [Contributing](#contributing)
+[Features](#features) · [Documentation](#documentation) · [Quick Start](#quick-start) · [Architecture](#architecture) · [Security](#security) · [Contributing](#contributing)
 
 </div>
 
+---
+
 ## Overview
 
-GSAI-IN brings academy information, enrollment, student self-service and administration together in a single web platform. It is developed by EllowDigital for Ghatak Sports Academy India, with potential for reuse by other sports and martial arts institutions.
+GSAI-IN unifies four distinct web surfaces in a single React 18 + TypeScript + Vite + Supabase platform:
+
+1. **Public Website (`/`)**: SEO-prerendered academy site with Charcoal & Ember design tokens, 9 training programmes, AI-powered Program Finder, online admissions, news, events, blogs, gallery, and competition listings.
+2. **Student Portal (`/student`)**: Self-service dashboard with `GSAI-YY-NNN` logins, single-use 4-digit first-login PIN activation, belt/level progression tracking, fee history with private signed-URL receipts, competition registration, certificate downloads, and Web Push opt-in.
+3. **Admin Dashboard (`/admin`)**: Full academy management across enrollments, student accounts, monthly fee registers & custom fee overrides, belt/level assessments & exam calendar, events, competitions, bilingual announcements, push notifications, and CMS access controls.
+4. **Isolated Website CMS (`/cms`)**: Dedicated editor portal where authorized students manage assigned website sections (`blogs`, `news`, `gallery`, `testimonials`) inside session-isolated database boundaries without exposing student or fee records.
+
+---
 
 ## Features
 
-- Public academy website, training information, news, events and blogs.
-- Student enrollment, profiles, progression and belt examination workflows.
-- Administrative dashboards, fee records, announcements and competition management.
-- Student portal, notifications and configured email services.
-- Supabase authentication, PostgreSQL migrations and Edge Functions.
+- **Public Academy Experience**: Prerendered static routes (`buildPublicPages.ts`), Netlify Edge SSR & JSON hydration for `/blog/:id`, `/event/:id`, and `/news/:id` (`netlify/edge-functions/academy-detail.ts`), dynamic `public/sitemap.xml`, `public/llms.txt`, and `/.well-known/ard.json` AI discovery catalog.
+- **AI Program Finder (`/program-finder`)**: Validated age, interest, and experience recommendation flow backed by `supabase/functions/recommend-programs` using `@lovable.dev/ai-gateway` embeddings + structured JSON output and catalog parity testing against `src/constants/programsData.ts`.
+- **Admissions & Onboarding**: Online `/enroll` workflow with 12-digit Aadhaar duplicate guardrails, atomic student account creation (`create-student-account`), `GSAI-YY-NNN` login reservation, single-use 4-digit first-login PINs (`admissions_private.login_pins`), and bilingual English/Hindi transactional emails via Resend.
+- **Multi-Scope PWA & Push**: Independent web manifests (`manifest.webmanifest`, `manifest-admin.webmanifest`, `manifest-student.webmanifest`, `manifest-cms.webmanifest`), production service worker (`public/sw.js`) that excludes private portal shells from caching, and VAPID Web Push delivery (`save-push-subscription`, `send-push-notification`).
+- **Realtime Workspace Sync**: Role-filtered Supabase Realtime subscriptions (`src/hooks/useRealtime.ts`) with debounced React Query invalidation and polling fallback.
 
-## Development
+---
 
-Requirements: Node.js 22.12 or later, npm 10.9 or later, and a separate development Supabase project.
+## Documentation
+
+Full technical and operational documentation lives in [`docs/`](docs/README.md):
+
+| Guide                                                                    | What it covers                                                                                              |
+| :----------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| [Documentation Index](docs/README.md)                                    | Overview of all repository guides and audiences                                                             |
+| [Architecture Guide](docs/ARCHITECTURE.md)                               | Multi-portal isolation, Charcoal & Ember design tokens, SEO prerendering, Edge SSR, PWA, and Realtime       |
+| [Development & Configuration](docs/DEVELOPMENT.md)                       | Prerequisites, local HTTPS (`mkcert`), complete env var reference, scripts, and conventions                 |
+| [Database & Backend](docs/DATABASE_AND_BACKEND.md)                       | Schema domains, `cms_private` & `admissions_private`, RPCs, storage signed URLs, migrations, and rollbacks  |
+| [Edge Functions & Integrations](docs/EDGE_FUNCTIONS_AND_INTEGRATIONS.md) | All 10 Supabase Edge Functions, CORS, JWT verification, Resend bilingual mailer, AI Gateway, and FormSubmit |
+| [Portals & Operations](docs/PORTALS_AND_OPERATIONS.md)                   | Admissions lifecycle, Admin Dashboard modules, isolated CMS role assignments, and discipline progression    |
+| [Testing & Deployment](docs/TESTING_AND_DEPLOYMENT.md)                   | 23 Vitest test files, PostgreSQL SQL integration tests, `dev` branch workflow, Netlify CSP & redirects      |
+| [Open-Source Release Checklist](docs/OPEN_SOURCE_RELEASE.md)             | Licensing clearance, restricted branding review, and deployed security verification gates                   |
+
+---
+
+## Quick Start
+
+**Requirements**: Node.js `>= 22.12.0`, npm `>= 10.9.0`, and an isolated development Supabase project.
 
 ```bash
 git clone https://github.com/EllowDigital/GSAI-IN.git
 cd GSAI-IN
 git switch dev
 npm ci
+cp .env.example .env.local
 ```
 
-Copy `.env.example` to `.env.local`, configure your own development project, and run:
+Configure `.env.local` with your development Supabase project values (`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` or `VITE_SUPABASE_ANON_KEY`), then start the local HTTPS dev server (`https://localhost:8080`):
 
 ```bash
 npm run dev
 ```
 
-Do not connect a fork to the official academy's production database. Use synthetic student records. Review migrations and any seed or bootstrap statements before applying them to a new project; do not use the historical consolidated schema as a production-ready bootstrap without review.
+> [!CAUTION]
+> Never connect a local setup or fork to the official academy production database. Always use synthetic student data and review database migrations before applying them to a new project. See [Database & Backend](docs/DATABASE_AND_BACKEND.md) before using `supabase/full_schema.sql`.
 
-- `npm run typecheck`: TypeScript validation
-- `npm run lint`: ESLint
-- `npm test`: Vitest
-- `npm run build`: production build and sitemap
-- `npm run preview`: preview the local build
+### Common Commands
+
+| Script              | Purpose                                                                           |
+| :------------------ | :-------------------------------------------------------------------------------- |
+| `npm run dev`       | Start Vite dev server with local `mkcert` HTTPS on port `8080`                    |
+| `npm run typecheck` | Run TypeScript checks across app and node configs                                 |
+| `npm run lint`      | Run ESLint across the repository                                                  |
+| `npm test`          | Run all 23 Vitest suites (`vitest run`)                                           |
+| `npm run sitemap`   | Regenerate `public/sitemap.xml` from routes and public records                    |
+| `npm run build`     | Clean `dist/`, typecheck, update sitemap, and run production build + prerendering |
+| `npm run preview`   | Preview the `dist/` production build locally                                      |
+
+---
 
 ## Architecture
 
-Public pages share `PublicLayout`. Admin, CMS and student routes use separate authentication and query caches. Each portal uses the shared factory in `src/services/supabase/portalClient.ts`. Import database types from `src/services/supabase/types.ts` and regenerate them after schema changes. The older integration paths are compatibility exports.
+- **Portal & Layout Separation**: Public pages nest under `src/components/public/PublicLayout.tsx`. Admin (`/admin`), CMS (`/cms`), and Student (`/student`) portals live outside it and instantiate separate Supabase clients via `src/services/supabase/portalClient.ts` (`gsai-admin-session`, `gsai-cms-session`, `gsai-student-session`) with isolated React Query caches.
+- **Database Types**: Import types from `src/services/supabase/types.ts` and regenerate them after schema changes (`src/integrations/supabase/*` are compatibility exports only).
+- **Project Layout**:
+  - `src/pages/public/`: Public website routes and landing experience
+  - `src/pages/admin/`: Administration dashboard (`dashboard/*`) and isolated `CmsPortal`
+  - `src/pages/student/`: Student login, first-login password setup, and dashboard
+  - `src/components/`: UI primitives (`ui/`), `public/`, `admin/`, `student/`, `home/`, `icons/`
+  - `src/services/supabase/`: Portal clients, config validation, CMS/dashboard/account APIs
+  - `src/seo/`: Route metadata, JSON-LD graph, HTML templates, and public brand normalization
+  - `netlify/edge-functions/`: Dynamic `/blog/:id`, `/news/:id`, `/event/:id` metadata injection
+  - `supabase/`: Ordered SQL `migrations/`, manual `rollback/` scripts, and Deno `functions/`
+  - `__tests__/`: Edge/SEO/PWA/route Vitest tests and PostgreSQL `integration/*.sql` fixtures
+  - `public/`: Static assets, icons, manifests, `sw.js`, `llms.txt`, `.well-known/`, and `_redirects`
 
-The public build requires `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` or `VITE_SUPABASE_ANON_KEY`. If supplied, `VITE_SUPABASE_PROJECT_ID` must match the hosted URL. Keep privileged credentials in the server environment. Sitemap generation uses anonymous read permissions and retains the last generated file on a connection failure. Run `npm run sitemap` again with connectivity before releasing new pages.
-
-- `src/pages/public/`: public website
-- `src/pages/admin/`: administration
-- `src/pages/student/`: student portal
-- `src/components/`: reusable interface components
-- `src/services/` and `src/integrations/`: service and database integration
-- `supabase/migrations/`: database changes
-- `supabase/functions/`: server-side functions
-- `public/`: static assets and metadata
-
-Netlify configuration is included. Configure your own branding, domains, storage, policies, and server-side environment before deploying a fork.
-
-## Portal operations
-
-Administrators assign publishing permissions under **Managers**. Editors sign in at `/cms/login`. Regular student sessions at `/student/login` do not activate publishing permissions. New accounts receive a unique temporary password by default. Share it privately and have the student complete password setup before opening the dashboard. Use the reset action for an existing linked student. A conflicting login ID cannot be reassigned by account creation.
-
-Admin Realtime subscriptions live in `src/hooks/useRealtime.ts`. When adding a source, check publication membership, row-level access and the affected query keys. The dashboard needs the queue and content count functions in migration `20261227045702`. Deploy database changes before the frontend. For reversal, restore the compatible client first, check for later dependencies and review the corresponding files in `supabase/rollback` in reverse version order. Those files are manual recovery scripts.
-
-Run `__tests__/integration/student_cms_access.sql` with a synthetic admin and an active student test session in an isolated project. It rolls back its fixtures. The separate `admin_workflows.sql` test creates roles and requires an empty disposable PostgreSQL database. Vitest mocks the service client for account operations and sends no email or push notifications.
+---
 
 ## Security
 
-This code is publicly visible; production security has not been certified. The [roadmap](roadmap.md) records outstanding storage and access-control findings. Treat all `VITE_*` variables as public; keep service-role keys, passwords and email secrets server-side. Verify database row-level security, storage authorization and Edge Function access controls against an isolated test project.
+This repository is publicly visible, while production security certification and storage hardening verification remain tracked in [roadmap.md](roadmap.md) and [docs/OPEN_SOURCE_RELEASE.md](docs/OPEN_SOURCE_RELEASE.md).
 
-See [SECURITY.md](SECURITY.md) and [release checklist](docs/OPEN_SOURCE_RELEASE.md). Never publish student records, photographs without permission, credentials, or production exports.
+- Treat all `VITE_*` variables as public; `vite.config.ts` blocks production builds containing secret-like `VITE_*` variable names.
+- Keep `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `STUDENT_PIN_PEPPER`, and `WEB_PUSH_PRIVATE_KEY` strictly in server-side Supabase secrets.
+- Report vulnerabilities privately per [SECURITY.md](SECURITY.md). Never publish credentials, student records, Aadhaar numbers, private receipts, or production database exports.
+
+---
 
 ## Contributing
 
-Use `dev` for development and reviewed pull requests; `main` is the stable deployment branch. See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [roadmap](roadmap.md).
+Develop and open pull requests against **`dev`** (`main` is reserved for reviewed production releases). Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before submitting changes.
+
+---
 
 ## License
 
-EllowDigital-owned source code and documentation are intended for release under the [MIT License](LICENSE), subject to confirmation of the applicable rights. Third-party materials and official academy branding retain their respective rights. See [NOTICE.md](NOTICE.md) for scope and release review requirements. The software license does not grant access to the academy's infrastructure or private data.
+EllowDigital-authored source code and documentation are intended for release under the [MIT License](LICENSE), subject to rights confirmation described in [NOTICE.md](NOTICE.md). Official Ghatak Sports Academy India names, marks, affiliation badges, photography, and editorial materials retain their respective rights and are not covered by the MIT software license.
 
 <div align="center">
 <sub>Developed by <a href="https://github.com/EllowDigital">EllowDigital</a></sub>
