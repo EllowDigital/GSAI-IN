@@ -8,6 +8,7 @@ import re
 
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 
@@ -126,45 +127,51 @@ header(
     'ADMISSION APPLICATION',
     'Complete both pages in BLOCK CAPITALS. Hand the signed form to the academy.',
 )
-text(L, 653, '* Required. Provide at least one mobile number and one email address.', 8.2, color=MUTED)
+text(L, 653, '* Required. Provide at least one mobile number; email addresses are optional.', 8.2, color=MUTED)
 
-# Application details and photograph sit together without crowding the form.
+# Application details and an exact Indian passport-size photograph box.
 field(L, 630, 'Preferred centre', 190)
 field(L + 214, 630, 'Application date (DD/MM/YYYY)', 164)
+PHOTO_W, PHOTO_H = 35 * mm, 45 * mm
+PHOTO_X, PHOTO_TOP = R - PHOTO_W, 648
+PHOTO_Y = PHOTO_TOP - PHOTO_H
 c.setStrokeColor(LINE)
 c.setLineWidth(0.8)
 c.setDash(3, 3)
-c.roundRect(R - 102, 570, 102, 78, 4, fill=0, stroke=1)
+c.roundRect(PHOTO_X, PHOTO_Y, PHOTO_W, PHOTO_H, 4, fill=0, stroke=1)
 c.setDash()
-centred(R - 51, 618, 'RECENT PASSPORT', 7, True, MUTED)
-centred(R - 51, 605, 'PHOTOGRAPH', 7, True, MUTED)
-centred(R - 51, 586, '(optional)', 7.5, color=MUTED)
+PHOTO_CENTRE = PHOTO_X + PHOTO_W / 2
+centred(PHOTO_CENTRE, 614, 'RECENT PASSPORT', 6.8, True, MUTED)
+centred(PHOTO_CENTRE, 602, 'PHOTOGRAPH', 6.8, True, MUTED)
+centred(PHOTO_CENTRE, 580, '35 x 45 mm', 7.4, True, INK)
+centred(PHOTO_CENTRE, 564, '413 x 531 px', 6.5, color=MUTED)
+centred(PHOTO_CENTRE, 552, 'at 300 DPI', 6.5, color=MUTED)
+centred(PHOTO_CENTRE, 533, '(optional)', 7, color=MUTED)
 text(L, 580, 'Confirm centre, fees and available timings with the academy.', 8.2, color=MUTED)
 
-band(556, '01', 'Student details')
-field(L, 516, 'Full legal name *', R - L)
-field(L, 460, 'Date of birth (DD/MM/YYYY)', 190)
-field(L + 214, 460, 'Age (years) *', 86)
-text(L + 324, 460, 'GENDER *', 7.4, True, MUTED)
-checks(L + 324, 432, ['Male', 'Female', 'Other'], 65)
-text(L, 404, 'AADHAAR NUMBER *  (12 DIGITS)', 7.4, True, MUTED)
+band(508, '01', 'Student details')
+field(L, 464, 'Full legal name *', R - L)
+field(L, 414, 'Date of birth (DD/MM/YYYY)', 190)
+field(L + 214, 414, 'Age (years) *', 86)
+text(L + 324, 414, 'GENDER *', 7.4, True, MUTED)
+checks(L + 324, 386, ['Male', 'Female', 'Other'], 65)
+text(L, 356, 'AADHAAR NUMBER *  (12 DIGITS)', 7.4, True, MUTED)
 for i in range(12):
     c.setStrokeColor(LINE)
     c.setLineWidth(0.7)
-    c.roundRect(L + i * 24, 374, 20, 24, 2, fill=0, stroke=1)
-text(L + 304, 385, 'One student per Aadhaar number.', 7.8, color=MUTED)
-field(L, 344, 'Student mobile', 238)
-field(L + 262, 344, 'Student email', R - L - 262)
+    c.roundRect(L + i * 24, 326, 20, 24, 2, fill=0, stroke=1)
+text(L + 304, 337, 'One student per Aadhaar number.', 7.8, color=MUTED)
+field(L, 296, 'Student mobile', 238)
+field(L + 262, 296, 'Student email (optional)', R - L - 262)
 
-band(302, '02', 'Parent / guardian & contact details')
-field(L, 260, 'Parent / guardian name *', 330)
-field(L + 354, 260, 'Relationship', R - L - 354)
-field(L, 214, 'Parent / guardian mobile', 238)
-field(L + 262, 214, 'Parent / guardian email', R - L - 262)
-field(L, 160, 'Address', R - L)
-field(L, 106, 'City / district', 238)
-field(L + 262, 106, 'PIN code', R - L - 262)
-text(L, 65, 'Keep this form private: it contains personal details. Submit it directly to academy staff.', 7.7, color=MUTED)
+band(254, '02', 'Parent / guardian & contact details')
+field(L, 214, 'Parent / guardian name *', 330)
+field(L + 354, 214, 'Relationship', R - L - 354)
+field(L, 168, 'Parent / guardian mobile', 238)
+field(L + 262, 168, 'Parent / guardian email (optional)', R - L - 262)
+field(L, 122, 'Address', R - L)
+field(L, 82, 'City / district', 238)
+field(L + 262, 82, 'PIN code', R - L - 262)
 c.showPage()
 
 # PAGE 2 - programme preferences, health and confirmation
