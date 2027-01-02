@@ -45,6 +45,15 @@
 
 ## Active & Planned Work
 
+### Walking Presenter Explainers
+
+Separate walk-and-talk videos, made one at a time with the owner's approval of each plan before filming.
+
+- "Your first class": script and storyboard, awaiting approval.
+- "Best start for beginners": next.
+- "When children can start": queued.
+- "How to enrol": queued.
+
 ### Security & Storage Hardening
 
 - Audit legacy public object links for student photos, certificates, and progress media; complete migration to private delivery with signed URLs, compatibility verification, and rollback procedures.
