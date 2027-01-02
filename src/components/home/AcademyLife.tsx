@@ -101,7 +101,7 @@ export function FirstSessionStory() {
       className="section-shell gs-section first-session-story"
       aria-labelledby="first-session-title"
     >
-      <div className="first-session-grid">
+      <div className="section-stack first-session-grid">
         <div className="first-session-visual">
           <AcademyPhoto scene="guard" />
           <div className="first-session-caption">
