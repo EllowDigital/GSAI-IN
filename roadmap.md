@@ -33,11 +33,6 @@
 
 ## Active & Planned Work
 
-### Homepage Story Expansion
-
-- Photo-led academy-life and first-step chapters passed desktop and phone checks, with 12 public-page regression tests passing.
-- Generated the six-second training clip; verify its homepage playback. Animated-title version is rendering from the same footage and awaits completion before integration.
-
 ### Security & Storage Hardening
 
 - Audit legacy public object links for student photos, certificates, and progress media; complete migration to private delivery with signed URLs, compatibility verification, and rollback procedures.
