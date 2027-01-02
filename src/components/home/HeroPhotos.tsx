@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import karateWide from '@/assets/hero/karate-kick-1904.webp.asset.json';
+import karateSmall from '@/assets/hero/karate-kick-960.webp.asset.json';
+import taekwondoWide from '@/assets/hero/taekwondo-kick-1904.webp.asset.json';
+import taekwondoSmall from '@/assets/hero/taekwondo-kick-960.webp.asset.json';
+import boxingWide from '@/assets/hero/boxing-guard-1904.webp.asset.json';
+import boxingSmall from '@/assets/hero/boxing-guard-960.webp.asset.json';
+import boxingLoop from '@/assets/hero/boxing-loop.mp4.asset.json';
 
 const photos = [
   {
@@ -11,22 +18,25 @@ const photos = [
     position: '62% 14%',
   },
   {
-    src: '/assets/hero/slider5.webp',
-    alt: 'Students practicing outdoors on the training field',
+    src: karateWide.url,
+    srcSet: `${karateSmall.url} 960w, ${karateWide.url} 1904w`,
+    alt: 'AI-generated karate athlete performing a high side kick',
     label: 'Practice',
-    position: 'center 40%',
+    position: '75% center',
   },
   {
-    src: '/assets/hero/slider1.webp',
-    alt: 'Academy students and instructors with medals and awards',
-    label: 'Community',
-    position: 'center 35%',
+    src: taekwondoWide.url,
+    srcSet: `${taekwondoSmall.url} 960w, ${taekwondoWide.url} 1904w`,
+    alt: 'AI-generated taekwondo athlete practicing a high kick',
+    label: 'Focus',
+    position: '78% center',
   },
   {
-    src: '/assets/hero/slider10.webp',
-    alt: 'Two competitors and a referee on the tournament mat',
+    src: boxingWide.url,
+    srcSet: `${boxingSmall.url} 960w, ${boxingWide.url} 1904w`,
+    alt: 'AI-generated boxer in an ember-lit guard stance',
     label: 'Progress',
-    position: 'center 40%',
+    position: '78% center',
   },
 ];
 
@@ -42,6 +52,15 @@ export default function HeroPhotos() {
   const [reduced, setReduced] = useState(false);
   const inViewport = useRef(true);
   const pending = useRef<number | null>(null);
+  const player = useRef<HTMLVideoElement>(null);
+  const [videoMode, setVideoMode] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    if (!videoMode || !player.current) return;
+    if (paused || reduced || !visible) player.current.pause();
+    else void player.current.play().catch(() => setVideoMode(false));
+  }, [videoMode, paused, reduced, visible]);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -71,13 +90,22 @@ export default function HeroPhotos() {
   }, [active, next, ready, requested]);
 
   useEffect(() => {
-    if (paused || interacting || reduced || !visible || !ready.includes(next))
+    if (
+      videoMode ||
+      paused ||
+      interacting ||
+      reduced ||
+      !visible ||
+      !ready.includes(next)
+    )
       return;
     const timer = window.setTimeout(() => setActive(next), 6000);
     return () => window.clearTimeout(timer);
-  }, [active, next, paused, interacting, reduced, visible, ready]);
+  }, [active, next, paused, interacting, reduced, visible, ready, videoMode]);
 
   function choose(index: number) {
+    setVideoMode(false);
+    setVideoReady(false);
     setPaused(true);
     pending.current = null;
     if (!requested.includes(index))
@@ -94,10 +122,44 @@ export default function HeroPhotos() {
       data-testid="hero-photos"
       data-active={active}
     >
+      <span className="hero-visual-note">AI-generated training artwork</span>
+      {!reduced && (
+        <button
+          type="button"
+          className="hero-motion-choice"
+          aria-pressed={videoMode}
+          onClick={() => {
+            setVideoReady(false);
+            setVideoMode(!videoMode);
+            setPaused(false);
+          }}
+        >
+          {videoMode ? 'Use rotating images' : 'Play motion background'}
+        </button>
+      )}
+      {videoMode && (
+        <video
+          ref={player}
+          className="hero-background-video"
+          data-ready={videoReady}
+          src={boxingLoop.url}
+          poster={boxingWide.url}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label="Silent AI-generated boxing background"
+          onPlaying={() => setVideoReady(true)}
+          onError={() => {
+            setVideoMode(false);
+            setVideoReady(false);
+          }}
+        />
+      )}
       {requested.map((index) => (
         <img
           key={index}
-          className="hero-photo"
+          className={index === 0 ? 'hero-photo' : 'hero-photo hero-pose'}
           data-active={index === active}
           aria-hidden={index !== active}
           src={photos[index].src}
@@ -137,7 +199,9 @@ export default function HeroPhotos() {
         }}
       >
         <span className="hero-photo-caption">
-          {String(active + 1).padStart(2, '0')} / {photos[active].label}
+          {videoMode
+            ? 'Motion / Boxing'
+            : `${String(active + 1).padStart(2, '0')} / ${photos[active].label}`}
         </span>
         <div className="hero-photo-dots">
           {photos.map((photo, index) => (

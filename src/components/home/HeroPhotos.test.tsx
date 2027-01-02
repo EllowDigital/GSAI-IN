@@ -85,11 +85,11 @@ it('pauses automatic changes and lets visitors select a photo without a blank fr
   act(() => button('Pause hero slideshow').click());
   tick();
   expect(active()).toBe('0');
-  act(() => button('Show community photograph').click());
+  act(() => button('Show focus photograph').click());
   expect(active()).toBe('0');
   load(2);
   expect(active()).toBe('2');
-  expect(button('Show community photograph').getAttribute('aria-pressed')).toBe(
+  expect(button('Show focus photograph').getAttribute('aria-pressed')).toBe(
     'true'
   );
   tick();
@@ -131,4 +131,28 @@ it('keeps reduced-motion photography still while allowing manual selection', () 
   expect(button('Pause hero slideshow')).toBeNull();
   act(() => button('Show practice photograph').click());
   expect(active()).toBe('1');
+});
+
+it('loads the silent loop only when selected and preserves an image fallback', async () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  const pause = vi
+    .spyOn(HTMLMediaElement.prototype, 'pause')
+    .mockImplementation(() => {});
+  act(() => root.render(<HeroPhotos />));
+  expect(container.querySelector('video')).toBeNull();
+  act(() =>
+    container.querySelector<HTMLButtonElement>('.hero-motion-choice')!.click()
+  );
+  const video = container.querySelector('video')!;
+  expect(video.muted).toBe(true);
+  expect(video.loop).toBe(true);
+  expect(video.getAttribute('preload')).toBe('none');
+  expect(play).toHaveBeenCalled();
+  act(() => button('Pause hero slideshow').click());
+  expect(pause).toHaveBeenCalled();
+  act(() => video.dispatchEvent(new Event('error')));
+  expect(container.querySelector('video')).toBeNull();
+  expect(active()).toBe('0');
+  play.mockRestore();
+  pause.mockRestore();
 });

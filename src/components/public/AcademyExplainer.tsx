@@ -2,6 +2,8 @@ import { useId, useRef, useState } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import '@/styles/academy-explainer.css';
+import explainerPoster from '@/assets/videos/academy-explainer-poster.webp.asset.json';
+import explainerVideo from '@/assets/videos/academy-explainer.mp4.asset.json';
 
 const steps = [
   ['01', 'Choose your program'],
@@ -86,8 +88,8 @@ export default function AcademyExplainer({
               <>
                 <video
                   ref={player}
-                  src="/assets/videos/academy-explainer.mp4"
-                  poster="/assets/videos/academy-explainer-poster.webp"
+                  src={explainerVideo.url}
+                  poster={explainerPoster.url}
                   preload="none"
                   controls={false}
                   playsInline

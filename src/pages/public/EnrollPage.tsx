@@ -1,4 +1,5 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
+import AcademyExplainer from '@/components/public/AcademyExplainer';
 import React, { useState, useCallback, memo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -382,6 +383,7 @@ export default function EnrollPage() {
                     ctaTo="/faq"
                     ctaLabel="Admissions questions"
                   />
+                  <AcademyExplainer embedded />
                   <Link
                     to="/program-finder"
                     className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"

@@ -1,4 +1,5 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
+import AcademyExplainer from '@/components/public/AcademyExplainer';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
@@ -113,6 +114,7 @@ export default function ProgramFinderPage() {
             accent="fighting form."
             description="New to martial arts or ready for your next challenge? Share a little about yourself and let our AI guide suggest an academy program that fits."
           />
+          <AcademyExplainer embedded />
           <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <form onSubmit={submit} className="gs-card p-5 sm:p-7">
               <div className="mb-6 flex flex-wrap gap-2 items-center justify-between">

@@ -34,11 +34,16 @@
 
 ---
 
-## Active & Planned Work
+### Hero Pose Visuals
+
+- Added three theme-matched AI martial-arts poses to the six-second slideshow with responsive compressed images and verified framing across five widths.
+- Added the approved silent six-second motion background as an optional mode (358 KB), with pause, image fallback and reduced-motion support.
 
 ### Motion-Graphics Explainer
 
-- Render the approved 30-second narrated explainer (academy story, choosing a program, how to enrol), place it on the homepage, program finder and enrolment pages as chosen by the owner.
+- Rendered the approved 30-second narrated explainer and placed it after the short film on the homepage and before the forms on the program finder and enrolment pages.
+
+## Active & Planned Work
 
 ### Security & Storage Hardening
 
