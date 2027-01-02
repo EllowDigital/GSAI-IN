@@ -1,5 +1,6 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import PresenterFilm from '@/components/public/PresenterFilm';
+import '@/styles/admission.css';
 import React, { useState, useCallback, memo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -122,9 +123,9 @@ const FormSection = ({
         onClick={() => onStepChange(isOpen && !expandAll ? 0 : step)}
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
-        className="w-full flex items-center justify-between gap-2 p-4 sm:p-6 hover:bg-bone/[0.02] transition-colors"
+        className="admission-step-trigger w-full flex items-center justify-between gap-3 p-4 sm:p-5 hover:bg-bone/[0.02] transition-colors"
       >
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-3">
           <div
             className={cn(
               'shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all',
@@ -135,18 +136,18 @@ const FormSection = ({
           >
             <Icon className="w-5 h-5" />
           </div>
-          <div className="text-left">
+          <div className="min-w-0 text-left">
             <span className="text-xs font-black uppercase tracking-[0.2em] text-ember">
               Step {step}
             </span>
-            <span className="block text-lg font-semibold text-bone leading-tight mt-1">
+            <span className="block text-base sm:text-lg font-semibold text-bone leading-tight mt-1">
               {title}
             </span>
             <span
               className={cn(
                 'mt-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider',
                 completed
-                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  ? 'bg-ember/10 text-ember border border-ember/30'
                   : 'bg-ink/60 text-bone/60 border border-ink-line/60'
               )}
             >
@@ -369,12 +370,7 @@ export default function EnrollPage() {
         <div className="max-w-7xl mx-auto">
           <>
             {!isSubmitted ? (
-              <div
-                key="form"
-                className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start"
-              >
-                {/* Left Side Content */}
-                <div className="lg:col-span-5 space-y-4">
+              <div key="form" className="admission-page">
                   <PublicPageIntro
                     embedded
                     eyebrow="Academy admissions"
@@ -384,124 +380,31 @@ export default function EnrollPage() {
                     ctaTo="/faq"
                     ctaLabel="Admissions questions"
                   />
-                  <section
-                    aria-labelledby="offline-admission-title"
-                    className="rounded-xl border border-ember/30 bg-ink p-5 sm:p-6"
-                  >
-                    <p className="gs-eyebrow">Prefer to apply in person?</p>
-                    <h2
-                      id="offline-admission-title"
-                      className="mt-3 text-xl font-semibold text-bone"
-                    >
-                      Print your admission form
-                    </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-bone/75">
-                      Download the two-page A4 form, fill it in by hand and
-                      bring both signed pages to the academy. Include your
-                      programme and batch preferences; staff will confirm fees
-                      and timings. You can apply offline instead of submitting
-                      this online form.
-                    </p>
-                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                      <a
-                        href="/downloads/ghatak-sports-academy-admission-form.pdf"
-                        download="GSAI-Admission-Form.pdf"
-                        className="gs-btn !px-4 !text-sm"
-                      >
-                        <Download
-                          className="size-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                        Download admission PDF
-                      </a>
-                      <a
-                        href="/downloads/ghatak-sports-academy-admission-form.pdf"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="gs-btn-ghost !px-4 !text-sm"
-                      >
-                        <Printer
-                          className="size-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                        Open PDF to print
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-bone/65">
-                      Print A4 at actual size. Use the PDF viewer&apos;s Print
-                      option. Keep the completed form private and hand it
-                      directly to academy staff.
-                    </p>
-                  </section>
-                  <section
-                    className="presenter-feature presenter-feature--stacked !gap-5"
-                    aria-labelledby="enrol-video-title"
-                  >
-                    <div>
-                      <p className="gs-eyebrow">How to enrol</p>
-                      <h2
-                        id="enrol-video-title"
-                        className="gs-title mt-3 !text-2xl"
-                      >
-                        Apply online
-                        <span className="block text-ember">
-                          in three steps.
-                        </span>
-                      </h2>
-                      <p className="mt-4 leading-relaxed text-bone/75">
-                        Have the student&apos;s Aadhaar number, a parent or
-                        guardian&apos;s name, a mobile number and an email
-                        ready.
-                      </p>
-                    </div>
-                    <div>
-                      <PresenterFilm
-                        name="How to enrol"
-                        src="/assets/videos/how-to-enrol.mp4"
-                        poster="/assets/videos/how-to-enrol-poster.webp"
-                      />
-                      <p className="presenter-feature-note">
-                        24 seconds · English with captions · AI-generated
-                        presenter, voice and scenes
-                      </p>
-                    </div>
-                  </section>
-                  <Link
-                    to="/program-finder"
-                    className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"
-                  >
-                    <span className="block text-sm font-semibold text-ember">
-                      Not sure which program to choose?
-                    </span>
-                    <span className="mt-2 block text-sm text-bone/60">
-                      Try the AI program finder →
-                    </span>
-                  </Link>
-                  <div className="grid grid-cols-2 gap-3">
-                    {HIGHLIGHTS.map((h, i) => (
-                      <div
-                        key={i}
-                        className="p-4 rounded-lg bg-bone/[0.02] border border-bone/[0.05] flex flex-col gap-2"
-                      >
-                        <h.icon className="w-5 h-5 text-ember" />
-                        <span className="text-xs font-bold text-bone/75 uppercase tracking-wider">
-                          {h.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7">
+                <nav aria-label="Admission options" className="admission-options">
+                  <a href="#admission-form" className="admission-option admission-option--online">
+                    <BookOpen className="size-5 shrink-0 text-ember" aria-hidden="true" />
+                    <span><strong>Apply online</strong><span>Complete the three-step application</span></span>
+                    <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a href="#offline-admission" className="admission-option">
+                    <Printer className="size-5 shrink-0 text-ember" aria-hidden="true" />
+                    <span><strong>Use a printed form</strong><span>Download, fill in and submit at the academy</span></span>
+                    <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+                  </a>
+                </nav>
+                <div className="admission-layout">
+                <div className="min-w-0">
                   <form
                     id="admission-form"
                     aria-label="Academy admission"
                     noValidate
                     onSubmit={validateAndSubmit}
                   >
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="text-lg" aria-live="polite">
+                    <div className="admission-form-heading mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="gs-eyebrow">Online admission</p>
+                        <h2 className="mt-2 text-xl sm:text-2xl font-semibold">Your application</h2>
+                        <p className="mt-2 text-sm text-bone/65" aria-live="polite">
                         {
                           [
                             step1Completed,
@@ -510,7 +413,8 @@ export default function EnrollPage() {
                           ].filter(Boolean).length
                         }{' '}
                         of 3 steps complete
-                      </h2>
+                        </p>
+                      </div>
                       <Button
                         type="button"
                         variant="outline"
@@ -549,6 +453,11 @@ export default function EnrollPage() {
                         </div>
                       )}
                     </>
+                    <div className="admission-progress mb-4" aria-hidden="true">
+                      {[step1Completed, step2Completed, step3Completed].map((complete, index) => (
+                        <span key={index} data-complete={complete} />
+                      ))}
+                    </div>
                     <Card className="gs-card text-bone overflow-hidden">
                       <p className="border-b border-bone/10 p-5 text-sm leading-relaxed text-bone/75">
                         Provide at least one mobile number and one email address
@@ -1047,6 +956,118 @@ export default function EnrollPage() {
                     </Card>
                   </form>
                 </div>
+                <aside aria-label="Admission guidance" className="admission-guidance">
+                  <section
+                    id="offline-admission"
+                    aria-labelledby="offline-admission-title"
+                    className="admission-help-card admission-offline"
+                  >
+                    <p className="gs-eyebrow">Prefer to apply in person?</p>
+                    <h2
+                      id="offline-admission-title"
+                      className="mt-3 text-xl font-semibold text-bone"
+                    >
+                      Print your admission form
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-bone/75">
+                      Download the two-page A4 form, fill it in by hand and
+                      bring both signed pages to the academy. Include your
+                      programme and batch preferences; staff will confirm fees
+                      and timings. You can apply offline instead of submitting
+                      this online form.
+                    </p>
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                      <a
+                        href="/downloads/ghatak-sports-academy-admission-form.pdf"
+                        download="GSAI-Admission-Form.pdf"
+                        className="gs-btn !px-4 !text-sm"
+                      >
+                        <Download
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        Download admission PDF
+                      </a>
+                      <a
+                        href="/downloads/ghatak-sports-academy-admission-form.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="gs-btn-ghost !px-4 !text-sm"
+                      >
+                        <Printer
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        Open PDF to print
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-bone/65">
+                      Print A4 at actual size. Use the PDF viewer&apos;s Print
+                      option. Keep the completed form private and hand it
+                      directly to academy staff.
+                    </p>
+                  </section>
+                  <section
+                    className="admission-help-card admission-video"
+                    aria-labelledby="enrol-video-title"
+                  >
+                    <div>
+                      <p className="gs-eyebrow">How to enrol</p>
+                      <h2
+                        id="enrol-video-title"
+                        className="mt-3 text-xl font-semibold leading-tight text-bone"
+                      >
+                        Apply online
+                        <span className="block text-ember">
+                          in three steps.
+                        </span>
+                      </h2>
+                      <p className="mt-3 text-sm leading-relaxed text-bone/75">
+                        Have the student&apos;s Aadhaar number, a parent or
+                        guardian&apos;s name, a mobile number and an email
+                        ready.
+                      </p>
+                    </div>
+                    <div>
+                      <PresenterFilm
+                        name="How to enrol"
+                        src="/assets/videos/how-to-enrol.mp4"
+                        poster="/assets/videos/how-to-enrol-poster.webp"
+                      />
+                      <p className="presenter-feature-note">
+                        24 seconds · English with captions · AI-generated
+                        presenter, voice and scenes
+                      </p>
+                    </div>
+                  </section>
+                  <Link
+                    to="/program-finder"
+                    className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"
+                  >
+                    <span className="block text-sm font-semibold text-ember">
+                      Not sure which program to choose?
+                    </span>
+                    <span className="mt-2 block text-sm text-bone/60">
+                      Try the AI program finder →
+                    </span>
+                  </Link>
+                  <div className="grid grid-cols-2 gap-3">
+                    {HIGHLIGHTS.map((h, i) => (
+                      <div
+                        key={i}
+                        className="p-4 rounded-lg bg-bone/[0.02] border border-bone/[0.05] flex flex-col gap-2"
+                      >
+                        <h.icon className="w-5 h-5 text-ember" />
+                        <span className="text-xs font-bold text-bone/75 uppercase tracking-wider">
+                          {h.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                </aside>
+                </div>
               </div>
             ) : (
               <div className="flex items-center justify-center min-h-[60vh]">
@@ -1074,15 +1095,17 @@ export default function EnrollPage() {
           </>
 
           {/* Internal link to Programs & Admissions FAQ for SEO + UX */}
-          <section className="mt-16 rounded-lg border border-ember/30 bg-ink p-6 md:p-8 text-center">
-            <h2 className="text-xl md:text-2xl font-bold text-bone">
+          <section className="mt-8 rounded-xl border border-ink-line/50 bg-ink p-5 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+            <div>
+            <h2 className="text-xl font-semibold text-bone">
               Have questions before enrolling?
             </h2>
             <p className="mt-2 text-bone/75 text-sm md:text-base">
               Browse our Programs &amp; Admissions FAQ for details on fees, age
               groups, trial classes, schedules and women-only batches.
             </p>
-            <Link to="/faq" className="gs-btn mt-4">
+            </div>
+            <Link to="/faq" className="gs-btn-ghost shrink-0 !text-sm">
               Read the Programs &amp; Admissions FAQ
             </Link>
           </section>
