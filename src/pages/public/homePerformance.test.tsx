@@ -179,6 +179,9 @@ it('renders the public home page without auth redirects, prop warnings or below-
     container.querySelectorAll('.training-story .story-frame')
   ).toHaveLength(3);
   expect(container.querySelector('.training-story img')).toBeNull();
+  expect(container.querySelector('.academy-life')).toBeNull();
+  expect(container.querySelector('.training-film-screen')).toBeNull();
+  expect(container.querySelector('.first-session-story')).toBeNull();
   expect(api.auth.getSession).not.toHaveBeenCalled();
   expect(api.auth.onAuthStateChange).not.toHaveBeenCalled();
   expect(api.from).not.toHaveBeenCalled();
@@ -302,4 +305,78 @@ it('uses fresh public rows for news and event details without renewing their tim
   expect(
     client.getQueryState(['events', 'public', 'detail', 'first'])?.dataUpdatedAt
   ).toBe(updatedAt);
+});
+
+it('renders distant chapters only when they approach the viewport and disconnects on unmount', async () => {
+  const callbacks = new Map<Element, IntersectionObserverCallback>();
+  const targets = new Set<Element>();
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      private observed = new Set<Element>();
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe(target: Element) {
+        this.observed.add(target);
+        targets.add(target);
+        callbacks.set(target, this.callback);
+      }
+      unobserve(target: Element) {
+        targets.delete(target);
+      }
+      disconnect() {
+        this.observed.forEach((target) => targets.delete(target));
+        this.observed.clear();
+        disconnect();
+      }
+    }
+  );
+  await act(async () =>
+    root.render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <HomePageWrapper />
+        </MemoryRouter>
+      </HelmetProvider>
+    )
+  );
+  expect(container.querySelector('.academy-life')).toBeNull();
+  const life = container.querySelector('[data-section="academy-life"]')!;
+  const film = container.querySelector('[data-section="training-film"]')!;
+  expect(targets.has(life)).toBe(true);
+  await act(async () => {
+    callbacks.get(life)!(
+      [{ target: life, isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver
+    );
+    await import('@/components/home/AcademyLife');
+  });
+  await vi.waitFor(async () => {
+    await act(async () => {});
+    expect(container.querySelector('.academy-life')).not.toBeNull();
+  });
+  expect(targets.has(life)).toBe(false);
+  expect(container.querySelector('.training-film-screen')).toBeNull();
+  await act(async () => {
+    callbacks.get(film)!(
+      [{ target: film, isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver
+    );
+    await import('@/components/home/TrainingFilm');
+  });
+  await vi.waitFor(async () => {
+    await act(async () => {});
+    expect(
+      container.querySelector('.training-film-screen video')
+    ).not.toBeNull();
+  });
+  expect(
+    container
+      .querySelector('.training-film-screen video')
+      ?.getAttribute('preload')
+  ).toBe('none');
+  expect(container.querySelector('.first-session-story')).toBeNull();
+  await act(async () => root.render(null));
+  expect(targets.size).toBe(0);
+  expect(disconnect).toHaveBeenCalled();
 });

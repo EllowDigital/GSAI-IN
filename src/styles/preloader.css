@@ -1,0 +1,120 @@
+.academy-preloader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  min-height: 100dvh;
+  padding: 2rem 1.25rem;
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      hsl(var(--ember) / 0.08),
+      transparent 48%
+    ),
+    hsl(var(--ink-deep));
+  color: hsl(var(--bone));
+  text-align: center;
+}
+.academy-preloader-inline {
+  min-height: 85svh;
+}
+.preloader-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+.preloader-emblem img {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+}
+.preloader-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: hsl(var(--ember));
+  stroke-width: 2;
+}
+.preloader-ring {
+  stroke: hsl(var(--bone) / 0.12);
+  stroke-width: 1;
+}
+.preloader-sweep {
+  stroke-linecap: round;
+}
+.preloader-counter {
+  stroke: hsl(var(--ember) / 0.4);
+  stroke-linecap: round;
+}
+.preloader-copy {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+.preloader-kicker {
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--ember));
+}
+.preloader-title {
+  font-size: clamp(1.35rem, 4vw, 1.9rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.preloader-label {
+  font-size: 0.8rem;
+  color: hsl(var(--bone) / 0.6);
+}
+.preloader-rail {
+  width: 8rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: hsl(var(--bone) / 0.12);
+}
+.preloader-rail span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: hsl(var(--ember));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preloader-orbit {
+    animation: preloader-turn 2.4s linear infinite;
+  }
+  .preloader-rail span {
+    animation: preloader-travel 1.6s ease-in-out infinite alternate;
+  }
+  .preloader-copy {
+    animation: preloader-arrive 0.35s ease-out both;
+  }
+}
+@keyframes preloader-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes preloader-travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(225%);
+  }
+}
+@keyframes preloader-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

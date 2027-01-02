@@ -1,28 +1,30 @@
+import '@/styles/preloader.css';
+
 export default function Preloader({ inline = false }: { inline?: boolean }) {
   return (
     <div
       role="status"
       aria-live="polite"
+      aria-label="Loading academy"
       className={
-        'grid place-content-center justify-items-center gap-4 bg-ink-deep text-bone ' +
-        (inline ? 'min-h-[85svh]' : 'min-h-dvh')
+        'academy-preloader' + (inline ? ' academy-preloader-inline' : '')
       }
     >
-      <img
-        alt=""
-        src="/assets/images/crest.webp"
-        width="72"
-        height="72"
-        className="h-16 w-16 object-contain"
-      />
-      <span className="text-xs font-semibold uppercase tracking-[0.2em]">
-        Loading
-      </span>
-      <div
-        aria-hidden="true"
-        className="h-0.5 w-24 overflow-hidden rounded-full bg-white/15"
-      >
-        <div className="h-full w-full bg-ember motion-safe:animate-pulse" />
+      <div className="preloader-emblem" aria-hidden="true">
+        <svg className="preloader-orbit" viewBox="0 0 120 120" fill="none">
+          <circle className="preloader-ring" cx="60" cy="60" r="54" />
+          <path className="preloader-sweep" d="M60 6A54 54 0 0 1 114 60" />
+          <path className="preloader-counter" d="M60 114A54 54 0 0 1 6 60" />
+        </svg>
+        <img alt="" src="/assets/images/crest.webp" width="72" height="72" />
+      </div>
+      <div className="preloader-copy">
+        <span className="preloader-kicker">Ghatak Sports Academy India</span>
+        <span className="preloader-title">Preparing your next chapter.</span>
+        <span className="preloader-label">Loading academy</span>
+      </div>
+      <div className="preloader-rail" aria-hidden="true">
+        <span />
       </div>
     </div>
   );

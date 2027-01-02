@@ -12,8 +12,17 @@ import Seo from '@/components/seo/Seo';
 import HeroSection from '@/components/home/HeroSection';
 import ProgramsSection from '@/components/home/ProgramsSection';
 import AcademyStory from '@/components/home/AcademyStory';
-import { AcademyLife, FirstSessionStory } from '@/components/home/AcademyLife';
-import TrainingFilm from '@/components/home/TrainingFilm';
+const AcademyLife = lazy(() =>
+  import('@/components/home/AcademyLife').then((module) => ({
+    default: module.AcademyLife,
+  }))
+);
+const FirstSessionStory = lazy(() =>
+  import('@/components/home/AcademyLife').then((module) => ({
+    default: module.FirstSessionStory,
+  }))
+);
+const TrainingFilm = lazy(() => import('@/components/home/TrainingFilm'));
 import trainingPoster from '@/assets/videos/training-poster.webp.asset.json';
 const AcademyUpdates = lazy(() => import('@/components/home/AcademyUpdates'));
 const ContactSection = lazy(() => import('@/components/home/ContactSection'));
@@ -115,15 +124,21 @@ export default function Index() {
         <HeroSection />
         <ProgramsSection />
         <AcademyStory />
-        <AcademyLife />
-        <TrainingFilm
-          story="/assets/videos/training-story-narrated.mp4"
-          poster={trainingPoster.url}
-        />
+        <DeferredSection id="academy-life" minHeight={860}>
+          <AcademyLife />
+        </DeferredSection>
+        <DeferredSection id="training-film" minHeight={560}>
+          <TrainingFilm
+            story="/assets/videos/training-story-narrated.mp4"
+            poster={trainingPoster.url}
+          />
+        </DeferredSection>
         <DeferredSection id="updates" minHeight={920}>
           <AcademyUpdates />
         </DeferredSection>
-        <FirstSessionStory />
+        <DeferredSection id="first-session" minHeight={780}>
+          <FirstSessionStory />
+        </DeferredSection>
         <DeferredSection id="contact" minHeight={800}>
           <ContactSection />
         </DeferredSection>

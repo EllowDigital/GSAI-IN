@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AcademyPhoto from '@/components/public/AcademyPhoto';
-import { AcademyMark, PracticeArc } from '@/components/icons/AcademyMarks';
+import { AcademyMark } from '@/components/icons/AcademyMarks';
 
 export function AcademyLife() {
   return (
@@ -41,14 +41,48 @@ export function AcademyLife() {
             </figcaption>
           </figure>
           <Link to="/gallery" className="life-gallery-link">
-            <PracticeArc />
+            <svg
+              className="life-gallery-art"
+              viewBox="0 0 180 180"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect
+                x="32"
+                y="24"
+                width="108"
+                height="130"
+                rx="10"
+                transform="rotate(12 86 89)"
+              />
+              <rect
+                x="24"
+                y="30"
+                width="108"
+                height="130"
+                rx="10"
+                transform="rotate(-8 78 95)"
+              />
+              <rect
+                x="32"
+                y="34"
+                width="108"
+                height="130"
+                rx="10"
+                className="life-gallery-front"
+              />
+              <path d="M43 125L67 96L87 114L107 88L129 125M43 136H129" />
+              <circle cx="64" cy="65" r="9" />
+              <path d="M118 48H130M124 42V54" />
+            </svg>
             <span className="gs-eyebrow">The academy, in moments</span>
-            <span className="font-display text-4xl leading-none">
+            <span className="life-gallery-title">
               See our
               <br />
               story unfold.
             </span>
-            <span className="inline-flex items-center gap-2 text-sm">
+            <span className="life-gallery-action">
               Explore the gallery{' '}
               <ArrowUpRight className="size-5" aria-hidden="true" />
             </span>

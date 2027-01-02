@@ -11,6 +11,9 @@
 
 ### Homepage & Visual Refresh
 
+- Refined the academy-life gallery invitation and animated academy preloader; verified five screen sizes and reduced-motion behaviour.
+- Deferred distant story and film chapters until near the viewport, reducing initial rendered content without preloading videos.
+
 - Refreshed hero presentation with video playback controls and responsive WebP image fallbacks (`src/components/home/HeroSection.tsx`).
 - Replaced programme emoji with custom slug-indexed martial arts SVG icons (`src/components/icons/ProgramIcons.tsx`) across homepage, programme listings, detail views, and comparison drawers.
 - Disabled unconfigured Supabase `/render/image` transformation URLs by default (`VITE_SUPABASE_IMAGE_TRANSFORMS`) to prevent 403 broken images.
@@ -35,7 +38,7 @@
 
 ### Motion-Graphics Explainer
 
-- Render the approved 30-second narrated explainer (academy story, choosing a program, how to enrol), then confirm with the owner where it should appear.
+- Render the approved 30-second narrated explainer (academy story, choosing a program, how to enrol), place it on the homepage, program finder and enrolment pages as chosen by the owner.
 
 ### Security & Storage Hardening
 

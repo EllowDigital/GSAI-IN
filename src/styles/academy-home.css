@@ -8,6 +8,7 @@
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 1rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 .life-photo {
   position: relative;
@@ -51,31 +52,81 @@
   line-height: 1.05;
   margin-top: 0.75rem;
 }
+/* A quiet gallery invitation with artwork kept clear of the copy. */
 .life-gallery-link {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  padding: 2rem;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 2.5vw, 2rem);
   min-height: 18rem;
-  border: 1px solid hsl(var(--ember) / 0.35);
+  border: 1px solid hsl(var(--ember) / 0.3);
   border-radius: 0.75rem;
-  background: hsl(var(--ember) / 0.06);
+  background: linear-gradient(
+    125deg,
+    hsl(var(--ink-elevated)),
+    hsl(var(--ink-deep))
+  );
 }
-.life-gallery-link .practice-arc {
+.life-gallery-title {
+  position: relative;
+  z-index: 1;
+  max-width: 72%;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.life-gallery-link .gs-eyebrow {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+}
+.life-gallery-art {
   position: absolute;
-  width: 17rem;
-  height: 17rem;
-  right: -6rem;
-  top: 0;
-  color: hsl(var(--ember) / 0.35);
+  right: clamp(-1.25rem, -1vw, -0.25rem);
+  top: 50%;
+  width: clamp(7rem, 14vw, 11rem);
+  transform: translateY(-40%) rotate(-5deg);
   pointer-events: none;
+  color: hsl(var(--ember));
+  opacity: 0.35;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
-.life-gallery-link:hover {
-  border-color: hsl(var(--ember));
+.life-gallery-front {
+  fill: hsl(var(--ink-elevated));
+}
+.life-gallery-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  position: relative;
+  z-index: 1;
+  font-size: 0.875rem;
+}
+.life-gallery-action svg {
+  padding: 0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid hsl(var(--ember) / 0.4);
+  color: hsl(var(--ember));
+}
+.life-gallery-link:focus-visible {
+  outline: 2px solid hsl(var(--ember));
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .life-gallery-link:hover {
+    border-color: hsl(var(--ember));
+  }
 }
 .life-values {
   display: grid;
@@ -497,9 +548,6 @@
 .public-content-home :is(.life-photo, .first-session-visual) .academy-photo {
   transition: transform 0.7s var(--ease);
 }
-.public-content-home .life-gallery-link .practice-arc {
-  transition: transform 0.8s var(--ease);
-}
 @media (min-width: 1100px) {
   .training-film-layout {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
@@ -600,8 +648,11 @@
   .public-content-home .life-photo:hover .academy-photo {
     transform: scale(1.035);
   }
-  .public-content-home .life-gallery-link:hover .practice-arc {
-    transform: rotate(25deg);
+  .public-content-home .life-gallery-art {
+    transition: transform 0.35s var(--ease);
+  }
+  .public-content-home .life-gallery-link:hover .life-gallery-art {
+    transform: translateY(-40%) rotate(2deg);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -617,11 +668,6 @@
       animation: home-chapter-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 65%;
-    }
-    .public-content-home .life-gallery-link .practice-arc {
-      animation: home-arc-progress linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
     }
   }
 }
