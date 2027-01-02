@@ -41,8 +41,7 @@ export default function UpcomingCompetitionsSection() {
       .in('status', ['upcoming', 'ongoing'])
       .order('date', { ascending: true })
       .limit(3)
-      .abortSignal(signal)
-      .retry(false);
+      .abortSignal(signal);
     if (error) throw error;
     return data || [];
   });

@@ -31,8 +31,7 @@ export default function CompetitionResultsSection() {
       .in('position', ['gold', 'silver', 'bronze'])
       .order('registered_at', { ascending: false })
       .limit(12)
-      .abortSignal(signal)
-      .retry(false);
+      .abortSignal(signal);
     if (error) throw error;
     return data ?? [];
   });

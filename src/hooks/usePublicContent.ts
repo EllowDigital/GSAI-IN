@@ -120,8 +120,7 @@ export function useEventsQuery(limit?: number) {
         .order('from_date', { ascending: false })
         .order('id', { ascending: false });
       const { data, error } = await (size ? request.limit(size) : request)
-        .abortSignal(signal)
-        .retry(false);
+        .abortSignal(signal);
       if (error) throw error;
       return data;
     },
@@ -139,8 +138,7 @@ export function useNewsQuery(limit?: number) {
         .ilike('status', 'published')
         .order('date', { ascending: false });
       const { data, error } = await (size ? request.limit(size) : request)
-        .abortSignal(signal)
-        .retry(false);
+        .abortSignal(signal);
       if (error) throw error;
       return data;
     },
@@ -155,8 +153,7 @@ export function useGalleryQuery() {
       .select('id,image_url,caption,tag,created_at')
       .order('created_at', { ascending: false })
       .limit(100)
-      .abortSignal(signal)
-      .retry(false);
+      .abortSignal(signal);
     if (error) throw error;
     return data;
   });
@@ -172,8 +169,7 @@ export function useBlogsQuery(limit?: number) {
         .lte('published_at', new Date().toISOString())
         .order('published_at', { ascending: false });
       const { data, error } = await (size ? request.limit(size) : request)
-        .abortSignal(signal)
-        .retry(false);
+        .abortSignal(signal);
       if (error) throw error;
       return data;
     },
@@ -241,7 +237,6 @@ export function usePublicEvent(id: string) {
             .eq('id', id)
             .abortSignal(request)
             .maybeSingle()
-            .retry(false)
         )
       ),
   });
@@ -264,7 +259,6 @@ export function usePublicNews(id: string) {
             .eq('id', id)
             .abortSignal(request)
             .maybeSingle()
-            .retry(false)
         )
       ),
   });
@@ -293,7 +287,6 @@ export function publicBlog(id: string) {
             .lte('published_at', new Date().toISOString())
             .abortSignal(request)
             .maybeSingle()
-            .retry(false)
         )
       ),
   });

@@ -32,8 +32,7 @@ export default function ProgramTestimonials({
         .eq('is_published', true)
         .order('created_at', { ascending: false })
         .limit(6)
-        .abortSignal(signal)
-        .retry(false);
+        .abortSignal(signal);
       if (error) throw error;
       return data ?? [];
     }

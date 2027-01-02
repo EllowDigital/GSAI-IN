@@ -28,8 +28,7 @@ const AllCompetitionsPage: React.FC = () => {
         'id, name, date, end_date, location_text, description, image_url, status, max_participants'
       )
       .order('date', { ascending: false })
-      .abortSignal(signal)
-      .retry(false);
+      .abortSignal(signal);
     if (error) throw error;
     return data || [];
   });
