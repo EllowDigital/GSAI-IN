@@ -13,6 +13,7 @@ import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import AcademyPhoto from '@/components/public/AcademyPhoto';
 import { programs } from '@/constants/programsData';
 import '@/styles/hero.css';
+import HeroPhotos from './HeroPhotos';
 
 function AcademyFilm() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -121,15 +122,7 @@ export default function HeroSection() {
           <PracticeArc />
           <span>Focus · Practice · Progress</span>
         </div>
-        <img
-          srcSet="/assets/hero/karate-960.webp 960w, /assets/hero/karate-1902.webp 1902w"
-          sizes="(max-width: 640px) 190vw, 100vw"
-          src="/assets/hero/karate-1902.webp"
-          width="1902"
-          height="827"
-          alt="A karate practitioner extending a straight punch"
-          {...{ fetchpriority: 'high' }}
-        />
+        <HeroPhotos />
         <div className="public-page-container hero-copy">
           <p className="gs-eyebrow">
             <RankStripes /> Ghatak Sports Academy India

@@ -6,14 +6,14 @@
   isolation: isolate;
   overflow: hidden;
 }
-.hero-scene > img,
+.hero-photo,
 .hero-scene::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% 14%;
+  object-position: var(--photo-position, 62% 14%);
   z-index: -2;
 }
 .hero-scene::after {
@@ -225,7 +225,7 @@
   transform: translate(2px, -2px);
 }
 @media (min-width: 1850px) {
-  .hero-scene > img {
+  .hero-photo {
     object-fit: contain;
     mask-image: linear-gradient(
       90deg,
@@ -237,8 +237,8 @@
   }
 }
 @media (max-width: 1000px) {
-  .hero-scene > img {
-    object-position: 68% top;
+  .hero-photo {
+    object-position: var(--photo-position, 68% top);
   }
   .hero-scene::after {
     background:
@@ -259,8 +259,8 @@
     min-height: auto;
     padding-block: calc(var(--nav-clearance) + clamp(12rem, 50vw, 20rem)) 1.1rem;
   }
-  .hero-scene > img {
-    object-position: 88% top;
+  .hero-photo {
+    object-position: var(--photo-position, 88% top);
     top: calc(var(--nav-clearance) - 1.6rem);
     mask-image: linear-gradient(transparent, black 12%);
     height: clamp(21rem, 90vw, 34rem);
@@ -490,5 +490,78 @@
 @keyframes hero-arc-turn {
   to {
     transform: rotate(65deg);
+  }
+}
+
+.hero-photos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-photo {
+  opacity: 0;
+}
+.hero-photo[data-active='true'] {
+  opacity: 1;
+}
+.hero-photo-controls {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 5.3rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.15rem 0.5rem 0.15rem 1rem;
+  border: 1px solid hsl(var(--bone) / 0.22);
+  border-radius: 0.5rem;
+  background: hsl(var(--ink-deep) / 0.88);
+  color: hsl(var(--bone));
+  pointer-events: auto;
+}
+.hero-photo-caption {
+  min-width: 7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+.hero-photo-dots {
+  display: flex;
+}
+.hero-photo-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.3rem;
+}
+.hero-photo-dots button span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: hsl(var(--bone) / 0.4);
+}
+.hero-photo-dots button[aria-pressed='true'] span {
+  width: 1.25rem;
+  border-radius: 1rem;
+  background: hsl(var(--ember));
+}
+.hero-photo-controls button:focus-visible {
+  outline: 2px solid hsl(var(--ember));
+  outline-offset: -2px;
+}
+@media (max-width: 760px) {
+  .hero-photo-controls {
+    top: calc(var(--nav-clearance) + 4.1rem);
+    bottom: auto;
+    gap: 0;
+    padding-left: 0.75rem;
+  }
+  .hero-photo-caption {
+    min-width: 6rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo {
+    transition: opacity 0.8s ease;
   }
 }
