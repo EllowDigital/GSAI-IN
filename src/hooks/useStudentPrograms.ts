@@ -180,6 +180,12 @@ export function useAllStudentPrograms(studentIds: string[]) {
   });
 }
 
+export type StudentBatch = {
+  batch: string;
+  academy_batch_id: string | null;
+  custom_timing: string | null;
+};
+
 // Batch per programme for list views, keyed by student then lower-case programme.
 export function useAllStudentBatches(studentIds: string[]) {
   return useQuery({
@@ -191,13 +197,19 @@ export function useAllStudentBatches(studentIds: string[]) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('student_programs')
-        .select('student_id, program_name, batch')
+        .select(
+          'student_id, program_name, batch, academy_batch_id, custom_timing'
+        )
         .in('student_id', studentIds);
       if (error) throw error;
-      const map = new Map<string, Record<string, string>>();
+      const map = new Map<string, Record<string, StudentBatch>>();
       (data || []).forEach((row) => {
         const entry = map.get(row.student_id) || {};
-        entry[row.program_name.trim().toLowerCase()] = row.batch;
+        entry[row.program_name.trim().toLowerCase()] = {
+          batch: row.batch,
+          academy_batch_id: row.academy_batch_id,
+          custom_timing: row.custom_timing,
+        };
         map.set(row.student_id, entry);
       });
       return map;

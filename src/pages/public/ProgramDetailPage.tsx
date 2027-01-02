@@ -1,3 +1,4 @@
+import ProgramBatches from '@/components/public/ProgramBatches';
 import { programPage } from '@/seo/pages';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import { PracticeArc } from '@/components/icons/AcademyMarks';
@@ -107,6 +108,7 @@ export default function ProgramDetail() {
                   </div>
                 ))}
               </dl>
+              <ProgramBatches program={program.title} />
             </div>
           </div>
         </header>

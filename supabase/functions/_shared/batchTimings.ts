@@ -86,3 +86,152 @@ export function batchSummary(
     .filter(Boolean)
     .join(' · ');
 }
+
+// Academy batches are created by admins in the batch manager: one programme
+// or all of them, an optional age range, days and a start and end time.
+export type AcademyBatch = {
+  id: string;
+  name: string;
+  program_name: string | null;
+  min_age: number | null;
+  max_age: number | null;
+  days: string;
+  start_time: string;
+  end_time: string | null;
+  note: string | null;
+  is_active: boolean;
+  display_order: number;
+};
+
+export const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+// ['Mon','Wed','Fri'] -> "Mon / Wed / Fri"; a run of four or more days
+// becomes "Mon–Sat", as the website writes it.
+export function daysLabel(days: string[]): string {
+  const picked = WEEK_DAYS.filter((day) => days.includes(day));
+  if (picked.length === 7) return 'Every day';
+  const first = WEEK_DAYS.indexOf(picked[0]);
+  const isRun = picked.every((day, i) => WEEK_DAYS.indexOf(day) === first + i);
+  if (picked.length >= 4 && isRun)
+    return picked[0] + '–' + picked[picked.length - 1];
+  return picked.join(' / ');
+}
+
+export function daysFromLabel(label: string): string[] {
+  if (label === 'Every day') return [...WEEK_DAYS];
+  const run = label.match(/^(\w{3})–(\w{3})$/);
+  if (run) {
+    const from = WEEK_DAYS.indexOf(run[1]);
+    const to = WEEK_DAYS.indexOf(run[2]);
+    return from >= 0 && to >= from ? WEEK_DAYS.slice(from, to + 1) : [];
+  }
+  return label.split(' / ').filter((day) => WEEK_DAYS.includes(day));
+}
+
+// "06:00:00" -> "6:00 AM"
+export function clockLabel(time?: string | null): string {
+  const match = /^(\d{1,2}):(\d{2})/.exec(time || '');
+  if (!match) return '';
+  const hour = Number(match[1]);
+  return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+export function ageLabel(min?: number | null, max?: number | null): string {
+  if (min != null && max != null)
+    return min === max ? `Age ${min}` : `Ages ${min}–${max}`;
+  if (min != null) return `Ages ${min}+`;
+  if (max != null) return `Up to age ${max}`;
+  return 'All ages';
+}
+
+export function academyBatchTime(
+  batch: Pick<AcademyBatch, 'start_time' | 'end_time'>
+): string {
+  return [clockLabel(batch.start_time), clockLabel(batch.end_time)]
+    .filter(Boolean)
+    .join(' – ');
+}
+
+// "Kids morning · Mon / Wed / Fri · 6:00 AM – 7:00 AM"
+export function academyBatchSummary(
+  batch: Pick<AcademyBatch, 'name' | 'days' | 'start_time' | 'end_time'>
+): string {
+  return [batch.name, batch.days, academyBatchTime(batch)]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+// Active batches a programme can use: its own and the all-programme ones.
+export function batchesForProgram<
+  T extends Pick<AcademyBatch, 'program_name' | 'is_active'>,
+>(batches: T[], programName?: string | null): T[] {
+  const wanted = plain(programName);
+  return batches.filter(
+    (batch) =>
+      batch.is_active &&
+      (!batch.program_name || plain(batch.program_name) === wanted)
+  );
+}
+
+export type StudentBatchRow = {
+  program_name: string;
+  batch?: string | null;
+  academy_batch_id?: string | null;
+  custom_timing?: string | null;
+};
+
+export type StudentTiming = {
+  source: 'custom' | 'academy' | 'website' | 'none';
+  label: string;
+  days: string;
+  time: string;
+  summary: string;
+};
+
+// What a student trains at for one programme. A typed custom timing wins,
+// then the academy batch they are placed in, then the website batch.
+export function studentTiming(
+  row: StudentBatchRow,
+  academyBatches: Pick<
+    AcademyBatch,
+    'id' | 'name' | 'days' | 'start_time' | 'end_time'
+  >[] = [],
+  language: 'en' | 'hi' = 'en'
+): StudentTiming {
+  const custom = row.custom_timing?.trim();
+  if (custom)
+    return {
+      source: 'custom',
+      label: language === 'hi' ? 'विशेष समय' : 'Custom timing',
+      days: '',
+      time: custom,
+      summary: custom,
+    };
+  const placed = row.academy_batch_id
+    ? academyBatches.find((batch) => batch.id === row.academy_batch_id)
+    : undefined;
+  if (placed)
+    return {
+      source: 'academy',
+      label: placed.name,
+      days: placed.days,
+      time: academyBatchTime(placed),
+      summary: academyBatchSummary(placed),
+    };
+  const batch: Batch = isBatch(row.batch) ? row.batch : 'unassigned';
+  if (batch === 'unassigned')
+    return {
+      source: 'none',
+      label: batchLabels.unassigned[language],
+      days: '',
+      time: '',
+      summary: '',
+    };
+  return {
+    source: 'website',
+    label: batchLabels[batch][language],
+    days: programTimings(row.program_name).days,
+    time: batchTime(row.program_name, batch),
+    summary: batchSummary(row.program_name, batch, language),
+  };
+}

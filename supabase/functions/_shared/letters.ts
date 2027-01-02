@@ -1,6 +1,5 @@
 import { publishingGuide, publishingRule, recipients } from './academyRules.ts';
 import { site, deliver, type Letter, type Row } from './mailer.ts';
-import { batchSummary, type Batch } from './batchTimings.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // Replace with the academy's official phone number.
@@ -374,7 +373,7 @@ export async function sendEnrollment(
 export function batchLetter(data: {
   studentName: string;
   parentName?: string | null;
-  programs: { name: string; batch: Batch }[];
+  programs: { name: string; en: string; hi: string }[];
 }): Letter {
   const student = data.studentName.trim();
   const parent = data.parentName?.trim();
@@ -385,11 +384,7 @@ export function batchLetter(data: {
       ['Student', student],
       ['Parent', parent],
       ...data.programs.map(
-        (p): Row => [
-          p.name,
-          batchSummary(p.name, p.batch),
-          batchSummary(p.name, p.batch, 'hi'),
-        ]
+        (p): Row => [p.name, p.en, p.hi]
       ),
     ],
     notes: [

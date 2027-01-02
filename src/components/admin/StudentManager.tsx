@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { useStudents } from '@/hooks/useStudents';
 import {
   useAllStudentBatches,
+  type StudentBatch,
   useAllStudentPrograms,
 } from '@/hooks/useStudentPrograms';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
@@ -27,7 +28,7 @@ export type DirectoryStudent = ReturnType<
 >['students'][number] & {
   belt_color?: string;
   programs: string[];
-  batches: Record<string, string>;
+  batches: Record<string, StudentBatch>;
 };
 
 export default function StudentManager() {

@@ -1,13 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Sunrise, Sunset, SunMoon, Clock } from 'lucide-react';
+import { useAcademyBatches } from '@/hooks/useAcademyBatches';
 import { studentSupabase as supabase } from '@/services/supabase/studentClient';
-import {
-  batchLabels,
-  batchTime,
-  isBatch,
-  programTimings,
-  type Batch,
-} from '@/utils/batchTimings';
+import { isBatch, studentTiming, type Batch } from '@/utils/batchTimings';
 
 const icons = {
   morning: Sunrise,
@@ -55,7 +50,9 @@ export default function StudentBatchTimings({
     queryFn: async () => {
       const { data, error } = await supabase
         .from('student_programs')
-        .select('program_name, batch, is_primary')
+        .select(
+          'program_name, batch, is_primary, academy_batch_id, custom_timing'
+        )
         .eq('student_id', studentId)
         .order('is_primary', { ascending: false })
         .order('program_name');
@@ -63,7 +60,9 @@ export default function StudentBatchTimings({
       return data ?? [];
     },
   });
-  if (isLoading || !rows.length) return null;
+  const { data: academyBatches, isLoading: batchesLoading } =
+    useAcademyBatches(supabase);
+  if (isLoading || batchesLoading || !rows.length) return null;
 
   return (
     <section
@@ -79,10 +78,17 @@ export default function StudentBatchTimings({
       </h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((row) => {
-          const batch: Batch = isBatch(row.batch) ? row.batch : 'unassigned';
-          const Icon = icons[batch];
-          const time = batchTime(row.program_name, batch);
-          const days = programTimings(row.program_name).days;
+          const timing = studentTiming(row, academyBatches);
+          const { days, time } = timing;
+          // The sun shows morning or evening for website batches and a
+          // neutral position for academy and custom timings.
+          const batch: Batch =
+            timing.source === 'none'
+              ? 'unassigned'
+              : timing.source === 'website' && isBatch(row.batch)
+                ? row.batch
+                : 'both';
+          const Icon = timing.source === 'website' ? icons[batch] : Clock;
           return (
             <li key={row.program_name} className="student-tile min-w-0">
               <div className="flex items-start justify-between gap-3">
@@ -97,7 +103,7 @@ export default function StudentBatchTimings({
                     }
                   >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    {batchLabels[batch].en}
+                    {timing.label}
                   </p>
                 </div>
                 <SunArc batch={batch} />

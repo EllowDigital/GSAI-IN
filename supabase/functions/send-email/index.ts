@@ -10,7 +10,7 @@ import {
   stageLetter,
   type AccessNotice,
 } from '../_shared/letters.ts';
-import { isBatch } from '../_shared/batchTimings.ts';
+import { studentTiming } from '../_shared/batchTimings.ts';
 import { RequestAuthError, requireAdminUser } from '../_shared/adminAuth.ts';
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -264,7 +264,9 @@ Deno.serve(
             .maybeSingle(),
           db
             .from('student_programs')
-            .select('program_name, batch, is_primary')
+            .select(
+              'program_name, batch, is_primary, academy_batch_id, custom_timing'
+            )
             .eq('student_id', body.studentId)
             .order('is_primary', { ascending: false })
             .order('program_name'),
@@ -278,9 +280,23 @@ Deno.serve(
         if (!student.data)
           return errorResponse(404, 'not_found', 'Student not found.');
 
+        const batchIds = (programs.data ?? [])
+          .map((p) => p.academy_batch_id)
+          .filter(Boolean);
+        const academy = batchIds.length
+          ? await db
+              .from('academy_batches')
+              .select('id, name, days, start_time, end_time')
+              .in('id', batchIds)
+          : { data: [], error: null };
+        if (academy.error) throw new Error('lookup failed');
         const assigned = (programs.data ?? [])
-          .filter((p) => isBatch(p.batch) && p.batch !== 'unassigned')
-          .map((p) => ({ name: p.program_name, batch: p.batch }));
+          .map((p) => ({
+            name: p.program_name,
+            en: studentTiming(p, academy.data ?? []).summary,
+            hi: studentTiming(p, academy.data ?? [], 'hi').summary,
+          }))
+          .filter((p) => p.en);
         if (!assigned.length)
           return jsonResponse(200, { success: false, reason: 'no_batch' });
 

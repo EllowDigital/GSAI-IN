@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   Settings,
   CalendarCheck,
+  CalendarClock,
   CircleDollarSign,
 } from 'lucide-react';
 
@@ -52,6 +53,13 @@ export const adminPages = [
     icon: Users,
     group: 'Academy',
     ...page(() => import('./dashboard/Students')),
+  },
+  {
+    segment: 'batches',
+    title: 'Batches',
+    icon: CalendarClock,
+    group: 'Academy',
+    ...page(() => import('./dashboard/Batches')),
   },
   {
     segment: 'fees',
@@ -161,6 +169,11 @@ export const createActions = [
     title: 'Add student',
     icon: UserRoundPlus,
     url: '/admin/dashboard/students?action=create',
+  },
+  {
+    title: 'Add batch',
+    icon: CalendarClock,
+    url: '/admin/dashboard/batches?action=create',
   },
   {
     title: 'New announcement',

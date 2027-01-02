@@ -43,14 +43,22 @@ import { useDisciplines } from '@/hooks/useDisciplines';
 import { X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
+  academyBatchSummary,
+  ageLabel,
   batchChoices,
   batchLabels,
   batchTime,
+  batchesForProgram,
   isBatch,
   programTimings,
-  type Batch,
 } from '@/utils/batchTimings';
 import { sendBatchEmail } from '@/services/supabase/batchEmail';
+import { useAcademyBatches } from '@/hooks/useAcademyBatches';
+
+// One programme's timing: a website batch, an academy batch ('ab:<id>') or
+// nothing, plus an optional typed timing that overrides the choice.
+type Assignment = { choice: string; custom: string };
+const noAssignment: Assignment = { choice: 'unassigned', custom: '' };
 
 const StudentSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -91,7 +99,8 @@ export default function StudentModal({
   const queryClient = useQueryClient();
 
   // Batch per programme: the admin's unsaved choices sit over the saved ones.
-  const [batchEdits, setBatchEdits] = useState<Record<string, Batch>>({});
+  const [batchEdits, setBatchEdits] = useState<Record<string, Assignment>>({});
+  const { data: academyBatches = [] } = useAcademyBatches();
   const [notifyFamily, setNotifyFamily] = useState(true);
   const {
     data: savedBatches,
@@ -102,21 +111,35 @@ export default function StudentModal({
     queryFn: async () => {
       const { data, error } = await supabase
         .from('student_programs')
-        .select('program_name, batch')
+        .select('program_name, batch, academy_batch_id, custom_timing')
         .eq('student_id', student.id);
       if (error) throw error;
-      const saved: Record<string, Batch> = {};
+      const saved: Record<string, Assignment> = {};
       for (const row of data ?? [])
-        if (isBatch(row.batch))
-          saved[row.program_name.trim().toLowerCase()] = row.batch;
+        saved[row.program_name.trim().toLowerCase()] = {
+          choice: row.academy_batch_id
+            ? 'ab:' + row.academy_batch_id
+            : isBatch(row.batch)
+              ? row.batch
+              : 'unassigned',
+          custom: row.custom_timing ?? '',
+        };
       return saved;
     },
     enabled: open && !!student?.id,
   });
-  const batchFor = (programName: string): Batch => {
+  const batchFor = (programName: string): Assignment => {
     const key = programName.trim().toLowerCase();
-    return batchEdits[key] ?? savedBatches?.[key] ?? 'unassigned';
+    return batchEdits[key] ?? savedBatches?.[key] ?? noAssignment;
   };
+  const editBatch = (programName: string, change: Partial<Assignment>) =>
+    setBatchEdits((prev) => ({
+      ...prev,
+      [programName.trim().toLowerCase()]: {
+        ...batchFor(programName),
+        ...change,
+      },
+    }));
 
   // DB-driven program options
   const programOptions = disciplineOptions.map((d) => ({
@@ -322,7 +345,7 @@ export default function StudentModal({
     primaryProgram: string;
     joinDate: string;
     additionalProgramNames: string[];
-    batches: Record<string, Batch> | null;
+    batches: Record<string, Assignment> | null;
   }) => {
     const normalizedJoinDate = joinDate;
     const desiredPrograms = dedupeProgramsCaseInsensitive([
@@ -382,7 +405,18 @@ export default function StudentModal({
         joined_at: joinedAtByProgramKey.get(key) || normalizedJoinDate,
         is_primary: key === normalizeProgramKey(primaryProgram),
         // Without the saved batches, leave the stored ones untouched.
-        ...(batches ? { batch: batches[key] ?? 'unassigned' } : {}),
+        ...(batches
+          ? (() => {
+              const { choice, custom } = batches[key] ?? noAssignment;
+              return {
+                batch: isBatch(choice) ? choice : 'unassigned',
+                academy_batch_id: choice.startsWith('ab:')
+                  ? choice.slice(3)
+                  : null,
+                custom_timing: custom.trim() || null,
+              };
+            })()
+          : {}),
       };
     });
 
@@ -511,7 +545,7 @@ export default function StudentModal({
           )
       );
 
-      const batches: Record<string, Batch> = {};
+      const batches: Record<string, Assignment> = {};
       for (const programName of [
         sanitizedValues.program,
         ...stagedAdditionalPrograms,
@@ -632,9 +666,11 @@ export default function StudentModal({
       const batchChanged = enrolledProgramNames.some((programName) => {
         const key = programName.trim().toLowerCase();
         const next = batchFor(programName);
+        const before = savedBatches?.[key] ?? noAssignment;
         return (
-          next !== 'unassigned' &&
-          next !== (savedBatches?.[key] ?? 'unassigned')
+          (next.choice !== 'unassigned' || next.custom.trim() !== '') &&
+          (next.choice !== before.choice ||
+            next.custom.trim() !== before.custom.trim())
         );
       });
       if (notifyFamily && batchChanged && !batchesFailed && result?.id) {
@@ -886,13 +922,9 @@ export default function StudentModal({
                           )}
                         </label>
                         <Select
-                          value={batchFor(programName)}
-                          onValueChange={(value) =>
-                            setBatchEdits((prev) => ({
-                              ...prev,
-                              [programName.trim().toLowerCase()]:
-                                value as Batch,
-                            }))
+                          value={batchFor(programName).choice}
+                          onValueChange={(choice) =>
+                            editBatch(programName, { choice })
                           }
                         >
                           <SelectTrigger id={id}>
@@ -909,8 +941,36 @@ export default function StudentModal({
                                 </SelectItem>
                               );
                             })}
+                            {academyBatches
+                              .filter(
+                                (batch) =>
+                                  batchesForProgram([batch], programName)
+                                    .length > 0 ||
+                                  batchFor(programName).choice ===
+                                    'ab:' + batch.id
+                              )
+                              .map((batch) => (
+                                <SelectItem
+                                  key={batch.id}
+                                  value={'ab:' + batch.id}
+                                >
+                                  {academyBatchSummary(batch)} ·{' '}
+                                  {ageLabel(batch.min_age, batch.max_age)}
+                                </SelectItem>
+                              ))}
                           </SelectContent>
                         </Select>
+                        <Input
+                          aria-label={programName + ' custom timing'}
+                          value={batchFor(programName).custom}
+                          maxLength={120}
+                          placeholder="Or type a timing, e.g. Sat & Sun · 8:00 AM"
+                          onChange={(event) =>
+                            editBatch(programName, {
+                              custom: event.target.value,
+                            })
+                          }
+                        />
                       </div>
                     );
                   })}
@@ -924,7 +984,7 @@ export default function StudentModal({
                     className="mt-0.5"
                   />
                   Email the batch timings to the family when a batch is set or
-                  changed
+                  changed. A typed timing replaces the chosen batch.
                 </label>
               </fieldset>
             )}

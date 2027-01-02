@@ -14,6 +14,55 @@ export type Database = {
   };
   public: {
     Tables: {
+      academy_batches: {
+        Row: {
+          created_at: string;
+          days: string;
+          display_order: number;
+          end_time: string | null;
+          id: string;
+          is_active: boolean;
+          max_age: number | null;
+          min_age: number | null;
+          name: string;
+          note: string | null;
+          program_name: string | null;
+          start_time: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          days: string;
+          display_order?: number;
+          end_time?: string | null;
+          id?: string;
+          is_active?: boolean;
+          max_age?: number | null;
+          min_age?: number | null;
+          name: string;
+          note?: string | null;
+          program_name?: string | null;
+          start_time: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          days?: string;
+          display_order?: number;
+          end_time?: string | null;
+          id?: string;
+          is_active?: boolean;
+          max_age?: number | null;
+          min_age?: number | null;
+          name?: string;
+          note?: string | null;
+          program_name?: string | null;
+          start_time?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       academy_settings: {
         Row: {
           id: string;
@@ -1345,8 +1394,10 @@ export type Database = {
       };
       student_programs: {
         Row: {
+          academy_batch_id: string | null;
           batch: string;
           created_at: string;
+          custom_timing: string | null;
           id: string;
           is_primary: boolean;
           joined_at: string;
@@ -1355,8 +1406,10 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          academy_batch_id?: string | null;
           batch?: string;
           created_at?: string;
+          custom_timing?: string | null;
           id?: string;
           is_primary?: boolean;
           joined_at?: string;
@@ -1364,8 +1417,10 @@ export type Database = {
           student_id: string;
         };
         Update: {
+          academy_batch_id?: string | null;
           batch?: string;
           created_at?: string;
+          custom_timing?: string | null;
           id?: string;
           is_primary?: boolean;
           joined_at?: string;
