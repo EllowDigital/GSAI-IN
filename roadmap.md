@@ -47,6 +47,7 @@
 
 ### Homepage fitting and controls
 
+- Complete: academy explainer has consistent side spacing, compact phone typography and an uncropped video; verified at eight widths (320–1785px) and play/pause checked on a phone.
 - Complete: one top-right icon-only pause/resume control, headline retained, automatic rotation continues on hover; full homepage checked at seven widths (320–2560px), with 13 related tests passing.
 - Complete: full white-and-ember headline retained with compact tablet/phone typography and a shorter artwork area; verified at eight widths (320–2560px), with 13 related tests passing.
 
