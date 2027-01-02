@@ -117,7 +117,6 @@ export default function Index() {
         <AcademyStory />
         <AcademyLife />
         <TrainingFilm
-          scenes="/assets/videos/training-scenes.mp4"
           story="/assets/videos/training-story.mp4"
           poster={trainingPoster.url}
         />

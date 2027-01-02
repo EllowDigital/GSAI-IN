@@ -4,17 +4,12 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
 export default function TrainingFilm({
-  scenes,
   story,
   poster,
 }: {
-  scenes: string;
-  story?: string;
+  story: string;
   poster: string;
 }) {
-  const [version, setVersion] = useState<'story' | 'scenes'>(
-    story ? 'story' : 'scenes'
-  );
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [captions, setCaptions] = useState(true);
@@ -22,12 +17,6 @@ export default function TrainingFilm({
   function syncCaptions(enabled = captions) {
     const track = player.current?.textTracks[0];
     if (track) track.mode = enabled ? 'showing' : 'hidden';
-  }
-  function choose(next: 'story' | 'scenes') {
-    player.current?.pause();
-    setVersion(next);
-    setStarted(false);
-    setFailed(false);
   }
   return (
     <section
@@ -50,30 +39,6 @@ export default function TrainingFilm({
             academy members.
           </p>
         </div>
-        {story && (
-          <div
-            role="group"
-            aria-label="Choose a training film version"
-            className="training-film-versions flex flex-wrap gap-3"
-          >
-            <Button
-              variant="outline"
-              className="min-h-11 border-ink-line bg-ink text-bone hover:bg-ink-elevated hover:text-bone aria-pressed:border-ember aria-pressed:text-ember"
-              aria-pressed={version === 'story'}
-              onClick={() => choose('story')}
-            >
-              With animated titles
-            </Button>
-            <Button
-              variant="outline"
-              className="min-h-11 border-ink-line bg-ink text-bone hover:bg-ink-elevated hover:text-bone aria-pressed:border-ember aria-pressed:text-ember"
-              aria-pressed={version === 'scenes'}
-              onClick={() => choose('scenes')}
-            >
-              Training scenes only
-            </Button>
-          </div>
-        )}
         <div className="training-film-screen relative overflow-hidden rounded-xl border border-ink-line bg-ink-deep aspect-video">
           {failed ? (
             <div
@@ -95,9 +60,8 @@ export default function TrainingFilm({
           ) : (
             <>
               <video
-                key={version}
                 ref={player}
-                src={version === 'story' ? story : scenes}
+                src={story}
                 poster={poster}
                 preload="none"
                 controls={started}
@@ -105,18 +69,13 @@ export default function TrainingFilm({
                 muted
                 aria-describedby="training-film-description"
                 className="h-full w-full object-contain"
-                aria-label={
-                  version === 'story'
-                    ? 'AI training story with animated titles'
-                    : 'AI training scenes without titles'
-                }
+                aria-label="AI training story with animated titles"
                 onError={() => setFailed(true)}
                 onLoadedMetadata={() => syncCaptions()}
               >
                 <track
-                  key={version}
                   kind="captions"
-                  src={`/assets/videos/training-${version}.en.vtt`}
+                  src="/assets/videos/training-story.en.vtt"
                   srcLang="en"
                   label="English descriptive captions"
                   default={captions}
@@ -145,8 +104,7 @@ export default function TrainingFilm({
         </div>
         <div className="training-film-caption flex flex-wrap justify-between items-center gap-3">
           <p id="training-film-description" className="text-xs text-bone/60">
-            Silent film · AI-generated scenes
-            {version === 'story' ? ' · Animated academy titles' : ''}
+            Silent film · AI-generated scenes · Animated academy titles
           </p>
           <Button
             type="button"
@@ -165,41 +123,6 @@ export default function TrainingFilm({
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <details className="training-film-transcript rounded-xl border border-ink-line bg-ink p-5 text-bone">
-          <summary className="cursor-pointer min-h-11 font-semibold">
-            Read transcript:{' '}
-            {version === 'story'
-              ? 'With animated titles'
-              : 'Training scenes only'}
-          </summary>
-          <p className="mt-3 text-sm leading-relaxed text-bone/70">
-            This is a silent, AI-generated training illustration. There is no
-            speech, music or other audio. These scenes do not show actual
-            academy members.
-          </p>
-          <ol className="mt-4 space-y-4 text-sm leading-relaxed">
-            <li>
-              <strong className="text-ember">0:00–0:03</strong> — A martial
-              artist in a white uniform practices a controlled hand technique.
-              {version === 'story' &&
-                ' The animated title reads “Find your stance.” A small “AI training film” label remains on screen.'}
-            </li>
-            <li>
-              <strong className="text-ember">0:03–0:06</strong> — A boxer
-              wearing gloves practices punches with a partner holding training
-              pads.
-              {version === 'story' &&
-                ' The animated title reads “Build your practice.”'}
-            </li>
-            {version === 'story' && (
-              <li>
-                <strong className="text-ember">0:06–0:09</strong> — An ember
-                line becomes a striped belt on an end card. The academy logo
-                appears beside “Ghatak Sports Academy India” and “Lucknow.”
-              </li>
-            )}
-          </ol>
-        </details>
       </div>
     </section>
   );
