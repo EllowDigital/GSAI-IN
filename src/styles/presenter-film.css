@@ -79,3 +79,8 @@
     gap: clamp(1.5rem, 4vw, 3.5rem);
   }
 }
+
+/* Narrow column: text above the film, same width as the FAQ list. */
+.presenter-feature--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}

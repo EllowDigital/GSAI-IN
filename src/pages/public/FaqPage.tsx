@@ -23,7 +23,7 @@ export default function FaqPage() {
         />
         <div className="section-shell pt-10 sm:pt-14">
           <section
-            className="presenter-feature"
+            className="presenter-feature presenter-feature--stacked mx-auto max-w-4xl"
             aria-labelledby="children-video-title"
           >
             <div>
