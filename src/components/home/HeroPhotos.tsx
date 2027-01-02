@@ -81,16 +81,18 @@ export default function HeroPhotos() {
   }, []);
 
   const next = (active + 1) % photos.length;
-  useEffect(() => {
-    // The first photograph finishes before the next one starts downloading.
-    if (ready.includes(active) && !requested.includes(next)) {
-      setRequested((previous) => [...previous, next]);
-    }
-  }, [active, next, ready, requested]);
+  const requestPhoto = (index: number) => {
+    setRequested((previous) =>
+      previous.includes(index) ? previous : [...previous, index]
+    );
+  };
 
   useEffect(() => {
     if (paused || reduced || !visible || !ready.includes(next)) return;
-    const timer = window.setTimeout(() => setActive(next), 6000);
+    const timer = window.setTimeout(() => {
+      setActive(next);
+      requestPhoto((next + 1) % photos.length);
+    }, 6000);
     return () => window.clearTimeout(timer);
   }, [active, next, paused, reduced, visible, ready, videoMode]);
 
@@ -145,6 +147,7 @@ export default function HeroPhotos() {
             setReady((previous) =>
               previous.includes(index) ? previous : [...previous, index]
             );
+            if (index === active) requestPhoto((index + 1) % photos.length);
           }}
         />
       ))}
