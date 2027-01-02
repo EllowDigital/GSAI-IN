@@ -23,8 +23,9 @@ const FirstSessionStory = lazy(() =>
   }))
 );
 const TrainingFilm = lazy(() => import('@/components/home/TrainingFilm'));
-const AcademyExplainer = lazy(() => import('@/components/public/AcademyExplainer'));
-import trainingPoster from '@/assets/videos/training-poster.webp.asset.json';
+const AcademyExplainer = lazy(
+  () => import('@/components/public/AcademyExplainer')
+);
 const AcademyUpdates = lazy(() => import('@/components/home/AcademyUpdates'));
 const ContactSection = lazy(() => import('@/components/home/ContactSection'));
 
@@ -131,7 +132,7 @@ export default function Index() {
         <DeferredSection id="training-film" minHeight={560}>
           <TrainingFilm
             story="/assets/videos/training-story-narrated.mp4"
-            poster={trainingPoster.url}
+            poster="/assets/videos/training-poster.webp"
           />
         </DeferredSection>
         <DeferredSection id="academy-explainer" minHeight={580}>

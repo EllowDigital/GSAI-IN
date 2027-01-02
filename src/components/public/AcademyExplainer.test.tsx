@@ -4,7 +4,6 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import AcademyExplainer from './AcademyExplainer';
-import explainerVideo from '@/assets/videos/academy-explainer.mp4.asset.json';
 
 it('uses custom play and pause, has no captions and retries errors', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -24,13 +23,17 @@ it('uses custom play and pause, has no captions and retries errors', async () =>
       )
     );
     const video = host.querySelector('video')!;
-    expect(video.getAttribute('src')).toBe(explainerVideo.url);
+    expect(video.getAttribute('src')).toBe(
+      '/assets/videos/academy-explainer.mp4'
+    );
     expect(video.controls).toBe(false);
     expect(video.muted).toBe(false);
     expect(host.querySelector('track')).toBeNull();
     await act(async () =>
       host
-        .querySelector<HTMLButtonElement>('[aria-label="Play academy explainer"]')!
+        .querySelector<HTMLButtonElement>(
+          '[aria-label="Play academy explainer"]'
+        )!
         .click()
     );
     expect(play).toHaveBeenCalledOnce();
@@ -41,7 +44,9 @@ it('uses custom play and pause, has no captions and retries errors', async () =>
     await act(async () => video.dispatchEvent(new Event('play')));
     await act(async () =>
       host
-        .querySelector<HTMLButtonElement>('[aria-label="Pause academy explainer"]')!
+        .querySelector<HTMLButtonElement>(
+          '[aria-label="Pause academy explainer"]'
+        )!
         .click()
     );
     expect(pause).toHaveBeenCalledOnce();

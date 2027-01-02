@@ -2,8 +2,6 @@ import { useId, useRef, useState } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import '@/styles/academy-explainer.css';
-import explainerPoster from '@/assets/videos/academy-explainer-poster.webp.asset.json';
-import explainerVideo from '@/assets/videos/academy-explainer.mp4.asset.json';
 
 const steps = [
   ['01', 'Choose your program'],
@@ -88,8 +86,8 @@ export default function AcademyExplainer({
               <>
                 <video
                   ref={player}
-                  src={explainerVideo.url}
-                  poster={explainerPoster.url}
+                  src="/assets/videos/academy-explainer.mp4"
+                  poster="/assets/videos/academy-explainer-poster.webp"
                   preload="none"
                   controls={false}
                   playsInline
@@ -103,7 +101,9 @@ export default function AcademyExplainer({
                 <button
                   type="button"
                   aria-label={
-                    playing ? 'Pause academy explainer' : 'Play academy explainer'
+                    playing
+                      ? 'Pause academy explainer'
+                      : 'Play academy explainer'
                   }
                   className="academy-explainer-control"
                   data-playing={playing}
@@ -122,7 +122,8 @@ export default function AcademyExplainer({
           <div className="academy-explainer-meta">
             <span>English narration · 30 seconds</span>
             <Link className="gs-link" to="/programs">
-              Explore programs <ArrowRight className="size-4" aria-hidden="true" />
+              Explore programs{' '}
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

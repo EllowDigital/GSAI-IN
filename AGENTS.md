@@ -10,3 +10,5 @@
 - Keep shared editorial public-page introductions in `src/components/public`, using the existing Charcoal & Ember tokens so standalone public pages share one visual hierarchy.
 
 - Nest public routes under `PublicLayout` with one navbar, main landmark and footer; keep admin and student portals outside it to isolate their designs.
+
+- Serve public-site images and videos from `public/assets/` by plain path, never hosted asset pointers, and keep render sources in `media-source/`, so the app runs locally and on any host; keep each file under 10 MB.

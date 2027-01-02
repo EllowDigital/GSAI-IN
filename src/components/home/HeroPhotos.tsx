@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import karateWide from '@/assets/hero/karate-kick-1904.webp.asset.json';
-import karateSmall from '@/assets/hero/karate-kick-960.webp.asset.json';
-import taekwondoWide from '@/assets/hero/taekwondo-kick-1904.webp.asset.json';
-import taekwondoSmall from '@/assets/hero/taekwondo-kick-960.webp.asset.json';
-import boxingWide from '@/assets/hero/boxing-guard-1904.webp.asset.json';
-import boxingSmall from '@/assets/hero/boxing-guard-960.webp.asset.json';
-import boxingLoop from '@/assets/hero/boxing-loop.mp4.asset.json';
 
 const photos = [
   {
@@ -18,22 +11,25 @@ const photos = [
     position: '62% 14%',
   },
   {
-    src: karateWide.url,
-    srcSet: `${karateSmall.url} 960w, ${karateWide.url} 1904w`,
+    src: '/assets/hero/karate-kick-1904.webp',
+    srcSet:
+      '/assets/hero/karate-kick-960.webp 960w, /assets/hero/karate-kick-1904.webp 1904w',
     alt: 'AI-generated karate athlete performing a high side kick',
     label: 'Practice',
     position: '75% center',
   },
   {
-    src: taekwondoWide.url,
-    srcSet: `${taekwondoSmall.url} 960w, ${taekwondoWide.url} 1904w`,
+    src: '/assets/hero/taekwondo-kick-1904.webp',
+    srcSet:
+      '/assets/hero/taekwondo-kick-960.webp 960w, /assets/hero/taekwondo-kick-1904.webp 1904w',
     alt: 'AI-generated taekwondo athlete practicing a high kick',
     label: 'Focus',
     position: '78% center',
   },
   {
-    src: boxingWide.url,
-    srcSet: `${boxingSmall.url} 960w, ${boxingWide.url} 1904w`,
+    src: '/assets/hero/boxing-guard-1904.webp',
+    srcSet:
+      '/assets/hero/boxing-guard-960.webp 960w, /assets/hero/boxing-guard-1904.webp 1904w',
     alt: 'AI-generated boxer in an ember-lit guard stance',
     label: 'Progress',
     position: '78% center',
@@ -107,8 +103,8 @@ export default function HeroPhotos() {
           ref={player}
           className="hero-background-video"
           data-ready={videoReady}
-          src={boxingLoop.url}
-          poster={boxingWide.url}
+          src={'/assets/videos/boxing-loop.mp4'}
+          poster="/assets/hero/boxing-guard-1904.webp"
           muted
           loop
           playsInline
