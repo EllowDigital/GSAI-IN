@@ -389,14 +389,18 @@ export default function EnrollPage() {
                     className="rounded-xl border border-ember/30 bg-ink p-5 sm:p-6"
                   >
                     <p className="gs-eyebrow">Prefer to apply in person?</p>
-                    <h2 id="offline-admission-title" className="mt-3 text-xl font-semibold text-bone">
+                    <h2
+                      id="offline-admission-title"
+                      className="mt-3 text-xl font-semibold text-bone"
+                    >
                       Print your admission form
                     </h2>
                     <p className="mt-3 text-sm leading-relaxed text-bone/75">
-                      Download the two-page A4 form, fill it in by hand and bring
-                      both signed pages to the academy. Include your programme
-                      and batch preferences; staff will confirm fees and timings.
-                      You can apply offline instead of submitting this online form.
+                      Download the two-page A4 form, fill it in by hand and
+                      bring both signed pages to the academy. Include your
+                      programme and batch preferences; staff will confirm fees
+                      and timings. You can apply offline instead of submitting
+                      this online form.
                     </p>
                     <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                       <a
@@ -404,7 +408,10 @@ export default function EnrollPage() {
                         download="GSAI-Admission-Form.pdf"
                         className="gs-btn !px-4 !text-sm"
                       >
-                        <Download className="size-4 shrink-0" aria-hidden="true" />
+                        <Download
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
                         Download admission PDF
                       </a>
                       <a
@@ -413,15 +420,18 @@ export default function EnrollPage() {
                         rel="noopener noreferrer"
                         className="gs-btn-ghost !px-4 !text-sm"
                       >
-                        <Printer className="size-4 shrink-0" aria-hidden="true" />
+                        <Printer
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
                         Open PDF to print
                         <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     </div>
                     <p className="mt-3 text-xs leading-relaxed text-bone/65">
                       Print A4 at actual size. Use the PDF viewer&apos;s Print
-                      option. Keep the completed form private and hand it directly
-                      to academy staff.
+                      option. Keep the completed form private and hand it
+                      directly to academy staff.
                     </p>
                   </section>
                   <section

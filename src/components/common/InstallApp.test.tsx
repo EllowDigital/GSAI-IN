@@ -92,7 +92,8 @@ it('hides install controls when the browser has no install support', async () =>
 
 it('keeps manual Add to Home Screen guidance on iOS', async () => {
   vi.stubGlobal('navigator', {
-    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
     platform: 'iPhone',
     maxTouchPoints: 1,
   });
