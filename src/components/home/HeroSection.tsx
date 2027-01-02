@@ -8,7 +8,7 @@ import {
   Play,
   X,
 } from 'lucide-react';
-import { RankStripes } from '@/components/icons/AcademyMarks';
+import { PracticeArc, RankStripes } from '@/components/icons/AcademyMarks';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
 import AcademyPhoto from '@/components/public/AcademyPhoto';
 import { programs } from '@/constants/programsData';
@@ -117,6 +117,10 @@ export default function HeroSection() {
   return (
     <section id="hero" aria-labelledby="academy-title" className="academy-hero">
       <div className="hero-scene">
+        <div className="hero-motion-mark" aria-hidden="true">
+          <PracticeArc />
+          <span>Focus · Practice · Progress</span>
+        </div>
         <img
           srcSet="/assets/hero/karate-960.webp 960w, /assets/hero/karate-1902.webp 1902w"
           sizes="(max-width: 640px) 190vw, 100vw"

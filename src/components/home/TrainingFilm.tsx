@@ -26,11 +26,11 @@ export default function TrainingFilm({
   }
   return (
     <section
-      className="section-shell gs-section gs-section-alt"
+      className="section-shell gs-section gs-section-alt training-film"
       aria-labelledby="training-film-title"
     >
-      <div className="section-stack">
-        <div className="flex flex-wrap justify-between items-end gap-6">
+      <div className="section-stack training-film-layout">
+        <div className="training-film-intro flex flex-wrap justify-between items-end gap-6">
           <div>
             <p className="gs-eyebrow mb-4">A training story</p>
             <h2 id="training-film-title" className="gs-title">
@@ -49,7 +49,7 @@ export default function TrainingFilm({
           <div
             role="group"
             aria-label="Choose a training film version"
-            className="flex flex-wrap gap-3"
+            className="training-film-versions flex flex-wrap gap-3"
           >
             <Button
               variant="outline"
@@ -69,7 +69,7 @@ export default function TrainingFilm({
             </Button>
           </div>
         )}
-        <div className="relative overflow-hidden rounded-xl border border-ink-line bg-ink-deep aspect-video">
+        <div className="training-film-screen relative overflow-hidden rounded-xl border border-ink-line bg-ink-deep aspect-video">
           {failed ? (
             <div
               role="alert"
@@ -126,7 +126,7 @@ export default function TrainingFilm({
             </>
           )}
         </div>
-        <div className="flex flex-wrap justify-between items-center gap-3">
+        <div className="training-film-caption flex flex-wrap justify-between items-center gap-3">
           <p className="text-xs text-bone/60">
             Silent film · AI-generated scenes
             {story ? ' · Animated academy titles' : ''}

@@ -396,3 +396,216 @@
     font-size: 0.625rem;
   }
 }
+
+/* Keep the whole homepage readable from compact phones to wide displays. */
+.public-content-home {
+  --section-padding-y: clamp(2.75rem, 5.5vw, 5.75rem);
+}
+.public-content-home
+  :is(
+    .life-mosaic,
+    .life-values,
+    .first-session-grid,
+    .training-finder,
+    .training-film-layout
+  )
+  > * {
+  min-width: 0;
+}
+.public-content-home .gs-title {
+  font-size: clamp(1.9rem, 4.1vw, 3.65rem);
+}
+.public-content-home .life-mosaic {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.public-content-home .first-session-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.public-content-home .first-session-visual {
+  min-height: clamp(30rem, 43vw, 42rem);
+}
+.public-content-home .first-session-caption {
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+}
+.public-content-home .first-session-caption > p + p {
+  font-size: clamp(2rem, 3.5vw, 3.75rem);
+  line-height: 1.08;
+}
+.public-content-home .life-values {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+.training-film-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+.training-film-versions button {
+  white-space: normal;
+  height: auto;
+}
+.training-film-screen {
+  align-self: start;
+  width: 100%;
+}
+.public-content-home #contact form input,
+.public-content-home #contact form textarea {
+  font-size: 1rem;
+}
+.public-content-home :is(.life-photo, .first-session-visual) .academy-photo {
+  transition: transform 0.7s var(--ease);
+}
+.public-content-home .life-gallery-link .practice-arc {
+  transition: transform 0.8s var(--ease);
+}
+@media (min-width: 1100px) {
+  .training-film-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .training-film-intro {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .training-film-versions {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .training-film-screen {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .training-film-caption {
+    grid-column: 1 / -1;
+    border-top: 1px solid hsl(var(--ink-line) / 0.5);
+    padding-top: 1rem;
+  }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  .public-content-home .first-session-grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .public-content-home .first-session-visual {
+    min-height: 34rem;
+  }
+  .public-content-home .life-photo-main {
+    min-height: 32rem;
+  }
+  .public-content-home .life-photo:not(.life-photo-main),
+  .public-content-home .life-gallery-link {
+    min-height: 16rem;
+  }
+  .public-content-home .life-values > div {
+    flex-direction: column;
+  }
+}
+@media (max-width: 760px) {
+  .public-content-home .life-mosaic,
+  .public-content-home .first-session-grid,
+  .public-content-home .life-values {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .public-content-home .life-photo-main {
+    grid-row: auto;
+  }
+  .public-content-home .life-photo {
+    min-height: clamp(19rem, 70vw, 30rem);
+  }
+  .public-content-home .first-session-visual {
+    min-height: clamp(23rem, 95vw, 34rem);
+  }
+  .public-content-home .first-session-caption > p + p {
+    font-size: clamp(2rem, 8vw, 3.3rem);
+  }
+  .public-content-home .life-gallery-link {
+    padding: 1.5rem;
+    min-height: 14rem;
+  }
+  .public-content-home .first-session-steps li {
+    gap: 0.85rem;
+  }
+  .public-content-home .first-session-copy > .flex:last-child > a {
+    flex: 1 1 12rem;
+  }
+  .training-film-versions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .training-film-versions button {
+    font-size: 0.8rem;
+    padding-inline: 0.5rem;
+  }
+}
+@media (max-width: 359px) {
+  .public-content-home .gs-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    gap: 0.55rem;
+  }
+  .public-content-home .story-chapter {
+    padding-left: 2.9rem;
+  }
+  .public-content-home .life-values > div {
+    gap: 0.75rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .public-content-home .life-photo:hover .academy-photo {
+    transform: scale(1.035);
+  }
+  .public-content-home .life-gallery-link:hover .practice-arc {
+    transform: rotate(25deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .public-content-home
+      :is(
+        .life-photo,
+        .life-gallery-link,
+        .life-values > div,
+        .first-session-steps li,
+        .training-film-intro
+      ) {
+      animation: home-chapter-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    .public-content-home .life-gallery-link .practice-arc {
+      animation: home-arc-progress linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-content-home *,
+  .public-content-home *::before,
+  .public-content-home *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@keyframes home-chapter-reveal {
+  from {
+    opacity: 0.75;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes home-arc-progress {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(45deg);
+  }
+}
