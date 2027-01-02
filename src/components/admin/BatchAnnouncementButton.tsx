@@ -15,11 +15,14 @@ import {
 import { sendBatchAnnouncement } from '@/services/supabase/batchEmail';
 import { deliveryCounts, reportDelivery } from '@/utils/studentCommunication';
 import { toast } from '@/hooks/useToast';
+import { useQueryClient } from '@tanstack/react-query';
+import { deliveryQueryKey } from './deliveryLogs';
 
 // One notice to every family that batch timings are now in the portal.
 // Nothing is sent until the admin confirms.
 export default function BatchAnnouncementButton() {
   const [sending, setSending] = useState(false);
+  const queryClient = useQueryClient();
   async function send() {
     setSending(true);
     try {
@@ -27,10 +30,13 @@ export default function BatchAnnouncementButton() {
     } catch {
       toast.warning(
         'Email delivery unconfirmed.',
-        'Check the delivery log before sending again.'
+        'Check the batch notice log below before sending again.'
       );
     } finally {
       setSending(false);
+      void queryClient.invalidateQueries({
+        queryKey: deliveryQueryKey('batch'),
+      });
     }
   }
   return (

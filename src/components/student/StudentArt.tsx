@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /** Decorative artwork for the student portal. Everything here is hidden from screen readers. */
 
@@ -29,9 +29,19 @@ function useReducedMotion() {
 /** Looping training artwork behind a panel; a still picture when motion is reduced. */
 export function LoopBackdrop() {
   const reduced = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+  // Two copies of a panel can exist for phone and desktop layouts. Only the
+  // one on screen loads the clip, so a hidden copy never downloads it.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const check = () => setShown(box.current?.offsetParent != null);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
   return (
-    <div className="student-backdrop" aria-hidden="true">
-      {reduced ? (
+    <div ref={box} className="student-backdrop" aria-hidden="true">
+      {reduced || !shown ? (
         <img src="/assets/hero/boxing-guard-960.webp" alt="" loading="lazy" />
       ) : (
         <video

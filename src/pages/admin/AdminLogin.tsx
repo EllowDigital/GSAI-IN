@@ -74,7 +74,7 @@ export default function AdminLogin() {
   }
   return (
     <main className="admin-login grid min-h-dvh place-items-center bg-slate-100 px-4 py-8 text-foreground">
-      <section className="w-full max-w-[27rem] rounded-2xl border bg-white p-5 shadow-xl shadow-slate-900/10 sm:p-9">
+      <section className="min-h-[32rem] w-full max-w-[27rem] rounded-2xl border bg-white p-5 shadow-xl shadow-slate-900/10 sm:p-9">
         <div className="mb-8 flex items-center gap-3">
           <img
             src="/assets/images/logo.webp"

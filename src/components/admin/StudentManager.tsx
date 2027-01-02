@@ -20,6 +20,7 @@ import StudentsTable from './students/StudentsTable';
 import StudentsCards from './students/StudentsCards';
 import RefreshButton from './RefreshButton';
 import BatchAnnouncementButton from './BatchAnnouncementButton';
+import AnnouncementDeliveryLogs from './AnnouncementDeliveryLogs';
 
 export type DirectoryStudent = ReturnType<
   typeof useStudents
@@ -215,6 +216,10 @@ export default function StudentManager() {
           />
         </div>
       )}
+      <AnnouncementDeliveryLogs
+        typeFilter="batch"
+        title="Batch timing notices sent"
+      />
       {isModalOpen && (
         <StudentModal
           open

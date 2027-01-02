@@ -93,7 +93,11 @@ export default function StudentModal({
   // Batch per programme: the admin's unsaved choices sit over the saved ones.
   const [batchEdits, setBatchEdits] = useState<Record<string, Batch>>({});
   const [notifyFamily, setNotifyFamily] = useState(true);
-  const { data: savedBatches } = useQuery({
+  const {
+    data: savedBatches,
+    isError: batchesFailed,
+    refetch: retryBatches,
+  } = useQuery({
     queryKey: ['student-programs', student?.id, 'batches'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -318,7 +322,7 @@ export default function StudentModal({
     primaryProgram: string;
     joinDate: string;
     additionalProgramNames: string[];
-    batches: Record<string, Batch>;
+    batches: Record<string, Batch> | null;
   }) => {
     const normalizedJoinDate = joinDate;
     const desiredPrograms = dedupeProgramsCaseInsensitive([
@@ -377,7 +381,8 @@ export default function StudentModal({
         program_name: programName,
         joined_at: joinedAtByProgramKey.get(key) || normalizedJoinDate,
         is_primary: key === normalizeProgramKey(primaryProgram),
-        batch: batches[key] ?? 'unassigned',
+        // Without the saved batches, leave the stored ones untouched.
+        ...(batches ? { batch: batches[key] ?? 'unassigned' } : {}),
       };
     });
 
@@ -541,7 +546,7 @@ export default function StudentModal({
           primaryProgram: sanitizedValues.program,
           joinDate: sanitizedValues.join_date,
           additionalProgramNames: stagedAdditionalPrograms,
-          batches,
+          batches: !student || savedBatches ? batches : null,
         });
 
         payload.program = allProgramNames.join(', ');
@@ -568,7 +573,7 @@ export default function StudentModal({
           primaryProgram: sanitizedValues.program,
           joinDate: sanitizedValues.join_date,
           additionalProgramNames: stagedAdditionalPrograms,
-          batches,
+          batches: !student || savedBatches ? batches : null,
         });
 
         const { error: programSyncError } = await supabase
@@ -632,7 +637,7 @@ export default function StudentModal({
           next !== (savedBatches?.[key] ?? 'unassigned')
         );
       });
-      if (notifyFamily && batchChanged && result?.id) {
+      if (notifyFamily && batchChanged && !batchesFailed && result?.id) {
         const outcome = await sendBatchEmail(result.id);
         if (outcome === 'sent')
           toast.success('Batch timings emailed to the family.');
@@ -844,7 +849,24 @@ export default function StudentModal({
                 )}
               />
             </div>
-            {enrolledProgramNames.length > 0 && (
+            {batchesFailed && (
+              <div
+                role="alert"
+                className="col-span-full mx-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/40 p-3 text-sm sm:mx-6"
+              >
+                Batch timings could not be loaded. You can still save the other
+                details; saved batches stay as they are.
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void retryBatches()}
+                >
+                  Try again
+                </Button>
+              </div>
+            )}
+            {enrolledProgramNames.length > 0 && !batchesFailed && (
               <fieldset className="col-span-full mx-4 space-y-3 rounded-lg border p-3 sm:mx-6 sm:p-4">
                 <legend className="px-1 text-sm font-medium">
                   Batch timings
@@ -959,7 +981,8 @@ export default function StudentModal({
               <Button
                 type="submit"
                 disabled={
-                  form.formState.isSubmitting || (!!student && !savedBatches)
+                  form.formState.isSubmitting ||
+                  (!!student && !savedBatches && !batchesFailed)
                 }
               >
                 {form.formState.isSubmitting

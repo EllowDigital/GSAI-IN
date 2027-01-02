@@ -2,10 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import ClearDeliveryLogs from './ClearDeliveryLogs';
 import { DeliveryLogList } from './DeliveryLogList';
 import RefreshButton from './RefreshButton';
-import { deliveryClient, deliveryQueryKey } from './deliveryLogs';
+import {
+  deliveryClient,
+  deliveryQueryKey,
+  type AnnouncementLogType,
+} from './deliveryLogs';
 
 interface Props {
-  typeFilter: 'event' | 'competition';
+  typeFilter: AnnouncementLogType;
   title?: string;
 }
 
@@ -55,10 +59,12 @@ export default function AnnouncementDeliveryLogs({ typeFilter, title }: Props) {
               await refetch({ throwOnError: true });
             }}
           />
-          <ClearDeliveryLogs
-            scope={typeFilter}
-            disabled={!logs.length || isError}
-          />
+          {typeFilter !== 'batch' && (
+            <ClearDeliveryLogs
+              scope={typeFilter}
+              disabled={!logs.length || isError}
+            />
+          )}
         </div>
       </div>
       <DeliveryLogList

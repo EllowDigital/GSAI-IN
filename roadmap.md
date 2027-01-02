@@ -100,3 +100,8 @@ Separate walk-and-talk videos, made one at a time with the owner's approval of e
 - Complete: personal batch email to the family when an admin sets or changes a batch (tick box in the student form).
 - Complete: "Announce batch timings" button on the Students page sends one notice to every family. Not yet sent; the owner sends it once.
 - Not checked with a real admin sign-in or a real delivered email.
+
+### Whole-site check
+
+- Complete: 27 pages opened on phone and desktop from a built copy with no errors, failed requests or sideways scrolling; review found two batch-feature issues, both fixed.
+- Open (owner decision): database advisor notes about duplicate access rules and sign-in settings (password leak protection, code expiry).
