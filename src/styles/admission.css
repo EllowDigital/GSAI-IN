@@ -80,7 +80,8 @@
 .admission-progress span[data-complete='true'] {
   background: hsl(var(--ember));
 }
-.admission-page :is(#admission-form, #offline-admission, .admission-step-trigger) {
+.admission-page
+  :is(#admission-form, #offline-admission, .admission-step-trigger) {
   scroll-margin-top: 7rem;
 }
 @media (hover: hover) {
