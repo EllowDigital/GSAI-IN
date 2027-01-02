@@ -121,7 +121,7 @@ function extraContent(page: Page, records: Listings = {}) {
       '</ul>'
     );
   if (page.path === '/enroll')
-    return '<p>Have your contact details, Aadhaar number and program choice ready. Enable JavaScript to use the online form or call the academy for help applying.</p>';
+    return '<p>Have your contact details, Aadhaar number and program choice ready.</p><noscript><p>Enable JavaScript to use the online form or call the academy for help applying.</p></noscript>';
   return '';
 }
 

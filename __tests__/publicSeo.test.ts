@@ -47,6 +47,9 @@ it('ships unique page-specific search and social metadata in the initial HTML', 
     expect(html.match(/rel="canonical"/g)).toHaveLength(1);
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html.match(/<h1>/g)).toHaveLength(1);
+    // Readers that run no scripts also ignore <noscript>: the text sits in the app container.
+    expect(html).toMatch(/<div id="root"><main[^>]*>.*<h1>.*<\/main><\/div>/s);
+    expect(html.replace(/<noscript>.*?<\/noscript>/gs, '')).toContain('<h1>');
     expect(html).not.toMatch(
       /hreflang=|name="keywords"|noindex|aggregateRating|reviewRating|SearchAction/
     );

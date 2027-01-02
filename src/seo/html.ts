@@ -64,6 +64,8 @@ export function excludedHtml(html: string, label: string) {
     );
 }
 
+// Crawlers that run no scripts also skip <noscript>, so the page's own text ships as ordinary
+// markup inside the app container. The app replaces it as soon as it starts.
 // The same values and Helmet ownership markers are used on first load and SPA navigation.
 export function pageHtml(html: string, page: Page, email: string, extra = '') {
   const { title, canonical, names, properties, json } = metadata(page, email);
@@ -90,7 +92,7 @@ export function pageHtml(html: string, page: Page, email: string, extra = '') {
     '<script data-rh="true" type="application/ld+json">' + json + '</script>',
   ].join('\n');
   const fallback =
-    '<noscript><main class="public-page-container py-12 text-bone">' +
+    '<main class="min-h-dvh bg-ink px-6 py-12 font-body text-bone sm:px-12 [&_a]:underline [&_h1]:mt-6 [&_h1]:font-display [&_h1]:text-5xl [&_h1]:uppercase [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:text-ember [&_li]:mt-2 [&_p]:mt-4 [&_address]:mt-8">' +
     '<a href="/">' +
     BRAND +
     '</a><h1>' +
@@ -106,9 +108,12 @@ export function pageHtml(html: string, page: Page, email: string, extra = '') {
     ADDRESS +
     ' · <a href="tel:+916394135988">' +
     PHONE +
-    '</a></address></main></noscript>';
+    '</a></address></main>';
   // Use callbacks so dollar sequences in editor-entered text stay literal.
   return html
     .replace(titleMarker, () => head)
-    .replace('<div id="root"></div>', () => fallback + '<div id="root"></div>');
+    .replace(
+      '<div id="root"></div>',
+      () => '<div id="root">' + fallback + '</div>'
+    );
 }
