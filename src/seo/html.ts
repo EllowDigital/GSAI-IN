@@ -1,5 +1,6 @@
 import { BRAND, ADDRESS, PHONE } from './identity.ts';
-import type { Page } from './pages.ts';
+import { brandText } from './identity.ts';
+import { pagePaths, staticPage, type Page } from './pages.ts';
 import { metadata } from './metadata.ts';
 
 export const titleMarker = '<title>' + BRAND + '</title>';
@@ -11,6 +12,36 @@ export function escapeHtml(text: string) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// Editor-entered rich text becomes plain paragraphs that work without scripts.
+export function textBlocks(source?: string | null) {
+  return (source || '')
+    .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(/<\/(?:p|div|li|h[1-6]|blockquote|tr)\s*>|<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .split(/\n+/)
+    .map((line) => brandText(line.replace(/\s+/g, ' ').trim()))
+    .filter(Boolean)
+    .map((line) => '<p>' + escapeHtml(line) + '</p>')
+    .join('');
+}
+
+// Every public page links to every other one, so none depends on scripts to be found.
+function siteLinks(current: string) {
+  return pagePaths
+    .filter((path) => path !== current)
+    .map(
+      (path) =>
+        '<li><a href="' +
+        path +
+        '">' +
+        escapeHtml(staticPage(path).heading) +
+        '</a></li>'
+    )
+    .join('');
 }
 
 export function excludedHtml(html: string, label: string) {
@@ -68,7 +99,9 @@ export function pageHtml(html: string, page: Page, email: string, extra = '') {
     escapeHtml(page.description) +
     '</p>' +
     extra +
-    '<nav><a href="/programs">Compare programs</a> · <a href="/enroll">Admissions</a> · <a href="/faq">Training FAQs</a> · <a href="/contact">Contact us</a></nav>' +
+    '<nav aria-label="Site pages"><h2>Explore the academy</h2><ul>' +
+    siteLinks(page.path) +
+    '</ul></nav>' +
     '<address>' +
     ADDRESS +
     ' · <a href="tel:+916394135988">' +

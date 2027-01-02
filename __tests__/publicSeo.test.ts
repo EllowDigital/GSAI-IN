@@ -9,7 +9,12 @@ import {
   brandText,
   CONTACT_FALLBACK,
 } from '../src/seo/identity';
-import { detailPage, metadata } from '../src/seo/metadata';
+import {
+  detailPage,
+  metadata,
+  pageTitle,
+  TITLE_LIMIT,
+} from '../src/seo/metadata';
 import { pageHtml, excludedHtml } from '../src/seo/html';
 import { publicCopy } from '../src/seo/publicRecords';
 import handle from '../netlify/edge-functions/academy-detail';
@@ -37,7 +42,8 @@ it('ships unique page-specific search and social metadata in the initial HTML', 
     expect(meta.canonical).toBe(ORIGIN + page.path);
     expect(meta.names['twitter:title']).toBe(meta.title);
     expect(meta.properties['og:url']).toBe(meta.canonical);
-    expect(meta.title).toContain(BRAND);
+    expect(meta.title).toMatch(new RegExp(BRAND + '|GSAI'));
+    expect(meta.title.length).toBeLessThanOrEqual(TITLE_LIMIT);
     expect(html.match(/rel="canonical"/g)).toHaveLength(1);
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html.match(/<h1>/g)).toHaveLength(1);
@@ -71,6 +77,41 @@ it('ships unique page-specific search and social metadata in the initial HTML', 
   const portal = excludedHtml(template, 'Account access');
   expect(portal).toContain('noindex');
   expect(portal).not.toContain('rel="canonical"');
+});
+
+it('keeps every page title within the length search results display', () => {
+  expect(pageTitle({ path: '/about', heading: 'About Us' })).toBe(
+    'About Us | ' + BRAND
+  );
+  expect(
+    pageTitle({
+      path: '/programs',
+      heading: 'Martial Arts & Boxing Classes in Lucknow',
+    })
+  ).toBe('Martial Arts & Boxing Classes in Lucknow | GSAI');
+  const long = pageTitle({
+    path: '/news/x',
+    heading:
+      BRAND +
+      ' Students Achieve Success at the 15th National Vovinam Championship 2026',
+  });
+  expect(long.length).toBeLessThanOrEqual(TITLE_LIMIT);
+  expect(long).toMatch(/^GSAI Students Achieve Success .*…$/);
+});
+
+it('links every public page and the full article text without scripts', async () => {
+  const html = pageHtml(template, staticPage('/about'), CONTACT_FALLBACK);
+  for (const path of pagePaths)
+    if (path !== '/about') expect(html).toContain('<a href="' + path + '">');
+  const body =
+    '<p>First paragraph about GSAI.</p><h2>Why it matters</h2><p>Second paragraph.</p>';
+  const reply = await invoke('/blog/' + row.id, [{ ...row, content: body }])
+    .reply;
+  const detail = await reply.text();
+  expect(detail).toContain('<p>First paragraph about ' + BRAND + '.</p>');
+  expect(detail).toContain('<p>Second paragraph.</p>');
+  expect(detail).toContain('<a href="/blogs">');
+  expect(detail.match(/<h1>/g)).toHaveLength(1);
 });
 
 it('normalises visible academy names without changing URLs, identifiers or editor records', () => {

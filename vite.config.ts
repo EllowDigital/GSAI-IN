@@ -29,6 +29,11 @@ export default defineConfig(({ mode }) => {
   }
 
   const isDevelopment = mode === 'development';
+  // The hosted preview supplies its own secure address and cannot install a local certificate.
+  const localHttps =
+    isDevelopment &&
+    !process.env.LOVABLE_SANDBOX &&
+    !process.env.LOVABLE_DEV_SERVER;
 
   return {
     server: {
@@ -37,12 +42,12 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
 
       // HTTPS is enabled only for local development.
-      https: isDevelopment ? {} : undefined,
+      https: localHttps ? {} : undefined,
     },
 
     plugins: [
       // Generate locally trusted HTTPS certificates only in development.
-      isDevelopment && mkcert(),
+      localHttps && mkcert(),
 
       react(),
 
@@ -77,7 +82,7 @@ export default defineConfig(({ mode }) => {
         },
       } satisfies Plugin,
 
-      publicPages(env.VITE_ACADEMY_CONTACT_EMAIL?.trim() || undefined),
+      publicPages(env.VITE_ACADEMY_CONTACT_EMAIL?.trim() || undefined, env),
 
       isDevelopment && componentTagger(),
     ].filter(Boolean),

@@ -11,8 +11,73 @@ import {
   titleMarker,
 } from './src/seo/html';
 import { CONTACT_FALLBACK } from './src/seo/identity';
+import { publicCopy } from './src/seo/publicRecords';
+import { readPublicConfig } from './src/services/supabase/config';
 
-function extraContent(page: Page) {
+type Kind = 'blog' | 'news' | 'event';
+type Listings = Partial<Record<Kind, { id: string; title: string }[]>>;
+const listings: Record<string, [Kind, string, string, string]> = {
+  '/blogs': ['blog', 'blogs', 'published_at.desc', 'Latest articles'],
+  '/news': ['news', 'news', 'date.desc', 'Latest news'],
+  '/events': ['event', 'events', 'date.desc', 'Academy events'],
+};
+
+// Listing pages link to each published record, so search engines reach them without scripts.
+async function publicListings(
+  env: Record<string, string | undefined>
+): Promise<Listings> {
+  const { url, key, errors } = readPublicConfig(env);
+  const found: Listings = {};
+  if (errors.length) return found;
+  await Promise.all(
+    Object.values(listings).map(async ([kind, table, order]) => {
+      try {
+        const endpoint = new URL('/rest/v1/' + table, url);
+        const params = endpoint.searchParams;
+        params.set('select', 'id,title');
+        params.set('order', order);
+        params.set('limit', '200');
+        if (kind === 'news') params.set('status', 'ilike.published');
+        if (kind === 'blog')
+          params.set('published_at', 'lte.' + new Date().toISOString());
+        const result = await fetch(endpoint, {
+          headers: { apikey: key },
+          signal: AbortSignal.timeout(9000),
+        });
+        const rows = result.ok ? await result.json() : [];
+        if (Array.isArray(rows))
+          found[kind] = rows.filter((row) => row?.id && row?.title);
+      } catch {
+        /* The pages still build. Visitors get the live list from the app. */
+      }
+    })
+  );
+  return found;
+}
+
+function extraContent(page: Page, records: Listings = {}) {
+  const listing = listings[page.path];
+  if (listing) {
+    const rows = records[listing[0]] ?? [];
+    return rows.length
+      ? '<h2>' +
+          listing[3] +
+          '</h2><ul>' +
+          rows
+            .map(
+              (row) =>
+                '<li><a href="/' +
+                listing[0] +
+                '/' +
+                encodeURIComponent(row.id) +
+                '">' +
+                escapeHtml(publicCopy(row).title) +
+                '</a></li>'
+            )
+            .join('') +
+          '</ul>'
+      : '';
+  }
   if (page.course) {
     const p = page.course;
     return (
@@ -60,12 +125,16 @@ function extraContent(page: Page) {
   return '';
 }
 
-export function publicPages(email = CONTACT_FALLBACK): Plugin {
+export function publicPages(
+  email = CONTACT_FALLBACK,
+  env: Record<string, string | undefined> = {}
+): Plugin {
   return {
     name: 'academy-public-pages',
     apply: 'build',
     enforce: 'post',
-    writeBundle(options, bundle) {
+    async writeBundle(options, bundle) {
+      const records = await publicListings(env);
       const dir = options.dir || 'dist';
       const template = readFileSync(join(dir, 'index.html'), 'utf8');
       if (
@@ -113,7 +182,7 @@ export function publicPages(email = CONTACT_FALLBACK): Plugin {
             template.replace('</head>', hints + '</head>'),
             page,
             email,
-            extraContent(page)
+            extraContent(page, records)
           )
         );
       }

@@ -137,10 +137,29 @@ function socialImage(page: Page) {
   return [ORIGIN + '/assets/' + src, alt];
 }
 
+// Search results cut titles off after about 60 characters.
+export const TITLE_LIMIT = 60;
+export function pageTitle(page: Pick<Page, 'path' | 'heading'>) {
+  if (page.path === '/') return BRAND + ' | Martial Arts in Lucknow';
+  const heading = page.heading;
+  if (heading.includes(BRAND) && heading.length <= TITLE_LIMIT) return heading;
+  const short = heading.split(BRAND).join('GSAI');
+  for (const title of [
+    heading.includes(BRAND) ? short : heading + ' | ' + BRAND,
+    short.includes('GSAI') ? short : short + ' | GSAI',
+    short,
+  ])
+    if (title.length <= TITLE_LIMIT) return title;
+  return (
+    short
+      .slice(0, TITLE_LIMIT - 1)
+      .replace(/\s+\S*$/, '')
+      .replace(/[ ,.:;|–—-]+$/, '') + '…'
+  );
+}
+
 export function metadata(page: Page, email: string) {
-  const title = page.heading.includes(BRAND)
-    ? page.heading
-    : page.heading + ' | ' + BRAND;
+  const title = pageTitle(page);
   const canonical = ORIGIN + page.path;
   const [image, alt] = socialImage(page);
   const organization = { '@id': ORIGIN + '/#academy' };

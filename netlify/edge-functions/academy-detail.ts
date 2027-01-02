@@ -6,6 +6,7 @@ import {
   pageHtml,
   excludedHtml,
   escapeHtml,
+  textBlocks,
   titleMarker,
 } from '../../src/seo/html.ts';
 
@@ -74,14 +75,33 @@ export default async function handle(request: Request, context: Context) {
     const row = rows[0];
     if (row.id !== id || !row.title) throw new Error('Invalid public record');
     const page = detailPage(kind, row);
+    // The full public text, not just the search summary, is readable without scripts.
+    const story = textBlocks(
+      kind === 'blog'
+        ? row.content || row.description
+        : kind === 'news'
+          ? row.short_description
+          : row.description
+    );
+    const [parent, label] = {
+      blog: ['/blogs', 'More training articles'],
+      news: ['/news', 'More academy news'],
+      event: ['/events', 'More academy events'],
+    }[kind];
     const extra =
-      kind === 'event'
+      (kind === 'event'
         ? '<p>' +
           escapeHtml(
             [page.start, page.end, page.location].filter(Boolean).join(' · ')
           ) +
           '</p>'
-        : '';
+        : '') +
+      story +
+      '<p><a href="' +
+      parent +
+      '">' +
+      label +
+      '</a></p>';
     const body = pageHtml(
       template,
       page,
