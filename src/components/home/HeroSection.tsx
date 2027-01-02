@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { RankStripes } from '@/components/icons/AcademyMarks';
 import { ProgramIcon } from '@/components/icons/ProgramIcons';
+import AcademyPhoto from '@/components/public/AcademyPhoto';
 import { programs } from '@/constants/programsData';
 import '@/styles/hero.css';
 
@@ -163,6 +164,28 @@ export default function HeroSection() {
           </div>
           <AcademyFilm />
         </div>
+      </div>
+      <div className="hero-story-strip public-page-container">
+        <div className="hero-story-note">
+          <RankStripes />
+          <p>
+            More than a sport.
+            <br />
+            <span>A way to move through life.</span>
+          </p>
+        </div>
+        <Link to="/about" className="hero-story-photo">
+          <AcademyPhoto scene="ritual" sizes="(max-width: 760px) 45vw, 220px" />
+          <span>
+            Discipline <ArrowUpRight aria-hidden="true" className="size-4" />
+          </span>
+        </Link>
+        <Link to="/gallery" className="hero-story-photo">
+          <AcademyPhoto scene="team" sizes="(max-width: 760px) 45vw, 220px" />
+          <span>
+            Community <ArrowUpRight aria-hidden="true" className="size-4" />
+          </span>
+        </Link>
       </div>
       <nav
         aria-label="Explore the academy"

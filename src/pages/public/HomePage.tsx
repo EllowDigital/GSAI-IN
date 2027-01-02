@@ -12,6 +12,7 @@ import Seo from '@/components/seo/Seo';
 import HeroSection from '@/components/home/HeroSection';
 import ProgramsSection from '@/components/home/ProgramsSection';
 import AcademyStory from '@/components/home/AcademyStory';
+import { AcademyLife, FirstSessionStory } from '@/components/home/AcademyLife';
 const AcademyUpdates = lazy(() => import('@/components/home/AcademyUpdates'));
 const ContactSection = lazy(() => import('@/components/home/ContactSection'));
 
@@ -112,9 +113,11 @@ export default function Index() {
         <HeroSection />
         <ProgramsSection />
         <AcademyStory />
+        <AcademyLife />
         <DeferredSection id="updates" minHeight={920}>
           <AcademyUpdates />
         </DeferredSection>
+        <FirstSessionStory />
         <DeferredSection id="contact" minHeight={800}>
           <ContactSection />
         </DeferredSection>

@@ -2,6 +2,180 @@
   display: grid;
   gap: clamp(1.5rem, 4.4vw, 4rem);
 }
+
+/* Photo-led chapters extend the existing training narrative. */
+.life-mosaic {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1rem;
+}
+.life-photo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 19rem;
+  border-radius: 0.75rem;
+  margin: 0;
+}
+.life-photo-main {
+  grid-row: span 2;
+  min-height: 38rem;
+}
+.life-photo .academy-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.life-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    hsl(var(--ink-deep) / 0.95),
+    transparent 70%
+  );
+}
+.life-photo figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+.life-photo figcaption h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.8rem);
+  line-height: 1.05;
+  margin-top: 0.75rem;
+}
+.life-gallery-link {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 2rem;
+  min-height: 18rem;
+  border: 1px solid hsl(var(--ember) / 0.35);
+  border-radius: 0.75rem;
+  background: hsl(var(--ember) / 0.06);
+}
+.life-gallery-link .practice-arc {
+  position: absolute;
+  width: 17rem;
+  height: 17rem;
+  right: -6rem;
+  top: 0;
+  color: hsl(var(--ember) / 0.35);
+  pointer-events: none;
+}
+.life-gallery-link:hover {
+  border-color: hsl(var(--ember));
+}
+.life-values {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid hsl(var(--ink-line));
+}
+.first-session-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.first-session-visual {
+  position: relative;
+  isolation: isolate;
+  min-height: 42rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+.first-session-visual .academy-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.first-session-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    hsl(var(--ink-deep) / 0.98),
+    transparent 85%
+  );
+}
+.first-session-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2rem;
+}
+.first-session-caption > p + p {
+  margin-top: 1rem;
+}
+.training-visual-label {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--bone) / 0.8);
+  background: hsl(var(--ink-deep) / 0.65);
+  border-radius: 2rem;
+}
+.first-session-steps {
+  margin-block: 2rem;
+}
+.first-session-steps li {
+  display: flex;
+  gap: 1.25rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid hsl(var(--ink-line));
+}
+.first-session-steps li > span {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: hsl(var(--ember));
+  flex-shrink: 0;
+  min-width: 2rem;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .life-mosaic,
+  .first-session-grid {
+    grid-template-columns: 1fr;
+  }
+  .life-photo-main {
+    grid-row: auto;
+    min-height: 25rem;
+  }
+  .life-photo {
+    min-height: 23rem;
+  }
+  .life-gallery-link {
+    min-height: 16rem;
+  }
+  .life-values {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .first-session-visual {
+    min-height: 30rem;
+  }
+}
 .training-cover {
   isolation: isolate;
   display: flex;
