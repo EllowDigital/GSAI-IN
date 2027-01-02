@@ -27,6 +27,17 @@ it('pauses the old film and resets playback and errors when changing versions', 
       )
     );
     expect(host.querySelector('video')?.getAttribute('src')).toBe('/story.mp4');
+    const captionTrack = { mode: 'showing' };
+    Object.defineProperty(host.querySelector('video'), 'textTracks', {
+      value: [captionTrack],
+      configurable: true,
+    });
+    const captionsButton = Array.from(host.querySelectorAll('button')).find(
+      (b) => b.textContent === 'English captions on'
+    )!;
+    await act(async () => captionsButton.click());
+    expect(captionTrack.mode).toBe('hidden');
+    expect(captionsButton.getAttribute('aria-pressed')).toBe('false');
     await act(async () =>
       host
         .querySelector<HTMLButtonElement>('[aria-label="Play training story"]')!
@@ -43,6 +54,17 @@ it('pauses the old film and resets playback and errors when changing versions', 
       '/scenes.mp4'
     );
     expect(host.querySelector('video')?.controls).toBe(false);
+    const nextCaptionTrack = { mode: 'showing' };
+    Object.defineProperty(host.querySelector('video'), 'textTracks', {
+      value: [nextCaptionTrack],
+      configurable: true,
+    });
+    await act(async () =>
+      host.querySelector('video')!.dispatchEvent(new Event('loadedmetadata'))
+    );
+    expect(nextCaptionTrack.mode).toBe('hidden');
+    await act(async () => captionsButton.click());
+    expect(nextCaptionTrack.mode).toBe('showing');
     await act(async () =>
       host.querySelector('video')!.dispatchEvent(new Event('error'))
     );

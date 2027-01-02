@@ -447,6 +447,13 @@
   align-self: start;
   width: 100%;
 }
+.training-film-transcript {
+  grid-column: 1 / -1;
+}
+.training-film-screen video::cue {
+  color: hsl(var(--bone));
+  background: hsl(var(--ink-deep) / 0.94);
+}
 .public-content-home #contact form input,
 .public-content-home #contact form textarea {
   font-size: 1rem;
