@@ -45,11 +45,15 @@
 
 ## Active & Planned Work
 
+### Homepage fitting and controls
+
+- Complete: one top-right icon-only pause/resume control, headline retained, automatic rotation continues on hover; full homepage checked at seven widths (320–2560px), with 13 related tests passing.
+
 ### Walking Presenter Explainers
 
 Separate walk-and-talk videos, made one at a time with the owner's approval of each plan before filming.
 
-- "Your first class": script and storyboard, awaiting approval.
+- "Your first class": script and storyboard approved; presenter and four scene images prepared. Awaiting image approval and video quality choice before filming.
 - "Best start for beginners": next.
 - "When children can start": queued.
 - "How to enrol": queued.

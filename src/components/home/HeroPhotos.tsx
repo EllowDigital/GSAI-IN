@@ -47,19 +47,18 @@ export default function HeroPhotos() {
   const [requested, setRequested] = useState([0]);
   const [ready, setReady] = useState<number[]>([]);
   const [paused, setPaused] = useState(false);
-  const [interacting, setInteracting] = useState(false);
   const [visible, setVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
   const inViewport = useRef(true);
-  const pending = useRef<number | null>(null);
   const player = useRef<HTMLVideoElement>(null);
-  const [videoMode, setVideoMode] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const videoMode = active === 3 && !reduced && !videoFailed;
   const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     if (!videoMode || !player.current) return;
     if (paused || reduced || !visible) player.current.pause();
-    else void player.current.play().catch(() => setVideoMode(false));
+    else void player.current.play().catch(() => setVideoFailed(true));
   }, [videoMode, paused, reduced, visible]);
 
   useEffect(() => {
@@ -90,30 +89,10 @@ export default function HeroPhotos() {
   }, [active, next, ready, requested]);
 
   useEffect(() => {
-    if (
-      videoMode ||
-      paused ||
-      interacting ||
-      reduced ||
-      !visible ||
-      !ready.includes(next)
-    )
-      return;
+    if (paused || reduced || !visible || !ready.includes(next)) return;
     const timer = window.setTimeout(() => setActive(next), 6000);
     return () => window.clearTimeout(timer);
-  }, [active, next, paused, interacting, reduced, visible, ready, videoMode]);
-
-  function choose(index: number) {
-    setVideoMode(false);
-    setVideoReady(false);
-    setPaused(true);
-    pending.current = null;
-    if (!requested.includes(index))
-      setRequested((previous) => [...previous, index]);
-    // Leave the current image visible until a requested image has loaded.
-    if (ready.includes(index)) setActive(index);
-    else pending.current = index;
-  }
+  }, [active, next, paused, reduced, visible, ready, videoMode]);
 
   return (
     <div
@@ -123,20 +102,6 @@ export default function HeroPhotos() {
       data-active={active}
     >
       <span className="hero-visual-note">AI-generated training artwork</span>
-      {!reduced && (
-        <button
-          type="button"
-          className="hero-motion-choice"
-          aria-pressed={videoMode}
-          onClick={() => {
-            setVideoReady(false);
-            setVideoMode(!videoMode);
-            setPaused(false);
-          }}
-        >
-          {videoMode ? 'Use rotating images' : 'Play motion background'}
-        </button>
-      )}
       {videoMode && (
         <video
           ref={player}
@@ -151,7 +116,7 @@ export default function HeroPhotos() {
           aria-label="Silent AI-generated boxing background"
           onPlaying={() => setVideoReady(true)}
           onError={() => {
-            setVideoMode(false);
+            setVideoFailed(true);
             setVideoReady(false);
           }}
         />
@@ -179,60 +144,23 @@ export default function HeroPhotos() {
             setReady((previous) =>
               previous.includes(index) ? previous : [...previous, index]
             );
-            if (pending.current === index) {
-              pending.current = null;
-              setActive(index);
-            }
           }}
         />
       ))}
-      <div
-        className="hero-photo-controls"
-        role="group"
-        aria-label="Hero photographs"
-        onMouseEnter={() => setInteracting(true)}
-        onMouseLeave={() => setInteracting(false)}
-        onFocus={() => setInteracting(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget))
-            setInteracting(false);
-        }}
-      >
-        <span className="hero-photo-caption">
-          {videoMode
-            ? 'Motion / Boxing'
-            : `${String(active + 1).padStart(2, '0')} / ${photos[active].label}`}
-        </span>
-        <div className="hero-photo-dots">
-          {photos.map((photo, index) => (
-            <button
-              type="button"
-              key={photo.label}
-              aria-label={'Show ' + photo.label.toLowerCase() + ' photograph'}
-              aria-pressed={active === index}
-              onClick={() => choose(index)}
-            >
-              <span />
-            </button>
-          ))}
-        </div>
-        {!reduced && (
-          <button
-            type="button"
-            className="hero-photo-toggle"
-            aria-label={
-              paused ? 'Resume hero slideshow' : 'Pause hero slideshow'
-            }
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? (
-              <Play size={15} aria-hidden />
-            ) : (
-              <Pause size={15} aria-hidden />
-            )}
-          </button>
-        )}
-      </div>
+      {!reduced && (
+        <button
+          type="button"
+          className="hero-photo-toggle"
+          aria-label={paused ? 'Resume hero slideshow' : 'Pause hero slideshow'}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? (
+            <Play size={15} aria-hidden />
+          ) : (
+            <Pause size={15} aria-hidden />
+          )}
+        </button>
+      )}
     </div>
   );
 }

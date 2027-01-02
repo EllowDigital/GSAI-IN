@@ -521,98 +521,37 @@
 .hero-background-video[data-ready='true'] {
   opacity: 1;
 }
-.hero-motion-choice {
+/* One unobtrusive control, always clear of navigation and copy. */
+.hero-photo-toggle {
   position: absolute;
-  z-index: 2;
-  right: var(--gutter);
   top: calc(var(--nav-clearance) + 1rem);
-  min-height: 2.75rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid hsl(var(--bone) / 0.25);
-  border-radius: 0.5rem;
-  background: hsl(var(--ink-deep) / 0.85);
-  color: hsl(var(--bone));
-  font-size: 0.72rem;
-  pointer-events: auto;
-}
-.hero-visual-note {
-  position: absolute;
   right: var(--gutter);
-  bottom: 8.7rem;
-  color: hsl(var(--bone) / 0.6);
-  font-size: 0.62rem;
-  letter-spacing: 0.05em;
-}
-.hero-photo-controls {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 5.3rem;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.15rem 0.5rem 0.15rem 1rem;
-  border: 1px solid hsl(var(--bone) / 0.22);
-  border-radius: 0.5rem;
-  background: hsl(var(--ink-deep) / 0.88);
-  color: hsl(var(--bone));
-  pointer-events: auto;
-}
-.hero-photo-caption {
-  min-width: 7rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-}
-.hero-photo-dots {
-  display: flex;
-}
-.hero-photo-controls button {
+  z-index: 3;
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.3rem;
-}
-.hero-photo-dots button span {
-  width: 0.45rem;
-  height: 0.45rem;
+  border: 1px solid hsl(var(--bone) / 0.3);
   border-radius: 50%;
-  background: hsl(var(--bone) / 0.4);
+  background: hsl(var(--ink-deep) / 0.8);
+  color: hsl(var(--bone));
+  pointer-events: auto;
 }
-.hero-photo-dots button[aria-pressed='true'] span {
-  width: 1.25rem;
-  border-radius: 1rem;
-  background: hsl(var(--ember));
+.hero-photo-toggle:is(:hover, :focus-visible) {
+  border-color: hsl(var(--ember));
+  color: hsl(var(--ember));
 }
-.hero-photo-controls button:focus-visible {
+.hero-photo-toggle:focus-visible {
   outline: 2px solid hsl(var(--ember));
-  outline-offset: -2px;
+  outline-offset: 3px;
 }
-@media (max-width: 760px) {
-  .hero-photo.hero-pose {
-    object-position: center top;
-  }
-  .hero-background-video {
-    top: calc(var(--nav-clearance) - 1.6rem);
-    height: clamp(21rem, 90vw, 34rem);
-  }
-  .hero-motion-choice {
-    top: calc(var(--nav-clearance) + 0.25rem);
-    max-width: 10rem;
-  }
-  .hero-visual-note {
-    top: calc(var(--nav-clearance) + 7.6rem);
-    bottom: auto;
-  }
-  .hero-photo-controls {
-    top: calc(var(--nav-clearance) + 4.1rem);
-    bottom: auto;
-    gap: 0;
-    padding-left: 0.75rem;
-  }
-  .hero-photo-caption {
-    min-width: 6rem;
-  }
+.hero-visual-note {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 5.3rem;
+  color: hsl(var(--bone) / 0.65);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-photo {
@@ -636,7 +575,7 @@
     position: relative;
     inset: auto;
     display: grid;
-    grid-template-rows: var(--hero-art-height) auto auto auto;
+    grid-template-rows: var(--hero-art-height) auto;
     gap: 0.65rem;
     width: 100%;
     isolation: isolate;
@@ -662,29 +601,9 @@
     margin-inline: var(--gutter);
     text-align: center;
   }
-  .hero-photo-controls {
-    position: relative;
-    inset: auto;
-    grid-row: 3;
-    justify-self: center;
-    max-width: calc(100% - 2 * var(--gutter));
-    gap: 0;
-    padding: 0.15rem 0.35rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .hero-photo-caption {
-    min-width: 5rem;
-    padding-inline: 0.4rem;
-    font-size: 0.68rem;
-  }
-  .hero-motion-choice {
-    position: relative;
-    inset: auto;
-    grid-row: 4;
-    justify-self: center;
-    max-width: none;
-    margin-inline: var(--gutter);
+  .hero-photo-toggle {
+    top: 0.75rem;
+    right: var(--gutter);
   }
   .hero-copy {
     min-height: auto;
@@ -759,10 +678,10 @@
     width: 100%;
   }
 }
-@media (max-width: 370px) {
-  .hero-photo-caption {
-    flex-basis: 100%;
-    text-align: center;
-    padding-block: 0.35rem;
+/* Touch devices retain the visual affordances without sticky hover states. */
+@media (hover: none) {
+  .hero-paths a > svg,
+  .hero-story-photo span {
+    color: hsl(var(--ember));
   }
 }

@@ -78,20 +78,22 @@ it('loads the opening photo first and rotates every six seconds only after the n
   expect(container.querySelectorAll('img')).toHaveLength(3);
 });
 
-it('pauses automatic changes and lets visitors select a photo without a blank frame', () => {
+it('pauses and resumes with the single control, without stopping on hover', () => {
   act(() => root.render(<HeroPhotos />));
   load(0);
   load(1);
+  act(() =>
+    container
+      .querySelector('[data-testid="hero-photos"]')!
+      .dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+  );
+  tick();
+  expect(active()).toBe('1');
+  load(2);
   act(() => button('Pause hero slideshow').click());
   tick();
-  expect(active()).toBe('0');
-  act(() => button('Show focus photograph').click());
-  expect(active()).toBe('0');
-  load(2);
-  expect(active()).toBe('2');
-  expect(button('Show focus photograph').getAttribute('aria-pressed')).toBe(
-    'true'
-  );
+  expect(active()).toBe('1');
+  act(() => button('Resume hero slideshow').click());
   tick();
   expect(active()).toBe('2');
 });
@@ -121,7 +123,7 @@ it('stops rotation offscreen, resumes on return, and cleans up observers', () =>
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it('keeps reduced-motion photography still while allowing manual selection', () => {
+it('keeps reduced-motion photography still without automatically loading video', () => {
   reduced = true;
   act(() => root.render(<HeroPhotos />));
   load(0);
@@ -129,20 +131,23 @@ it('keeps reduced-motion photography still while allowing manual selection', () 
   tick();
   expect(active()).toBe('0');
   expect(button('Pause hero slideshow')).toBeNull();
-  act(() => button('Show practice photograph').click());
-  expect(active()).toBe('1');
+  expect(container.querySelector('video')).toBeNull();
 });
 
-it('loads the silent loop only when selected and preserves an image fallback', async () => {
+it('loads the silent loop only on the boxing slide and preserves an image fallback', () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   const pause = vi
     .spyOn(HTMLMediaElement.prototype, 'pause')
     .mockImplementation(() => {});
   act(() => root.render(<HeroPhotos />));
   expect(container.querySelector('video')).toBeNull();
-  act(() =>
-    container.querySelector<HTMLButtonElement>('.hero-motion-choice')!.click()
-  );
+  load(0);
+  load(1);
+  tick();
+  load(2);
+  tick();
+  load(3);
+  tick();
   const video = container.querySelector('video')!;
   expect(video.muted).toBe(true);
   expect(video.loop).toBe(true);
@@ -152,6 +157,9 @@ it('loads the silent loop only when selected and preserves an image fallback', a
   expect(pause).toHaveBeenCalled();
   act(() => video.dispatchEvent(new Event('error')));
   expect(container.querySelector('video')).toBeNull();
+  expect(active()).toBe('3');
+  act(() => button('Resume hero slideshow').click());
+  tick();
   expect(active()).toBe('0');
   play.mockRestore();
   pause.mockRestore();
