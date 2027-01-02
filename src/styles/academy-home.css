@@ -447,6 +447,42 @@
   align-self: start;
   width: 100%;
 }
+.training-film-control {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 100vmax;
+  border: 1px solid hsl(var(--bone) / 0.5);
+  background: hsl(var(--ink-deep) / 0.9);
+  color: hsl(var(--bone));
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 4px 20px hsl(var(--ink-deep) / 0.3);
+}
+.training-film-control svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+.training-film-control[data-playing='true'] {
+  top: auto;
+  left: 1rem;
+  bottom: 1rem;
+  transform: none;
+}
+@media (hover: hover) {
+  .training-film-control:hover {
+    border-color: hsl(var(--ember));
+    color: hsl(var(--ember));
+  }
+}
 .training-film-transcript {
   grid-column: 1 / -1;
 }

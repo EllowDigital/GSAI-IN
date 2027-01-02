@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
@@ -10,13 +10,21 @@ export default function TrainingFilm({
   story: string;
   poster: string;
 }) {
-  const [started, setStarted] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [captions, setCaptions] = useState(true);
   const player = useRef<HTMLVideoElement>(null);
-  function syncCaptions(enabled = captions) {
+  function syncCaptions() {
     const track = player.current?.textTracks[0];
-    if (track) track.mode = enabled ? 'showing' : 'hidden';
+    if (track) track.mode = 'showing';
+  }
+  function togglePlayback() {
+    const video = player.current;
+    if (!video) return;
+    if (!video.paused) video.pause();
+    else {
+      if (video.ended) video.currentTime = 0;
+      void video.play().catch(() => setPlaying(false));
+    }
   }
   return (
     <section
@@ -51,7 +59,7 @@ export default function TrainingFilm({
                 className="mt-4 bg-ink text-bone border-ink-line"
                 onClick={() => {
                   setFailed(false);
-                  setStarted(false);
+                  setPlaying(false);
                 }}
               >
                 Try again
@@ -64,7 +72,7 @@ export default function TrainingFilm({
                 src={story}
                 poster={poster}
                 preload="none"
-                controls={started}
+                controls={false}
                 playsInline
                 muted
                 aria-describedby="training-film-description"
@@ -72,33 +80,35 @@ export default function TrainingFilm({
                 aria-label="AI training story with animated titles"
                 onError={() => setFailed(true)}
                 onLoadedMetadata={() => syncCaptions()}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onEnded={() => setPlaying(false)}
               >
                 <track
                   kind="captions"
                   src="/assets/videos/training-story.en.vtt"
                   srcLang="en"
                   label="English descriptive captions"
-                  default={captions}
+                  default
                   onLoad={() => syncCaptions()}
                 />
               </video>
-              {!started && (
-                <button
-                  type="button"
-                  aria-label="Play training story"
-                  className="absolute inset-0 grid place-content-center bg-ink-deep/20 text-bone"
-                  onClick={() => {
-                    setStarted(true);
-                    void player.current?.play().catch(() => {
-                      /* Native controls permit another attempt. */
-                    });
-                  }}
-                >
-                  <span className="grid size-16 place-items-center rounded-full border border-bone/70 bg-ink/70">
-                    <Play className="size-6 fill-current" aria-hidden="true" />
-                  </span>
-                </button>
-              )}
+              <button
+                type="button"
+                aria-label={
+                  playing ? 'Pause training story' : 'Play training story'
+                }
+                className="training-film-control"
+                data-playing={playing}
+                onClick={togglePlayback}
+              >
+                {playing ? (
+                  <Pause aria-hidden="true" />
+                ) : (
+                  <Play aria-hidden="true" />
+                )}
+                <span>{playing ? 'Pause' : 'Play film'}</span>
+              </button>
             </>
           )}
         </div>
@@ -106,18 +116,6 @@ export default function TrainingFilm({
           <p id="training-film-description" className="text-xs text-bone/60">
             Silent film · AI-generated scenes · Animated academy titles
           </p>
-          <Button
-            type="button"
-            variant="outline"
-            aria-pressed={captions}
-            className="min-h-11 border-ink-line bg-ink text-bone hover:bg-ink-elevated hover:text-bone"
-            onClick={() => {
-              setCaptions(!captions);
-              syncCaptions(!captions);
-            }}
-          >
-            English captions {captions ? 'on' : 'off'}
-          </Button>
           <Link className="gs-link" to="/enroll">
             Start your own journey{' '}
             <ArrowRight className="size-4" aria-hidden="true" />

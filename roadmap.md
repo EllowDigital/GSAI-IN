@@ -33,6 +33,10 @@
 
 ## Active & Planned Work
 
+### Motion-Graphics Explainer
+
+- Await the owner's topic, visual style, and narration choices, then present a storyboard for approval before rendering.
+
 ### Security & Storage Hardening
 
 - Audit legacy public object links for student photos, certificates, and progress media; complete migration to private delivery with signed URLs, compatibility verification, and rollback procedures.

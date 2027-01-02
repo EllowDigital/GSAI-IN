@@ -5,9 +5,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import TrainingFilm from './TrainingFilm';
 
-it('plays the animated film on click, controls captions and retries errors', async () => {
+it('uses custom play and pause, keeps captions on and retries errors', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  const pause = vi
+    .spyOn(HTMLMediaElement.prototype, 'pause')
+    .mockImplementation(() => {});
   const host = document.createElement('div');
   const root = createRoot(host);
   document.body.append(host);
@@ -25,21 +28,40 @@ it('plays the animated film on click, controls captions and retries errors', asy
       value: [captionTrack],
       configurable: true,
     });
-    const captionsButton = Array.from(host.querySelectorAll('button')).find(
-      (b) => b.textContent === 'English captions on'
-    )!;
-    await act(async () => captionsButton.click());
-    expect(captionTrack.mode).toBe('hidden');
-    expect(captionsButton.getAttribute('aria-pressed')).toBe('false');
+    expect(host.textContent).not.toContain('English captions');
+    captionTrack.mode = 'hidden';
+    await act(async () =>
+      host.querySelector('video')!.dispatchEvent(new Event('loadedmetadata'))
+    );
+    expect(captionTrack.mode).toBe('showing');
     await act(async () =>
       host
         .querySelector<HTMLButtonElement>('[aria-label="Play training story"]')!
         .click()
     );
     expect(play).toHaveBeenCalledOnce();
-    expect(host.querySelector('video')?.controls).toBe(true);
-    await act(async () => captionsButton.click());
-    expect(captionTrack.mode).toBe('showing');
+    expect(host.querySelector('video')?.controls).toBe(false);
+    Object.defineProperty(host.querySelector('video'), 'paused', {
+      value: false,
+      configurable: true,
+    });
+    await act(async () =>
+      host.querySelector('video')!.dispatchEvent(new Event('play'))
+    );
+    await act(async () =>
+      host
+        .querySelector<HTMLButtonElement>(
+          '[aria-label="Pause training story"]'
+        )!
+        .click()
+    );
+    expect(pause).toHaveBeenCalledOnce();
+    await act(async () =>
+      host.querySelector('video')!.dispatchEvent(new Event('pause'))
+    );
+    expect(
+      host.querySelector('[aria-label="Play training story"]')
+    ).not.toBeNull();
     await act(async () =>
       host.querySelector('video')!.dispatchEvent(new Event('error'))
     );
