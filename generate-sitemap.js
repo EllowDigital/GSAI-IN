@@ -43,8 +43,7 @@ async function publicContent() {
         const { data, error } = await query
           .order('id')
           .range(rows.length, rows.length + size - 1)
-          .abortSignal(AbortSignal.timeout(9000))
-          .retry(false);
+          .abortSignal(AbortSignal.timeout(9000));
         if (error) throw new Error('Public read failed for ' + table);
         rows.push(...data);
         if (data.length < size) return rows;
