@@ -1,0 +1,17 @@
+# Offline admission form
+
+The blank two-page A4 PDF is served locally from
+`public/downloads/ghatak-sports-academy-admission-form.pdf`.
+It contains no student data and needs no external file service.
+
+To regenerate after changing academy details or programme names:
+
+```sh
+python3 -m pip install reportlab
+python3 media-source/offline-admission/render.py
+```
+
+The script reads the academy identity and programme catalog from the website.
+The reference academy's affiliations, fines, medical-certificate requirement
+and liability waiver have not been copied. Fees and batches are confirmed
+by academy staff, not promised by this application.

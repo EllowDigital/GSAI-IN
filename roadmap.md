@@ -1,5 +1,10 @@
 # Roadmap
 
+## Offline admission
+
+- Added the academy's own two-page A4 application, with local generation source and download / open-to-print links on the admission page.
+- Verified both PDF pages visually with no clipping or overlap; downloads, PDF contents and open-to-print links passed at 320, 390, 768 and 1280px. Existing admission test passed.
+
 ## Completed Milestones
 
 ### Public Layout, Navigation & Academy Members
