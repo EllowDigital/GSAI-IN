@@ -36,7 +36,7 @@
 ### Homepage Story Expansion
 
 - Photo-led academy-life and first-step chapters passed desktop and phone checks, with 12 public-page regression tests passing.
-- Generate the approved training-story clip and animated-title version from the same footage; integrate both in a separate story section, keeping the opening photo.
+- Generated the six-second training clip; verify its homepage playback. Animated-title version is rendering from the same footage and awaits completion before integration.
 
 ### Security & Storage Hardening
 

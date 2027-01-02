@@ -13,6 +13,9 @@ import HeroSection from '@/components/home/HeroSection';
 import ProgramsSection from '@/components/home/ProgramsSection';
 import AcademyStory from '@/components/home/AcademyStory';
 import { AcademyLife, FirstSessionStory } from '@/components/home/AcademyLife';
+import TrainingFilm from '@/components/home/TrainingFilm';
+import trainingScenes from '@/assets/videos/training-scenes.mp4.asset.json';
+import trainingPoster from '@/assets/videos/training-poster.webp.asset.json';
 const AcademyUpdates = lazy(() => import('@/components/home/AcademyUpdates'));
 const ContactSection = lazy(() => import('@/components/home/ContactSection'));
 
@@ -114,6 +117,7 @@ export default function Index() {
         <ProgramsSection />
         <AcademyStory />
         <AcademyLife />
+        <TrainingFilm scenes={trainingScenes.url} poster={trainingPoster.url} />
         <DeferredSection id="updates" minHeight={920}>
           <AcademyUpdates />
         </DeferredSection>

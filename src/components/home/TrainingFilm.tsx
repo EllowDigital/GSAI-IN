@@ -9,10 +9,12 @@ export default function TrainingFilm({
   poster,
 }: {
   scenes: string;
-  story: string;
+  story?: string;
   poster: string;
 }) {
-  const [version, setVersion] = useState<'story' | 'scenes'>('story');
+  const [version, setVersion] = useState<'story' | 'scenes'>(
+    story ? 'story' : 'scenes'
+  );
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLVideoElement>(null);
@@ -43,28 +45,30 @@ export default function TrainingFilm({
             academy members.
           </p>
         </div>
-        <div
-          role="group"
-          aria-label="Choose a training film version"
-          className="flex flex-wrap gap-3"
-        >
-          <Button
-            variant="outline"
-            className="min-h-11 border-ink-line bg-ink text-bone hover:bg-ink-elevated hover:text-bone aria-pressed:border-ember aria-pressed:text-ember"
-            aria-pressed={version === 'story'}
-            onClick={() => choose('story')}
+        {story && (
+          <div
+            role="group"
+            aria-label="Choose a training film version"
+            className="flex flex-wrap gap-3"
           >
-            With animated titles
-          </Button>
-          <Button
-            variant="outline"
-            className="min-h-11 border-ink-line bg-ink text-bone hover:bg-ink-elevated hover:text-bone aria-pressed:border-ember aria-pressed:text-ember"
-            aria-pressed={version === 'scenes'}
-            onClick={() => choose('scenes')}
-          >
-            Training scenes only
-          </Button>
-        </div>
+            <Button
+              variant="outline"
+              className="min-h-11 border-ink-line bg-ink text-bone hover:bg-ink-elevated hover:text-bone aria-pressed:border-ember aria-pressed:text-ember"
+              aria-pressed={version === 'story'}
+              onClick={() => choose('story')}
+            >
+              With animated titles
+            </Button>
+            <Button
+              variant="outline"
+              className="min-h-11 border-ink-line bg-ink text-bone hover:bg-ink-elevated hover:text-bone aria-pressed:border-ember aria-pressed:text-ember"
+              aria-pressed={version === 'scenes'}
+              onClick={() => choose('scenes')}
+            >
+              Training scenes only
+            </Button>
+          </div>
+        )}
         <div className="relative overflow-hidden rounded-xl border border-ink-line bg-ink-deep aspect-video">
           {failed ? (
             <div
@@ -124,7 +128,8 @@ export default function TrainingFilm({
         </div>
         <div className="flex flex-wrap justify-between items-center gap-3">
           <p className="text-xs text-bone/60">
-            Silent film · AI-generated scenes · Animated academy titles
+            Silent film · AI-generated scenes
+            {story ? ' · Animated academy titles' : ''}
           </p>
           <Link className="gs-link" to="/enroll">
             Start your own journey{' '}
