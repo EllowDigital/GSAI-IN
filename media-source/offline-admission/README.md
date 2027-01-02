@@ -1,6 +1,6 @@
 # Offline admission form
 
-The blank two-page A4 PDF is served locally from
+The branded blank two-page A4 PDF uses the academy logo and Charcoal & Ember styling. It is served locally from
 `public/downloads/ghatak-sports-academy-admission-form.pdf`.
 It contains no student data and needs no external file service.
 
