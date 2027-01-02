@@ -62,7 +62,7 @@ Separate walk-and-talk videos, made one at a time with the owner's approval of e
 - "Your first class": complete; placed in the homepage "Your first step" section, verified at seven widths (320–1920px). Owner feedback on voice and look still welcome.
 - "Best start for beginners": complete; filmed at 720p (24s) and placed above the list on the programs page. Owner feedback still welcome.
 - "When children can start": complete; filmed at 720p (21s) and placed at the top of the FAQ page. Owner feedback still welcome.
-- "How to enrol": scenes 1 and 4 filmed; scenes 2 and 3 refused twice by the video service, waiting for the owner to choose softer wording. Then place it on the admission page.
+- "How to enrol": complete; 24s, scenes 2 and 3 show the real admission form with her voice, placed on the admission page. Owner feedback still welcome.
 - Complete: admission form accepts age 4 (owner confirmed Taekwondo starts at 4).
 
 ### Security & Storage Hardening

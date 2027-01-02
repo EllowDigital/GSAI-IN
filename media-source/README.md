@@ -9,6 +9,7 @@ the app itself, so it works in local development and on any static host.
 | `videos/your-first-class.mp4`                                              | `media-source/your-first-class/render.py`         |
 | `videos/best-start-for-beginners.mp4`                                      | `media-source/best-start-for-beginners/render.py` |
 | `videos/when-children-can-start.mp4`                                       | `media-source/when-children-can-start/render.py`  |
+| `videos/how-to-enrol.mp4`                                                  | `media-source/how-to-enrol/render.py`             |
 | `videos/training-story-narrated.mp4`, `training-*.mp4`                     | AI-generated clips, stored as finished files      |
 | `videos/boxing-loop.mp4`, `hero/*-kick-*.webp`, `hero/boxing-guard-*.webp` | AI-generated artwork, stored as finished files    |
 
@@ -38,4 +39,14 @@ pip install pillow   # once; ffmpeg also required
 python3 media-source/your-first-class/render.py
 python3 media-source/best-start-for-beginners/render.py
 python3 media-source/when-children-can-start/render.py
+python3 media-source/how-to-enrol/render.py
+```
+
+In `how-to-enrol/`, scenes 2 and 3 are the real admission form with a
+voice-over (`voice-2.flac`, `voice-3.flac`, AI-generated and matched to the
+presenter). If the form changes, film them again while the app is running,
+then run `render.py`. Nothing is submitted.
+
+```bash
+python3 media-source/how-to-enrol/form_scenes.py http://localhost:8080
 ```

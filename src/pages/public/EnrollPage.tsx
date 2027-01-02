@@ -1,5 +1,5 @@
 import PublicPageIntro from '@/components/public/PublicPageIntro';
-import AcademyExplainer from '@/components/public/AcademyExplainer';
+import PresenterFilm from '@/components/public/PresenterFilm';
 import React, { useState, useCallback, memo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -66,7 +66,7 @@ const HIGHLIGHTS = [
 ];
 
 const INPUT_CLASSES =
-  'bg-bone/[0.03] border-bone/[0.1] text-bone placeholder:text-bone/65 focus-visible:ring-ember/30 focus-visible:border-ember/50 h-12 rounded-xl transition-all';
+  'bg-bone/[0.03] border-bone/[0.1] text-bone placeholder:text-bone/65 focus-visible:ring-ember/30 focus-visible:border-ember/50 h-12 rounded-xl backdrop-blur-none transition-all';
 const LABEL_CLASSES = 'mb-2 block text-sm font-medium text-bone/85';
 
 const FieldError = memo(({ error, id }: { error?: string; id: string }) => (
@@ -164,7 +164,6 @@ const FormSection = ({
           id={panelId}
           role="region"
           aria-labelledby={buttonId}
-
           className="overflow-hidden"
         >
           <div className="px-4 pb-6 sm:px-6 sm:pb-8 space-y-6">
@@ -370,7 +369,6 @@ export default function EnrollPage() {
             {!isSubmitted ? (
               <div
                 key="form"
-
                 className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start"
               >
                 {/* Left Side Content */}
@@ -384,7 +382,36 @@ export default function EnrollPage() {
                     ctaTo="/faq"
                     ctaLabel="Admissions questions"
                   />
-                  <AcademyExplainer embedded />
+                  <section
+                    className="presenter-feature presenter-feature--stacked"
+                    aria-labelledby="enrol-video-title"
+                  >
+                    <div>
+                      <p className="gs-eyebrow">How to enrol</p>
+                      <h2 id="enrol-video-title" className="gs-title mt-4">
+                        Apply online
+                        <span className="block text-ember">
+                          in three steps.
+                        </span>
+                      </h2>
+                      <p className="mt-4 leading-relaxed text-bone/75">
+                        Have the student&apos;s Aadhaar number, a parent or
+                        guardian&apos;s name, a mobile number and an email
+                        ready.
+                      </p>
+                    </div>
+                    <div>
+                      <PresenterFilm
+                        name="How to enrol"
+                        src="/assets/videos/how-to-enrol.mp4"
+                        poster="/assets/videos/how-to-enrol-poster.webp"
+                      />
+                      <p className="presenter-feature-note">
+                        24 seconds · English with captions · AI-generated
+                        presenter, voice and scenes
+                      </p>
+                    </div>
+                  </section>
                   <Link
                     to="/program-finder"
                     className="block rounded-xl border border-ink-line/50 bg-ink p-5 text-bone"
