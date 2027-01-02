@@ -148,8 +148,7 @@
   font-size: clamp(1.8rem, 3vw, 2.8rem);
 }
 @media (min-width: 64rem) {
-  .academy-explainer:not(.academy-explainer-embedded)
-    .academy-explainer-inner {
+  .academy-explainer:not(.academy-explainer-embedded) .academy-explainer-inner {
     grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   }
 }
