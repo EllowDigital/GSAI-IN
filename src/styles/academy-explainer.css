@@ -1,0 +1,185 @@
+.academy-explainer {
+  position: relative;
+  overflow: hidden;
+}
+.academy-explainer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 12% 20%,
+    hsl(var(--ember) / 0.09),
+    transparent 34rem
+  );
+}
+.academy-explainer-inner {
+  position: relative;
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 4rem);
+  align-items: center;
+}
+.academy-explainer-copy,
+.academy-explainer-player {
+  min-width: 0;
+}
+.academy-explainer-copy .gs-title {
+  margin-top: 1rem;
+}
+.academy-explainer-description {
+  max-width: 34rem;
+  margin-top: 1rem;
+  color: hsl(var(--bone) / 0.68);
+  line-height: 1.75;
+}
+.academy-explainer-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.academy-explainer-steps li {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid hsl(var(--ink-line) / 0.8);
+  color: hsl(var(--bone) / 0.78);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.academy-explainer-steps li > span {
+  color: hsl(var(--ember));
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+}
+.academy-explainer-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid hsl(var(--ink-line) / 0.85);
+  border-radius: 1rem;
+  background: hsl(var(--ink-deep));
+  box-shadow: 0 1.5rem 4rem hsl(var(--ink-deep) / 0.35);
+}
+.academy-explainer-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.academy-explainer-control {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid hsl(var(--bone) / 0.5);
+  border-radius: 100vmax;
+  background: hsl(var(--ink-deep) / 0.9);
+  color: hsl(var(--bone));
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 4px 20px hsl(var(--ink-deep) / 0.3);
+}
+.academy-explainer-control svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+.academy-explainer-control[data-playing='true'] {
+  top: auto;
+  left: 1rem;
+  bottom: 1rem;
+  transform: none;
+}
+.academy-explainer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-top: 1rem;
+  color: hsl(var(--bone) / 0.58);
+  font-size: 0.75rem;
+}
+.academy-explainer-error {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.academy-explainer-retry {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid hsl(var(--ink-line));
+  border-radius: 0.75rem;
+  color: hsl(var(--bone));
+}
+.academy-explainer-embedded {
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid hsl(var(--ink-line) / 0.6);
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(135deg, hsl(var(--bone) / 0.035), transparent 55%),
+    hsl(var(--ink));
+}
+.academy-explainer-embedded::before {
+  border-radius: inherit;
+}
+.academy-explainer-embedded .academy-explainer-inner {
+  max-width: none;
+}
+.academy-explainer-embedded .gs-title {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+}
+@media (min-width: 64rem) {
+  .academy-explainer:not(.academy-explainer-embedded)
+    .academy-explainer-inner {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  }
+}
+@media (max-width: 40rem) {
+  .academy-explainer-steps {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+  .academy-explainer-steps li {
+    grid-template-columns: 2rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .academy-explainer-steps li > span {
+    font-size: 1.15rem;
+  }
+  .academy-explainer-meta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (hover: hover) {
+  .academy-explainer-control:hover,
+  .academy-explainer-retry:hover {
+    border-color: hsl(var(--ember));
+    color: hsl(var(--ember));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .academy-explainer-control,
+  .academy-explainer-retry {
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      transform 0.2s;
+  }
+}
