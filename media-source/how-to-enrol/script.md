@@ -9,7 +9,7 @@ earlier videos. No identity card or readable screen is shown.
 | 1. Edge of turf | Walks with a phone, then holds up three fingers                              | "Ready to start training? Apply online in three steps."                                  |
 | 2. Open turf    | Counts one, then two on her fingers                                          | "First, the student's details. Then an Aadhaar number and a parent or guardian's name."  |
 | 3. Far side     | Gestures to gloves, pads and a uniform on a bench, then taps her phone       | "Add a mobile number and email. Choose your program and submit."                         |
-| 4. Trophy room  | Walks past the trophies with the phone, then offers an inviting open hand     | "We'll contact you to confirm your batch and fees. Ghatak Sports Academy India, Lucknow." |
+| 4. Trophy room  | Walks past the trophies empty-handed, then offers an inviting open hand     | "We'll contact you to confirm your batch and fees. Ghatak Sports Academy India, Lucknow." |
 | Closing card    | Crest on charcoal                                                            | On screen: "Apply online" and +91 63941 35988                                            |
 
 Sources: the three steps and required details come from
