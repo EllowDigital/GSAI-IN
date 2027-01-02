@@ -26,6 +26,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {
+  BeltLadder,
+  LoopBackdrop,
+  ProgressOrbit,
+  TrainingPulse,
+} from '@/components/student/StudentArt';
 import Seo from '@/components/seo/Seo';
 import { BRAND, PHONE } from '@/seo/identity';
 import { ACADEMY_CONTACT_EMAIL } from '@/config/contact';
@@ -94,18 +100,13 @@ const PORTAL_HIGHLIGHTS = [
 const BrandingPanel = () => (
   <aside
     aria-label="Student portal overview"
-    className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 p-10 text-white shadow-xl lg:flex lg:flex-col lg:justify-between xl:p-12"
+    className="student-panel hidden p-10 shadow-xl shadow-black/40 lg:flex lg:flex-col lg:justify-between xl:p-12"
   >
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl"
-    />
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute -bottom-20 -left-12 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl"
-    />
+    <LoopBackdrop />
+    <ProgressOrbit className="absolute -right-14 -top-14 z-0 w-64 opacity-70" />
+    <TrainingPulse className="absolute inset-x-0 bottom-2 z-0 h-8 w-full opacity-70" />
 
-    <div className="relative">
+    <div>
       <div className="flex items-center gap-3.5">
         <img
           src="/assets/images/logo.webp"
@@ -115,33 +116,28 @@ const BrandingPanel = () => (
           alt={BRAND}
         />
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
-            Student Portal
-          </p>
-          <p className="text-base font-bold text-white">{BRAND}</p>
+          <p className="student-eyebrow">Student Portal</p>
+          <p className="text-base font-bold">{BRAND}</p>
         </div>
       </div>
 
-      <h2 className="mt-9 text-3xl font-bold tracking-tight text-white xl:text-4xl">
+      <h2 className="student-display mt-9 max-w-md text-4xl xl:text-5xl">
         Your training dashboard, all in one place.
       </h2>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
+      <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
         Sign in with your academy Student ID to check notices, follow belt
         progression, register for events, and view fee receipts.
       </p>
 
-      <ul className="mt-8 space-y-4">
+      <ul className="mt-8 space-y-3">
         {PORTAL_HIGHLIGHTS.map(({ icon: Icon, title, detail }) => (
-          <li
-            key={title}
-            className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-400/15 text-teal-300">
+          <li key={title} className="student-tile flex items-start gap-3.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
               <Icon className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-white">{title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
+              <p className="text-sm font-semibold">{title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {detail}
               </p>
             </div>
@@ -150,17 +146,21 @@ const BrandingPanel = () => (
       </ul>
     </div>
 
-    <div className="relative mt-8 rounded-2xl border border-teal-400/20 bg-teal-950/50 p-4">
-      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-300">
-        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-        First-time login takes 3 quick steps
-      </p>
-      <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-        Enter your <strong className="text-white">Student ID</strong> and{' '}
-        <strong className="text-white">temporary password</strong>, verify the{' '}
-        <strong className="text-white">4-digit email PIN</strong>, then create
-        your personal password.
-      </p>
+    <div className="mb-6 mt-8 flex items-center gap-4 rounded-2xl border border-primary/25 bg-background/70 p-4">
+      <BeltLadder className="h-12 w-20 shrink-0" />
+      <div>
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          First-time login takes 3 quick steps
+        </p>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+          Enter your <strong className="text-foreground">Student ID</strong>{' '}
+          and <strong className="text-foreground">temporary password</strong>,
+          verify the{' '}
+          <strong className="text-foreground">4-digit email PIN</strong>, then
+          create your personal password.
+        </p>
+      </div>
     </div>
   </aside>
 );
@@ -240,45 +240,44 @@ export default function StudentLogin() {
   const telHref = 'tel:' + PHONE.replace(/[^\d+]/g, '');
 
   return (
-    <div className="student-entry min-h-dvh bg-gradient-to-b from-slate-50 via-slate-50 to-teal-50/40 font-sans text-slate-900 selection:bg-primary/20">
+    <div className="student-entry student-stage min-h-dvh font-sans selection:bg-primary/30">
       <Seo noIndex title="Student Login" />
-      <main className="mx-auto grid min-h-dvh w-full max-w-6xl items-center gap-8 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-10">
+      <main className="mx-auto grid min-h-dvh w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-stretch lg:gap-10 lg:px-10">
         {/* Left Side: Academy Overview */}
         <BrandingPanel />
 
         {/* Right Side: Interactive Form */}
         <section
           aria-labelledby="student-signin-heading"
-          className="mx-auto w-full max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500"
+          className="mx-auto w-full max-w-md self-center animate-in fade-in slide-in-from-bottom-4 duration-500"
         >
           {/* Compact Mobile Header */}
-          <div className="mb-4 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-sm backdrop-blur lg:hidden">
+          <div className="student-panel mb-4 flex items-center justify-between gap-3 px-4 py-4 lg:hidden">
+            <LoopBackdrop />
             <div className="flex min-w-0 items-center gap-3">
               <img
                 src="/assets/images/logo.webp"
-                width="36"
-                height="36"
-                className="h-9 w-9 shrink-0 rounded-lg border border-slate-100 bg-white p-0.5 object-contain"
+                width="40"
+                height="40"
+                className="h-10 w-10 shrink-0 rounded-lg bg-white object-contain p-0.5"
                 alt={BRAND}
               />
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
-                  {BRAND}
-                </p>
-                <p className="text-xs font-medium text-primary">
+                <p className="truncate text-sm font-bold">{BRAND}</p>
+                <p className="text-xs font-semibold text-primary">
                   Student Portal
                 </p>
               </div>
             </div>
             <Link
               to="/student"
-              className="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-background/60 px-3 text-xs font-semibold transition-colors hover:border-primary/60"
             >
               Overview
             </Link>
           </div>
 
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-9">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-2xl shadow-black/40 sm:p-9">
             {/* Header */}
             <div className="mb-7 space-y-2.5 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
@@ -286,7 +285,7 @@ export default function StudentLogin() {
               </div>
               <h1
                 id="student-signin-heading"
-                className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                className="student-display text-3xl sm:text-4xl"
               >
                 Student sign-in
               </h1>
@@ -299,10 +298,10 @@ export default function StudentLogin() {
               <div
                 role="status"
                 aria-live="polite"
-                className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+                className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200"
               >
                 <WifiOff
-                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
                   aria-hidden="true"
                 />
                 <span className="font-medium">
@@ -322,7 +321,7 @@ export default function StudentLogin() {
                     Student ID
                   </label>
                   {isRecognizedId && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       ID format ready
                     </span>
@@ -359,7 +358,7 @@ export default function StudentLogin() {
                 </div>
                 <p id="login-id-hint" className="text-xs text-muted-foreground">
                   Use the ID issued in your admission email (for example{' '}
-                  <span className="font-mono font-medium text-slate-700">
+                  <span className="font-mono font-medium text-muted-foreground">
                     GSAI-27-001
                   </span>
                   ).
@@ -411,15 +410,15 @@ export default function StudentLogin() {
               </div>
 
               {temporary && (
-                <div className="space-y-2 rounded-2xl border border-teal-200 bg-teal-50/70 p-4 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="space-y-2 rounded-2xl border border-primary/30 bg-primary/10 p-4 animate-in fade-in slide-in-from-top-2 duration-200">
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="activation"
-                      className="text-sm font-semibold text-slate-900"
+                      className="text-sm font-semibold text-foreground"
                     >
                       {usePin ? 'First-login PIN' : 'First-login code'}
                     </label>
-                    <span className="rounded-full bg-teal-700/10 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
                       First-time activation
                     </span>
                   </div>
@@ -444,8 +443,8 @@ export default function StudentLogin() {
                       }
                       className={
                         usePin
-                          ? 'h-12 rounded-xl bg-white pr-12 font-mono text-xl tracking-[0.4em]'
-                          : 'h-12 rounded-xl bg-white pr-12 font-mono text-sm'
+                          ? 'h-12 rounded-xl bg-background pr-12 font-mono text-xl tracking-[0.4em]'
+                          : 'h-12 rounded-xl bg-background pr-12 font-mono text-sm'
                       }
                       autoComplete="one-time-code"
                       autoCapitalize="none"
@@ -459,7 +458,7 @@ export default function StudentLogin() {
                         onClick={() => setShowCode((prev) => !prev)}
                         aria-label={showCode ? 'Hide PIN' : 'Show PIN'}
                         aria-pressed={showCode}
-                        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-900"
+                        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground"
                       >
                         {showCode ? (
                           <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -471,7 +470,7 @@ export default function StudentLogin() {
                   </div>
                   <p
                     id="pin-hint"
-                    className="text-xs leading-relaxed text-slate-700"
+                    className="text-xs leading-relaxed text-muted-foreground"
                   >
                     {usePin
                       ? 'Use the latest four-digit PIN within 15 minutes. After five incorrect attempts, ask the academy for a fresh PIN.'
@@ -524,13 +523,13 @@ export default function StudentLogin() {
             </form>
 
             {/* Expandable Student Sign-In Help */}
-            <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50/80">
+            <div className="mt-6 rounded-2xl border border-border bg-muted/40">
               <button
                 type="button"
                 aria-expanded={helpOpen}
                 aria-controls="student-login-help"
                 onClick={() => setHelpOpen((prev) => !prev)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-colors hover:text-primary"
+                className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
               >
                 <span className="inline-flex items-center gap-2">
                   <HelpCircle
@@ -540,7 +539,7 @@ export default function StudentLogin() {
                   First time here or need login help?
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${
+                  className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${
                     helpOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -550,20 +549,20 @@ export default function StudentLogin() {
               {helpOpen && (
                 <div
                   id="student-login-help"
-                  className="space-y-3 border-t border-slate-200/80 px-4 py-3.5 text-xs leading-relaxed text-slate-600"
+                  className="space-y-3 border-t border-border px-4 py-3.5 text-xs leading-relaxed text-muted-foreground"
                 >
                   <p>
-                    <strong className="text-slate-800">
+                    <strong className="text-foreground">
                       New portal account:
                     </strong>{' '}
                     Enter your Student ID and the temporary password (
-                    <span className="font-mono text-slate-800">
+                    <span className="font-mono text-foreground">
                       GSAI-STUDENT-YYYY
                     </span>
                     ) from your welcome email to unlock the PIN field.
                   </p>
                   <p>
-                    <strong className="text-slate-800">
+                    <strong className="text-foreground">
                       PIN expired or forgot password?
                     </strong>{' '}
                     Contact the academy office to request a new 4-digit PIN or
@@ -572,14 +571,14 @@ export default function StudentLogin() {
                   <div className="flex flex-wrap gap-2 pt-0.5">
                     <a
                       href={telHref}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:border-primary/40 hover:text-primary"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                       {PHONE}
                     </a>
                     <a
                       href={`mailto:${ACADEMY_CONTACT_EMAIL}`}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:border-primary/40 hover:text-primary"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                       Email academy

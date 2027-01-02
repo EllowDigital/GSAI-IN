@@ -92,19 +92,19 @@ function FeedSection({ section }: { section: Section }) {
   return (
     <section
       className={
-        'min-w-0 overflow-hidden rounded-2xl border bg-white shadow-sm ' +
+        'min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm ' +
         (gallery ? 'md:col-span-2' : '')
       }
     >
       <header className="flex flex-wrap items-center justify-between gap-1 border-b px-4 py-2 sm:px-5">
         <h2 className="flex items-center gap-2 font-bold">
-          <Icon size={18} className="text-teal-700" />
+          <Icon size={18} className="text-primary" />
           {title}
         </h2>
         <Link
           to={archive}
           aria-label={'View all ' + title.toLowerCase()}
-          className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-teal-700 hover:underline"
+          className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline"
         >
           View all <ArrowUpRight size={15} />
         </Link>
@@ -124,14 +124,14 @@ function FeedSection({ section }: { section: Section }) {
           Couldn’t update {title.toLowerCase()}.{' '}
           <button
             onClick={() => void refetch()}
-            className="font-semibold text-teal-700 underline"
+            className="font-semibold text-primary underline"
           >
             Retry
           </button>
         </p>
       )}
       {data?.length === 0 && !isError && (
-        <p className="p-6 text-sm text-slate-500">
+        <p className="p-6 text-sm text-muted-foreground">
           {gallery
             ? 'Photos will appear here after the next upload.'
             : 'No posts yet.'}
@@ -152,12 +152,12 @@ function FeedSection({ section }: { section: Section }) {
               className={
                 gallery
                   ? 'group min-w-0'
-                  : 'group flex min-h-20 items-center gap-3 px-4 py-3 hover:bg-slate-50 sm:px-5'
+                  : 'group flex min-h-20 items-center gap-3 px-4 py-3 hover:bg-muted/50 sm:px-5'
               }
             >
               <div
                 className={
-                  'grid shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-100 text-slate-400 ' +
+                  'grid shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-muted-foreground ' +
                   (gallery ? 'aspect-[4/3] w-full' : 'size-14')
                 }
               >
@@ -178,7 +178,7 @@ function FeedSection({ section }: { section: Section }) {
               <div className="min-w-0">
                 <h3
                   className={
-                    'line-clamp-2 text-sm font-semibold leading-5 group-hover:text-teal-700 ' +
+                    'line-clamp-2 text-sm font-semibold leading-5 group-hover:text-primary ' +
                     (gallery ? 'mt-2' : '')
                   }
                 >
@@ -186,7 +186,7 @@ function FeedSection({ section }: { section: Section }) {
                 </h3>
                 {!gallery && Number.isFinite(Date.parse(item.date)) && (
                   <time
-                    className="mt-1 block text-xs text-slate-500"
+                    className="mt-1 block text-xs text-muted-foreground"
                     dateTime={item.date}
                   >
                     {dateFormat.format(new Date(item.date))}
@@ -219,14 +219,14 @@ export default function AcademyUpdates() {
           <Link
             key={tab}
             to={'?tab=' + tab}
-            className="flex items-center gap-3 rounded-xl border bg-white p-4 hover:border-teal-600"
+            className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:border-primary/60"
           >
-            <Icon className="size-10 shrink-0 rounded-xl bg-teal-50 p-2 text-teal-700" />
+            <Icon className="size-10 shrink-0 rounded-xl bg-primary/10 p-2 text-primary" />
             <div className="flex-1">
               <h2 className="font-semibold">{title}</h2>
-              <p className="text-sm text-slate-600">{subtitle}</p>
+              <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
-            <ArrowUpRight size={18} className="shrink-0 text-teal-700" />
+            <ArrowUpRight size={18} className="shrink-0 text-primary" />
           </Link>
         ))}
       </div>

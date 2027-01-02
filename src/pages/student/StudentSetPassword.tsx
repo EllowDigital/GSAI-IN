@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { studentSupabase as supabase } from '@/services/supabase/studentClient';
 import {
   Loader2,
-  Lock,
   Eye,
   EyeOff,
   ShieldCheck,
@@ -23,6 +22,7 @@ import {
 import { mapSupabaseErrorToFriendly } from '@/utils/errorHandling';
 import { isTimeoutError, withTimeout } from '@/utils/withTimeout';
 import { useStudentAuth } from './StudentAuthContext';
+import { BeltLadder, StudentLoader } from '@/components/student/StudentArt';
 import Seo from '@/components/seo/Seo';
 
 const SESSION_CHECK_TIMEOUT_MS = 10000;
@@ -187,26 +187,20 @@ export default function StudentSetPassword() {
   // Loading State
   if (authLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50/50 space-y-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary/60" />
-        <p className="text-sm font-medium text-muted-foreground animate-pulse">
-          Verifying secure session...
-        </p>
-      </div>
+      <StudentLoader label="Verifying secure session..." />
     );
   }
 
   // Main Render
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-slate-100 to-indigo-50/80 px-4 py-8 font-sans selection:bg-primary/20">
+    <div className="student-entry student-stage flex min-h-dvh items-center justify-center px-4 py-8 font-sans selection:bg-primary/20">
       <Seo noIndex title="Set Student Password" />
       <div className="w-full max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="rounded-[2rem] border border-border/50 bg-background/80 p-6 sm:p-10 shadow-2xl shadow-indigo-500/5 backdrop-blur-xl">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-2xl shadow-black/40 sm:p-10">
           {/* Header */}
           <div className="mb-8 text-center space-y-3">
-            <div className="mx-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-indigo-500/10 shadow-inner">
-              <Lock className="h-7 w-7 sm:h-8 sm:w-8 text-indigo-600" />
-            </div>
+            <BeltLadder className="mx-auto h-16 w-28" />
+            <p className="student-eyebrow">Last step</p>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               Set Your Password
             </h1>
@@ -240,7 +234,7 @@ export default function StudentSetPassword() {
                   required
                   autoFocus
                   disabled={isDisabled}
-                  className="h-12 rounded-xl pr-12 transition-all bg-background focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+                  className="h-12 rounded-xl pr-12 transition-all bg-background focus-visible:ring-2 focus-visible:ring-primary/50"
                   placeholder="Enter new password"
                 />
                 <button
@@ -279,7 +273,7 @@ export default function StudentSetPassword() {
                   autoComplete="new-password"
                   required
                   disabled={isDisabled}
-                  className="h-12 rounded-xl pr-12 transition-all bg-background focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+                  className="h-12 rounded-xl pr-12 transition-all bg-background focus-visible:ring-2 focus-visible:ring-primary/50"
                   placeholder="Re-enter password"
                 />
                 <button
@@ -300,11 +294,11 @@ export default function StudentSetPassword() {
             </div>
 
             {/* Password Policy Hint */}
-            <div className="rounded-xl bg-slate-50 p-3 border border-border/50 flex gap-2.5 items-start">
-              <Info className="h-4 w-4 text-slate-500 shrink-0 mt-0.5" />
-              <p className="text-[11px] sm:text-xs text-slate-600 font-medium leading-relaxed">
+            <div className="rounded-xl bg-muted/50 p-3 border border-border/50 flex gap-2.5 items-start">
+              <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground font-medium leading-relaxed">
                 Password must be at least{' '}
-                <strong className="text-slate-800">
+                <strong className="text-foreground">
                   {MIN_PASSWORD_LENGTH} characters
                 </strong>{' '}
                 long. We recommend using a mix of letters, numbers, and symbols

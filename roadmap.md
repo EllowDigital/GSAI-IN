@@ -89,3 +89,7 @@ Separate walk-and-talk videos, made one at a time with the owner's approval of e
 - Confirm MIT software licensing rights and third-party asset permissions ([NOTICE.md](NOTICE.md)).
 - Complete the [Open-Source Release Checklist](docs/OPEN_SOURCE_RELEASE.md) and verify storage findings against deployed policies.
 - Validate isolated setup, contribution workflow, and automated test checks across clean environments (see [docs/TESTING_AND_DEPLOYMENT.md](docs/TESTING_AND_DEPLOYMENT.md)).
+
+### Student portal
+
+- Complete: dark student theme with animated artwork on the welcome, login, password setup and dashboard screens. Not yet seen with a real signed-in student record (fee rows, profile card, certificates).

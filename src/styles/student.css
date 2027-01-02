@@ -1,26 +1,34 @@
+/* Student portal: the academy's charcoal and ember, cooler and deeper, with a gold progress accent. */
 body:has(.student-workspace, .student-entry) {
-  --primary: 174 84% 27%;
-  --primary-foreground: 0 0% 100%;
-  --background: 0 0% 100%;
-  --card: 0 0% 100%;
-  --foreground: 222 47% 11%;
+  --background: 224 18% 6%;
+  --foreground: 36 24% 96%;
+  --card: 224 14% 10%;
   --card-foreground: var(--foreground);
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 22% 37%;
-  --accent: 166 76% 94%;
-  --accent-foreground: 175 78% 21%;
-  --secondary: 214 32% 94%;
+  --popover: 224 14% 12%;
+  --popover-foreground: var(--foreground);
+  --primary: 19 100% 64%;
+  --primary-foreground: 0 0% 8%;
+  --secondary: 224 11% 16%;
   --secondary-foreground: var(--foreground);
-  --border: 214 32% 90%;
-  --input: 214 25% 80%;
-  --ring: 174 84% 27%;
-  color-scheme: light;
+  --muted: 224 11% 15%;
+  --muted-foreground: 222 10% 70%;
+  --accent: 224 11% 18%;
+  --accent-foreground: var(--foreground);
+  --destructive: 0 82% 66%;
+  --destructive-foreground: 0 0% 8%;
+  --border: 224 9% 21%;
+  --input: 224 9% 30%;
+  --ring: 19 100% 64%;
+  --student-gold: 43 85% 58%;
+  color-scheme: dark;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   font-family: Inter, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 html:has(.student-workspace, .student-entry),
 body:has(.student-workspace, .student-entry) * {
-  scrollbar-color: #94a3b8 transparent;
+  scrollbar-color: hsl(224 9% 34%) transparent;
 }
 .student-workspace {
   overflow-wrap: anywhere;
@@ -39,7 +47,7 @@ body:has(.student-workspace, .student-entry) * {
 }
 .student-workspace :is(button, a):focus-visible,
 .student-entry :is(button, a):focus-visible {
-  outline: 2px solid #0d9488;
+  outline: 2px solid hsl(var(--primary));
   outline-offset: 2px;
 }
 
@@ -72,7 +80,7 @@ body:has(.student-workspace, .student-entry) * {
     position: sticky;
     top: env(safe-area-inset-top);
     z-index: 10;
-    box-shadow: 0 2px 8px rgb(15 23 42 / 0.08);
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.8);
   }
   .student-workspace [role='tabpanel'] :is(input, button, a, textarea) {
     scroll-margin-top: calc(8.5rem + env(safe-area-inset-top));
@@ -83,5 +91,220 @@ body:has(.student-workspace, .student-entry) * {
     white-space: normal;
     overflow-wrap: anywhere;
     line-height: 1.2;
+  }
+}
+
+/* ---- Student portal surfaces ---- */
+.student-stage,
+.student-workspace {
+  color: hsl(var(--foreground));
+  background:
+    radial-gradient(60rem 30rem at 100% -10%, hsl(var(--primary) / 0.12), transparent 60%),
+    radial-gradient(40rem 26rem at -10% 110%, hsl(var(--student-gold) / 0.07), transparent 60%),
+    hsl(var(--background));
+  background-attachment: fixed;
+}
+.student-display {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.student-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+.student-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.5rem;
+  background: hsl(var(--card));
+}
+.student-panel > :not(.student-backdrop, .student-art) {
+  position: relative;
+  z-index: 1;
+}
+.student-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.student-backdrop :is(video, img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 30%;
+  opacity: 0.5;
+}
+.student-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, hsl(var(--background) / 0.96) 0%, hsl(var(--background) / 0.78) 55%, hsl(var(--background) / 0.5) 100%),
+    linear-gradient(0deg, hsl(var(--background) / 0.9), transparent 55%);
+}
+.student-art {
+  pointer-events: none;
+  display: block;
+}
+.student-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--background) / 0.6);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.student-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--student-gold)));
+  color: hsl(var(--primary-foreground));
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.student-tile {
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  background: hsl(var(--background) / 0.55);
+  padding: 1rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+@media (hover: hover) {
+  .student-tile:hover {
+    border-color: hsl(var(--primary) / 0.6);
+    transform: translateY(-2px);
+  }
+}
+.student-workspace > header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.85);
+  backdrop-filter: blur(12px);
+}
+.student-workspace .student-tabs {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.95);
+  backdrop-filter: blur(10px);
+}
+@media (min-height: 650px) {
+  .student-workspace .student-tabs {
+    top: calc(4rem + env(safe-area-inset-top));
+  }
+  .student-workspace [role='tabpanel'] :is(input, button, a, textarea) {
+    scroll-margin-top: calc(12.5rem + env(safe-area-inset-top));
+  }
+  .student-workspace #student-sections {
+    scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
+  }
+}
+.student-workspace [role='tabpanel'] {
+  animation: sa-enter 0.35s ease-out both;
+}
+
+/* ---- Artwork motion ---- */
+.sa-spin,
+.sa-spin-rev {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: sa-spin 36s linear infinite;
+}
+.sa-spin-rev {
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+.sa-draw {
+  animation: sa-draw 4.5s ease-in-out infinite alternate;
+}
+.sa-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sa-pop 4.5s ease-in-out infinite alternate;
+}
+.sa-pulse {
+  animation: sa-pulse 3.6s linear infinite;
+}
+.sa-rise {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: sa-rise 3.2s ease-in-out infinite alternate both;
+}
+@keyframes sa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sa-draw {
+  from {
+    stroke-dashoffset: 78;
+  }
+  to {
+    stroke-dashoffset: 8;
+  }
+}
+@keyframes sa-pop {
+  0%,
+  55% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sa-pulse {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sa-rise {
+  0%,
+  15% {
+    transform: scaleY(0.55);
+    opacity: 0.6;
+  }
+  60%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes sa-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-spin,
+  .sa-spin-rev,
+  .sa-draw,
+  .sa-pop,
+  .sa-pulse,
+  .sa-rise,
+  .student-workspace [role='tabpanel'] {
+    animation: none !important;
+  }
+  .sa-draw {
+    stroke-dashoffset: 20;
   }
 }

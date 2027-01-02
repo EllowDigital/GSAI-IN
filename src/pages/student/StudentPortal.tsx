@@ -2,7 +2,7 @@ import '@/styles/student.css';
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { StudentAuthProvider } from './StudentAuthProvider';
-import { Loader2 } from 'lucide-react';
+import { StudentLoader } from '@/components/student/StudentArt';
 
 // --- Lazy Loaded Routes ---
 // These components are only downloaded when the user specifically visits their route,
@@ -12,19 +12,7 @@ const StudentLanding = lazy(() => import('./StudentLanding'));
 const StudentSetPassword = lazy(() => import('./StudentSetPassword'));
 const StudentDashboard = lazy(() => import('./StudentDashboard'));
 
-// --- Loading Fallback ---
-const PageLoader = () => (
-  <div
-    role="status"
-    aria-live="polite"
-    className="min-h-screen flex flex-col items-center justify-center bg-slate-50/50 space-y-4"
-  >
-    <Loader2 className="h-8 w-8 motion-safe:animate-spin text-primary/60" />
-    <p className="text-sm font-medium text-muted-foreground motion-safe:animate-pulse">
-      Loading...
-    </p>
-  </div>
-);
+const PageLoader = () => <StudentLoader label="Loading..." />;
 
 export default function StudentPortal() {
   return (

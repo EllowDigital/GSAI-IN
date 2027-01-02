@@ -247,7 +247,7 @@ export default function StudentProfileCard() {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
                 aria-label="Change profile photo"
-                className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border-2 border-white bg-teal-700 hover:bg-teal-800"
+                className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border-2 border-card bg-primary hover:bg-primary/90"
               >
                 {uploading ? (
                   <Spinner size={16} />

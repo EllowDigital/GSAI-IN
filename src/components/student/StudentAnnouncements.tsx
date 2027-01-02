@@ -15,17 +15,17 @@ const PRIORITY_CONFIG: Record<
 > = {
   urgent: {
     icon: AlertTriangle,
-    className: 'bg-red-500/10 text-red-600 border-red-200',
+    className: 'bg-red-400/10 text-red-300 border-red-400/30',
     label: 'Urgent',
   },
   important: {
     icon: Megaphone,
-    className: 'bg-yellow-500/10 text-yellow-700 border-yellow-200',
+    className: 'bg-amber-400/10 text-amber-300 border-amber-400/30',
     label: 'Important',
   },
   normal: {
     icon: Info,
-    className: 'bg-blue-500/10 text-blue-600 border-blue-200',
+    className: 'bg-sky-400/10 text-sky-300 border-sky-400/30',
     label: 'Info',
   },
 };
@@ -117,7 +117,7 @@ export default function StudentAnnouncements() {
         {visible.length < active.length && (
           <button
             type="button"
-            className="min-h-9 text-sm font-semibold text-teal-700"
+            className="min-h-9 text-sm font-semibold text-primary"
             onClick={() => {
               setDismissedIds(new Set());
               saveDismissedIds(key, new Set());
@@ -154,7 +154,7 @@ export default function StudentAnnouncements() {
                       </Badge>
                     )}
                   </div>
-                  <p className="whitespace-pre-wrap text-sm text-slate-700 mt-1">
+                  <p className="whitespace-pre-wrap text-sm text-muted-foreground mt-1">
                     {a.content}
                   </p>
                   <p className="text-xs text-muted-foreground/60 mt-2">

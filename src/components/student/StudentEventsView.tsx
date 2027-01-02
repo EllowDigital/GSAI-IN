@@ -120,7 +120,7 @@ export default function StudentEventsView() {
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-muted-foreground">
             Past Events{' '}
-            <Link className="ml-2 text-teal-700 hover:underline" to="/events">
+            <Link className="ml-2 text-primary hover:underline" to="/events">
               View all
             </Link>
           </h3>

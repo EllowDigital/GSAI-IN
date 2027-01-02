@@ -15,17 +15,17 @@ const STATUS_CONFIG: Record<
   paid: {
     icon: CheckCircle2,
     label: 'Paid',
-    className: 'bg-green-500/10 text-green-600',
+    className: 'bg-emerald-400/10 text-emerald-300',
   },
   partial: {
     icon: Clock,
     label: 'Partial',
-    className: 'bg-yellow-500/10 text-yellow-600',
+    className: 'bg-amber-400/10 text-amber-300',
   },
   unpaid: {
     icon: AlertCircle,
     label: 'Unpaid',
-    className: 'bg-red-500/10 text-red-600',
+    className: 'bg-red-400/10 text-red-300',
   },
 };
 
@@ -102,8 +102,8 @@ export default function StudentFeeHistory() {
       <div className="grid grid-cols-2 gap-3">
         <Card className="border border-border">
           <CardContent className="p-4 flex flex-wrap items-center gap-3">
-            <div className="p-2 rounded-lg bg-green-500/10">
-              <IndianRupee className="w-5 h-5 text-green-600" />
+            <div className="p-2 rounded-lg bg-emerald-400/10">
+              <IndianRupee className="w-5 h-5 text-emerald-300" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Total Paid</p>
@@ -115,8 +115,8 @@ export default function StudentFeeHistory() {
         </Card>
         <Card className="border border-border">
           <CardContent className="p-4 flex flex-wrap items-center gap-3">
-            <div className="p-2 rounded-lg bg-red-500/10">
-              <AlertCircle className="w-5 h-5 text-red-600" />
+            <div className="p-2 rounded-lg bg-red-400/10">
+              <AlertCircle className="w-5 h-5 text-red-300" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Balance Due</p>

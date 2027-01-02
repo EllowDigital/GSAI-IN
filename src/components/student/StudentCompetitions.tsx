@@ -289,7 +289,7 @@ export default function StudentCompetitions({
                           variant="outline"
                           className={`w-fit text-[10px] font-semibold tracking-wider uppercase ${
                             c.status === 'ongoing'
-                              ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'
+                              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                               : 'bg-primary/10 text-primary border-primary/30'
                           }`}
                         >
@@ -361,7 +361,7 @@ export default function StudentCompetitions({
 
                     <div className="pt-2 mt-auto">
                       {isRegistered ? (
-                        <div className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-emerald-500/10 text-emerald-700 font-semibold text-sm border border-emerald-500/20">
+                        <div className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-emerald-500/10 text-emerald-300 font-semibold text-sm border border-emerald-500/20">
                           <UserCheck className="w-4 h-4" /> You are Registered
                         </div>
                       ) : (

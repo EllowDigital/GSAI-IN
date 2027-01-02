@@ -1,3 +1,4 @@
+import { StudentLoader } from '@/components/student/StudentArt';
 import { studentPath } from './navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -127,10 +128,10 @@ function StudentSession({
     if (profile.isPending) return <LoadingStudent />;
     if (profile.isError || !profile.data)
       return (
-        <main className="grid min-h-dvh place-items-center bg-slate-50 px-5">
+        <main className="student-entry student-stage grid min-h-dvh place-items-center px-5">
           <div
             role="alert"
-            className="max-w-sm space-y-4 rounded-2xl border bg-white p-6"
+            className="max-w-sm space-y-4 rounded-2xl border bg-card p-6"
           >
             <h1 className="text-xl font-bold">
               Couldn’t load your student account
@@ -173,14 +174,7 @@ function StudentSession({
 }
 
 function LoadingStudent() {
-  return (
-    <div
-      role="status"
-      className="grid min-h-dvh place-items-center bg-slate-50 text-sm text-slate-600"
-    >
-      Opening student portal…
-    </div>
-  );
+  return <StudentLoader label="Opening student portal…" />;
 }
 
 export function StudentAuthProvider({ children }: { children: ReactNode }) {

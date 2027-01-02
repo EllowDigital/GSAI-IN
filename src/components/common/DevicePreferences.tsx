@@ -33,7 +33,7 @@ export function DevicePreferences({ scope }: { scope: PushPortalScope }) {
   const blocked = permission === 'denied';
   const ready = permission === 'granted' && query.isSuccess;
   return (
-    <section className="space-y-3 rounded-xl border bg-white p-4 sm:p-5">
+    <section className="space-y-3 rounded-xl border bg-card p-4 sm:p-5">
       <h2 className="font-semibold">This device</h2>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-52">
@@ -55,7 +55,7 @@ export function DevicePreferences({ scope }: { scope: PushPortalScope }) {
         {supported &&
           !blocked &&
           (ready ? (
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-teal-800">
+            <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
               <Check className="size-4" />
               Enabled
             </span>
