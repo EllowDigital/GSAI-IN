@@ -1,6 +1,6 @@
-# When children can start: script (awaiting owner approval)
+# When children can start: script
 
-About 26 seconds including a 3-second closing card. 16:9, 720p, English with
+About 21 seconds including a 3-second closing card. 16:9, 720p, English with
 captions. Same presenter and voice as the two earlier videos. No children are
 shown: child-size shoes, uniform and gloves stand in for them.
 

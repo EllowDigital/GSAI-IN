@@ -8,6 +8,7 @@ the app itself, so it works in local development and on any static host.
 | `videos/academy-explainer.mp4` (+ `-poster.webp`)                          | `media-source/academy-explainer/render.py`        |
 | `videos/your-first-class.mp4`                                              | `media-source/your-first-class/render.py`         |
 | `videos/best-start-for-beginners.mp4`                                      | `media-source/best-start-for-beginners/render.py` |
+| `videos/when-children-can-start.mp4`                                       | `media-source/when-children-can-start/render.py`  |
 | `videos/training-story-narrated.mp4`, `training-*.mp4`                     | AI-generated clips, stored as finished files      |
 | `videos/boxing-loop.mp4`, `hero/*-kick-*.webp`, `hero/boxing-guard-*.webp` | AI-generated artwork, stored as finished files    |
 
@@ -35,4 +36,5 @@ and `Outfit.ttf`. Filming new clips needs an AI video tool.
 pip install pillow   # once; ffmpeg also required
 python3 media-source/your-first-class/render.py
 python3 media-source/best-start-for-beginners/render.py
+python3 media-source/when-children-can-start/render.py
 ```
