@@ -112,7 +112,6 @@ Set these in Supabase (`supabase secrets set KEY=value`) or your local Edge Func
 
 ### Utility Scripts
 
-- **`test-images.js`**: Standalone diagnostic script (`dotenv` + `@supabase/supabase-js`) that reads the 5 most recent `gallery_images` URLs from `.env` credentials to verify storage URL structure.
 
 ---
 
