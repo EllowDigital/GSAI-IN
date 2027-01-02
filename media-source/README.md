@@ -30,7 +30,8 @@ straight to `public/assets/videos/academy-explainer.mp4`.
 Each presenter folder holds its four filmed clips, the filming prompts and a
 `render.py` with the caption wording, cut points and closing-card title. The
 shared editing code and caption font sit beside them in `presenter_video.py`
-and `Outfit.ttf`. Filming new clips needs an AI video tool.
+and `Outfit.ttf`. `presenter.png` is the reference picture of the presenter, and
+`when-children-can-start/images/` holds its storyboard and scene stills. Filming new clips needs an AI video tool.
 
 ```bash
 pip install pillow   # once; ffmpeg also required
