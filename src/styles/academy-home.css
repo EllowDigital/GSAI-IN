@@ -141,51 +141,18 @@
   gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
 }
-.first-session-visual {
-  position: relative;
-  isolation: isolate;
-  min-height: 42rem;
-  overflow: hidden;
-  border-radius: 0.75rem;
+.first-session-film {
+  min-width: 0;
 }
-.first-session-visual .academy-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
+.first-session-quote {
+  margin-block: 1rem 1.5rem;
+  font-size: clamp(2rem, 3.5vw, 3.75rem);
+  line-height: 1.08;
 }
-.first-session-visual::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    0deg,
-    hsl(var(--ink-deep) / 0.98),
-    transparent 85%
-  );
-}
-.first-session-caption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 2rem;
-}
-.first-session-caption > p + p {
-  margin-top: 1rem;
-}
-.training-visual-label {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  padding: 0.4rem 0.75rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: hsl(var(--bone) / 0.8);
-  background: hsl(var(--ink-deep) / 0.65);
-  border-radius: 2rem;
+.first-session-note {
+  margin-top: 0.85rem;
+  font-size: 0.75rem;
+  color: hsl(var(--bone) / 0.6);
 }
 .first-session-steps {
   margin-block: 2rem;
@@ -222,9 +189,6 @@
   .life-values {
     grid-template-columns: 1fr;
     gap: 1.5rem;
-  }
-  .first-session-visual {
-    min-height: 30rem;
   }
 }
 .training-cover {
@@ -472,16 +436,6 @@
 .public-content-home .first-session-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.public-content-home .first-session-visual {
-  min-height: clamp(30rem, 43vw, 42rem);
-}
-.public-content-home .first-session-caption {
-  padding: clamp(1.25rem, 2.6vw, 2rem);
-}
-.public-content-home .first-session-caption > p + p {
-  font-size: clamp(2rem, 3.5vw, 3.75rem);
-  line-height: 1.08;
-}
 .public-content-home .life-values {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 2.5vw, 2rem);
@@ -545,7 +499,7 @@
 .public-content-home #contact form textarea {
   font-size: 1rem;
 }
-.public-content-home :is(.life-photo, .first-session-visual) .academy-photo {
+.public-content-home .life-photo .academy-photo {
   transition: transform 0.7s var(--ease);
 }
 @media (min-width: 1100px) {
@@ -575,12 +529,8 @@
 }
 @media (min-width: 761px) and (max-width: 1023px) {
   .public-content-home .first-session-grid {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: start;
-  }
-  .public-content-home .first-session-visual {
-    min-height: 34rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
   }
   .public-content-home .life-photo-main {
     min-height: 32rem;
@@ -604,12 +554,6 @@
   }
   .public-content-home .life-photo {
     min-height: clamp(19rem, 70vw, 30rem);
-  }
-  .public-content-home .first-session-visual {
-    min-height: clamp(23rem, 95vw, 34rem);
-  }
-  .public-content-home .first-session-caption > p + p {
-    font-size: clamp(2rem, 8vw, 3.3rem);
   }
   .public-content-home .life-gallery-link {
     padding: 1.5rem;

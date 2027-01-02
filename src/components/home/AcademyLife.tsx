@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AcademyPhoto from '@/components/public/AcademyPhoto';
+import PresenterFilm from '@/components/public/PresenterFilm';
 import { AcademyMark } from '@/components/icons/AcademyMarks';
 
 export function AcademyLife() {
@@ -136,17 +137,20 @@ export function FirstSessionStory() {
       aria-labelledby="first-session-title"
     >
       <div className="section-stack first-session-grid">
-        <div className="first-session-visual">
-          <AcademyPhoto scene="guard" />
-          <div className="first-session-caption">
-            <p className="gs-eyebrow">Your next chapter</p>
-            <p className="font-display text-5xl sm:text-6xl">
-              Every journey starts
-              <br />
-              <span className="text-ember">with showing up.</span>
-            </p>
-          </div>
-          <span className="training-visual-label">Training illustration</span>
+        <div className="first-session-film">
+          <p className="gs-eyebrow">Your first class, in 22 seconds</p>
+          <p className="first-session-quote font-display">
+            Every journey starts
+            <span className="block text-ember">with showing up.</span>
+          </p>
+          <PresenterFilm
+            name="Your first class"
+            src="/assets/videos/your-first-class.mp4"
+            poster="/assets/videos/your-first-class-poster.webp"
+          />
+          <p className="first-session-note">
+            English with captions · AI-generated presenter and scenes
+          </p>
         </div>
         <div className="first-session-copy">
           <p className="gs-eyebrow mb-4">From curious to committed</p>

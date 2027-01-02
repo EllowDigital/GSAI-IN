@@ -59,8 +59,8 @@
 
 Separate walk-and-talk videos, made one at a time with the owner's approval of each plan before filming.
 
-- "Your first class": filmed at 720p, edited with captions and closing card (22s); saved in Files, awaiting the owner's feedback on voice and look. Not yet placed on the website.
-- "Best start for beginners": next.
+- "Your first class": complete; placed in the homepage "Your first step" section, verified at seven widths (320–1920px). Owner feedback on voice and look still welcome.
+- "Best start for beginners": script and storyboard ready, awaiting the owner's approval before filming.
 - "When children can start": queued.
 - "How to enrol": queued.
 
