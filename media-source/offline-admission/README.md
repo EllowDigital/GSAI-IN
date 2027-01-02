@@ -17,3 +17,5 @@ and liability waiver have not been copied. Fees and batches are confirmed
 by academy staff, not promised by this application.
 
 The photograph box is exactly 35 x 45 mm (413 x 531 pixels at 300 DPI). At least one mobile number is requested; student and parent/guardian email addresses are optional.
+
+The office-use area leaves the admission number blank for academy staff and includes a blank comments line.
