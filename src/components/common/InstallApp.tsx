@@ -98,12 +98,17 @@ export function InstallApp() {
   const app = useContext(InstallContext);
   const scope = getPortalPwaScope(useLocation().pathname);
   const [help, setHelp] = useState(false);
-  if (!app || app.status === 'installed' || !window.isSecureContext)
-    return null;
-  const busy = app.status === 'waiting';
   const ios =
     /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (
+    !app ||
+    app.status === 'installed' ||
+    !window.isSecureContext ||
+    (app.status === 'manual' && !ios)
+  )
+    return null;
+  const busy = app.status === 'waiting';
   async function install() {
     if (!app || app.status === 'manual') {
       setHelp((value) => !value);
