@@ -191,9 +191,9 @@ export default function GallerySection() {
                     <div className="w-14 h-14 rounded-full bg-ember/15 flex items-center justify-center">
                       <ImageIcon className="w-7 h-7 text-ember" />
                     </div>
-                    <h4 className="text-bone font-semibold text-lg">
+                    <h3 className="text-bone font-semibold text-lg">
                       We couldn't load this image
-                    </h4>
+                    </h3>
                     <p className="text-bone/60 text-sm">
                       The image may be temporarily unavailable. Try again, skip
                       to the next photo, or close the viewer.
