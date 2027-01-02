@@ -16,6 +16,7 @@ import Seo from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AcademyUpdates from '@/components/student/AcademyUpdates';
+import StudentBatchTimings from '@/components/student/StudentBatchTimings';
 import StudentAnnouncements from '@/components/student/StudentAnnouncements';
 import StudentBeltExamNotifications from '@/components/student/StudentBeltExamNotifications';
 
@@ -274,6 +275,7 @@ export default function StudentDashboard() {
             ))}
           </div>
         </section>
+        <StudentBatchTimings studentId={studentId} />
         <Tabs
           value={active}
           onValueChange={(tab) => setParams({ tab })}

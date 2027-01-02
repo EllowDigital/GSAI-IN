@@ -83,6 +83,7 @@ const labels: Record<string, string> = {
   'Contact the academy': 'अकादमी से संपर्क करें',
   'View fee details': 'शुल्क का विवरण देखें',
   'View event': 'कार्यक्रम देखें',
+  'View batch timings': 'बैच का समय देखें',
   'View competition': 'प्रतियोगिता देखें',
   Events: 'कार्यक्रम',
   Competitions: 'प्रतियोगिताएँ',

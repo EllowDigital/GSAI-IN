@@ -308,3 +308,43 @@ body:has(.student-workspace, .student-entry) * {
     stroke-dashoffset: 20;
   }
 }
+
+/* Batch timings: a small sun that sits where the student's batch falls. */
+.batch-arc {
+  flex: none;
+  width: 4.5rem;
+  height: 2.4rem;
+}
+.batch-sun {
+  transform: translate(60px, 58px);
+}
+.batch-arc--unassigned .batch-sun {
+  opacity: 0.25;
+}
+.batch-arc--morning .batch-sun {
+  animation: batch-morning 3.2s ease-in-out infinite alternate;
+}
+.batch-arc--evening .batch-sun {
+  animation: batch-evening 3.2s ease-in-out infinite alternate;
+}
+.batch-arc--both .batch-sun {
+  animation: batch-both 5s ease-in-out infinite alternate;
+}
+@keyframes batch-morning {
+  from { transform: translate(12px, 50px); }
+  to { transform: translate(34px, 18px); }
+}
+@keyframes batch-evening {
+  from { transform: translate(86px, 18px); }
+  to { transform: translate(108px, 50px); }
+}
+@keyframes batch-both {
+  0% { transform: translate(12px, 50px); }
+  50% { transform: translate(60px, 6px); }
+  100% { transform: translate(108px, 50px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .batch-arc--morning .batch-sun { animation: none; transform: translate(26px, 26px); }
+  .batch-arc--evening .batch-sun { animation: none; transform: translate(94px, 26px); }
+  .batch-arc--both .batch-sun { animation: none; transform: translate(60px, 6px); }
+}

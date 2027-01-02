@@ -179,3 +179,30 @@ export function useAllStudentPrograms(studentIds: string[]) {
     staleTime: 30000,
   });
 }
+
+// Batch per programme for list views, keyed by student then lower-case programme.
+export function useAllStudentBatches(studentIds: string[]) {
+  return useQuery({
+    queryKey: [
+      'all-student-programs',
+      'batches',
+      [...studentIds].sort().join(','),
+    ],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('student_programs')
+        .select('student_id, program_name, batch')
+        .in('student_id', studentIds);
+      if (error) throw error;
+      const map = new Map<string, Record<string, string>>();
+      (data || []).forEach((row) => {
+        const entry = map.get(row.student_id) || {};
+        entry[row.program_name.trim().toLowerCase()] = row.batch;
+        map.set(row.student_id, entry);
+      });
+      return map;
+    },
+    enabled: studentIds.length > 0,
+    staleTime: 30000,
+  });
+}

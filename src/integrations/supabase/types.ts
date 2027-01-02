@@ -1345,6 +1345,7 @@ export type Database = {
       }
       student_programs: {
         Row: {
+          batch: string
           created_at: string
           id: string
           is_primary: boolean
@@ -1354,6 +1355,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          batch?: string
           created_at?: string
           id?: string
           is_primary?: boolean
@@ -1362,6 +1364,7 @@ export type Database = {
           student_id: string
         }
         Update: {
+          batch?: string
           created_at?: string
           id?: string
           is_primary?: boolean

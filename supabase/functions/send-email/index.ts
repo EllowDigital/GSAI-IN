@@ -4,11 +4,13 @@ import { deliver, mailKey, site, type Letter } from '../_shared/mailer.ts';
 import { recipients } from '../_shared/academyRules.ts';
 import {
   accessLetter,
+  batchLetter,
   enrollmentFields,
   sendEnrollment,
   stageLetter,
   type AccessNotice,
 } from '../_shared/letters.ts';
+import { isBatch } from '../_shared/batchTimings.ts';
 import { RequestAuthError, requireAdminUser } from '../_shared/adminAuth.ts';
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -242,6 +244,69 @@ Deno.serve(
           userId
         );
         return jsonResponse(200, { delivery });
+      }
+
+      if (body.kind === 'batch') {
+        if (
+          typeof body.studentId !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            body.studentId
+          )
+        ) {
+          return errorResponse(400, 'invalid_student', 'Choose a student.');
+        }
+        // Read the saved record so the email can only state what is stored.
+        const [student, programs, requests] = await Promise.all([
+          db
+            .from('students')
+            .select('name, parent_name, parent_email')
+            .eq('id', body.studentId)
+            .maybeSingle(),
+          db
+            .from('student_programs')
+            .select('program_name, batch, is_primary')
+            .eq('student_id', body.studentId)
+            .order('is_primary', { ascending: false })
+            .order('program_name'),
+          db
+            .from('enrollment_requests')
+            .select('student_email, parent_email')
+            .eq('linked_student_id', body.studentId),
+        ]);
+        if (student.error || programs.error || requests.error)
+          throw new Error('lookup failed');
+        if (!student.data)
+          return errorResponse(404, 'not_found', 'Student not found.');
+
+        const assigned = (programs.data ?? [])
+          .filter((p) => isBatch(p.batch) && p.batch !== 'unassigned')
+          .map((p) => ({ name: p.program_name, batch: p.batch }));
+        if (!assigned.length)
+          return jsonResponse(200, { success: false, reason: 'no_batch' });
+
+        const addresses = recipients(
+          student.data.parent_email,
+          ...(requests.data ?? []).flatMap((r) => [
+            r.parent_email,
+            r.student_email,
+          ])
+        );
+        if (!addresses.length)
+          return jsonResponse(200, { success: false, reason: 'no_email' });
+
+        const letter = batchLetter({
+          studentName: student.data.name,
+          parentName: student.data.parent_name,
+          programs: assigned,
+        });
+        const key = await mailKey(JSON.stringify([addresses, letter]));
+        const result = await deliver(
+          'automated',
+          addresses,
+          letter,
+          'batch/' + key
+        );
+        return jsonResponse(result.ok ? 200 : 502, { success: result.ok });
       }
 
       if (body.kind === 'fee') {

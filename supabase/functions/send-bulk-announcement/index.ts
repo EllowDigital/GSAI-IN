@@ -1,11 +1,12 @@
 import { withCors } from '../_shared/cors.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { deliverAnnouncement, site } from '../_shared/mailer.ts';
+import { batchAnnouncement } from '../_shared/letters.ts';
 import { recipients } from '../_shared/academyRules.ts';
 import { RequestAuthError, requireAdminUser } from '../_shared/adminAuth.ts';
 
 interface Payload {
-  type?: 'event' | 'competition';
+  type?: 'event' | 'competition' | 'batch';
   title?: string;
   description?: string | null;
   date?: string;
@@ -47,7 +48,7 @@ Deno.serve(
 
       const payload = (await req.json()) as Payload;
       const type = payload.type;
-      if (type !== 'event' && type !== 'competition') {
+      if (type !== 'event' && type !== 'competition' && type !== 'batch') {
         return new Response(
           JSON.stringify({ error: 'Invalid announcement type' }),
           {
@@ -62,7 +63,7 @@ Deno.serve(
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
       );
 
-      if (!payload.title?.trim() || !payload.date?.trim())
+      if (type !== 'batch' && (!payload.title?.trim() || !payload.date?.trim()))
         return Response.json(
           { error: 'Title and date required' },
           { status: 400 }
@@ -87,39 +88,64 @@ Deno.serve(
               addresses.add(email);
           if (data.length < 500) break;
         }
+        // Batch timings concern every current student, including those added
+        // directly by the academy without an online admission request.
+        if (type === 'batch')
+          for (let start = 0; ; start += 500) {
+            const { data, error } = await supabaseAdmin
+              .from('students')
+              .select('parent_email')
+              .order('id')
+              .range(start, start + 499);
+            if (error) throw error;
+            for (const row of data)
+              for (const email of recipients(row.parent_email))
+                addresses.add(email);
+            if (data.length < 500) break;
+          }
       }
       const page = payload.pageUrl?.startsWith(site + '/')
         ? payload.pageUrl
         : site + '/' + (type === 'competition' ? 'competitions' : 'events');
 
       const totalRecipients = addresses.size;
-      const letter = {
-        subject:
-          (type === 'event' ? 'Academy event · ' : 'Competition · ') +
-          payload.title.trim(),
-        intro: 'Visit the academy website for details and updates.',
-        hi: {
-          subject:
-            (type === 'event' ? 'अकादमी का कार्यक्रम · ' : 'प्रतियोगिता · ') +
-            payload.title.trim(),
-          intro: 'जानकारी और ताज़ा अपडेट के लिए अकादमी की वेबसाइट देखें।',
-        },
-        rows: [
-          ['Details', payload.description?.trim()],
-          ['Date', [payload.date, payload.endDate].filter(Boolean).join(' – ')],
-          ['Venue', payload.location],
-        ] as [string, string][],
-        action: [
-          type === 'event' ? 'View event' : 'View competition',
-          page,
-        ] as [string, string],
-      };
+      const letter =
+        type === 'batch'
+          ? batchAnnouncement
+          : {
+              subject:
+                (type === 'event' ? 'Academy event · ' : 'Competition · ') +
+                payload.title!.trim(),
+              intro: 'Visit the academy website for details and updates.',
+              hi: {
+                subject:
+                  (type === 'event'
+                    ? 'अकादमी का कार्यक्रम · '
+                    : 'प्रतियोगिता · ') + payload.title!.trim(),
+                intro: 'जानकारी और ताज़ा अपडेट के लिए अकादमी की वेबसाइट देखें।',
+              },
+              rows: [
+                ['Details', payload.description?.trim()],
+                [
+                  'Date',
+                  [payload.date, payload.endDate].filter(Boolean).join(' – '),
+                ],
+                ['Venue', payload.location],
+              ] as [string, string][],
+              action: [
+                type === 'event' ? 'View event' : 'View competition',
+                page,
+              ] as [string, string],
+            };
       const { sent, failed } = await deliverAnnouncement(addresses, letter);
       const { error: logError } = await supabaseAdmin
         .from('announcement_delivery_logs')
         .insert({
           announcement_type: type,
-          announcement_title: (payload.title || '').toString(),
+          announcement_title:
+            type === 'batch'
+              ? batchAnnouncement.subject
+              : (payload.title || '').toString(),
           total_recipients: totalRecipients,
           sent_count: sent,
           failed_count: failed,

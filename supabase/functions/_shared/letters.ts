@@ -1,5 +1,6 @@
 import { publishingGuide, publishingRule, recipients } from './academyRules.ts';
 import { site, deliver, type Letter, type Row } from './mailer.ts';
+import { batchSummary, type Batch } from './batchTimings.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // Replace with the academy's official phone number.
@@ -114,7 +115,8 @@ function signIn(c: Credentials): Letter {
     ],
     hi: {
       subject: 'आपके Ghatak Sports Academy India छात्र खाते का लॉगिन विवरण',
-      intro: 'अपना छात्र खाता सक्रिय करने के लिए नीचे दिए गए विवरण का उपयोग करें।',
+      intro:
+        'अपना छात्र खाता सक्रिय करने के लिए नीचे दिए गए विवरण का उपयोग करें।',
       notes: [
         'चरण 1: पोर्टल खोलें और अपनी छात्र आईडी तथा अस्थायी पासवर्ड से लॉग इन करें।',
         'चरण 2: ऊपर दिया गया चार अंकों का पिन दर्ज करें और एक सुरक्षित नया पासवर्ड बनाएँ।',
@@ -158,12 +160,14 @@ export function freshPin(c: Credentials): Letter {
   const login = signIn(c);
   return {
     ...login,
-    subject: 'New Ghatak Sports Academy India first-login PIN (expires in 15 min)',
+    subject:
+      'New Ghatak Sports Academy India first-login PIN (expires in 15 min)',
     intro:
       'Your previous PIN has been replaced. Use the new details below to complete your login.',
     hi: {
       ...login.hi!,
-      subject: 'नया Ghatak Sports Academy India फर्स्ट-लॉगिन पिन (15 मिनट तक मान्य)',
+      subject:
+        'नया Ghatak Sports Academy India फर्स्ट-लॉगिन पिन (15 मिनट तक मान्य)',
       intro:
         'आपका पुराना पिन बदल दिया गया है। लॉग इन पूरा करने के लिए नीचे दिए गए नए विवरण का उपयोग करें।',
     },
@@ -367,3 +371,65 @@ export async function sendEnrollment(
   if (logError) console.error('Enrollment mail status update failed');
   return result.ok ? 'accepted' : 'failed';
 }
+export function batchLetter(data: {
+  studentName: string;
+  parentName?: string | null;
+  programs: { name: string; batch: Batch }[];
+}): Letter {
+  const student = data.studentName.trim();
+  const parent = data.parentName?.trim();
+  return {
+    subject: `Batch timings for ${student} · Ghatak Sports Academy India`,
+    intro: `Greetings from Ghatak Sports Academy India. Dear ${parent || student + ' / Parent'}, the academy has confirmed the training batch for ${student}. Please find the details below.`,
+    rows: [
+      ['Student', student],
+      ['Parent', parent],
+      ...data.programs.map(
+        (p): Row => [
+          p.name,
+          batchSummary(p.name, p.batch),
+          batchSummary(p.name, p.batch, 'hi'),
+        ]
+      ),
+    ],
+    notes: [
+      'Please arrive 10 minutes before the batch begins, in training uniform.',
+      'To request a different batch, please contact the academy. Batches are confirmed by the academy office.',
+      supportNote.en,
+    ],
+    hi: {
+      subject: `${student} के बैच का समय · Ghatak Sports Academy India`,
+      intro: `Ghatak Sports Academy India की ओर से नमस्कार। प्रिय ${parent || student + ' / अभिभावक'}, अकादमी ने ${student} के प्रशिक्षण बैच की पुष्टि कर दी है। कृपया नीचे विवरण देखें।`,
+      notes: [
+        'कृपया बैच शुरू होने से 10 मिनट पहले प्रशिक्षण की वर्दी में पहुँचें।',
+        'बैच बदलवाने के लिए कृपया अकादमी से संपर्क करें। बैच की पुष्टि अकादमी कार्यालय करता है।',
+        supportNote.hi,
+      ],
+    },
+    action: ['View batch timings', site + '/student/dashboard'],
+  };
+}
+
+export const batchAnnouncement: Letter = {
+  subject: 'Batch timings are now shown in your student portal',
+  intro:
+    'Greetings from Ghatak Sports Academy India. Dear Student / Parent, every student now has a training batch — morning, evening or both — for each programme. You can see your batch, training days and time in the student portal.',
+  notes: [
+    'Step 1: Sign in to the student portal with your Student ID.',
+    'Step 2: Your batch appears under "Your training batches" on the dashboard.',
+    'If your batch shows "Not set" or you wish to change it, please contact the academy office.',
+    supportNote.en,
+  ],
+  hi: {
+    subject: 'अब आपके बैच का समय छात्र पोर्टल में दिखेगा',
+    intro:
+      'Ghatak Sports Academy India की ओर से नमस्कार। प्रिय विद्यार्थी / अभिभावक, अब प्रत्येक विद्यार्थी के हर कार्यक्रम के लिए प्रशिक्षण बैच — सुबह, शाम या दोनों — निर्धारित है। आप अपना बैच, प्रशिक्षण के दिन और समय छात्र पोर्टल में देख सकते हैं।',
+    notes: [
+      'चरण 1: अपनी छात्र आईडी से छात्र पोर्टल में लॉग इन करें।',
+      'चरण 2: डैशबोर्ड पर "Your training batches" के नीचे आपका बैच दिखेगा।',
+      'यदि बैच "Not set" दिखे या आप उसे बदलवाना चाहें, तो कृपया अकादमी कार्यालय से संपर्क करें।',
+      supportNote.hi,
+    ],
+  },
+  action: ['View batch timings', site + '/student/dashboard'],
+};

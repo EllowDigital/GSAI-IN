@@ -17,6 +17,7 @@ import CreatePortalAccountDialog from '../CreatePortalAccountDialog';
 import { StudentCardsGridSkeleton } from '../AdminSkeletons';
 import type { DirectoryStudent } from '../StudentManager';
 import StudentBelt from './StudentBelt';
+import BatchTag from './BatchTag';
 
 type Props = {
   students: DirectoryStudent[];
@@ -73,6 +74,16 @@ export default function StudentsCards({
                 <p className="text-sm text-muted-foreground">
                   {stu.programs.join(' · ')}
                 </p>
+                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                  {stu.programs.map((prog) => (
+                    <BatchTag
+                      key={prog}
+                      program={prog}
+                      named={stu.programs.length > 1}
+                      batch={stu.batches[prog.trim().toLowerCase()]}
+                    />
+                  ))}
+                </div>
                 <StudentBelt color={stu.belt_color} />
               </div>
             </div>

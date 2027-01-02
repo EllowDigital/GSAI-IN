@@ -14,6 +14,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import StudentBelt from './StudentBelt';
+import BatchTag from './BatchTag';
 import type { DirectoryStudent } from '../StudentManager';
 import { StudentTableSkeleton } from '../AdminSkeletons';
 
@@ -151,13 +152,21 @@ export default function StudentsTable({
               <TableCell className="py-2.5">
                 <div className="flex flex-wrap gap-1">
                   {stu.programs.map((prog, i) => (
-                    <Badge
+                    <span
                       key={prog}
-                      variant={i === 0 ? 'default' : 'secondary'}
-                      className="text-xs px-2 py-0.5"
+                      className="inline-flex items-center gap-1.5"
                     >
-                      {prog}
-                    </Badge>
+                      <Badge
+                        variant={i === 0 ? 'default' : 'secondary'}
+                        className="text-xs px-2 py-0.5"
+                      >
+                        {prog}
+                      </Badge>
+                      <BatchTag
+                        program={prog}
+                        batch={stu.batches[prog.trim().toLowerCase()]}
+                      />
+                    </span>
                   ))}
                 </div>
               </TableCell>

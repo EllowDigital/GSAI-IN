@@ -41,6 +41,16 @@ import {
 import { useBeltLevels } from '@/hooks/useBeltLevels';
 import { useDisciplines } from '@/hooks/useDisciplines';
 import { X } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  batchChoices,
+  batchLabels,
+  batchTime,
+  isBatch,
+  programTimings,
+  type Batch,
+} from '@/utils/batchTimings';
+import { sendBatchEmail } from '@/services/supabase/batchEmail';
 
 const StudentSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -79,6 +89,30 @@ export default function StudentModal({
     string[]
   >([]);
   const queryClient = useQueryClient();
+
+  // Batch per programme: the admin's unsaved choices sit over the saved ones.
+  const [batchEdits, setBatchEdits] = useState<Record<string, Batch>>({});
+  const [notifyFamily, setNotifyFamily] = useState(true);
+  const { data: savedBatches } = useQuery({
+    queryKey: ['student-programs', student?.id, 'batches'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('student_programs')
+        .select('program_name, batch')
+        .eq('student_id', student.id);
+      if (error) throw error;
+      const saved: Record<string, Batch> = {};
+      for (const row of data ?? [])
+        if (isBatch(row.batch))
+          saved[row.program_name.trim().toLowerCase()] = row.batch;
+      return saved;
+    },
+    enabled: open && !!student?.id,
+  });
+  const batchFor = (programName: string): Batch => {
+    const key = programName.trim().toLowerCase();
+    return batchEdits[key] ?? savedBatches?.[key] ?? 'unassigned';
+  };
 
   // DB-driven program options
   const programOptions = disciplineOptions.map((d) => ({
@@ -278,11 +312,13 @@ export default function StudentModal({
     primaryProgram,
     joinDate,
     additionalProgramNames,
+    batches,
   }: {
     studentId: string;
     primaryProgram: string;
     joinDate: string;
     additionalProgramNames: string[];
+    batches: Record<string, Batch>;
   }) => {
     const normalizedJoinDate = joinDate;
     const desiredPrograms = dedupeProgramsCaseInsensitive([
@@ -341,6 +377,7 @@ export default function StudentModal({
         program_name: programName,
         joined_at: joinedAtByProgramKey.get(key) || normalizedJoinDate,
         is_primary: key === normalizeProgramKey(primaryProgram),
+        batch: batches[key] ?? 'unassigned',
       };
     });
 
@@ -469,6 +506,13 @@ export default function StudentModal({
           )
       );
 
+      const batches: Record<string, Batch> = {};
+      for (const programName of [
+        sanitizedValues.program,
+        ...stagedAdditionalPrograms,
+      ])
+        batches[programName.toLowerCase()] = batchFor(programName);
+
       if (!student) {
         const { data: existing } = await supabase
           .from('students')
@@ -497,6 +541,7 @@ export default function StudentModal({
           primaryProgram: sanitizedValues.program,
           joinDate: sanitizedValues.join_date,
           additionalProgramNames: stagedAdditionalPrograms,
+          batches,
         });
 
         payload.program = allProgramNames.join(', ');
@@ -523,6 +568,7 @@ export default function StudentModal({
           primaryProgram: sanitizedValues.program,
           joinDate: sanitizedValues.join_date,
           additionalProgramNames: stagedAdditionalPrograms,
+          batches,
         });
 
         const { error: programSyncError } = await supabase
@@ -577,6 +623,24 @@ export default function StudentModal({
         }),
         queryClient.refetchQueries({ queryKey: ['students'], type: 'active' }),
       ]);
+      // Tell the family only when a batch was set or changed in this save.
+      const batchChanged = enrolledProgramNames.some((programName) => {
+        const key = programName.trim().toLowerCase();
+        const next = batchFor(programName);
+        return (
+          next !== 'unassigned' &&
+          next !== (savedBatches?.[key] ?? 'unassigned')
+        );
+      });
+      if (notifyFamily && batchChanged && result?.id) {
+        const outcome = await sendBatchEmail(result.id);
+        if (outcome === 'sent')
+          toast.success('Batch timings emailed to the family.');
+        else if (outcome === 'no_email')
+          toast.info('Batch saved. No family email address is on record.');
+        else if (outcome === 'failed')
+          toast.warning('Batch saved. The email could not be confirmed.');
+      }
       handleOpenChange(false);
     }
   };
@@ -585,6 +649,7 @@ export default function StudentModal({
     if (!nextOpen) {
       setLocalAdditionalPrograms([]);
       setRemovedAdditionalPrograms([]);
+      setBatchEdits({});
     }
     onOpenChange(nextOpen);
   };
@@ -779,6 +844,68 @@ export default function StudentModal({
                 )}
               />
             </div>
+            {enrolledProgramNames.length > 0 && (
+              <fieldset className="col-span-full mx-4 space-y-3 rounded-lg border p-3 sm:mx-6 sm:p-4">
+                <legend className="px-1 text-sm font-medium">
+                  Batch timings
+                </legend>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {enrolledProgramNames.map((programName) => {
+                    const id = 'batch-' + programName.toLowerCase();
+                    const days = programTimings(programName).days;
+                    return (
+                      <div key={programName} className="min-w-0 space-y-1.5">
+                        <label htmlFor={id} className="text-sm font-medium">
+                          {programName}
+                          {days && (
+                            <span className="ml-1.5 font-normal text-muted-foreground">
+                              {days}
+                            </span>
+                          )}
+                        </label>
+                        <Select
+                          value={batchFor(programName)}
+                          onValueChange={(value) =>
+                            setBatchEdits((prev) => ({
+                              ...prev,
+                              [programName.trim().toLowerCase()]:
+                                value as Batch,
+                            }))
+                          }
+                        >
+                          <SelectTrigger id={id}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="z-[110] max-w-[calc(100vw-3rem)]">
+                            <SelectItem value="unassigned">Not set</SelectItem>
+                            {batchChoices(programName).map((batch) => {
+                              const time = batchTime(programName, batch);
+                              return (
+                                <SelectItem key={batch} value={batch}>
+                                  {batchLabels[batch].en}
+                                  {time && ' · ' + time}
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    );
+                  })}
+                </div>
+                <label className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <Checkbox
+                    checked={notifyFamily}
+                    onCheckedChange={(checked) =>
+                      setNotifyFamily(checked === true)
+                    }
+                    className="mt-0.5"
+                  />
+                  Email the batch timings to the family when a batch is set or
+                  changed
+                </label>
+              </fieldset>
+            )}
             <div className="col-span-full grid grid-cols-2 gap-3 px-4 sm:px-6">
               <FormField
                 control={form.control}
@@ -829,7 +956,12 @@ export default function StudentModal({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button
+                type="submit"
+                disabled={
+                  form.formState.isSubmitting || (!!student && !savedBatches)
+                }
+              >
                 {form.formState.isSubmitting
                   ? 'Saving…'
                   : student

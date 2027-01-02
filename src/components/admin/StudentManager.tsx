@@ -5,7 +5,10 @@ import { AdminViewToggle } from './AdminRecords';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useStudents } from '@/hooks/useStudents';
-import { useAllStudentPrograms } from '@/hooks/useStudentPrograms';
+import {
+  useAllStudentBatches,
+  useAllStudentPrograms,
+} from '@/hooks/useStudentPrograms';
 import { useAdminCreateAction } from '@/hooks/useAdminCreateAction';
 import { useAdminView } from '@/hooks/useAdminView';
 import { parseProgramNames } from '@/utils/studentPrograms';
@@ -16,12 +19,14 @@ import StudentSummaryCard from './StudentSummaryCard';
 import StudentsTable from './students/StudentsTable';
 import StudentsCards from './students/StudentsCards';
 import RefreshButton from './RefreshButton';
+import BatchAnnouncementButton from './BatchAnnouncementButton';
 
 export type DirectoryStudent = ReturnType<
   typeof useStudents
 >['students'][number] & {
   belt_color?: string;
   programs: string[];
+  batches: Record<string, string>;
 };
 
 export default function StudentManager() {
@@ -50,6 +55,7 @@ export default function StudentManager() {
   // should only change visible students, never trigger new belt requests.
   const ids = useMemo(() => students.map((s) => s.id), [students]);
   const { data: programs } = useAllStudentPrograms(ids);
+  const { data: batches } = useAllStudentBatches(ids);
   const { data: belts, refetch: refreshBelts } = useQuery({
     queryKey: ['student-progress', 'directory', ids],
     enabled: ids.length > 0,
@@ -84,9 +90,10 @@ export default function StudentManager() {
         .map((s) => ({
           ...s,
           programs: programNames.get(s.id) ?? [],
+          batches: batches?.get(s.id) ?? {},
           belt_color: belts ? belts.get(s.id) || 'White' : undefined,
         })),
-    [filteredStudents, programNames, program, belts]
+    [filteredStudents, programNames, program, belts, batches]
   );
 
   const addStudent = () => {
@@ -137,6 +144,7 @@ export default function StudentManager() {
             }}
             className="h-10 w-10 shrink-0 p-0"
           />
+          <BatchAnnouncementButton />
           <Button onClick={addStudent} className="flex-1 sm:flex-none">
             <Plus />
             Add student
