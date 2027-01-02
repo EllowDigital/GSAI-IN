@@ -6,16 +6,16 @@
 .academy-nav,
 div.academy-popover,
 dialog[data-surface='navigation'] {
-  --glass: rgb(23 23 25 / 0.92);
+  --glass: hsl(var(--ink) / 0.92);
   background:
     linear-gradient(
       165deg,
-      rgb(255 255 255 / 0.09),
+      hsl(var(--bone) / 0.09),
       transparent 42%,
-      rgb(255 255 255 / 0.035)
+      hsl(var(--bone) / 0.035)
     ),
     var(--glass);
-  border: 1px solid rgb(255 255 255 / 0.18);
+  border: 1px solid hsl(var(--bone) / 0.18);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.11),
     inset 0 -1px 0 rgb(255 255 255 / 0.03),
@@ -31,8 +31,8 @@ dialog[data-surface='navigation'] {
     max(0.75rem, env(safe-area-inset-right));
   margin-inline: auto;
   max-width: 80rem;
-  border-radius: 999px;
-  padding-inline: 0.95rem 0.6rem;
+  border-radius: 1rem;
+  padding-inline: 0.75rem;
   transition:
     background-color 0.34s ease,
     box-shadow 0.32s ease,
@@ -43,14 +43,14 @@ dialog[data-surface='navigation'] {
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
   .academy-nav {
-    --glass: rgb(18 18 20 / 0.57);
+    --glass: hsl(var(--ink) / 0.78);
   }
   .academy-nav[data-scrolled] {
-    --glass: rgb(16 16 18 / 0.83);
+    --glass: hsl(var(--ink-deep) / 0.94);
   }
   div.academy-popover,
   dialog[data-surface='navigation'] {
-    --glass: rgb(18 18 20 / 0.86);
+    --glass: hsl(var(--ink) / 0.94);
   }
 }
 .academy-nav[data-scrolled] {
@@ -126,7 +126,7 @@ dialog[data-surface='navigation'] {
   );
   transform: none;
   transform-origin: top right;
-  border-radius: 1.8rem;
+  border-radius: 1rem;
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--ink-line)) transparent;
   color-scheme: dark;
@@ -150,10 +150,45 @@ dialog[data-surface='navigation'] > header button {
   .academy-nav {
     inset-inline: max(1.5rem, env(safe-area-inset-left))
       max(1.5rem, env(safe-area-inset-right));
-    padding-inline: 1.4rem 0.8rem;
+    padding-inline: 1.1rem;
   }
   .academy-nav[data-scrolled] {
     translate: 0 -4px;
+  }
+}
+.academy-mobile-bar {
+  gap: 0.75rem;
+}
+.academy-mobile-actions {
+  padding-left: 0.75rem;
+  border-left: 1px solid hsl(var(--bone) / 0.12);
+}
+.academy-menu-trigger {
+  gap: 0.5rem;
+}
+.academy-menu-label {
+  display: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  .academy-menu-label {
+    display: inline;
+  }
+  .academy-menu-trigger {
+    width: auto;
+    padding-inline: 0.9rem;
+  }
+}
+@media (max-width: 359px) {
+  .academy-nav {
+    padding-inline: 0.6rem;
+  }
+  .academy-mobile-actions {
+    padding-left: 0.5rem;
+  }
+  .academy-mobile-bar {
+    gap: 0.4rem;
   }
 }
 @media (hover: hover) {

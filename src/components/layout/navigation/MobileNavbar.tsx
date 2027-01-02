@@ -40,7 +40,7 @@ export function MobileNavbar() {
   return (
     <>
       <div className="xl:hidden w-full font-body text-bone">
-        <div className="flex h-[var(--nav-height)] items-center justify-between gap-1">
+        <div className="academy-mobile-bar flex h-[var(--nav-height)] items-center justify-between">
           <Link
             to="/"
             className="flex min-w-0 items-center gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
@@ -61,10 +61,10 @@ export function MobileNavbar() {
               <span className="block text-ember">Academy India</span>
             </span>
           </Link>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="academy-mobile-actions flex shrink-0 items-center gap-2">
             <Link
               to="/enroll"
-              className="flex min-h-11 items-center gap-1 rounded-full bg-ember px-3 max-[360px]:px-2 text-xs font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
+              className="flex min-h-11 items-center gap-1 rounded-xl bg-ember px-3 max-[360px]:px-2 text-xs font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
               aria-label="Enroll at Ghatak Sports Academy India"
             >
               Enroll{' '}
@@ -76,13 +76,16 @@ export function MobileNavbar() {
 
             <button
               type="button"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-bone/20 bg-ink-elevated text-bone transition-colors hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+              className="academy-menu-trigger flex h-11 w-11 items-center justify-center rounded-xl border border-bone/20 bg-ink-elevated text-bone transition-colors hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               aria-label="Open mobile menu"
               aria-haspopup="dialog"
               aria-expanded={mobileOpen}
               onClick={openMenu}
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
+              <span className="academy-menu-label" aria-hidden="true">
+                Menu
+              </span>
             </button>
           </div>
         </div>
@@ -115,7 +118,7 @@ export function MobileNavbar() {
                 type="button"
                 onClick={closeMenu}
                 aria-label="Close navigation"
-                className="absolute right-4 top-5 grid size-11 place-items-center rounded-full border border-bone/15"
+                className="absolute right-4 top-5 grid size-11 place-items-center rounded-xl border border-bone/15"
               >
                 <X className="size-5" aria-hidden />
               </button>
@@ -164,7 +167,7 @@ export function MobileNavbar() {
               </p>
               <nav
                 aria-label="Mobile navigation"
-                className="grid grid-cols-2 gap-2 max-[384px]:grid-cols-1"
+                className="grid grid-cols-2 gap-2 max-[359px]:grid-cols-1"
               >
                 {navLinks.map((link) => {
                   const Icon = iconMap[link.name] || Home;
@@ -174,7 +177,7 @@ export function MobileNavbar() {
                       name={link.name}
                       href={link.href}
                       onClick={closeMenu}
-                      className="group flex min-h-12 items-center gap-2 rounded-2xl border border-bone/10 bg-bone/5 px-2.5 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                      className="group flex min-h-12 items-center gap-2 rounded-xl border border-bone/10 bg-bone/5 px-2.5 py-3 transition-colors hover:border-ember/50 hover:bg-ink-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                     >
                       <Icon
                         className="h-[18px] w-[18px] shrink-0 text-ember"
@@ -225,7 +228,7 @@ export function MobileNavbar() {
               <Link
                 to="/enroll"
                 onClick={closeMenu}
-                className="flex min-h-12 items-center justify-between rounded-full bg-ember px-4 text-sm font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
+                className="flex min-h-12 items-center justify-between rounded-xl bg-ember px-4 text-sm font-semibold text-ember-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
               >
                 Start your journey{' '}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
