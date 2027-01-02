@@ -35,7 +35,8 @@
 
 ### Motion-Graphics Explainer
 
-- Await the owner's topic, visual style, and narration choices, then present a storyboard for approval before rendering.
+- Create a narrated explainer covering the academy story, choosing a program, and how to enrol. Await visual style, narration language/voice, and storyboard approval before rendering.
+- Add spoken narration to the existing nine-second homepage film after voice and script confirmation; keep captions and the caption switch removed.
 
 ### Security & Storage Hardening
 

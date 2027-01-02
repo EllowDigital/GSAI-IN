@@ -13,10 +13,6 @@ export default function TrainingFilm({
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLVideoElement>(null);
-  function syncCaptions() {
-    const track = player.current?.textTracks[0];
-    if (track) track.mode = 'showing';
-  }
   function togglePlayback() {
     const video = player.current;
     if (!video) return;
@@ -79,20 +75,10 @@ export default function TrainingFilm({
                 className="h-full w-full object-contain"
                 aria-label="AI training story with animated titles"
                 onError={() => setFailed(true)}
-                onLoadedMetadata={() => syncCaptions()}
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
                 onEnded={() => setPlaying(false)}
-              >
-                <track
-                  kind="captions"
-                  src="/assets/videos/training-story.en.vtt"
-                  srcLang="en"
-                  label="English descriptive captions"
-                  default
-                  onLoad={() => syncCaptions()}
-                />
-              </video>
+              />
               <button
                 type="button"
                 aria-label={

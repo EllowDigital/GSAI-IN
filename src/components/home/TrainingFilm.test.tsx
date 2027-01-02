@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import TrainingFilm from './TrainingFilm';
 
-it('uses custom play and pause, keeps captions on and retries errors', async () => {
+it('uses custom play and pause, has no captions and retries errors', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   const pause = vi
@@ -23,17 +23,8 @@ it('uses custom play and pause, keeps captions on and retries errors', async () 
       )
     );
     expect(host.querySelector('video')?.getAttribute('src')).toBe('/story.mp4');
-    const captionTrack = { mode: 'showing' };
-    Object.defineProperty(host.querySelector('video'), 'textTracks', {
-      value: [captionTrack],
-      configurable: true,
-    });
+    expect(host.querySelector('track')).toBeNull();
     expect(host.textContent).not.toContain('English captions');
-    captionTrack.mode = 'hidden';
-    await act(async () =>
-      host.querySelector('video')!.dispatchEvent(new Event('loadedmetadata'))
-    );
-    expect(captionTrack.mode).toBe('showing');
     await act(async () =>
       host
         .querySelector<HTMLButtonElement>('[aria-label="Play training story"]')!
