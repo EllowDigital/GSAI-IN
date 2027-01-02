@@ -1,3 +1,4 @@
+import '@/styles/footer.css';
 import { ADDRESS } from '@/seo/identity';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -8,6 +9,9 @@ import {
   Twitter,
   Youtube,
   Heart,
+  MapPin,
+  Phone,
+  Mail,
 } from 'lucide-react';
 import { programs } from '@/constants/programsData';
 import { academyLinks, navLinks } from '@/constants/navLinks';
@@ -103,19 +107,20 @@ function UpdatedDate() {
 
 function FooterSection({ showCta = true }: { showCta?: boolean }) {
   return (
-    <footer className="border-t border-bone/10 bg-ink-deep">
+    <footer className="academy-footer">
       <div className="public-page-container">
         {showCta && (
-          <div className="flex flex-wrap items-center justify-between gap-6 border-b border-bone/10 py-10 sm:py-14">
-            <div>
-              <h2 className="gs-display text-3xl sm:text-4xl">
+          <div className="footer-invitation">
+            <div className="footer-invitation-copy">
+              <span className="gs-eyebrow">Your next chapter</span>
+              <h2 className="gs-display footer-invitation-title">
                 Ready to start?
               </h2>
-              <p className="mt-2 text-bone/70">
+              <p className="footer-invitation-description">
                 Join our academy and begin your martial arts journey today.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="footer-invitation-actions">
               <a className="gs-btn-ghost" href="tel:+916394135988">
                 Call now
               </a>
@@ -125,12 +130,9 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
             </div>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-x-5 gap-y-10 py-10 text-sm text-bone/70 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-12">
-          <div className="col-span-full max-w-md lg:col-span-1">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-3 text-lg font-semibold tracking-tight text-bone"
-            >
+        <div className="footer-directory">
+          <div className="footer-identity">
+            <Link to="/" className="footer-brand">
               <img
                 src="/assets/images/crest.webp"
                 loading="lazy"
@@ -138,35 +140,38 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
                 width="48"
                 height="48"
               />
-              Ghatak Sports Academy India
+              <span>
+                Ghatak Sports Academy
+                <span className="footer-brand-location">India · Lucknow</span>
+              </span>
             </Link>
-            <p className="my-5 leading-relaxed">
+            <p className="footer-brand-description">
               Martial arts, combat sports and fitness coaching for children,
               teenagers and adults in Lucknow.
             </p>
-            <address className="not-italic leading-relaxed">
-              <Link className="block hover:text-ember" to="/locations/lucknow">
-                {ADDRESS}
+            <address className="footer-contact">
+              <Link className="footer-contact-link" to="/locations/lucknow">
+                <MapPin aria-hidden className="size-4" />
+                <span>{ADDRESS}</span>
               </Link>
-              <p className="mt-3">
-                <Link to="/contact" className="hover:text-ember">
+              <p className="footer-directions">
+                <Link to="/contact" className="footer-text-link">
                   Check batch timings and directions
                 </Link>
               </p>
-              <a
-                className="mt-3 flex min-h-10 items-center text-bone hover:text-ember"
-                href="tel:+916394135988"
-              >
-                +91 63941 35988
+              <a className="footer-contact-link" href="tel:+916394135988">
+                <Phone aria-hidden className="size-4" />
+                <span>+91 63941 35988</span>
               </a>
               <a
-                className="inline-flex min-h-10 items-center text-bone hover:text-ember"
+                className="footer-contact-link"
                 href={'mailto:' + ACADEMY_CONTACT_EMAIL}
               >
-                {ACADEMY_CONTACT_EMAIL}
+                <Mail aria-hidden className="size-4" />
+                <span>{ACADEMY_CONTACT_EMAIL}</span>
               </a>
             </address>
-            <div className="mt-3 flex gap-2">
+            <div className="footer-socials">
               {socials.map(({ label, href, Icon }) => (
                 <a
                   key={href}
@@ -174,7 +179,7 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
                   rel="noopener noreferrer"
                   aria-label={label}
                   href={href}
-                  className="grid size-11 place-items-center rounded-full border border-bone/15 hover:border-ember hover:text-ember"
+                  className="footer-icon-link"
                 >
                   <Icon aria-hidden className="size-5" />
                 </a>
@@ -183,44 +188,39 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
             <InstallApp />
           </div>
           {groups.map(({ title, links }) => (
-            <div key={title} className="last:max-md:col-span-full">
-              <h3 className="mb-3 text-base font-semibold text-bone">
-                {title}
-              </h3>
-              <ul
-                className={
-                  title === 'Academy' ? 'grid grid-cols-2 gap-x-5 md:block' : ''
-                }
-              >
+            <nav
+              key={title}
+              className="footer-link-group"
+              aria-label={title + ' footer links'}
+            >
+              <h2 className="footer-group-title">{title}</h2>
+              <ul>
                 {links.map(({ name, href }) => (
                   <li key={href}>
-                    <Link
-                      to={href}
-                      className="inline-flex min-h-11 items-center transition-colors hover:text-ember"
-                    >
+                    <Link to={href} className="footer-nav-link">
                       {name}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-bone/10 py-6 text-xs text-bone/70">
-          <p className="mr-auto">
+        <div className="footer-bottom">
+          <p className="footer-copyright">
             © {new Date().getFullYear()} Ghatak Sports Academy India. All rights
             reserved.
           </p>
-          <Link to="/privacy" className="py-3 hover:text-ember">
+          <Link to="/privacy" className="footer-legal-link">
             Privacy Policy
           </Link>
-          <Link to="/terms" className="py-3 hover:text-ember">
+          <Link to="/terms" className="footer-legal-link">
             Terms of Service
           </Link>
           <button
             type="button"
             aria-label="Back to top"
-            className="grid size-11 place-items-center rounded-full bg-ink-elevated hover:text-ember"
+            className="footer-icon-link footer-top"
             onClick={() => {
               document
                 .getElementById('public-content')
@@ -237,7 +237,7 @@ function FooterSection({ showCta = true }: { showCta?: boolean }) {
             <ArrowUp aria-hidden className="size-4" />
           </button>
         </div>
-        <div className="flex flex-wrap justify-between gap-3 pb-8 text-xs text-bone/65">
+        <div className="footer-credits">
           <UpdatedDate />
           <span className="inline-flex items-center gap-1.5">
             Crafted with{' '}
