@@ -9,6 +9,7 @@ const photos = [
     alt: 'A karate practitioner extending a straight punch',
     label: 'Purpose',
     position: '62% 14%',
+    mobilePosition: '75% 12%',
   },
   {
     src: '/assets/hero/karate-kick-1904.webp',
@@ -17,6 +18,7 @@ const photos = [
     alt: 'AI-generated karate athlete performing a high side kick',
     label: 'Practice',
     position: '75% center',
+    mobilePosition: '66% 18%',
   },
   {
     src: '/assets/hero/taekwondo-kick-1904.webp',
@@ -25,6 +27,7 @@ const photos = [
     alt: 'AI-generated taekwondo athlete practicing a high kick',
     label: 'Focus',
     position: '78% center',
+    mobilePosition: '74% 18%',
   },
   {
     src: '/assets/hero/boxing-guard-1904.webp',
@@ -33,6 +36,7 @@ const photos = [
     alt: 'AI-generated boxer in an ember-lit guard stance',
     label: 'Progress',
     position: '78% center',
+    mobilePosition: '74% 14%',
   },
 ];
 
@@ -134,6 +138,7 @@ export default function HeroPhotos() {
           style={
             {
               '--photo-position': photos[index].position,
+              '--photo-position-mobile': photos[index].mobilePosition,
             } as React.CSSProperties
           }
           onLoad={() => {

@@ -164,3 +164,18 @@ it('loads the silent loop only on the boxing slide and preserves an image fallba
   play.mockRestore();
   pause.mockRestore();
 });
+
+it('sets desktop and mobile focal positions on each slide for overlaid copy framing', () => {
+  act(() => root.render(<HeroPhotos />));
+  const first = container.querySelector('img')!;
+  expect(first.style.getPropertyValue('--photo-position')).toBe('62% 14%');
+  expect(first.style.getPropertyValue('--photo-position-mobile')).toBe(
+    '75% 12%'
+  );
+  load(0);
+  const second = container.querySelectorAll('img')[1];
+  expect(second.style.getPropertyValue('--photo-position')).toBe('75% center');
+  expect(second.style.getPropertyValue('--photo-position-mobile')).toBe(
+    '66% 18%'
+  );
+});
