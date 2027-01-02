@@ -179,3 +179,14 @@ it('sets desktop and mobile focal positions on each slide for overlaid copy fram
     '66% 18%'
   );
 });
+
+it('switches directly to a chosen slide when selecting slide dots', () => {
+  act(() => root.render(<HeroPhotos />));
+  expect(active()).toBe('0');
+  const dot2 = button('Show slide 2: Practice');
+  expect(dot2.getAttribute('aria-current')).toBeNull();
+  act(() => dot2.click());
+  expect(active()).toBe('1');
+  expect(dot2.getAttribute('aria-current')).toBe('true');
+  expect(container.querySelectorAll('img')).toHaveLength(2);
+});
