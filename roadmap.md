@@ -35,8 +35,7 @@
 
 ### Motion-Graphics Explainer
 
-- Create a narrated explainer covering the academy story, choosing a program, and how to enrol. Dark & techy style, English narration, and Authoritative Advisor 1 (en-IN) are confirmed; await storyboard approval before rendering.
-- Add spoken narration to the existing nine-second homepage film after voice and script confirmation; keep captions and the caption switch removed.
+- Render the approved 30-second narrated explainer (academy story, choosing a program, how to enrol), then confirm with the owner where it should appear.
 
 ### Security & Storage Hardening
 

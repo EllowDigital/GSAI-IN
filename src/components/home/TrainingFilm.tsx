@@ -70,10 +70,9 @@ export default function TrainingFilm({
                 preload="none"
                 controls={false}
                 playsInline
-                muted
                 aria-describedby="training-film-description"
                 className="h-full w-full object-contain"
-                aria-label="AI training story with animated titles"
+                aria-label="Narrated AI training story with animated titles"
                 onError={() => setFailed(true)}
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
@@ -100,7 +99,7 @@ export default function TrainingFilm({
         </div>
         <div className="training-film-caption flex flex-wrap justify-between items-center gap-3">
           <p id="training-film-description" className="text-xs text-bone/60">
-            Silent film · AI-generated scenes · Animated academy titles
+            English voiceover · AI-generated scenes · Animated academy titles
           </p>
           <Link className="gs-link" to="/enroll">
             Start your own journey{' '}

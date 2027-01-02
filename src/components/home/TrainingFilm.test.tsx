@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import TrainingFilm from './TrainingFilm';
 
-it('uses custom play and pause, has no captions and retries errors', async () => {
+it('uses custom play and pause, plays narration without captions and retries errors', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   const pause = vi
@@ -24,6 +24,7 @@ it('uses custom play and pause, has no captions and retries errors', async () =>
     );
     expect(host.querySelector('video')?.getAttribute('src')).toBe('/story.mp4');
     expect(host.querySelector('track')).toBeNull();
+    expect(host.querySelector('video')?.muted).toBe(false);
     expect(host.textContent).not.toContain('English captions');
     await act(async () =>
       host

@@ -117,7 +117,7 @@ export default function Index() {
         <AcademyStory />
         <AcademyLife />
         <TrainingFilm
-          story="/assets/videos/training-story.mp4"
+          story="/assets/videos/training-story-narrated.mp4"
           poster={trainingPoster.url}
         />
         <DeferredSection id="updates" minHeight={920}>
