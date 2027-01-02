@@ -1,3 +1,4 @@
+import PresenterFilm from '@/components/public/PresenterFilm';
 import PublicPageIntro from '@/components/public/PublicPageIntro';
 import { ProgramCard } from '@/components/public/ProgramCard';
 import { useState, useMemo, useCallback } from 'react';
@@ -58,6 +59,33 @@ export default function AllProgramsPage() {
             'public-page-container ' + (compareList.length ? 'pb-44' : 'pb-16')
           }
         >
+          <section
+            className="presenter-feature"
+            aria-labelledby="beginner-video-title"
+          >
+            <div>
+              <p className="gs-eyebrow">New to training?</p>
+              <h2 id="beginner-video-title" className="gs-title mt-4">
+                Don’t pick a sport.
+                <span className="block text-ember">Pick a goal.</span>
+              </h2>
+              <p className="mt-4 leading-relaxed text-bone/75">
+                See where karate, kickboxing and self-defence fit when you’re
+                starting from zero.
+              </p>
+            </div>
+            <div>
+              <PresenterFilm
+                name="Best start for beginners"
+                src="/assets/videos/best-start-for-beginners.mp4"
+                poster="/assets/videos/best-start-for-beginners-poster.webp"
+              />
+              <p className="presenter-feature-note">
+                24 seconds · English with captions · AI-generated presenter and
+                scenes
+              </p>
+            </div>
+          </section>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="relative w-full sm:max-w-sm">
               <Search

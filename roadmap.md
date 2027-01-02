@@ -60,8 +60,8 @@
 Separate walk-and-talk videos, made one at a time with the owner's approval of each plan before filming.
 
 - "Your first class": complete; placed in the homepage "Your first step" section, verified at seven widths (320–1920px). Owner feedback on voice and look still welcome.
-- "Best start for beginners": script and storyboard ready, awaiting the owner's approval before filming.
-- "When children can start": queued.
+- "Best start for beginners": complete; filmed at 720p (24s) and placed above the list on the programs page. Owner feedback still welcome.
+- "When children can start": next; needs a script and storyboard approved before filming.
 - "How to enrol": queued.
 
 ### Security & Storage Hardening

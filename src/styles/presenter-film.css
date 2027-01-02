@@ -54,3 +54,28 @@
   padding: 1.5rem;
   text-align: center;
 }
+/* Compact panel: introduction beside the film, stacked below 48rem. */
+.presenter-feature {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 1px solid hsl(var(--ink-line) / 0.6);
+  border-radius: 1.25rem;
+  background: hsl(var(--ink));
+}
+.presenter-feature > * {
+  min-width: 0;
+}
+.presenter-feature-note {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: hsl(var(--bone) / 0.6);
+}
+@media (min-width: 48rem) {
+  .presenter-feature {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+}
