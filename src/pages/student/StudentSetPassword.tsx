@@ -186,9 +186,7 @@ export default function StudentSetPassword() {
 
   // Loading State
   if (authLoading) {
-    return (
-      <StudentLoader label="Verifying secure session..." />
-    );
+    return <StudentLoader label="Verifying secure session..." />;
   }
 
   // Main Render

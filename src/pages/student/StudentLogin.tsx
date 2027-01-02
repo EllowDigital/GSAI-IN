@@ -154,8 +154,8 @@ const BrandingPanel = () => (
           First-time login takes 3 quick steps
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-          Enter your <strong className="text-foreground">Student ID</strong>{' '}
-          and <strong className="text-foreground">temporary password</strong>,
+          Enter your <strong className="text-foreground">Student ID</strong> and{' '}
+          <strong className="text-foreground">temporary password</strong>,
           verify the{' '}
           <strong className="text-foreground">4-digit email PIN</strong>, then
           create your personal password.

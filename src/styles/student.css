@@ -99,8 +99,16 @@ body:has(.student-workspace, .student-entry) * {
 .student-workspace {
   color: hsl(var(--foreground));
   background:
-    radial-gradient(60rem 30rem at 100% -10%, hsl(var(--primary) / 0.12), transparent 60%),
-    radial-gradient(40rem 26rem at -10% 110%, hsl(var(--student-gold) / 0.07), transparent 60%),
+    radial-gradient(
+      60rem 30rem at 100% -10%,
+      hsl(var(--primary) / 0.12),
+      transparent 60%
+    ),
+    radial-gradient(
+      40rem 26rem at -10% 110%,
+      hsl(var(--student-gold) / 0.07),
+      transparent 60%
+    ),
     hsl(var(--background));
   background-attachment: fixed;
 }
@@ -146,7 +154,12 @@ body:has(.student-workspace, .student-entry) * {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, hsl(var(--background) / 0.96) 0%, hsl(var(--background) / 0.78) 55%, hsl(var(--background) / 0.5) 100%),
+    linear-gradient(
+      90deg,
+      hsl(var(--background) / 0.96) 0%,
+      hsl(var(--background) / 0.78) 55%,
+      hsl(var(--background) / 0.5) 100%
+    ),
     linear-gradient(0deg, hsl(var(--background) / 0.9), transparent 55%);
 }
 .student-art {
@@ -171,7 +184,11 @@ body:has(.student-workspace, .student-entry) * {
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 1rem;
-  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--student-gold)));
+  background: linear-gradient(
+    135deg,
+    hsl(var(--primary)),
+    hsl(var(--student-gold))
+  );
   color: hsl(var(--primary-foreground));
   font-size: 1.125rem;
   font-weight: 800;
@@ -181,7 +198,9 @@ body:has(.student-workspace, .student-entry) * {
   border-radius: 1rem;
   background: hsl(var(--background) / 0.55);
   padding: 1rem;
-  transition: border-color 0.2s, transform 0.2s;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
 }
 @media (hover: hover) {
   .student-tile:hover {
@@ -331,20 +350,43 @@ body:has(.student-workspace, .student-entry) * {
   animation: batch-both 5s ease-in-out infinite alternate;
 }
 @keyframes batch-morning {
-  from { transform: translate(12px, 50px); }
-  to { transform: translate(34px, 18px); }
+  from {
+    transform: translate(12px, 50px);
+  }
+  to {
+    transform: translate(34px, 18px);
+  }
 }
 @keyframes batch-evening {
-  from { transform: translate(86px, 18px); }
-  to { transform: translate(108px, 50px); }
+  from {
+    transform: translate(86px, 18px);
+  }
+  to {
+    transform: translate(108px, 50px);
+  }
 }
 @keyframes batch-both {
-  0% { transform: translate(12px, 50px); }
-  50% { transform: translate(60px, 6px); }
-  100% { transform: translate(108px, 50px); }
+  0% {
+    transform: translate(12px, 50px);
+  }
+  50% {
+    transform: translate(60px, 6px);
+  }
+  100% {
+    transform: translate(108px, 50px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .batch-arc--morning .batch-sun { animation: none; transform: translate(26px, 26px); }
-  .batch-arc--evening .batch-sun { animation: none; transform: translate(94px, 26px); }
-  .batch-arc--both .batch-sun { animation: none; transform: translate(60px, 6px); }
+  .batch-arc--morning .batch-sun {
+    animation: none;
+    transform: translate(26px, 26px);
+  }
+  .batch-arc--evening .batch-sun {
+    animation: none;
+    transform: translate(94px, 26px);
+  }
+  .batch-arc--both .batch-sun {
+    animation: none;
+    transform: translate(60px, 6px);
+  }
 }

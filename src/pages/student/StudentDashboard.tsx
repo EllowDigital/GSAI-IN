@@ -249,7 +249,10 @@ export default function StudentDashboard() {
               </h1>
               <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 {profile.program}
-                <span className="student-chip font-mono" aria-label="Student ID">
+                <span
+                  className="student-chip font-mono"
+                  aria-label="Student ID"
+                >
                   {profile.loginId}
                 </span>
               </p>
