@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import path from 'path';
 import { componentTagger } from 'lovable-tagger';
 import mkcert from 'vite-plugin-mkcert';
+import qrcode from 'qrcode-terminal';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
@@ -29,11 +30,36 @@ export default defineConfig(({ mode }) => {
   }
 
   const isDevelopment = mode === 'development';
+
   // The hosted preview supplies its own secure address and cannot install a local certificate.
   const localHttps =
     isDevelopment &&
     !process.env.LOVABLE_SANDBOX &&
     !process.env.LOVABLE_DEV_SERVER;
+
+  // Display only the first network URL provided by Vite.
+  const singleNetworkQr: Plugin = {
+    name: 'single-network-qr',
+
+    configureServer(server) {
+      server.httpServer?.once('listening', () => {
+        const networkUrl = server.resolvedUrls?.network?.[0];
+
+        if (!networkUrl) {
+          console.log('\n  No network URL available for QR code.\n');
+          return;
+        }
+
+        console.log('\n  Scan this QR code to open on mobile:\n');
+
+        qrcode.generate(networkUrl, {
+          small: true,
+        });
+
+        console.log(`\n  ${networkUrl}\n`);
+      });
+    },
+  };
 
   return {
     server: {
@@ -50,6 +76,9 @@ export default defineConfig(({ mode }) => {
       localHttps && mkcert(),
 
       react(),
+
+      // Automatically display only one compact network QR code.
+      isDevelopment && singleNetworkQr,
 
       // ARD supports both discovery names. Maintain just one public catalog.
       {
