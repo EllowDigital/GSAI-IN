@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { HelmetProvider } from 'react-helmet-async';
@@ -41,23 +45,46 @@ let container: HTMLDivElement;
 
 it('loads public lists and details with SDK builders that do not expose retry', async () => {
   api.channel.mockImplementation(() => ({
-    on() { return this; },
-    subscribe() { return this; },
+    on() {
+      return this;
+    },
+    subscribe() {
+      return this;
+    },
   }));
   api.from.mockImplementation(() => {
     let single = false;
     const builder = {
-      select() { return this; },
-      order() { return this; },
-      limit() { return this; },
-      ilike() { return this; },
-      lte() { return this; },
-      eq() { return this; },
-      abortSignal() { return this; },
-      maybeSingle() { single = true; return this; },
+      select() {
+        return this;
+      },
+      order() {
+        return this;
+      },
+      limit() {
+        return this;
+      },
+      ilike() {
+        return this;
+      },
+      lte() {
+        return this;
+      },
+      eq() {
+        return this;
+      },
+      abortSignal() {
+        return this;
+      },
+      maybeSingle() {
+        single = true;
+        return this;
+      },
       then(resolve: (value: unknown) => unknown) {
         return Promise.resolve({
-          data: single ? { id: 'detail', title: 'Loaded' } : [{ id: 'list', title: 'Loaded' }],
+          data: single
+            ? { id: 'detail', title: 'Loaded' }
+            : [{ id: 'list', title: 'Loaded' }],
           error: null,
         }).then(resolve);
       },
@@ -65,13 +92,30 @@ it('loads public lists and details with SDK builders that do not expose retry', 
     return builder;
   });
   function Reads() {
-    const results = [useEventsQuery(), useNewsQuery(), useGalleryQuery(), useBlogsQuery(),
-      usePublicEvent('detail'), usePublicNews('detail'), useQuery(publicBlog('detail'))];
-    return <p>{results.every((result) => result.isSuccess) ? 'All reads loaded' : 'Pending'}</p>;
+    const results = [
+      useEventsQuery(),
+      useNewsQuery(),
+      useGalleryQuery(),
+      useBlogsQuery(),
+      usePublicEvent('detail'),
+      usePublicNews('detail'),
+      useQuery(publicBlog('detail')),
+    ];
+    return (
+      <p>
+        {results.every((result) => result.isSuccess)
+          ? 'All reads loaded'
+          : 'Pending'}
+      </p>
+    );
   }
-  await act(async () => root.render(
-    <QueryClientProvider client={client}><Reads /></QueryClientProvider>
-  ));
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={client}>
+        <Reads />
+      </QueryClientProvider>
+    )
+  );
   await act(async () => {
     await vi.waitFor(() => expect(client.isFetching()).toBe(0));
   });

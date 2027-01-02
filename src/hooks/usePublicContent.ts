@@ -119,8 +119,9 @@ export function useEventsQuery(limit?: number) {
         .select(eventFields)
         .order('from_date', { ascending: false })
         .order('id', { ascending: false });
-      const { data, error } = await (size ? request.limit(size) : request)
-        .abortSignal(signal);
+      const { data, error } = await (
+        size ? request.limit(size) : request
+      ).abortSignal(signal);
       if (error) throw error;
       return data;
     },
@@ -137,8 +138,9 @@ export function useNewsQuery(limit?: number) {
         .select(newsFields)
         .ilike('status', 'published')
         .order('date', { ascending: false });
-      const { data, error } = await (size ? request.limit(size) : request)
-        .abortSignal(signal);
+      const { data, error } = await (
+        size ? request.limit(size) : request
+      ).abortSignal(signal);
       if (error) throw error;
       return data;
     },
@@ -168,8 +170,9 @@ export function useBlogsQuery(limit?: number) {
         .select('id,image_url,title,description,published_at')
         .lte('published_at', new Date().toISOString())
         .order('published_at', { ascending: false });
-      const { data, error } = await (size ? request.limit(size) : request)
-        .abortSignal(signal);
+      const { data, error } = await (
+        size ? request.limit(size) : request
+      ).abortSignal(signal);
       if (error) throw error;
       return data;
     },
