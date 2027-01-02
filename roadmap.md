@@ -48,12 +48,13 @@
 ### Homepage fitting and controls
 
 - Complete: one top-right icon-only pause/resume control, headline retained, automatic rotation continues on hover; full homepage checked at seven widths (320–2560px), with 13 related tests passing.
+- Complete: full white-and-ember headline retained with compact tablet/phone typography and a shorter artwork area; verified at eight widths (320–2560px), with 13 related tests passing.
 
 ### Walking Presenter Explainers
 
 Separate walk-and-talk videos, made one at a time with the owner's approval of each plan before filming.
 
-- "Your first class": script, storyboard, presenter and four scene images approved. Awaiting video quality choice (360p or 720p) before filming.
+- "Your first class": script, storyboard, presenter and four scene images approved; owner selected 720p. Filming waits for sufficient credits (estimated 7.2; current balance 5).
 - "Best start for beginners": next.
 - "When children can start": queued.
 - "How to enrol": queued.

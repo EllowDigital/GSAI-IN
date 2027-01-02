@@ -128,13 +128,8 @@ export default function HeroSection() {
             <RankStripes /> Ghatak Sports Academy India
           </p>
           <h1 id="academy-title">
-            Martial arts <br />
-            in Lucknow.
-            <br />
-            <span>
-              Train with <br />
-              purpose.
-            </span>
+            <span className="hero-title-location">Martial arts <br />in Lucknow.</span>{' '}
+            <span className="hero-title-purpose">Train with <br />purpose.</span>
           </h1>
           <p className="hero-description">
             Explore karate, taekwondo, boxing and MMA classes for children,

@@ -50,7 +50,12 @@
   font-weight: 700;
   margin-block: 1.3rem;
 }
-.hero-copy h1 span {
+.hero-copy h1 .hero-title-location {
+  display: block;
+  color: hsl(var(--bone));
+}
+.hero-copy h1 .hero-title-purpose {
+  display: block;
   color: hsl(var(--ember));
 }
 .hero-description {
@@ -571,7 +576,7 @@
     display: none;
   }
   .hero-photos {
-    --hero-art-height: clamp(12rem, 43vw, 26rem);
+    --hero-art-height: clamp(10rem, 32vw, 22rem);
     position: relative;
     inset: auto;
     display: grid;
@@ -610,18 +615,19 @@
     padding-block: 1.75rem 1.5rem;
   }
   .public-content .hero-copy h1 {
-    max-width: 44rem;
+    max-width: 100%;
     font-size: clamp(2rem, 6.3vw, 3.75rem);
     line-height: 1.06;
     margin-block: 1rem;
     letter-spacing: -0.05em;
   }
-  .hero-copy h1 br:first-of-type,
-  .hero-copy h1 span br {
+  .hero-copy h1 br {
     display: none;
   }
-  .hero-copy h1 span {
-    display: inline;
+  .hero-copy h1 .hero-title-location,
+  .hero-copy h1 .hero-title-purpose {
+    display: block;
+    text-wrap: balance;
   }
   .hero-description {
     max-width: 40rem;
@@ -671,6 +677,18 @@
   }
 }
 @media (max-width: 480px) {
+  .public-content .hero-copy h1 {
+    font-size: clamp(1.85rem, 8.2vw, 2.5rem);
+    line-height: 1.08;
+  }
+  .hero-copy {
+    padding-top: 1rem;
+  }
+  .hero-copy .gs-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    gap: 0.5rem;
+  }
   .hero-actions {
     flex-direction: column;
   }
