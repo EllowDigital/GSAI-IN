@@ -103,8 +103,8 @@ export default function ProgramFinderPage() {
   return (
     <>
       <Seo page="/program-finder" />
-      <div className="public-page-container bg-ink-deep pb-20 pt-4 sm:pt-7 font-body text-bone">
-        <div className="mx-auto max-w-7xl">
+      <div className="program-finder public-page-container bg-ink-deep pb-20 pt-4 sm:pt-7 font-body text-bone">
+        <div className="mx-auto max-w-[68rem]">
           <PublicPageIntro
             embedded
             eyebrow="AI program finder"
@@ -115,8 +115,8 @@ export default function ProgramFinderPage() {
             description="New to martial arts or ready for your next challenge? Share a little about yourself and let our AI guide suggest an academy program that fits."
           />
           <AcademyExplainer embedded />
-          <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <form onSubmit={submit} className="gs-card p-5 sm:p-7">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+            <form onSubmit={submit} className="gs-card min-w-0 p-4 sm:p-6">
               <div className="mb-6 flex flex-wrap gap-2 items-center justify-between">
                 <h2 className="font-display text-2xl">Your starting point</h2>
                 <span className="text-xs text-bone/65">3 quick questions</span>
@@ -246,6 +246,7 @@ export default function ProgramFinderPage() {
               aria-label="Your program guidance"
               aria-live="polite"
               aria-busy={mutation.isPending}
+              className="min-w-0"
             >
               {mutation.isPending ? (
                 <div className="gs-card p-6">
@@ -376,16 +377,16 @@ export default function ProgramFinderPage() {
                   </div>
                 </>
               ) : (
-                <div className="rounded-xl border border-dashed border-ink-line/60 bg-ink/50 p-8 sm:p-10">
-                  <Target className="mb-6 h-12 w-12 text-ember" />
-                  <h2 className="font-display text-4xl">
+                <div className="rounded-xl border border-dashed border-ink-line/60 bg-ink/50 p-5 sm:p-7">
+                  <Target className="mb-4 h-9 w-9 text-ember" />
+                  <h2 className="font-display text-3xl">
                     One goal. Many paths.
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-bone/60">
                     Your guidance will appear here, with reasons for each
                     recommendation and a clear path to enrolment.
                   </p>
-                  <div className="mt-7 space-y-4 border-t border-ink-line/40 pt-6">
+                  <div className="mt-5 space-y-3 border-t border-ink-line/40 pt-4">
                     {[
                       'Programs matched to your age and experience',
                       'Reasons tailored to your training interests',

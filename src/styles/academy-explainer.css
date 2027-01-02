@@ -147,6 +147,61 @@
 .academy-explainer-embedded .gs-title {
   font-size: clamp(1.8rem, 3vw, 2.8rem);
 }
+.program-finder .academy-explainer-embedded {
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  margin-bottom: 1.5rem;
+}
+.program-finder .academy-explainer-inner {
+  gap: 1.25rem;
+}
+.public-content .program-finder .academy-explainer-copy .gs-title {
+  margin-top: 0.65rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.12;
+}
+.program-finder .academy-explainer-description {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.program-finder .academy-explainer-steps {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+.program-finder .academy-explainer-steps li {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.4rem;
+}
+.program-finder .academy-explainer-steps li > span {
+  font-size: 1.1rem;
+}
+.program-finder .academy-explainer-player {
+  width: 100%;
+  max-width: 28rem;
+  justify-self: center;
+}
+.program-finder .academy-explainer-meta {
+  gap: 0.5rem 1rem;
+  padding-top: 0.75rem;
+}
+@media (min-width: 48rem) {
+  .program-finder .academy-explainer-embedded .academy-explainer-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .program-finder .academy-explainer-embedded .academy-explainer-player {
+    max-width: 28rem;
+    justify-self: end;
+  }
+}
+@media (max-width: 63.99rem) {
+  .program-finder .intro-body .gs-title {
+    font-size: clamp(2rem, 5.5vw, 2.8rem);
+  }
+}
 @media (min-width: 48rem) {
   .academy-explainer-embedded .academy-explainer-inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
