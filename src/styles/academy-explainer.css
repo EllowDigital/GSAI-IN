@@ -147,6 +147,20 @@
 .academy-explainer-embedded .gs-title {
   font-size: clamp(1.8rem, 3vw, 2.8rem);
 }
+@media (min-width: 48rem) {
+  .academy-explainer-embedded .academy-explainer-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  .academy-explainer-embedded .academy-explainer-player {
+    width: 100%;
+    max-width: 34rem;
+    justify-self: end;
+  }
+  .academy-explainer-embedded .gs-title {
+    font-size: clamp(1.65rem, 2.4vw, 2.35rem);
+  }
+}
 @media (min-width: 64rem) {
   .academy-explainer:not(.academy-explainer-embedded) .academy-explainer-inner {
     grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
