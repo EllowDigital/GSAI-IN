@@ -191,7 +191,7 @@ export default function HeroSection() {
       >
         {paths.map(({ url, label, title, icon }) => (
           <Link to={url} key={url}>
-            <span aria-hidden className="shrink-0 text-ember">
+            <span aria-hidden className="hero-path-icon shrink-0 text-ember">
               {icon}
             </span>
             <span>

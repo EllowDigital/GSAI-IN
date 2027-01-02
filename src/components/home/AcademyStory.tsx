@@ -7,7 +7,7 @@ export default function AcademyStory() {
     <section
       id="about"
       aria-labelledby="story-title"
-      className="section-shell gs-section"
+      className="section-shell gs-section gs-section-alt"
     >
       <div className="section-stack">
         <div className="grid items-end gap-5 lg:grid-cols-2 lg:gap-16">

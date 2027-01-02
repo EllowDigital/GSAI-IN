@@ -35,7 +35,7 @@ export default function AcademyExplainer({
       className={
         embedded
           ? 'academy-explainer academy-explainer-embedded'
-          : 'academy-explainer section-shell gs-section gs-section-alt'
+          : 'academy-explainer section-shell gs-section'
       }
       aria-labelledby={titleId}
     >

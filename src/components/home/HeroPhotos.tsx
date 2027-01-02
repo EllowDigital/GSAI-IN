@@ -151,20 +151,42 @@ export default function HeroPhotos() {
           }}
         />
       ))}
-      {!reduced && (
-        <button
-          type="button"
-          className="hero-photo-toggle"
-          aria-label={paused ? 'Resume hero slideshow' : 'Pause hero slideshow'}
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? (
-            <Play size={15} aria-hidden />
-          ) : (
-            <Pause size={15} aria-hidden />
-          )}
-        </button>
-      )}
+      <div className="hero-media-bar">
+        <div className="hero-slide-dots" role="group" aria-label="Hero slides">
+          {photos.map((photo, index) => (
+            <button
+              key={photo.label}
+              type="button"
+              className="hero-slide-dot"
+              data-active={index === active}
+              aria-label={`Show slide ${index + 1}: ${photo.label}`}
+              aria-current={index === active ? 'true' : undefined}
+              onClick={() => {
+                requestPhoto(index);
+                setActive(index);
+              }}
+            >
+              <span className="sr-only">{photo.label}</span>
+            </button>
+          ))}
+        </div>
+        {!reduced && (
+          <button
+            type="button"
+            className="hero-photo-toggle"
+            aria-label={
+              paused ? 'Resume hero slideshow' : 'Pause hero slideshow'
+            }
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? (
+              <Play size={15} aria-hidden />
+            ) : (
+              <Pause size={15} aria-hidden />
+            )}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

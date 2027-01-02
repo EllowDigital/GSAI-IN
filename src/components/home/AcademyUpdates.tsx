@@ -1,17 +1,29 @@
 import { PublicSkeleton } from '@/components/public/PublicLoading';
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpenText,
+  CalendarDays,
+  Images,
+  Newspaper,
+  Trophy,
+} from 'lucide-react';
+
+const loaders = [
+  () => import('./GallerySection'),
+  () => import('./EventsSection'),
+  () => import('./UpcomingCompetitionsSection'),
+  () => import('./NewsSection'),
+  () => import('./BlogNewsSection'),
+];
 
 const feeds = [
-  { label: 'Gallery', component: lazy(() => import('./GallerySection')) },
-  { label: 'Events', component: lazy(() => import('./EventsSection')) },
-  {
-    label: 'Competitions',
-    component: lazy(() => import('./UpcomingCompetitionsSection')),
-  },
-  { label: 'News', component: lazy(() => import('./NewsSection')) },
-  { label: 'Blog', component: lazy(() => import('./BlogNewsSection')) },
+  { label: 'Gallery', Icon: Images, component: lazy(loaders[0]) },
+  { label: 'Events', Icon: CalendarDays, component: lazy(loaders[1]) },
+  { label: 'Competitions', Icon: Trophy, component: lazy(loaders[2]) },
+  { label: 'News', Icon: Newspaper, component: lazy(loaders[3]) },
+  { label: 'Blog', Icon: BookOpenText, component: lazy(loaders[4]) },
 ];
 
 export default function AcademyUpdates() {
@@ -39,15 +51,18 @@ export default function AcademyUpdates() {
           aria-label="Choose an academy update"
           className="feed-chooser"
         >
-          {feeds.map(({ label }, index) => (
+          {feeds.map(({ label, Icon }, index) => (
             <button
               type="button"
               key={label}
               aria-pressed={index === selected}
               aria-controls="academy-feed"
+              onMouseEnter={() => void loaders[index]()}
+              onFocus={() => void loaders[index]()}
               onClick={() => setSelected(index)}
             >
-              {label}
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <span>{label}</span>
             </button>
           ))}
         </div>

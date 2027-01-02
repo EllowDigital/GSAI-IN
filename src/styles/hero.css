@@ -156,12 +156,55 @@
   background: black;
 }
 
-/* One unobtrusive control, always clear of navigation and copy. */
-.hero-photo-toggle {
+/* One unobtrusive control bar, always clear of navigation and copy. */
+.hero-media-bar {
   position: absolute;
-  top: calc(var(--nav-clearance) + 1rem);
+  top: calc(var(--nav-clearance) + 0.9rem);
   right: var(--gutter);
   z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+.hero-slide-dots {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.35rem;
+  height: 2.75rem;
+  border: 1px solid hsl(var(--bone) / 0.22);
+  border-radius: 999px;
+  background: hsl(var(--ink-deep) / 0.72);
+  backdrop-filter: blur(10px);
+}
+.hero-slide-dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.25rem;
+  cursor: pointer;
+}
+.hero-slide-dot::after {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: hsl(var(--bone) / 0.45);
+  transition:
+    width 0.25s var(--ease),
+    background-color 0.25s;
+}
+.hero-slide-dot[data-active='true']::after {
+  width: 1.35rem;
+  background: hsl(var(--ember));
+}
+.hero-slide-dot:is(:hover, :focus-visible)::after {
+  background: hsl(var(--bone));
+}
+.hero-slide-dot[data-active='true']:is(:hover, :focus-visible)::after {
+  background: hsl(var(--ember-strong));
+}
+.hero-photo-toggle {
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -170,15 +213,16 @@
   border-radius: 50%;
   background: hsl(var(--ink-deep) / 0.8);
   color: hsl(var(--bone));
+  backdrop-filter: blur(10px);
   pointer-events: auto;
 }
 .hero-photo-toggle:is(:hover, :focus-visible) {
   border-color: hsl(var(--ember));
   color: hsl(var(--ember));
 }
-.hero-photo-toggle:focus-visible {
+:is(.hero-photo-toggle, .hero-slide-dot):focus-visible {
   outline: 2px solid hsl(var(--ember));
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .hero-visual-note {
   position: absolute;
@@ -240,8 +284,13 @@
   position: relative;
   overflow: hidden;
   height: 8rem;
-  border-radius: 0.5rem;
+  border-radius: 0.85rem;
+  border: 1px solid hsl(var(--bone) / 0.14);
   isolation: isolate;
+  transition: border-color 0.25s;
+}
+.hero-story-photo:hover {
+  border-color: hsl(var(--ember) / 0.55);
 }
 .hero-story-photo img {
   width: 100%;
@@ -270,16 +319,34 @@
 .hero-paths {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding-block: 2rem;
+  padding-block: 1.5rem 2rem;
 }
 .hero-paths a {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  padding: 0.4rem clamp(1rem, 2.6vw, 3rem);
-  font-size: clamp(1rem, 1.4vw, 1.3rem);
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 2.2vw, 2.25rem);
+  border-radius: 0.9rem;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
   font-weight: 600;
   letter-spacing: -0.03em;
+  transition: background-color 0.22s;
+}
+.hero-paths a:hover {
+  background-color: hsl(var(--bone) / 0.035);
+}
+.hero-path-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.8rem;
+  border: 1px solid hsl(var(--ember) / 0.26);
+  background: hsl(var(--ember) / 0.08);
+}
+.hero-path-icon svg {
+  width: 1.65rem;
+  height: 1.65rem;
 }
 .hero-paths small {
   display: block;
@@ -380,7 +447,7 @@
     padding-inline: 1.15rem;
     font-size: 0.9rem;
   }
-  .hero-photo-toggle {
+  .hero-media-bar {
     top: calc(var(--nav-clearance) + 0.75rem);
   }
   .hero-visual-note {
@@ -458,9 +525,21 @@
         transparent 100%
       );
   }
-  .hero-photo-toggle {
+  .hero-media-bar {
     top: calc(var(--nav-clearance) + 0.35rem);
     right: var(--gutter);
+  }
+  .hero-slide-dots {
+    height: 2.5rem;
+    padding-inline: 0.25rem;
+  }
+  .hero-slide-dot {
+    width: 1.35rem;
+    height: 2rem;
+  }
+  .hero-photo-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
   }
   .hero-visual-note {
     bottom: 0.65rem;
@@ -535,6 +614,7 @@
   .hero-paths a,
   .hero-paths a + a {
     padding: 1rem 0;
+    border-radius: 0;
     border-left: 0;
     border-top: 1px solid hsl(var(--bone) / 0.14);
     gap: 1rem;

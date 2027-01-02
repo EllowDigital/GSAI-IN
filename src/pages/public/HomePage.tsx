@@ -29,10 +29,16 @@ const AcademyExplainer = lazy(
 const AcademyUpdates = lazy(() => import('@/components/home/AcademyUpdates'));
 const ContactSection = lazy(() => import('@/components/home/ContactSection'));
 
-function SectionSkeleton({ height }: { height: number }) {
+function SectionSkeleton({
+  height,
+  alt = false,
+}: {
+  height: number;
+  alt?: boolean;
+}) {
   return (
     <div
-      className="bg-ink px-6 py-12"
+      className={alt ? 'bg-ink-deep px-6 py-12' : 'bg-ink px-6 py-12'}
       style={{ minHeight: height }}
       aria-hidden="true"
     >
@@ -76,10 +82,12 @@ function DeferredSection({
   id,
   children,
   minHeight = 220,
+  alt = false,
 }: {
   id?: string;
   children: ReactNode;
   minHeight?: number;
+  alt?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [shouldRender, setShouldRender] = useState(
@@ -107,7 +115,7 @@ function DeferredSection({
       data-deferred-section="true"
     >
       {shouldRender && (
-        <Suspense fallback={<SectionSkeleton height={minHeight} />}>
+        <Suspense fallback={<SectionSkeleton height={minHeight} alt={alt} />}>
           {children}
         </Suspense>
       )}
@@ -129,7 +137,7 @@ export default function Index() {
         <DeferredSection id="academy-life" minHeight={860}>
           <AcademyLife />
         </DeferredSection>
-        <DeferredSection id="training-film" minHeight={560}>
+        <DeferredSection id="training-film" minHeight={560} alt>
           <TrainingFilm
             story="/assets/videos/training-story-narrated.mp4"
             poster="/assets/videos/training-poster.webp"
@@ -138,13 +146,13 @@ export default function Index() {
         <DeferredSection id="academy-explainer" minHeight={580}>
           <AcademyExplainer />
         </DeferredSection>
-        <DeferredSection id="updates" minHeight={920}>
+        <DeferredSection id="updates" minHeight={920} alt>
           <AcademyUpdates />
         </DeferredSection>
         <DeferredSection id="first-session" minHeight={780}>
           <FirstSessionStory />
         </DeferredSection>
-        <DeferredSection id="contact" minHeight={800}>
+        <DeferredSection id="contact" minHeight={800} alt>
           <ContactSection />
         </DeferredSection>
       </div>

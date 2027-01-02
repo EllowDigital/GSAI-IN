@@ -238,17 +238,32 @@
   align-items: flex-start;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.9rem;
   height: 100%;
-  padding: clamp(1rem, 1.6vw, 1.5rem);
+  padding: clamp(1rem, 1.5vw, 1.4rem);
   text-align: left;
-  font-size: clamp(0.9rem, 1.2vw, 1.12rem);
+  font-size: clamp(0.95rem, 1.2vw, 1.12rem);
   line-height: 1.25;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
+.discipline-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.discipline-title {
+  color: hsl(var(--bone));
+}
+.discipline-desc {
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: hsl(var(--bone) / 0.62);
+}
 .discipline-link > svg:first-child {
-  width: clamp(2.6rem, 4vw, 3.5rem);
+  width: clamp(2.4rem, 3.8vw, 3.25rem);
 }
 .discipline-link .go-to-program {
   position: absolute;
@@ -272,26 +287,37 @@
   gap: 0.35rem;
   margin-block: 1.7rem;
   width: fit-content;
+  max-width: 100%;
   border-radius: 1.8rem;
-  padding: 0.3rem;
+  padding: 0.35rem;
 }
 .feed-chooser button {
-  padding: 0.5rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1.05rem;
   border-radius: 2rem;
   min-height: 2.75rem;
-  font-size: 0.9rem;
-  color: hsl(var(--bone) / 0.8);
+  font-size: 0.88rem;
+  color: hsl(var(--bone) / 0.82);
   font-weight: 500;
   transition:
     background-color 0.24s,
-    color 0.24s;
+    color 0.24s,
+    border-color 0.24s;
 }
 .feed-chooser button:hover {
   background-color: hsl(var(--bone) / 0.08);
+  color: hsl(var(--bone));
 }
 .feed-chooser button[aria-pressed='true'] {
-  background-color: hsl(var(--bone));
-  color: hsl(var(--ink-deep));
+  background-color: hsl(var(--ember));
+  color: hsl(var(--ember-foreground));
+  font-weight: 600;
+}
+.academy-feed {
+  min-height: 20rem;
 }
 .home-gallery {
   display: grid;
@@ -336,9 +362,13 @@
   .discipline-link {
     align-items: center;
     justify-content: center;
-    padding: 1rem 0.35rem;
-    font-size: clamp(0.75rem, 3vw, 0.95rem);
-    gap: 0.7rem;
+    text-align: center;
+    padding: 0.95rem 0.45rem;
+    font-size: clamp(0.78rem, 3vw, 0.95rem);
+    gap: 0.55rem;
+  }
+  .discipline-desc {
+    display: none;
   }
   .discipline-link .go-to-program {
     display: none;
@@ -348,8 +378,11 @@
     padding: 0;
   }
   .feed-chooser button {
-    padding: 0.5rem 0.8rem;
+    padding: 0.5rem 0.85rem;
     border: 1px solid hsl(var(--bone) / 0.16);
+  }
+  .feed-chooser button[aria-pressed='true'] {
+    border-color: hsl(var(--ember));
   }
   .public-content-home .training-story {
     gap: 1rem;
@@ -392,19 +425,15 @@
 
 @media (max-width: 34rem) {
   .home-updates .feed-chooser {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     width: 100%;
     gap: 0.5rem;
   }
-  .feed-chooser button {
-    grid-column: span 1;
-    font-size: 0.81rem;
-    min-width: 0;
-    padding-inline: 0.25rem;
-  }
-  .feed-chooser button:nth-child(-n + 3) {
-    grid-column: span 2;
+  .home-updates .feed-chooser button {
+    flex: 1 1 auto;
+    font-size: 0.82rem;
+    padding-inline: 0.85rem;
   }
 
   .training-cover .gs-eyebrow {

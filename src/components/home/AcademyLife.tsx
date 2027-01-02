@@ -7,7 +7,7 @@ import { AcademyMark } from '@/components/icons/AcademyMarks';
 export function AcademyLife() {
   return (
     <section
-      className="section-shell gs-section gs-section-alt academy-life"
+      className="section-shell gs-section academy-life"
       aria-labelledby="life-title"
     >
       <div className="section-stack">

@@ -352,12 +352,32 @@ export default function ContactSection({
                   Call us
                 </a>
               </div>
+              <div className="mt-7 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-ink-line/60 bg-ink/70 p-4">
+                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ember">
+                    <MapPin aria-hidden className="size-3.5" /> Indira Nagar
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-bone/75">
+                    {ADDRESS}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-ink-line/60 bg-ink/70 p-4">
+                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ember">
+                    <Clock aria-hidden className="size-3.5" /> Matiyari &amp;
+                    Batches
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-bone/75">
+                    Hardasi Kheda, Deva Road · Call to confirm trial class
+                    timings.
+                  </p>
+                </div>
+              </div>
               <div className="mt-5 flex flex-wrap gap-x-6">
                 <Link to="/contact#location" className="gs-link">
                   Directions <ArrowRight className="size-4" aria-hidden />
                 </Link>
                 <Link to="/faq" className="gs-link">
-                  Fees & FAQs <ArrowRight className="size-4" aria-hidden />
+                  Fees &amp; FAQs <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
             </div>

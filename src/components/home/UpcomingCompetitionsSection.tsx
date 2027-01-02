@@ -2,6 +2,7 @@ import {
   PublicSkeleton,
   ListingNotice,
 } from '@/components/public/PublicLoading';
+import { SectionHeader } from '@/components/home/SectionHeader';
 import { usePublicCollection } from '@/hooks/usePublicContent';
 import React from 'react';
 
@@ -68,6 +69,13 @@ export default function UpcomingCompetitionsSection() {
     return (
       <section id="competitions" className="feed-content">
         <div className="section-stack">
+          <SectionHeader
+            compact
+            eyebrow="Tournaments"
+            title="Upcoming"
+            accent="Competitions"
+            description="Track scheduled championships and register directly through the Student Portal."
+          />
           <p className="text-bone/75">
             No upcoming competitions right now. Browse past results.
           </p>
@@ -80,6 +88,13 @@ export default function UpcomingCompetitionsSection() {
   return (
     <section id="competitions" className="feed-content">
       <div className="section-stack">
+        <SectionHeader
+          compact
+          eyebrow="Tournaments"
+          title="Upcoming"
+          accent="Competitions"
+          description="Track scheduled championships and register directly through the Student Portal."
+        />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <p className="text-bone/75">
             Log in to the Student Portal to register.

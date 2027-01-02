@@ -58,13 +58,18 @@ export default function TrainingStory({ home = false }: { home?: boolean }) {
     <div ref={host} className="training-story">
       {chapters.map(({ scene, mark, title, description, step, detail }, i) => (
         <Fragment key={scene}>
-          <div className={'story-frame frame-' + scene}>
+          <div
+            className={'story-frame frame-' + scene + ' border border-bone/10'}
+          >
             {near && <AcademyPhoto scene={scene} />}
           </div>
           <div className="story-chapter">
-            <div className="flex items-center gap-5 text-ember">
+            <div className="flex items-center gap-4 text-ember">
               <AcademyMark kind={mark} className="story-mark size-12" />
-              <span aria-hidden="true" className="story-counter">
+              <span
+                aria-hidden="true"
+                className="story-counter rounded-full border border-ember/25 bg-ember/10 px-3 py-1"
+              >
                 0{i + 1} <span className="text-bone/60"> / 03</span>
               </span>
             </div>
