@@ -82,6 +82,16 @@ async function fixture(name, { denied = false, members = [member] } = {}) {
       gte() {
         return this;
       },
+      is() {
+        return this;
+      },
+      ilike(_column, value) {
+        this.onFile = [row.parent_email, row.student_email].includes(value);
+        return this;
+      },
+      limit() {
+        return { data: this.onFile ? [row] : [] };
+      },
       order() {
         return this;
       },
@@ -154,6 +164,10 @@ it('restricts public submissions to configured academy inboxes', async () => {
   expect(bodyAt().text).toContain(row.student_email);
   expect(bodyAt().text).not.toContain('fake');
   expect(fetch).toHaveBeenCalledTimes(1);
+  // The application is claimed before sending, so it notifies staff once.
+  expect(api.log).toHaveBeenCalledWith({
+    staff_notified_at: expect.any(String),
+  });
 });
 it.each(['contacted', 'rejected'])(
   'uses both saved contacts on %s',
@@ -216,6 +230,9 @@ it('sends the edited fee message, period, amount and actual portal link', async 
     message: 'Please confirm payment.',
   };
   expect((await api.send({ ...payload, to: 'broken' })).status).toBe(400);
+  // An address that is not saved on any student record is refused.
+  expect((await api.send({ ...payload, to: address })).status).toBe(400);
+  expect(fetch).not.toHaveBeenCalled();
   expect((await api.send({ ...payload, to: row.parent_email })).ok).toBe(true);
   expect(bodyAt().text).toContain(payload.message);
   expect(bodyAt().text).toContain('₹2,500');expect(bodyAt().text).toContain('बकाया राशि');

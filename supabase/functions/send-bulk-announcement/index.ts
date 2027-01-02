@@ -13,7 +13,6 @@ interface Payload {
   endDate?: string | null;
   location?: string | null;
   pageUrl?: string | null;
-  testRecipient?: string | null;
 }
 
 Deno.serve(
@@ -69,41 +68,35 @@ Deno.serve(
           { status: 400 }
         );
       const addresses = new Set<string>();
-      const testRecipient = payload.testRecipient?.trim();
-      if (testRecipient) {
-        if (!recipients(testRecipient).length)
-          return Response.json({ error: 'Invalid recipient' }, { status: 400 });
-        addresses.add(testRecipient.toLowerCase());
-      } else {
+      // Recipients always come from saved academy records, never the request.
+      for (let start = 0; ; start += 500) {
+        const { data, error } = await supabaseAdmin
+          .from('enrollment_requests')
+          .select('parent_email,student_email')
+          .eq('status', 'approved')
+          .order('id')
+          .range(start, start + 499);
+        if (error) throw error;
+        for (const row of data)
+          for (const email of recipients(row.student_email, row.parent_email))
+            addresses.add(email);
+        if (data.length < 500) break;
+      }
+      // Batch timings concern every current student, including those added
+      // directly by the academy without an online admission request.
+      if (type === 'batch')
         for (let start = 0; ; start += 500) {
           const { data, error } = await supabaseAdmin
-            .from('enrollment_requests')
-            .select('parent_email,student_email')
-            .eq('status', 'approved')
+            .from('students')
+            .select('parent_email')
             .order('id')
             .range(start, start + 499);
           if (error) throw error;
           for (const row of data)
-            for (const email of recipients(row.student_email, row.parent_email))
+            for (const email of recipients(row.parent_email))
               addresses.add(email);
           if (data.length < 500) break;
         }
-        // Batch timings concern every current student, including those added
-        // directly by the academy without an online admission request.
-        if (type === 'batch')
-          for (let start = 0; ; start += 500) {
-            const { data, error } = await supabaseAdmin
-              .from('students')
-              .select('parent_email')
-              .order('id')
-              .range(start, start + 499);
-            if (error) throw error;
-            for (const row of data)
-              for (const email of recipients(row.parent_email))
-                addresses.add(email);
-            if (data.length < 500) break;
-          }
-      }
       const page = payload.pageUrl?.startsWith(site + '/')
         ? payload.pageUrl
         : site + '/' + (type === 'competition' ? 'competitions' : 'events');

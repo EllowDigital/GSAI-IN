@@ -82,12 +82,16 @@ Deno.serve(
         { auth: { persistSession: false, autoRefreshToken: false } }
       );
       // Never send client-supplied addresses or unverified enrollment details.
+      // Each fresh application can notify the academy exactly once: the
+      // claim below is atomic, so a repeated or replayed reference does nothing.
       const { data, error } = await db
         .from('enrollment_requests')
-        .select(enrollmentFields)
+        .update({ staff_notified_at: new Date().toISOString() })
         .eq('id', enrollmentId)
         .eq('status', 'pending')
-        .gte('created_at', new Date(Date.now() - 3600000).toISOString())
+        .is('staff_notified_at', null)
+        .gte('created_at', new Date(Date.now() - 900000).toISOString())
+        .select(enrollmentFields)
         .single();
       if (error || !data)
         return Response.json(
@@ -104,6 +108,12 @@ Deno.serve(
         submission(data),
         'submission/' + data.id
       );
+      // Release the claim only when nothing was sent, so the form can retry.
+      if (!result.ok)
+        await db
+          .from('enrollment_requests')
+          .update({ staff_notified_at: null })
+          .eq('id', enrollmentId);
       return Response.json(
         { success: result.ok },
         { status: result.ok ? 200 : 502 }

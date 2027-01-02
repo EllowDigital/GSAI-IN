@@ -53,7 +53,15 @@ export async function issuePin(
   loginId: string,
   year: string
 ) {
-  const password = 'GSAI-STUDENT-' + year;
+  // A fresh random temporary password each time: nothing about it can be
+  // worked out from the admission year or the Student ID.
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const password =
+    'GSAI-STUDENT-' +
+    Array.from(
+      crypto.getRandomValues(new Uint8Array(8)),
+      (n) => alphabet[n % 32]
+    ).join('');
   for (let i = 0; i < 20; i++) {
     const code = randomPin(year);
     const { data, error } = await db.rpc('issue_student_pin', {
@@ -97,7 +105,11 @@ export async function verifyPin(
     );
   const login =
     typeof body.login_id === 'string' ? body.login_id.trim().toUpperCase() : '';
-  const { temporary_password: password, pin } = body;
+  const { pin } = body;
+  const password =
+    typeof body.temporary_password === 'string'
+      ? body.temporary_password.trim().toUpperCase()
+      : null;
   const denied = () =>
     Response.json(
       { error: 'Check your details or request a fresh PIN.' },
@@ -106,7 +118,7 @@ export async function verifyPin(
   if (
     !/^GSAI-\d{2}-\d{3,19}$/.test(login) ||
     typeof password !== 'string' ||
-    !/^GSAI-STUDENT-\d{4}$/.test(password) ||
+    !/^GSAI-STUDENT-[A-Z0-9]{4,12}$/.test(password) ||
     typeof pin !== 'string' ||
     !/^\d{4}$/.test(pin)
   )

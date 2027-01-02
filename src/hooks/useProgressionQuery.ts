@@ -303,9 +303,11 @@ export function useProgressionQuery(filters: ProgressionFilters = {}) {
   const promoteMutation = useMutation({
     mutationFn: async ({
       id,
+      fromBeltId,
       nextBelt,
     }: {
       id: string;
+      fromBeltId: string;
       nextBelt: {
         id: string;
         color: string;
@@ -313,7 +315,9 @@ export function useProgressionQuery(filters: ProgressionFilters = {}) {
         requirements: Record<string, unknown>[] | null;
       };
     }) => {
-      const { error } = await supabase
+      // Promote only the record the admin was looking at: if it has since
+      // been promoted or re-assessed, nothing is overwritten.
+      const { data, error } = await supabase
         .from('student_progress')
         .update({
           belt_level_id: nextBelt.id,
@@ -321,9 +325,16 @@ export function useProgressionQuery(filters: ProgressionFilters = {}) {
           assessment_date: null,
           coach_notes: null,
         })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('status', 'passed')
+        .eq('belt_level_id', fromBeltId)
+        .select('id');
 
       if (error) throw error;
+      if (!data?.length)
+        throw new Error(
+          'This record has changed since you opened it. Refresh and try again.'
+        );
       return { id, nextBelt };
     },
     onMutate: async ({ id, nextBelt }) => {

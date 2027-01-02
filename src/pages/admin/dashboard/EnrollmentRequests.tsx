@@ -277,7 +277,7 @@ export default function EnrollmentRequestsManager() {
           reviewed_at: new Date().toISOString(),
         })
         .eq('id', id)
-        .neq('status', 'approved')
+        .in('status', ['pending', 'contacted'])
         .select('id')
         .single();
       if (error) throw error;

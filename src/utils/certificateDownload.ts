@@ -61,7 +61,7 @@ export const downloadCertificateFile = async ({
 
   const { data, error } = await client.storage
     .from('certificates')
-    .createSignedUrl(storagePath, 3600, { download: safeName });
+    .createSignedUrl(storagePath, 60, { download: safeName });
 
   if (error || !data?.signedUrl) {
     throw error || new Error('Failed to create certificate URL.');

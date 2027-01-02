@@ -710,6 +710,7 @@ export type Database = {
           rejected_email_sent_at: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          staff_notified_at: string | null
           status: string
           student_email: string | null
           student_name: string
@@ -737,6 +738,7 @@ export type Database = {
           rejected_email_sent_at?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          staff_notified_at?: string | null
           status?: string
           student_email?: string | null
           student_name: string
@@ -763,6 +765,7 @@ export type Database = {
           rejected_email_sent_at?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          staff_notified_at?: string | null
           status?: string
           student_email?: string | null
           student_name?: string
@@ -1752,10 +1755,6 @@ export type Database = {
         Returns: number
       }
       is_academy_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      is_progress_status_unchanged: {
-        Args: { new_status: string; row_id: string }
-        Returns: boolean
-      }
       issue_student_pin: {
         Args: { p_auth: string; p_digest: string; p_tag: string }
         Returns: string

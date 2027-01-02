@@ -183,14 +183,15 @@ describe('student account functions', () => {
       expect(api.updateUserById).not.toHaveBeenCalled();
     }
   );
-  it('uses the admission year and a unique private code for every account', async () => {
+  it('uses a random temporary password and a unique private code for every account', async () => {
     const api = fixture(create);
     const res = await api.send();
     expect(res.headers.get('cache-control')).toBe('no-store');
     const first = await res.json();
     const second = await (await api.send()).json();
     expect(first.login_id).toBe('GSAI-26-001');
-    expect(first.default_password).toBe('GSAI-STUDENT-2026');
+    expect(first.default_password).toMatch(/^GSAI-STUDENT-[A-HJ-NP-Z2-9]{8}$/);
+    expect(second.default_password).not.toBe(first.default_password);
     expect(first.activation_code).toMatch(/^[1-9]\d{3}$/);
     expect(second.activation_code).toHaveLength(4);
     const stored=api.rpc.mock.calls[1][1];
@@ -214,7 +215,7 @@ describe('student account functions', () => {
     const res = await (await api.send(approve)).json();
     expect(res).toMatchObject({
       login_id: 'GSAI-27-001',
-      default_password: 'GSAI-STUDENT-2027',
+      default_password: expect.stringMatching(/^GSAI-STUDENT-[A-Z2-9]{8}$/),
       delivery: 'accepted',
     });
     expect(api.rpc).toHaveBeenLastCalledWith(
@@ -291,20 +292,24 @@ describe('student account functions', () => {
     expect((await api.send()).status).toBe(409);
     expect(api.deleteUser).toHaveBeenCalledWith('new');
   });
-  it('only resets linked student identities and requires password setup', async () => {
+  it('never lets staff choose a student password: a reset issues a one-time PIN', async () => {
     for (const options of [{}, { linked: true, role: 'admin' }]) {
       const api = fixture(reset, options);
       expect((await api.send()).ok).toBe(false);
       expect(api.updateUserById).not.toHaveBeenCalled();
     }
-    const api = fixture(reset, { linked: true });
-    expect((await api.send()).ok).toBe(true);
-    expect(api.updateUserById).toHaveBeenCalledWith(
-      'linked',
-      expect.objectContaining({
-        user_metadata: { require_password_setup: true },
-      })
-    );
+    const api = fixture(reset, { linked: true, done: true });
+    const res = await api.send();
+    expect(res.ok).toBe(true);
+    expect((await res.json()).activation_code).toMatch(/^\d{4}$/);
+    expect(api.updateUserById).toHaveBeenCalledTimes(1);
+    const [id, change] = api.updateUserById.mock.calls[0];
+    expect(id).toBe('linked');
+    expect(change.password).not.toBe('Only-a-test-value1');
+    expect(change).toMatchObject({
+      app_metadata: { gsai_setup: true, gsai_pin: true, gsai_year: '2026' },
+      user_metadata: { require_password_setup: true },
+    });
   });
 });
 
@@ -322,9 +327,9 @@ it('requires a successful atomic PIN claim and the same identity for the session
   expect(valid.verifyOtp).toHaveBeenCalledWith({type:'email',token_hash:'token'});
   expect((await fixture('reset-student-password',{valid:true,mismatch:true}).send(verify)).status).toBe(400);
 });
-it('keeps PIN reissue admin only, pending only, and throttled',async()=>{
+it('keeps PIN reissue admin only and throttled',async()=>{
   const body={action:'reissue-pin'};
-  for(const [options,status] of [[{forbidden:true},403],[{done:true},409],[{issue:'wait'},429],[{},200]]){
+  for(const [options,status] of [[{forbidden:true},403],[{issue:'wait'},429],[{},200]]){
     const api=fixture('reset-student-password',{linked:true,...options});
     const response=await api.send(body);
     expect(response.status).toBe(status);

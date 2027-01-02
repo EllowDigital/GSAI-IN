@@ -980,14 +980,16 @@ export default function ProgressionBoard() {
     nextBelt: { id: string; color: string; rank: number }
   ) => {
     try {
+      // Move the belt first; history is written only if the move happened.
+      await promoteStudent({
+        id: record.id,
+        fromBeltId: record.belt_levels?.id ?? '',
+        nextBelt: { ...nextBelt, requirements: null },
+      });
       await addPromotion({
         studentId: record.students?.id ?? '',
         fromBeltId: record.belt_levels?.id ?? null,
         toBeltId: nextBelt.id,
-      });
-      await promoteStudent({
-        id: record.id,
-        nextBelt: { ...nextBelt, requirements: null },
       });
     } catch (error) {
       toast.error('Failed to promote student');

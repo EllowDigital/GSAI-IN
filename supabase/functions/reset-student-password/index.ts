@@ -25,7 +25,9 @@ Deno.serve(
         return await verifyPin(req, body, supabaseAdmin, client.auth);
       }
       let auth_user_id = body?.auth_user_id;
-      const reissue = body?.action === 'reissue-pin';
+      // Staff can never choose a student's password. Every staff request
+      // issues a one-time PIN that is emailed to the family's saved contacts.
+      const reissue = !setup;
       try {
         if (setup) {
           const token = req.headers
@@ -74,7 +76,7 @@ Deno.serve(
           !/[a-z]/.test(sanitizedPassword) ||
           !/[0-9]/.test(sanitizedPassword) ||
           !/[^a-z0-9\s]/i.test(sanitizedPassword) ||
-          /^GSAI-STUDENT-\d{4}/i.test(sanitizedPassword))
+          /^GSAI-STUDENT-/i.test(sanitizedPassword))
       ) {
         return new Response(
           JSON.stringify({
@@ -144,23 +146,39 @@ Deno.serve(
           await supabaseAdmin.auth.admin.getUserById(auth_user_id);
         if (error) throw error;
         const meta = data.user.app_metadata;
-        if (
-          !meta.gsai_setup ||
-          !meta.gsai_pin ||
-          !/^\d{4}$/.test(meta.gsai_year)
-        )
+        const short = /^GSAI-(\d{2})-\d{3,}$/i.exec(linked.login_id)?.[1];
+        const year = /^\d{4}$/.test(meta.gsai_year)
+          ? meta.gsai_year
+          : short
+            ? '20' + short
+            : '';
+        if (!year)
           return Response.json(
-            {
-              error:
-                'This account does not need a first-login PIN. Use password reset if needed.',
-            },
+            { error: 'This Student ID cannot use a first-login PIN.' },
             { status: 409 }
           );
+        if (!meta.gsai_setup || !meta.gsai_pin) {
+          // Return the account to first-login: the old password stops working
+          // and the student chooses a new one after entering the PIN.
+          const locked = await supabaseAdmin.auth.admin.updateUserById(
+            auth_user_id,
+            {
+              password: 'Aa!1' + crypto.randomUUID(),
+              app_metadata: {
+                gsai_setup: true,
+                gsai_pin: true,
+                gsai_year: year,
+              },
+              user_metadata: { require_password_setup: true },
+            }
+          );
+          if (locked.error) throw locked.error;
+        }
         const creds = await issuePin(
           supabaseAdmin,
           auth_user_id,
           linked.login_id,
-          meta.gsai_year
+          year
         );
         if (!creds)
           return Response.json(

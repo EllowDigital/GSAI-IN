@@ -350,6 +350,29 @@ Deno.serve(
           );
         }
 
+        // Fee letters go only to an address already saved for a student.
+        const like = address[0].replace(/[\\%_]/g, '\\$&');
+        const onFile = await Promise.all([
+          db.from('students').select('id').ilike('parent_email', like).limit(1),
+          db
+            .from('enrollment_requests')
+            .select('id')
+            .ilike('parent_email', like)
+            .limit(1),
+          db
+            .from('enrollment_requests')
+            .select('id')
+            .ilike('student_email', like)
+            .limit(1),
+        ]);
+        if (onFile.some((r) => r.error)) throw new Error('lookup failed');
+        if (!onFile.some((r) => r.data?.length))
+          return errorResponse(
+            400,
+            'unknown_recipient',
+            'This email address is not saved on any student record. Update the student record first.'
+          );
+
         const letter = buildFeeLetter({
           studentName: body.studentName,
           period: body.period,
@@ -361,7 +384,7 @@ Deno.serve(
         const key = await mailKey(JSON.stringify([address, letter]));
         const result = await deliver(
           'automated',
-          address,
+          address.slice(0, 1),
           letter,
           'fee/' + key
         );

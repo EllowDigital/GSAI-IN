@@ -63,7 +63,9 @@ type GalleryItem = {
  */
 function escapeCSV(value: any): string {
   if (value == null) return '""';
-  const str = String(value).replace(/"/g, '""');
+  let str = String(value).replace(/"/g, '""');
+  // Text that a spreadsheet would run as a formula is stored as plain text.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(str)) str = "'" + str;
   return `"${str}"`;
 }
 

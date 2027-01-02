@@ -172,7 +172,7 @@ export default function StudentLogin() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const trimmedLoginId = loginId.trim();
-  const temporary = /^GSAI-STUDENT-\d{4}$/.test(password);
+  const temporary = /^GSAI-STUDENT-[A-Z0-9]{4,12}$/i.test(password.trim());
   const usePin = /^GSAI-\d{2}-\d{3,}$/i.test(trimmedLoginId);
   const isRecognizedId = /^GSAI-\d{2,4}-\d{3,}$/i.test(trimmedLoginId);
 
@@ -557,7 +557,7 @@ export default function StudentLogin() {
                     </strong>{' '}
                     Enter your Student ID and the temporary password (
                     <span className="font-mono text-foreground">
-                      GSAI-STUDENT-YYYY
+                      GSAI-STUDENT-…
                     </span>
                     ) from your welcome email to unlock the PIN field.
                   </p>

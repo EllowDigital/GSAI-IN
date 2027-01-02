@@ -115,3 +115,7 @@ Separate walk-and-talk videos, made one at a time with the owner's approval of e
 - [x] Admin Batches page: academy batches for all programmes or one, with age range, days and times
 - [x] Student form: choose a website batch, an academy batch, or type a custom timing per programme
 - [x] Student portal, student list, programme pages and the family email show the chosen timing
+
+## Security scan fixes (2 Jan 2027)
+
+- [x] Selected scan findings fixed: activity log reads, inactive disciplines, push sign-ups, competition sign-up time, delivery history, instructor progress edits, enrolment reopening and dates, staff notice once per application, announcement and fee email recipients, admin password reset now a one-time PIN, random temporary passwords, 60-second certificate links, safe CSV export, promotion replay.

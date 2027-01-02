@@ -1,14 +1,10 @@
-import { validateStrongPassword } from '@/utils/passwordPolicy';
 import { copyToClipboard } from '@/utils/copyText';
 import {
   createStudentAccount,
   reissueStudentPin,
   type CreatedLogin,
 } from '@/services/supabase/studentAccounts';
-import {
-  CreatedLoginDetails,
-  LoginDetail,
-} from '@/components/admin/CreatedLoginDetails';
+import { CreatedLoginDetails } from '@/components/admin/CreatedLoginDetails';
 import { Link } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -65,8 +61,6 @@ export default function StudentPortalManager() {
     login_id: string;
     students: { name: string };
   } | null>(null);
-  const [newPassword, setNewPassword] = useState('');
-  const [resetSuccess, setResetSuccess] = useState(false);
 
   const {
     data: accounts = [],
@@ -161,34 +155,6 @@ export default function StudentPortalManager() {
     mutationFn: reissueStudentPin,
     onError: (error: Error) => toast.error(error.message),
   });
-  const resetMutation = useMutation({
-    mutationFn: async () => {
-      if (!resetAccount || !newPassword.trim()) {
-        throw new Error('Password is required');
-      }
-      const issue = validateStrongPassword(newPassword.trim());
-      if (issue) throw new Error(issue);
-      const { data, error } = await withTimeout(
-        supabase.functions.invoke('reset-student-password', {
-          body: {
-            auth_user_id: resetAccount.auth_user_id,
-            new_password: newPassword.trim(),
-          },
-        }),
-        35000,
-        'Resetting password timed out.'
-      );
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-    },
-    onSuccess: () => {
-      setNewPassword(newPassword.trim());
-      setResetSuccess(true);
-      toast.success('Password reset successfully!');
-    },
-    onError: (error: Error) => toast.error(getErrorMessage(error)),
-  });
-
   const handleCreateOpen = () => {
     setSelectedStudent('');
 
@@ -208,18 +174,14 @@ export default function StudentPortalManager() {
 
   const handleResetOpen = (account) => {
     setResetAccount(account);
-    setNewPassword('');
-    setResetSuccess(false);
     setResetOpen(true);
   };
 
   const handleResetClose = (val: boolean) => {
-    if (pinMutation.isPending || resetMutation.isPending) return;
+    if (pinMutation.isPending) return;
     pinMutation.reset();
     if (!val) {
       setResetAccount(null);
-      setNewPassword('');
-      setResetSuccess(false);
     }
     setResetOpen(val);
   };
@@ -416,9 +378,9 @@ export default function StudentPortalManager() {
               <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-start gap-2">
                 <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-xs text-muted-foreground">
-                  The admission year determines the Student ID and temporary
-                  password. Registered contacts receive the 15-minute
-                  first-login PIN by email.
+                  The admission year determines the Student ID. Registered
+                  contacts receive a one-time temporary password and the
+                  15-minute first-login PIN by email.
                 </p>
               </div>
               <div>
@@ -460,18 +422,12 @@ export default function StudentPortalManager() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {pinMutation.data
-                ? 'New first-login PIN'
-                : resetSuccess
-                  ? 'Password updated'
-                  : 'Manage sign-in'}
+              {pinMutation.data ? 'New first-login PIN' : 'Reset sign-in'}
             </DialogTitle>
             <DialogDescription>
               {pinMutation.data
                 ? 'Updated sign-in details for '
-                : resetSuccess
-                  ? 'Temporary password for '
-                  : 'Set a new password for '}
+                : 'Send a one-time PIN to '}
               <strong>{resetAccount?.students?.name}</strong> (
               {resetAccount?.login_id})
             </DialogDescription>
@@ -486,83 +442,29 @@ export default function StudentPortalManager() {
                 Done
               </Button>
             </div>
-          ) : resetSuccess ? (
-            <div className="space-y-4">
-              <dl className="rounded-xl border bg-muted/30">
-                <LoginDetail
-                  label="New password"
-                  value={newPassword}
-                  privateValue
-                />
-              </dl>
-              <p className="text-sm text-muted-foreground">
-                Share this privately. The student will set a new password on the
-                next sign-in.
-              </p>
-              <Button
-                onClick={() => handleResetClose(false)}
-                className="w-full min-h-11 rounded-xl"
-              >
-                Done
-              </Button>
-            </div>
           ) : (
             <div className="space-y-4">
-              {resetAccount &&
-                /^GSAI-\d{2}-\d{3,}$/i.test(resetAccount.login_id) && (
-                  <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
-                    <h3 className="font-semibold text-sm">First sign-in</h3>
-                    <p className="text-sm text-muted-foreground">
-                      For students still setting up their account. Replaces the
-                      previous PIN and emails the saved contacts.
-                    </p>
-                    <Button
-                      variant="outline"
-                      className="w-full min-h-11"
-                      disabled={
-                        resetMutation.isPending || pinMutation.isPending
-                      }
-                      onClick={() =>
-                        pinMutation.mutate(resetAccount.auth_user_id)
-                      }
-                    >
-                      <RefreshCw className="size-4" />
-                      {pinMutation.isPending
-                        ? 'Issuing PIN…'
-                        : 'Issue fresh PIN'}
-                    </Button>
-                  </div>
-                )}
-              <div>
-                <label
-                  htmlFor="new-portal-password"
-                  className="text-sm font-medium"
-                >
-                  New password *
-                </label>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  id="new-portal-password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                  className="mt-1"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Include upper and lowercase letters, a number and a symbol.
-                  The student must change it on first login.
+              <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  The current password stops working. A new temporary password
+                  and a 15-minute PIN are emailed to the saved contacts, and the
+                  student then chooses their own password. Staff never set or
+                  see the student's password.
                 </p>
               </div>
               <Button
-                onClick={() => resetMutation.mutate()}
-                disabled={resetMutation.isPending || pinMutation.isPending}
-                className="w-full"
+                className="w-full min-h-11"
+                disabled={pinMutation.isPending || !resetAccount}
+                onClick={() =>
+                  resetAccount && pinMutation.mutate(resetAccount.auth_user_id)
+                }
               >
-                {resetMutation.isPending ? (
+                {pinMutation.isPending ? (
                   <Spinner size={16} />
                 ) : (
-                  'Reset Password'
+                  <>
+                    <RefreshCw className="size-4" /> Send one-time PIN
+                  </>
                 )}
               </Button>
             </div>
