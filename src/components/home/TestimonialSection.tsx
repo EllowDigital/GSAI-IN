@@ -228,10 +228,10 @@ export default function TestimonialSection() {
                           <Quote className="w-5 h-5 sm:w-6 sm:h-6 text-ember/40" />
                         </div>
                         <div className="flex gap-2 flex-wrap">
-                          <span className="bg-ember/10 text-ember px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs rounded-full font-semibold border border-ember/20">
+                          <span className="bg-ember/10 text-ember px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs rounded-full font-semibold border border-ember/20">
                             {t.program}
                           </span>
-                          <span className="bg-ember/10 text-ember px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs rounded-full font-semibold border border-ember/20">
+                          <span className="bg-ember/10 text-ember px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs rounded-full font-semibold border border-ember/20">
                             {t.experience}
                           </span>
                         </div>

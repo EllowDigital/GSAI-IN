@@ -51,11 +51,15 @@
 - Complete: one top-right icon-only pause/resume control, headline retained, automatic rotation continues on hover; full homepage checked at seven widths (320–2560px), with 13 related tests passing.
 - Complete: full white-and-ember headline retained with compact tablet/phone typography and a shorter artwork area; verified at eight widths (320–2560px), with 13 related tests passing.
 
+### Whole-site review
+
+- Complete: all 24 public pages pass the fit check at 320, 390, 768 and 1280px, no missing media; smallest labels raised to 12px on phones.
+
 ### Walking Presenter Explainers
 
 Separate walk-and-talk videos, made one at a time with the owner's approval of each plan before filming.
 
-- "Your first class": script, storyboard, presenter and four scene images approved; owner selected 720p. Filming waits for sufficient credits (estimated 7.2; current balance 5).
+- "Your first class": filmed at 720p, edited with captions and closing card (22s); saved in Files, awaiting the owner's feedback on voice and look. Not yet placed on the website.
 - "Best start for beginners": next.
 - "When children can start": queued.
 - "How to enrol": queued.

@@ -133,7 +133,7 @@ const FormSection = ({
             <Icon className="w-5 h-5" />
           </div>
           <div className="text-left">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-ember">
+            <span className="text-xs font-black uppercase tracking-[0.2em] text-ember">
               Step {step}
             </span>
             <span className="block text-lg font-semibold text-bone leading-tight mt-1">
@@ -141,7 +141,7 @@ const FormSection = ({
             </span>
             <span
               className={cn(
-                'mt-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+                'mt-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider',
                 completed
                   ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                   : 'bg-ink/60 text-bone/60 border border-ink-line/60'
@@ -402,7 +402,7 @@ export default function EnrollPage() {
                         className="p-4 rounded-lg bg-bone/[0.02] border border-bone/[0.05] flex flex-col gap-2"
                       >
                         <h.icon className="w-5 h-5 text-ember" />
-                        <span className="text-[10px] font-bold text-bone/75 uppercase tracking-wider">
+                        <span className="text-xs font-bold text-bone/75 uppercase tracking-wider">
                           {h.label}
                         </span>
                       </div>

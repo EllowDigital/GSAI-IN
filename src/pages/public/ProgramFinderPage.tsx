@@ -308,7 +308,7 @@ export default function ProgramFinderPage() {
                             className="h-12 w-12 shrink-0 text-ember"
                           />
                           <div className="min-w-0">
-                            <span className="text-[10px] font-semibold uppercase tracking-widest text-ember">
+                            <span className="text-xs font-semibold uppercase tracking-widest text-ember">
                               {i === 0
                                 ? 'Suggested starting point'
                                 : 'Also worth exploring'}
