@@ -383,12 +383,15 @@ export default function EnrollPage() {
                     ctaLabel="Admissions questions"
                   />
                   <section
-                    className="presenter-feature presenter-feature--stacked"
+                    className="presenter-feature presenter-feature--stacked !gap-5"
                     aria-labelledby="enrol-video-title"
                   >
                     <div>
                       <p className="gs-eyebrow">How to enrol</p>
-                      <h2 id="enrol-video-title" className="gs-title mt-4">
+                      <h2
+                        id="enrol-video-title"
+                        className="gs-title mt-3 !text-2xl"
+                      >
                         Apply online
                         <span className="block text-ember">
                           in three steps.
