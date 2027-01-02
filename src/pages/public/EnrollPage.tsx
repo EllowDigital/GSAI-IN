@@ -4,6 +4,7 @@ import React, { useState, useCallback, memo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import {
+  AGE_OPTIONS,
   enrollSchema,
   enrollmentRow,
   hasContacts,
@@ -540,10 +541,7 @@ export default function EnrollPage() {
                                   <SelectValue placeholder="Age" />
                                 </SelectTrigger>
                                 <SelectContent className="bg-ink border-ink-line text-bone">
-                                  {Array.from(
-                                    { length: 41 },
-                                    (_, i) => i + 5
-                                  ).map((a) => (
+                                  {AGE_OPTIONS.map((a) => (
                                     <SelectItem key={a} value={String(a)}>
                                       {a} yrs
                                     </SelectItem>

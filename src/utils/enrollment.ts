@@ -24,6 +24,8 @@ const contacts = z.object({
   parentEmail: email,
   studentEmail: email,
 });
+/** Ages offered on the admission form. Taekwondo, the youngest class, starts at 4. */
+export const AGE_OPTIONS = Array.from({ length: 42 }, (_, i) => i + 4);
 export function hasContacts(d: z.infer<typeof contacts>) {
   return !!(
     (d.parentPhone || d.studentPhone) &&

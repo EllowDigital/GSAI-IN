@@ -1,6 +1,6 @@
 # How to enrol: script
 
-Draft, awaiting owner approval. About 25 seconds including a 3-second closing
+Approved 2 Jan 2027; scenes 2 and 3 still to be filmed. About 25 seconds including a 3-second closing
 card. 16:9, 720p, English with captions. Same presenter and voice as the three
 earlier videos. No identity card or readable screen is shown.
 

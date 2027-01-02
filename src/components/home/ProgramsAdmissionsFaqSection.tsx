@@ -16,7 +16,7 @@ const programsFaqs: Faq[] = [
     question:
       'Which martial arts programs are offered at Ghatak Sports Academy India in Lucknow?',
     answer:
-      'We offer Karate, Taekwondo, MMA, Boxing, Kickboxing, Brazilian Jiu-Jitsu (Grappling), Kalaripayattu, Self-Defense and Fitness/Fat-loss programs for kids (5+), teens, women and adults — all run by certified national and international level coaches.',
+      'We offer Karate, Taekwondo, MMA, Boxing, Kickboxing, Brazilian Jiu-Jitsu (Grappling), Kalaripayattu, Self-Defense and Fitness/Fat-loss programs for kids (4+), teens, women and adults — all run by certified national and international level coaches.',
   },
   {
     question: 'Which martial art is best for a complete beginner?',
